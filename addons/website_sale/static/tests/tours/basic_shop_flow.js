@@ -3,7 +3,7 @@ import * as tourUtils from "@website_sale/js/tours/tour_utils";
 
 registry.category("web_tour.tours").add("website_sale.basic_shop_flow", {
     steps: () => [
-        ...tourUtils.searchProduct("Storage Box", { select: true }),
+        ...tourUtils.searchProduct("Test Product", { select: true }),
         ...tourUtils.addToCartFromProductPage(),
         tourUtils.goToCart(),
         tourUtils.goToCheckout(),
@@ -18,7 +18,7 @@ registry.category("web_tour.tours").add("website_sale.basic_shop_flow", {
 
 registry.category("web_tour.tours").add("shop_repair_product", {
     steps: () => [
-        ...tourUtils.searchProduct("Test Repair Service", { select: true }),
+        ...tourUtils.searchProduct("Test Service Product", { select: true }),
         ...tourUtils.addToCartFromProductPage(),
         tourUtils.goToCart(),
     ],

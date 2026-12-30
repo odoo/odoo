@@ -42,7 +42,6 @@ class TestDeliveryCost(DeliveryCommon):
             "child_ids": [Command.create({"name": "Another Customer's Address"})],
         })
         cls.partner_address_13 = cls.partner_4.child_ids
-        cls.product_uom_hour = cls.env.ref("uom.product_uom_hour")
 
     def test_00_delivery_cost(self):
         # In order to test Carrier Cost
@@ -67,7 +66,7 @@ class TestDeliveryCost(DeliveryCommon):
             "sale_ok": True,
             "list_price": 75.0,
             "standard_price": 30.0,
-            "uom_id": self.product_uom_hour.id,
+            "uom_id": self.uom_hour.id,
             "name": "Service",
             "type": "service",
         })
@@ -282,8 +281,6 @@ class TestDeliveryCost(DeliveryCommon):
         self.normal_delivery.product_id.taxes_id = tax_price_include
 
         # Create sales order
-        # Required to see `pricelist_id` in the view
-        self.env.user.group_ids += self.env.ref("product.group_product_pricelist")
         order_form = Form(self.env["sale.order"])
         order_form.partner_id = self.partner
         order_form.fiscal_position_id = fiscal_position

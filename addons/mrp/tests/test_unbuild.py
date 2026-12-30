@@ -10,10 +10,7 @@ class TestUnbuild(TestMrpCommon):
     _test_user_groups = (
         'product.group_product_manager',  # FIXME: use base.group_user
         'mrp.group_mrp_manager',
-        'mrp.group_mrp_routings',  # view visibility (duration/workorder fields) granted to cls.env.user in Common
-        'mrp.group_mrp_byproducts',  # view visibility (byproducts) granted to mrp users in Common
         'stock.group_stock_manager',  # setup: warehouse/route/rule/orderpoint/location/picking_type config in test bodies
-        'uom.group_uom',  # view visibility (uom_id) granted to cls.env.user in Common
     )
 
     _test_user_name = 'Test Product Manager'
@@ -785,7 +782,7 @@ class TestUnbuild(TestMrpCommon):
         bom_1 = self.env['mrp.bom'].create({
             'product_id': product_1.id,
             'product_tmpl_id': product_1.product_tmpl_id.id,
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'product_qty': 1.0,
             'type': 'normal',
             'bom_line_ids': [
@@ -799,7 +796,7 @@ class TestUnbuild(TestMrpCommon):
         self.env['mrp.bom'].create({
             'product_id': product_2.id,
             'product_tmpl_id': product_2.product_tmpl_id.id,
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'product_qty': 1.0,
             'type': 'normal',
             'bom_line_ids': [

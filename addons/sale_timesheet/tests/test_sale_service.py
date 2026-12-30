@@ -64,7 +64,7 @@ class TestSaleService(TestCommonSaleTimesheet):
             'list_price': 90,
             'type': 'service',
             'invoice_policy': 'delivery',
-            'uom_id': self.env.ref('uom.product_uom_hour').id,
+            'uom_id': self.uom_hour.id,
             'default_code': 'SERV-DELI',
             'service_type': 'timesheet',
             'service_tracking': 'task_global_project',
@@ -283,7 +283,7 @@ class TestSaleService(TestCommonSaleTimesheet):
             'list_price': 34,
             'type': 'service',
             'invoice_policy': 'delivery',
-            'uom_id': self.env.ref('uom.product_uom_hour').id,
+            'uom_id': self.uom_hour.id,
             'default_code': 'SERV-DELI4',
             'service_type': 'timesheet',
             'service_tracking': 'project_only',
@@ -739,7 +739,7 @@ class TestSaleService(TestCommonSaleTimesheet):
             'order_id': self.sale_order.id,
             'product_id': self.product_delivery_timesheet3.id,
             'product_uom_qty': 8,
-            'product_uom_id': self.env.ref('uom.product_uom_hour').id,  # 8 hours
+            'product_uom_id': self.uom_hour.id,  # 8 hours
         }])
         self.sale_order.action_confirm()
         allocated_hours = self.sale_order.project_ids.allocated_hours
@@ -758,12 +758,12 @@ class TestSaleService(TestCommonSaleTimesheet):
             'order_id': self.sale_order.id,
             'product_id': self.product_delivery_timesheet3.id,
             'product_uom_qty': 8,
-            'product_uom_id': self.env.ref('uom.product_uom_hour').id,
+            'product_uom_id': self.uom_hour.id,
         }, {
             'order_id': self.sale_order.id,
             'product_id': self.product_delivery_timesheet3.id,
             'product_uom_qty': 2,
-            'product_uom_id': self.env.ref('uom.product_uom_ton').id,
+            'product_uom_id': self.uom_ton.id,
         }])
         self.sale_order.action_confirm()
 
@@ -937,11 +937,10 @@ class TestSaleService(TestCommonSaleTimesheet):
 
     def test_prepaid_pack_remaining_hours_rounding(self):
         """Avoid double rounding with pack UoM"""
-        uom_hour = self.env.ref('uom.product_uom_hour')
         pack20 = self.env['uom.uom'].create({
             'name': 'Pack of 20 Hours',
             'relative_factor': 20.0,
-            'relative_uom_id': uom_hour.id,
+            'relative_uom_id': self.uom_hour.id,
         })
         product = self.env['product.product'].create({
             'name': 'Prepaid Pack 20h',
@@ -976,7 +975,6 @@ class TestSaleService(TestCommonSaleTimesheet):
         """
         uom_cm = self.env.ref('uom.product_uom_cm')
         uom_day = self.env.ref('uom.product_uom_day')
-        uom_hour = self.env.ref('uom.product_uom_hour')
         self.user_manager_company_B.group_ids += (
             self.env.ref('product.group_product_manager') |
             self.env.ref('sales_team.group_sale_salesman')
@@ -1005,7 +1003,7 @@ class TestSaleService(TestCommonSaleTimesheet):
         product_form.type = 'service'
         product_form.service_policy = 'delivered_timesheet'
         product = product_form.save()
-        self.assertEqual(product.uom_id, uom_hour, "UoM should be hours for timesheet service when default is not a time unit")
+        self.assertEqual(product.uom_id, self.uom_hour, "UoM should be hours for timesheet service when default is not a time unit")
 
         self.env['ir.default'].set(
             'product.template',
@@ -1031,7 +1029,7 @@ class TestSaleService(TestCommonSaleTimesheet):
         product_form.type = 'service'
         product_form.service_policy = 'delivered_timesheet'
         product = product_form.save()
-        self.assertEqual(product.uom_id, uom_hour, "UoM should be hours for timesheet service when default is not a time unit")
+        self.assertEqual(product.uom_id, self.uom_hour, "UoM should be hours for timesheet service when default is not a time unit")
 
         self.env['ir.default'].set(
             'product.product',

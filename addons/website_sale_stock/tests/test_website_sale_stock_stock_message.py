@@ -31,7 +31,7 @@ class TestWebsiteSaleStockProductConfigurator(ProductCommon, HttpCase):
         self.product.website_published = True
         self.env["stock.quant"].sudo().create({
             "product_id": product_product_with_options.id,
-            "location_id": self.quick_ref("stock.stock_location_stock").id,
+            "location_id": self.env.ref("stock.stock_location_stock").id,
             "quantity": 30.0,
         })
         self.start_tour(
@@ -53,7 +53,7 @@ class TestWebsiteSaleStockProductConfigurator(ProductCommon, HttpCase):
         })
         self.env["stock.quant"].sudo().create({
             "product_id": product_product_without_options.id,
-            "location_id": self.quick_ref("stock.stock_location_stock").id,
+            "location_id": self.env.ref("stock.stock_location_stock").id,
             "quantity": 30.0,
         })
         self.start_tour(

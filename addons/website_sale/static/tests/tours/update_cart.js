@@ -36,21 +36,21 @@ registry.category("web_tour.tours").add("website_sale.update_cart", {
         }),
         {
             content: "add suggested",
-            trigger: '#suggested_products div:has(a:contains("Storage Box")) button:contains("Add to cart")',
+            trigger: '#suggested_products div:has(a:contains("Test Product")) button:contains("Add to cart")',
             run: "click",
         },
         {
-            trigger: '#cart_products a[name="o_cart_line_product_link"]>h6:contains("Storage Box")',
+            trigger: '#cart_products a[name="o_cart_line_product_link"]>h6:contains("Test Product")',
         },
         {
-            content: "remove Storage Box",
+            content: "remove Test Product",
             trigger:
-                '#cart_products div.o_cart_product:contains("Storage Box") button[name="remove_quantity"]',
+                '#cart_products div.o_cart_product:contains("Test Product") button[name="remove_quantity"]',
             run: "click",
         },
         {
             trigger:
-                '#wrap:not(:has(#cart_products a[name="o_cart_line_product_link"]>h6:contains("Storage Box")))',
+                '#wrap:not(:has(#cart_products a[name="o_cart_line_product_link"]>h6:contains("Test Product")))',
         },
         {
             content: "add one more",

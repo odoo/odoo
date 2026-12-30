@@ -10,6 +10,7 @@ from . import (
     ir_config_parameter,
     payment_provider,
     payment_transaction,
+    product_attribute_custom_value,
     product_category,
     product_document,
     product_product,

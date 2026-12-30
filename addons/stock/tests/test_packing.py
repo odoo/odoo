@@ -943,7 +943,6 @@ class TestPacking(TestPackingCommon):
         self.env.user.write({'group_ids': [(4, self.env.ref('stock.group_stock_multi_locations').id)]})
         # Required for `result_package_id` to be visible in the view
         self.env.user.write({'group_ids': [(4, self.env.ref('stock.group_tracking_lot').id)]})
-        pack_of_6 = self.env.ref('uom.product_uom_pack_6')
 
         package_01, package_02 = self.env['stock.package'].create([{
             'name': 'Pallet %s' % i,
@@ -987,7 +986,7 @@ class TestPacking(TestPackingCommon):
         })
         self.env['stock.move'].create({
             'product_id': self.productA.id,
-            'uom_id': pack_of_6.id,
+            'uom_id': self.uom_pack_6.id,
             'product_uom_qty': 10.0,
             'picking_id': receipt_picking.id,
             'location_id': receipt_picking.location_id.id,
@@ -2368,8 +2367,7 @@ class TestPackagePropagation(TestPackingCommon):
         supplier_location = self.env.ref('stock.stock_location_suppliers')
         self.warehouse_1.in_type_id.set_package_type = False
         self.warehouse_1.reception_steps = "two_steps"
-        pack_of_6 = self.env.ref('uom.product_uom_pack_6')
-        self.productA.uom_ids = [Command.link(pack_of_6.id)]
+        self.productA.uom_ids = [Command.link(self.uom_pack_6.id)]
 
         receipt = self.env['stock.picking'].create({
             'picking_type_id': self.warehouse_1.in_type_id.id,

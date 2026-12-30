@@ -550,13 +550,12 @@ class TestProductAttributeValueConfig(TestProductAttributeValueCommon):
                 'sequence': i,
             })
 
-            for j in range(50):
-                # create the attribute values
-                value = self.env['product.attribute.value'].create([{
-                    'name': "val %s" % j,
-                    'attribute_id': product_attribute.id,
-                    'sequence': j,
-                }])
+            # create the attribute values
+            self.env['product.attribute.value'].create([{
+                'name': "val %s" % j,
+                'attribute_id': product_attribute.id,
+                'sequence': j,
+            } for j in range(50)])
 
             # set attribute and attribute values on the template
             self.env['product.template.attribute.line'].create([{

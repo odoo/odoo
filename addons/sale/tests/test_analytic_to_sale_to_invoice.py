@@ -23,6 +23,7 @@ class TestAnalyticToSaleToInvoice(SaleCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.sale_user = cls._create_new_sale_user()
         cls.reinvoice_at_cost_product = cls.env["product.product"].create({
             "name": "Reinvoice at Cost product",
             "type": "service",

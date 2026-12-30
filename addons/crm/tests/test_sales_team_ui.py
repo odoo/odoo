@@ -12,6 +12,18 @@ class TestUi(HttpCase, SalesTeamCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.sale_user = cls._create_new_sale_user()
+        cls.sale_manager = cls._create_new_sale_user(
+            login='salesmanager',
+            groups='sales_team.group_sale_manager',
+            name='Test Sales Manager',
+            email='default_user_salesmanager@example.com',
+            signature='--\nDamien',
+        )
+
     @users('salesmanager')
     def test_crm_team_members_mono_company(self):
         """ Make sure you can create crm.team records with members in a mono-company scenario """

@@ -32,7 +32,6 @@ class DeliveryCommon(SaleCommon):
     def _prepare_carrier(cls, product, **values):
         default_values = {
             "name": "Test Carrier",
-            "fixed_price": 5.0,
             "delivery_type": "in_house",
             "product_id": product.id,
         }

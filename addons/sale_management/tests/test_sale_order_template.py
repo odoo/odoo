@@ -20,6 +20,7 @@ class TestSaleOrderTemplate(SaleManagementCommon):
     def setUpClass(cls):
         super().setUpClass()
 
+        cls.sale_user = cls._create_new_sale_user()
         cls.branch_company, cls.other_company = cls.env["res.company"].sudo().create([
             {"name": "Branch company", "parent_id": cls.company.id},
             {"name": "Other Company"},

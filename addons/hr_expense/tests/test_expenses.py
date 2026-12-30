@@ -216,8 +216,7 @@ class TestExpenses(TestExpenseCommon):
     def test_corner_case_defaults_values_from_product(self):
         """ As soon as you set a product, the expense name, and uom are set according to the product. """
         # Disable multi-uom
-        self.env.ref('base.group_user').implied_ids -= self.env.ref('uom.group_uom')
-        self.expense_user_employee.group_ids -= self.env.ref('uom.group_uom')
+        self._disable_uom()
 
         # Use the expense employee
         Expense = self.env['hr.expense'].with_user(self.expense_user_employee)

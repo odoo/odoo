@@ -30,7 +30,7 @@ class TestStockValuation(ValuationReconciliationTestCommon):
 
     def _dropship_product1(self, bill_price=None):
         # enable the dropship route on the product
-        dropshipping_route = self.quick_ref('stock_dropshipping.route_drop_shipping')
+        dropshipping_route = self.env.ref('stock_dropshipping.route_drop_shipping')
         self.product1.write({'route_ids': [(6, 0, [dropshipping_route.id])]})
 
         # add a vendor
@@ -337,7 +337,7 @@ class TestStockValuation(ValuationReconciliationTestCommon):
         bill line is moved from the stock valuation account to the expense account,
         while a bill line whose account was set by hand keeps it.
         """
-        dropshipping_route = self.quick_ref('stock_dropshipping.route_drop_shipping')
+        dropshipping_route = self.env.ref('stock_dropshipping.route_drop_shipping')
         vendor = self.env['res.partner'].create({'name': 'vendor1'})
         self.product1.write({
             'route_ids': [Command.set(dropshipping_route.ids)],

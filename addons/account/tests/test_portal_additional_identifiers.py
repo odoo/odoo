@@ -12,8 +12,8 @@ class TestPortalAdditionalIdentifiers(BaseCommon, HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.country_ie = cls.quick_ref('base.ie')
-        cls.country_be = cls.quick_ref('base.be')
+        cls.country_ie = cls.env.ref('base.ie')
+        cls.country_be = cls.env.ref('base.be')
 
         # additional identifiers are opt-in, whitelist IE_PPSN for the sake of the test
         cls.classPatch(

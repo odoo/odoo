@@ -35,10 +35,7 @@ class TestSaleOrder(SaleCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.partner1, cls.partner2 = cls.env["res.partner"].create([
-            {"name": "Partner 1"},
-            {"name": "Partner 2"},
-        ])
+        cls.sale_user = cls._create_new_sale_user()
         cls.confirmation_email_template = cls.sale_order._get_confirmation_template()
         cls.async_emails_cron = cls.env.ref("sale.send_pending_emails_cron")
 
@@ -349,7 +346,7 @@ class TestSaleOrder(SaleCommon):
             "Customer should not be added automatically in followers",
         )
 
-        self.env.ref("base.group_user").sudo()._apply_group(self.env.ref("sale.group_auto_done_setting"))
+        self._enable_feature_group(self.env.ref("sale.group_auto_done_setting"))
         self.sale_order.action_confirm()
         self.assertEqual(self.sale_order.state, "sale")
         self.assertTrue(self.sale_order.locked)
@@ -461,7 +458,7 @@ class TestSaleOrder(SaleCommon):
 
     def test_order_auto_lock_with_public_user(self):
         public_user = self.env.ref("base.public_user")
-        self.env.ref("base.group_user").sudo()._apply_group(self.env.ref("sale.group_auto_done_setting"))
+        self._enable_feature_group(self.env.ref("sale.group_auto_done_setting"))
         self.sale_order.with_user(public_user.id).sudo().action_confirm()
 
         self.assertFalse(public_user.has_group("sale.group_auto_done_setting"))
@@ -627,7 +624,7 @@ class TestSaleOrder(SaleCommon):
         #     Parent company
         #         |----> Branch X
         #                   |----> Branch XX
-        company = self.env.company
+        company = self.company
         branch_x = self.env["res.company"].sudo().create({
             "name": "Branch X",
             "country_id": company.country_id.id,
@@ -785,10 +782,8 @@ class TestSaleOrder(SaleCommon):
 
     def test_sale_warnings(self):
         """Test warnings when partner/products with sale warnings are used."""
-        partner_with_warning = self.env["res.partner"].create({
-            "name": "Test Partner",
-            "sale_warn_msg": "Highly infectious disease",
-        })
+        partner_with_warning = self.partner
+        partner_with_warning.sale_warn_msg = "Highly infectious disease"
         child_partner = self.env["res.partner"].create({
             "type": "invoice",
             "parent_id": partner_with_warning.id,
@@ -797,14 +792,10 @@ class TestSaleOrder(SaleCommon):
         sale_order = self.env["sale.order"].create({"partner_id": partner_with_warning.id})
         sale_order2 = self.env["sale.order"].create({"partner_id": child_partner.id})
 
-        product_with_warning1 = self.env["product.product"].create({
-            "name": "Test Product 1",
-            "sale_line_warn_msg": "Highly corrosive",
-        })
-        product_with_warning2 = self.env["product.product"].create({
-            "name": "Test Product 2",
-            "sale_line_warn_msg": "Toxic pollutant",
-        })
+        product_with_warning1 = self.product
+        product_with_warning1.sale_line_warn_msg = "Highly corrosive"
+        product_with_warning2 = self.service_product
+        product_with_warning2.sale_line_warn_msg = "Toxic pollutant"
         self.env["sale.order.line"].create([
             {"order_id": sale_order.id, "product_id": product_with_warning1.id},
             {"order_id": sale_order.id, "product_id": product_with_warning2.id},
@@ -822,14 +813,14 @@ class TestSaleOrder(SaleCommon):
 
         expected_warnings = (
             "Test Partner - Highly infectious disease",
-            "Test Product 1 - Highly corrosive",
-            "Test Product 2 - Toxic pollutant",
+            "Test Product - Highly corrosive",
+            "Test Service Product - Toxic pollutant",
         )
         expected_warnings_for_sale_order2 = (
             "Test Partner, Invoice - Slightly infectious disease",
             "Test Partner - Highly infectious disease",
-            "Test Product 1 - Highly corrosive",
-            "Test Product 2 - Toxic pollutant",
+            "Test Product - Highly corrosive",
+            "Test Service Product - Toxic pollutant",
         )
         self.assertEqual(sale_order.sale_warning_text, "\n".join(expected_warnings))
         self.assertEqual(
@@ -879,8 +870,8 @@ class TestSaleOrder(SaleCommon):
         )
 
     def test_amount_to_invoice_at_date_with_uom(self):
-        self.env.user.group_ids += self.env.ref('uom.group_uom')
-        uom_dozens = self.env.ref('uom.product_uom_dozen')
+        self._enable_uom()
+        uom_dozens = self.uom_dozen
 
         product_data = {
             'name': 'SuperProduct',
@@ -1143,7 +1134,7 @@ class TestSalesTeam(SaleCommon):
         )
 
     def test_sale_order_analytic_distribution_change(self):
-        self.env.user.group_ids += self.env.ref("analytic.group_analytic_accounting")
+        self._enable_feature_group(self.env.ref("analytic.group_analytic_accounting"))
 
         analytic_plan = self.env["account.analytic.plan"].create({"name": "Plan Test"})
         analytic_account_super = self.env["account.analytic.account"].create({
@@ -1166,8 +1157,7 @@ class TestSalesTeam(SaleCommon):
                 "product_id": great_product.id,
             },
         ])
-        partner = self.env["res.partner"].create({"name": "Test Partner"})
-        sale_order = self.env["sale.order"].create({"partner_id": partner.id})
+        sale_order = self.env["sale.order"].create({"partner_id": self.partner.id})
         sol = self.env["sale.order.line"].create({
             "name": super_product.name,
             "product_id": super_product.id,
@@ -1186,7 +1176,7 @@ class TestSalesTeam(SaleCommon):
             "The analytic distribution should be set to Great Account",
         )
 
-        so_no_analytic_account = self.env["sale.order"].create({"partner_id": partner.id})
+        so_no_analytic_account = self.env["sale.order"].create({"partner_id": self.partner.id})
         sol_no_analytic_account = self.env["sale.order.line"].create({
             "name": super_product.name,
             "product_id": super_product.id,
@@ -1222,7 +1212,7 @@ class TestSalesTeam(SaleCommon):
             "name": "Super Account",
             "plan_id": analytic_plan.id,
         })
-        product = self.env["product.product"].create({"name": "Super Product"})
+        product = self.product
         self.env["account.analytic.distribution.model"].create({
             "analytic_distribution": {analytic_account.id: 100},
             "product_id": product.id,
@@ -1316,7 +1306,7 @@ class TestSalesTeam(SaleCommon):
             "partner_id": self.partner.id,
             "company_id": company_a.id,
         })
-        product = self.env["product.product"].create({"name": "Product"})
+        product = self.product
 
         # In sudo to simulate an user that have access to both companies.
         sol = (
@@ -1375,7 +1365,7 @@ class TestSalesTeam(SaleCommon):
             "partner_id": self.partner.id,
             "company_id": root_company.child_ids[0].id,
         })
-        product = self.env["product.product"].create({"name": "Product"})
+        product = self.product
 
         # In sudo to simulate an user that have access to both companies.
         sol_b1 = (

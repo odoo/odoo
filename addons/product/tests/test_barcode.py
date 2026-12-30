@@ -3,11 +3,13 @@
 
 from odoo.exceptions import ValidationError
 from odoo.fields import Command
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import tagged
+
+from odoo.addons.product.tests.common import ProductVariantsCommon
 
 
 @tagged('post_install', '-at_install')
-class TestProductBarcode(TransactionCase):
+class TestProductBarcode(ProductVariantsCommon):
 
     @classmethod
     def setUpClass(cls):
@@ -16,15 +18,6 @@ class TestProductBarcode(TransactionCase):
             {'name': 'BC1', 'barcode': '1'},
             {'name': 'BC2', 'barcode': '2'},
         ])
-
-        cls.size_attribute = cls.env['product.attribute'].create({
-            'name': 'Size',
-            'value_ids': [
-                Command.create({'name': 'SMALL'}),
-                Command.create({'name': 'LARGE'}),
-            ]
-        })
-        cls.size_attribute_s, cls.size_attribute_l = cls.size_attribute.value_ids
 
         cls.template = cls.env['product.template'].create({'name': 'template'})
         cls.template.write({
@@ -81,11 +74,7 @@ class TestProductBarcode(TransactionCase):
 
     def test_delete_packaging_and_use_its_barcode_in_product(self):
         """ Test that the barcode of the packaging can be used when the packaging is removed from the product."""
-        pack_uom = self.env['uom.uom'].create({
-            'name': 'Pack of 10',
-            'relative_factor': 10,
-            'relative_uom_id': self.env.ref('uom.product_uom_unit').id,
-        })
+        pack_uom = self.uom_pack_6
         product = self.env['product.product'].create({
             'name': 'product',
             'uom_ids': [Command.link(pack_uom.id)],
@@ -104,7 +93,7 @@ class TestProductBarcode(TransactionCase):
 
     def test_duplicated_barcodes_are_allowed_for_different_companies(self):
         """Barcode needs to be unique only withing the same company"""
-        company_a = self.env.company
+        company_a = self.company
         company_b = self.add_company('base.test_company', {'name': 'CB'})
 
         allowed_products = [
@@ -142,7 +131,7 @@ class TestProductBarcode(TransactionCase):
         Assign a duplicated barcode to one of them while changing the company.
         Barcode validation should be triggered and a duplicated barcode should be detected.
         """
-        company_a = self.env.company
+        company_a = self.company
         company_b = self.add_company('base.test_company', {'name': 'CB'})
 
         variant_1 = self.template.product_variant_ids[0]

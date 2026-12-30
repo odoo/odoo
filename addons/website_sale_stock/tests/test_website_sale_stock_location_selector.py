@@ -24,7 +24,7 @@ class TestLocationSelectorController(WebsiteSaleCommon):
         cls.salesman = cls.env["res.users"].create({
             "name": "Test Salesman",
             "login": "test_salesman_pickup_locations",
-            "group_ids": [Command.link(cls.quick_ref("sales_team.group_sale_salesman").id)],
+            "group_ids": [Command.link(cls.env.ref("sales_team.group_sale_salesman").id)],
         })
 
     def test_passed_delivery_method_takes_priority_over_session_cart(self):

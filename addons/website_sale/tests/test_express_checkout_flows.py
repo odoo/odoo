@@ -134,7 +134,7 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
         )
 
         new_partner = self.sale_order.partner_id
-        self.assertNotEqual(new_partner, self.website.user_id.partner_id)
+        self.assertNotEqual(new_partner, self.public_partner)
         self.assert_partner_shipping_values(new_partner, self.express_checkout_billing_values)
 
     def test_express_checkout_public_user_does_not_notify_salesperson(self):
@@ -253,7 +253,7 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
 
         self.assertEqual(self.sale_order.partner_id.id, self.user_demo.partner_id.id)
         new_partner = self.sale_order.partner_invoice_id
-        self.assertNotEqual(new_partner, self.website.user_id.partner_id)
+        self.assertNotEqual(new_partner, self.public_partner)
         self.assert_partner_shipping_values(new_partner, self.express_checkout_billing_values)
 
     def test_express_checkout_public_user_shipping_address_change(self):
@@ -277,7 +277,7 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
                 },
             )
             new_partner = self.sale_order.partner_shipping_id
-            self.assertNotEqual(new_partner, self.website.user_id.partner_id)
+            self.assertNotEqual(new_partner, self.public_partner)
             self.assertTrue(new_partner.name.endswith(self.sale_order.name))
             self.assert_partner_shipping_values(
                 new_partner, self.express_checkout_anonymized_shipping_values

@@ -230,7 +230,6 @@ class TestVirtualAvailable(TestStockCommon):
         calling `name_search` with a negative operator will exclude T from the
         result.
         """
-        self._enable_variants()
         template = self.env['product.template'].create({
             'name': 'Super Product',
         })

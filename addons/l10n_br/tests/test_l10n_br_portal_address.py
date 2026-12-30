@@ -12,7 +12,7 @@ class TestL10nBrPortalAddress(BaseCommon, HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env.company.account_fiscal_country_id = cls.quick_ref('base.br')
+        cls.env.company.account_fiscal_country_id = cls.env.ref('base.br')
 
     def _submit(self, partner, **extra):
         self.authenticate('portal_user', 'portal_user')
@@ -26,9 +26,9 @@ class TestL10nBrPortalAddress(BaseCommon, HttpCase):
             'street_number': '1578',
             'street2': "Bela Vista",
             'zip': '01310-200',
-            'state_id': self.quick_ref('base.state_br_sp').id,
-            'city_id': self.quick_ref('l10n_br.city_br_001').id,
-            'country_id': self.quick_ref('base.br').id,
+            'state_id': self.env.ref('base.state_br_sp').id,
+            'city_id': self.env.ref('l10n_br.city_br_001').id,
+            'country_id': self.env.ref('base.br').id,
             **extra,
         }).json()
 
@@ -61,9 +61,9 @@ class TestL10nBrPortalAddress(BaseCommon, HttpCase):
 
         us_company = self.env['res.company'].sudo().create({
             'name': "US Company",
-            'country_id': self.quick_ref('base.us').id,
+            'country_id': self.env.ref('base.us').id,
         })
         _optional, mandatory = partner.with_company(us_company)._get_portal_additional_identifiers(
-            self.quick_ref('base.br'),
+            self.env.ref('base.br'),
         )
         self.assertNotIn('BR_CN', mandatory)

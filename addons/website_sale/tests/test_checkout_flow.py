@@ -158,11 +158,9 @@ class TestCheckoutFlow(WebsiteSaleCommon, PaymentCommon, HttpCase):
 
     def test_impossible_to_confirm_if_no_delivery_method_available(self):
         self.env["delivery.carrier"].search([]).action_archive()
-        self.env["delivery.carrier"].create({
-            "name": "Local BE",
-            "country_ids": self.country_be.ids,
-            "product_id": self.free_delivery.product_id.id,
-        })
+        self._prepare_carrier(
+            self.free_delivery.product_id, name="Local BE", country_ids=self.country_be.ids
+        )
         self.cart.partner_shipping_id.country_id = self.country_us  # No DM can ship to the US
         self.cart.partner_shipping_id.state_id = self.country_us_state_id
 

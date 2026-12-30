@@ -49,11 +49,7 @@ class WebsiteSaleVisitorTests(WebsiteSaleCommon):
             "No visitor should be created after visiting another tracked product",
         )
 
-        product = self.env["product.product"].create({
-            "name": "Large Cabinet",
-            "website_published": True,
-            "list_price": 320.0,
-        })
+        product = self._create_product(name="Large Cabinet", list_price=320.0)
 
         with self.mock_request(cookies=cookies, referrer=product.website_url):
             self.WebsiteController.track(res_model="product.product", res_id=product.id)
@@ -75,11 +71,7 @@ class WebsiteSaleVisitorTests(WebsiteSaleCommon):
         """
         new_company = self.env.ref('base.test_company')
 
-        product = self.env["product.product"].create({
-            "name": "Test Product",
-            "website_published": True,
-            "sale_ok": True,
-        })
+        product = self._create_product()
         snippet_filter = self.env.ref("website_sale.dynamic_filter_newest_arrivals").sudo().with_context(website_id=self.website.id)
 
         with self.mock_request():
@@ -102,15 +94,10 @@ class WebsiteSaleVisitorTests(WebsiteSaleCommon):
         - not displayed after changing it company.
         """
         new_company = self.env.ref('base.test_company')
-        public_user = self.env.ref("base.public_user")
 
-        product = self.env["product.product"].create({
-            "name": "Test Product",
-            "website_published": True,
-            "sale_ok": True,
-        })
+        product = self._create_product()
 
-        self.website = self.website.with_user(public_user).with_context(website_id=self.website.id)
+        self.website = self.website.with_user(self.public_user).with_context(website_id=self.website.id)
 
         snippet_filter = self.env.ref("website_sale.dynamic_filter_latest_viewed_products").sudo().with_context(website_id=self.website.id)
 

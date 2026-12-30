@@ -100,7 +100,7 @@ class TestSaleTimesheetMargin(TestCommonSaleTimesheet):
             'name': "Test",
         })
         self.product_1.write({
-            'uom_id': self.ref('uom.product_uom_unit'),
+            'uom_id': self.uom_unit.id,
             'service_type': 'timesheet',
             'service_policy': 'ordered_prepaid',
             'service_tracking': 'task_global_project',
@@ -108,7 +108,7 @@ class TestSaleTimesheetMargin(TestCommonSaleTimesheet):
             'standard_price': 2,
         })
         self.product_2.write({
-            'uom_id': self.ref('uom.product_uom_unit'),
+            'uom_id': self.uom_unit.id,
             'service_type': 'timesheet',
             'service_policy': 'delivered_manual',
             'service_tracking': 'task_global_project',
@@ -116,7 +116,7 @@ class TestSaleTimesheetMargin(TestCommonSaleTimesheet):
             'standard_price': 2,
         })
         self.product_3.write({
-            'uom_id': self.ref('uom.product_uom_unit'),
+            'uom_id': self.uom_unit.id,
             'service_type': 'timesheet',
             'service_policy': 'delivered_milestones',
             'service_tracking': 'task_global_project',

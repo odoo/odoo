@@ -55,9 +55,10 @@ class PaypalTest(PaypalCommon, PaymentHttpCommon):
     def test_order_payload_values_for_public_user(self):
         """If a payment is made with the public user we need to make sure that the email address is
         not sent to PayPal and that we provide the country code of the company instead."""
+        public_user = self.env.ref("base.public_user")
         paypal_pm = self.env.ref("payment_paypal.payment_method_paypal").id
         tx = self._create_transaction(
-            flow="direct", partner_id=self.public_user.partner_id.id, payment_method_id=paypal_pm
+            flow="direct", partner_id=public_user.partner_id.id, payment_method_id=paypal_pm
         )
         with patch(
             "odoo.addons.payment.utils.generate_access_token", new=self._generate_test_access_token

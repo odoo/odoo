@@ -111,7 +111,7 @@ class TestSubcontractingDropshippingValuation(ValuationReconciliationTestCommon)
         kit_final_prod = self.product_a
         product_c = self.env['product.product'].create({
             'name': 'product_c',
-            'uom_id': self.env.ref('uom.product_uom_dozen').id,
+            'uom_id': self.uom_dozen.id,
             'lst_price': 120.0,
             'standard_price': 100.0,
             'property_account_income_id': self.copy_account(self.company_data['default_account_revenue']).id,
@@ -135,7 +135,7 @@ class TestSubcontractingDropshippingValuation(ValuationReconciliationTestCommon)
             Command.create({
                 'product_id': product_c.id,
                 'product_qty': 24,
-                'uom_id': self.env.ref('uom.product_uom_unit').id
+                'uom_id': self.uom_unit.id
             }),
         ]
 

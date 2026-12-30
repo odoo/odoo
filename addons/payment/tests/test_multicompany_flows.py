@@ -16,7 +16,9 @@ class TestMultiCompanyFlows(PaymentHttpCommon):
         cls.company_a = cls.env.company
         cls.company_b = cls.env.company.create({"name": "Payment Test Company"})
 
-        cls.user_company_a = cls.internal_user
+        cls.user_company_a = cls._create_new_internal_user()
+        cls.portal_user = cls._create_new_portal_user()
+        cls.portal_partner = cls.portal_user.partner_id
         cls.user_company_b = cls.env["res.users"].create({
             "name": f"{cls.company_b.name} User (TEST)",
             "login": "user_company_b",

@@ -21,7 +21,7 @@ class TestArCot(TestArCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.company_ri.l10n_ar_arba_cot_environment = 'demo'
-        cls.env.ref('uom.product_uom_unit').l10n_ar_arba_unit_code = '3'
+        cls.uom_unit.l10n_ar_arba_unit_code = '3'
         cls.product = cls.env['product.product'].create({
             'name': 'Test Product',
             'default_code': 'PROD-1',

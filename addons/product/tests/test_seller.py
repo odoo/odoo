@@ -2,27 +2,23 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.fields import Command
-from odoo.tests import tagged, TransactionCase
+from odoo.tests import tagged
 from odoo.tools import float_compare
+
+from odoo.addons.product.tests.common import ProductCommon
 
 
 @tagged('post_install', '-at_install')
-class TestSeller(TransactionCase):
+class TestSeller(ProductCommon):
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.product_service = cls.env['product.product'].create({
-            'name': 'Virtual Home Staging',
-        })
-        cls.product_service.default_code = 'DEFCODE'
-        cls.product_consu = cls.env['product.product'].create({
-            'name': 'Boudin',
-            'type': 'consu',
-        })
-        cls.product_consu.default_code = 'DEFCODE'
-        cls.asustec = cls.env['res.partner'].create({'name': 'Wood Corner'})
-        cls.camptocamp = cls.env['res.partner'].create({'name': 'Azure Interior'})
+        cls.product_service = cls.service_product
+        cls.product_consu = cls.product
+        (cls.product_service + cls.product_consu).default_code = 'DEFCODE'
+        cls.asustec = cls.partner
+        cls.camptocamp = cls._create_partner(name='Azure Interior')
 
     def test_10_sellers(self):
         self.product_service.write({'seller_ids': [
@@ -39,7 +35,7 @@ class TestSeller(TransactionCase):
         self.assertEqual('C2CCODE', context_code, "Partner's code not used in product name with context set")
 
     def test_20_sellers_company(self):
-        company_a = self.env.company
+        company_a = self.company
         company_b = self.add_company('base.test_company', {
             'name': 'Saucisson Inc.',
         })
@@ -52,17 +48,17 @@ class TestSeller(TransactionCase):
         name = self.product_consu.with_context(
             partner_id=self.asustec.id,
         ).display_name
-        self.assertEqual(name, '[A] Boudin, [B] Boudin, [NO] Boudin', "Incorrect vendor reference list")
+        self.assertEqual(name, '[A] Test Product, [B] Test Product, [NO] Test Product', "Incorrect vendor reference list")
         name = self.product_consu.with_context(
             partner_id=self.asustec.id,
             company_id=company_a.id,
         ).display_name
-        self.assertEqual(name, '[A] Boudin, [NO] Boudin', "Incorrect vendor reference list")
+        self.assertEqual(name, '[A] Test Product, [NO] Test Product', "Incorrect vendor reference list")
         name = self.product_consu.with_context(
             partner_id=self.asustec.id,
             company_id=company_b.id,
         ).display_name
-        self.assertEqual(name, '[B] Boudin, [NO] Boudin', "Incorrect vendor reference list")
+        self.assertEqual(name, '[B] Test Product, [NO] Test Product', "Incorrect vendor reference list")
 
     def test_30_select_seller(self):
         self.res_partner_1 = self.asustec
@@ -120,7 +116,7 @@ class TestSeller(TransactionCase):
         """Check that the right seller is selected, even when the decimal precision of
         Product Price is higher than the precision of the currency.
         """
-        self.env.ref('product.decimal_price').digits = 3
+        self.env.ref('product.decimal_price').sudo().digits = 3
         partner = self.asustec
         product = self.product_consu
         self.env['product.supplierinfo'].create([{
@@ -134,7 +130,7 @@ class TestSeller(TransactionCase):
     def test_40_seller_min_qty_precision(self):
         """Test that the min_qty has the precision of Product UoM."""
         # Arrange: Change precision digits
-        uom_precision = self.env.ref("uom.decimal_product_uom")
+        uom_precision = self.env.ref("uom.decimal_product_uom").sudo()
         uom_precision.digits = 3
         product = self.product_service
         product.seller_ids = [

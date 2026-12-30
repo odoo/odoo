@@ -19,8 +19,6 @@ class TestPurchaseOrderReport(AccountTestInvoicingCommon):
         cls.other_currency = cls.setup_other_currency('EUR')
 
     def test_00_purchase_order_report(self):
-        uom_dozen = self.env.ref('uom.product_uom_dozen')
-
         po = self.env['purchase.order'].create({
             'partner_id': self.partner_a.id,
             'currency_id': self.other_currency.id,
@@ -29,7 +27,7 @@ class TestPurchaseOrderReport(AccountTestInvoicingCommon):
                     'name': self.product_a.name,
                     'product_id': self.product_a.id,
                     'product_qty': 1.0,
-                    'uom_id': uom_dozen.id,
+                    'uom_id': self.uom_dozen.id,
                     'price_unit': 100.0,
                     'date_planned': datetime.today(),
                     'tax_ids': False,
@@ -38,7 +36,7 @@ class TestPurchaseOrderReport(AccountTestInvoicingCommon):
                     'name': self.product_b.name,
                     'product_id': self.product_b.id,
                     'product_qty': 1.0,
-                    'uom_id': uom_dozen.id,
+                    'uom_id': self.uom_dozen.id,
                     'price_unit': 200.0,
                     'date_planned': datetime.today(),
                     'tax_ids': False,
@@ -236,12 +234,10 @@ class TestPurchaseOrderReport(AccountTestInvoicingCommon):
             - 1 Dozen of P2 @ 2400
         """
 
-        uom_units = self.env.ref('uom.product_uom_unit')
-        uom_dozens = self.env.ref('uom.product_uom_dozen')
         uom_pairs = self.env['uom.uom'].create({
             'name': 'Pairs',
             'relative_factor': 2,
-            'relative_uom_id': uom_units.id,
+            'relative_uom_id': self.uom_unit.id,
         })
 
         product_01, product_02 = self.env['product.product'].create([{
@@ -266,7 +262,7 @@ class TestPurchaseOrderReport(AccountTestInvoicingCommon):
                 Command.create({
                     'product_id': product_02.id,
                     'product_qty': 1.0,
-                    'uom_id': uom_dozens.id,
+                    'uom_id': self.uom_dozen.id,
                     'price_unit': 2400.0,
                 }),
             ],

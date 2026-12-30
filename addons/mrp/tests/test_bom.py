@@ -17,21 +17,10 @@ class TestBoM(TestMrpCommon):
     _test_user_groups = (
         'product.group_product_manager',  # FIXME: use base.group_user
         'mrp.group_mrp_manager',
-        'mrp.group_mrp_routings',  # view visibility (duration/workorder fields) granted to cls.env.user in Common
-        'mrp.group_mrp_byproducts',  # view visibility (byproducts) granted to mrp users in Common
         'stock.group_stock_manager',  # setup: warehouse/route/rule/orderpoint/location/picking_type config in test bodies
-        'uom.group_uom',  # view visibility (uom_id) granted to cls.env.user in Common
     )
 
     _test_user_name = 'Test Product Manager'
-
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.group_user.write({'implied_ids': [
-            Command.link(cls.group_product_variant.id),
-            Command.link(cls.group_mrp_routings.id),
-        ]})
 
     @classmethod
     def make_prods(cls, n):
@@ -602,29 +591,28 @@ class TestBoM(TestMrpCommon):
         """ Simulate a crumble receipt with mrp and open the bom structure
         report and check that data insde are correct.
         """
-        uom_kg = self.env.ref('uom.product_uom_kgm')
         uom_litre = self.env.ref('uom.product_uom_litre')
         crumble = self.env['product.product'].create({
             'name': 'Crumble',
             'is_storable': True,
-            'uom_id': uom_kg.id,
+            'uom_id': self.uom_kgm.id,
         })
         butter = self.env['product.product'].create({
             'name': 'Butter',
             'is_storable': True,
-            'uom_id': uom_kg.id,
+            'uom_id': self.uom_kgm.id,
             'standard_price': 7.01
         })
         biscuit = self.env['product.product'].create({
             'name': 'Biscuit',
             'is_storable': True,
-            'uom_id': uom_kg.id,
+            'uom_id': self.uom_kgm.id,
             'standard_price': 1.5
         })
         bom_form_crumble = Form(self.env['mrp.bom'])
         bom_form_crumble.product_tmpl_id = crumble.product_tmpl_id
         bom_form_crumble.product_qty = 11
-        bom_form_crumble.uom_id = uom_kg
+        bom_form_crumble.uom_id = self.uom_kgm
         bom_crumble = bom_form_crumble.save()
 
         workcenter = self.env['mrp.workcenter'].create({
@@ -636,12 +624,12 @@ class TestBoM(TestMrpCommon):
             'bom_line_ids': [
                 Command.create({
                     'product_id': butter.id,
-                    'uom_id': uom_kg.id,
+                    'uom_id': self.uom_kgm.id,
                     'product_qty': 5,
                 }),
                 Command.create({
                     'product_id': biscuit.id,
-                    'uom_id': uom_kg.id,
+                    'uom_id': self.uom_kgm.id,
                     'product_qty': 6,
             })],
             'operation_ids': [
@@ -749,7 +737,7 @@ class TestBoM(TestMrpCommon):
                 }),
                 Command.create({
                     'product_id': crumble.id,
-                    'uom_id': uom_kg.id,
+                    'uom_id': self.uom_kgm.id,
                     'product_qty': 5.4,
             })],
             'operation_ids': [
@@ -862,8 +850,6 @@ class TestBoM(TestMrpCommon):
             'name': 'Crafting Table'
         })
 
-        # Required to display `operation_ids` in the form view
-        self.env.user.group_ids += self.env.ref("mrp.group_mrp_routings")
         bom_pickaxe.write({
             "bom_line_ids": [
                 Command.create({"product_id": stick.id, "product_qty": 2}),
@@ -1508,8 +1494,6 @@ class TestBoM(TestMrpCommon):
         bom_from_mo_2.active = False  # Archives the created BoM to avoid to use it for the next MOs
 
         # Generates a BoM from a confirmed MO using operations and by-products.
-        self.env.user.group_ids += self.env.ref('mrp.group_mrp_byproducts')  # Enables by-products.
-        self.env.user.group_ids += self.env.ref('mrp.group_mrp_routings')  # Enables workorders.
         # Produces 3 qties to check if the operations' duration will be correctly divided by 3.
         mo_3 = create_mo(3)
         mo_3.action_confirm()
@@ -1555,7 +1539,6 @@ class TestBoM(TestMrpCommon):
         then to generate a new BoM from this MO.
         Checks the generated BoM has the expected BoM lines UoM and quantity.
         """
-        self.env.user.group_ids += self.env.ref('uom.group_uom')
         # Creates some products.
         common_vals = {'is_storable': True}
         finished_product = self.env['product.product'].create(dict(common_vals, name="CO² Molecule"))
@@ -1591,7 +1574,6 @@ class TestBoM(TestMrpCommon):
         """ Creates a Manufacturing Order without BoM then to generate a new BoM from this MO and
         modifies by-products values.
         """
-        self.env.user.group_ids += self.env.ref('mrp.group_mrp_byproducts')  # Enables by-products.
         # Creates some products.
         common_vals = {'is_storable': True}
         finished_product = self.env['product.product'].create(dict(common_vals, name="Banana Bread"))
@@ -1658,7 +1640,6 @@ class TestBoM(TestMrpCommon):
         Checks the BoM will be marked as updated in the right situation, and checks the "Update BoM"
         action update the MO accordingly to the changes done in the BoM.
         """
-        self.env.user.group_ids += self.env.ref('mrp.group_mrp_byproducts')
         # Creates a BoM.
         common_vals = {'is_storable': True}
         finished_product = self.env['product.product'].create(dict(common_vals, name="Monster in Jar"))
@@ -1832,7 +1813,6 @@ class TestBoM(TestMrpCommon):
         then modifies the BoM's component's quantity and update the MO.
         Checks the MO's raw moves' quantities are correctly updated.
         """
-        self.env.user.group_ids += self.env.ref('uom.group_uom')
         # Creates a BoM.
         common_vals = {'is_storable': True}
         finished_product = self.env['product.product'].create(dict(common_vals, name="Monster in Jar"))
@@ -2000,7 +1980,6 @@ class TestBoM(TestMrpCommon):
         replacing one of its BoM line's product. Updates the MO and checks a new
         move for this product was created in the MO's picking.
         """
-        self.env.user.group_ids += self.env.ref('stock.group_adv_location')
         self.warehouse_1.manufacture_steps = 'pbm'
 
         # Creates a MO.
@@ -3112,10 +3091,6 @@ class TestTourBoM(HttpCase):
         })
 
     def test_mrp_bom_product_catalog(self):
-        grp_uom = self.env.ref('uom.group_uom')
-        group_user = self.env.ref('base.group_user')
-        group_user.write({'implied_ids': [Command.link(grp_uom.id)]})
-        self.env.user.write({'group_ids': [Command.link(grp_uom.id)]})
         self.assertEqual(len(self.bom.bom_line_ids), 0)
 
         url = f'/odoo/action-mrp.mrp_bom_form_action/{self.bom.id}'

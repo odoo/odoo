@@ -167,7 +167,7 @@ class TestSaleToInvoice(TestSaleCommon):
     def test_downpayment_validation(self):
         """Test invoice for downpayment and check it can be validated."""
         # Lock the sale orders when confirmed
-        self.env.user.group_ids += self.env.ref("sale.group_auto_done_setting")
+        self._enable_feature_group(self.env.ref("sale.group_auto_done_setting"))
 
         # Confirm the SO
         self.sale_order.action_confirm()
@@ -1077,7 +1077,7 @@ class TestSaleToInvoice(TestSaleCommon):
         the conversion from so to invoice. An additional analytic account set manually in another
         plan is also passed to the invoice.
         """
-        self.env.user.group_ids += self.env.ref("analytic.group_analytic_accounting")
+        self._enable_feature_group(self.env.ref("analytic.group_analytic_accounting"))
         analytic_plan_default = self.env["account.analytic.plan"].create({
             "name": "default",
             "applicability_ids": [
@@ -1410,13 +1410,7 @@ class TestSaleToInvoice(TestSaleCommon):
     def test_salesperson_in_invoice_followers(self):
         """Test if the salesperson is in the followers list of invoice created from SO."""
         self.env = self.env(context={})
-        # create a salesperson
-        salesperson = self.env["res.users"].create({
-            "name": "Salesperson",
-            "login": "salesperson",
-            "email": "test@test.com",
-            "group_ids": [(6, 0, [self.env.ref("sales_team.group_sale_salesman").id])],
-        })
+        salesperson = self.company_data["default_user_salesman"]
 
         # create a SO and generate invoice from it
         sale_order = self.env["sale.order"].create({

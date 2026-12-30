@@ -98,7 +98,7 @@ class TestStockValuationLCCommon(TestStockLandedCostsCommon):
             'product_id': product.id,
             'location_id': self.company_data['default_warehouse'].lot_stock_id.id,
             'location_dest_id': self.env.ref('stock.stock_location_customers').id,
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'product_uom_qty': quantity,
             'picking_type_id': self.company_data['default_warehouse'].out_type_id.id,
         })
@@ -282,11 +282,9 @@ class TestStockValuationLCFIFO(TestStockValuationLCCommon):
         Check that the receipt value is correctly updated with the landed cost when the receipt
         uses a different unit of measure than the product's.
         """
-        uom_gram = self.env.ref('uom.product_uom_gram')
-        uom_kgm = self.env.ref('uom.product_uom_kgm')
         # the product uom is in gram but the transfer is in kg
-        self.product1.uom_id = uom_gram
-        move1 = self._make_in_move(self.product1, 1, unit_cost=10, create_picking=True, product_uom=uom_kgm)
+        self.product1.uom_id = self.uom_gram
+        move1 = self._make_in_move(self.product1, 1, unit_cost=10, create_picking=True, product_uom=self.uom_kgm)
         self.assertEqual(move1.remaining_value, 10000)
         self.assertEqual(move1.remaining_qty, 1000)
         self._make_lc(move1, 250)

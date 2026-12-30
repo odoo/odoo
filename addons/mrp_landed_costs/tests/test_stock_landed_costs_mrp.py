@@ -36,7 +36,6 @@ class TestStockLandedCostsMrp(ValuationReconciliationTestCommon):
             'is_storable': True,
             'categ_id': cls.env.ref('product.product_category_goods').id,
         })
-        cls.uom_unit = cls.env.ref('uom.product_uom_unit')
         cls.bom_refri = cls.env['mrp.bom'].create({
             'product_id': cls.product_refrigerator.id,
             'product_tmpl_id': cls.product_refrigerator.product_tmpl_id.id,

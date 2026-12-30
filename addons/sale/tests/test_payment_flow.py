@@ -23,6 +23,8 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
     def setUpClass(cls):
         super().setUpClass()
 
+        cls.sale_user = cls._create_new_sale_user()
+
         # Replace PaymentCommon defaults by SaleCommon ones
         cls.currency = cls.sale_order.currency_id
         cls.partner = cls.sale_order.partner_invoice_id
@@ -641,7 +643,7 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
             "login": "portal@test.com",
             "email": "portal@test.com",
             "partner_id": self.partner_a.id,
-            "group_ids": [(6, 0, [self.env.ref("base.group_portal").id])],
+            "group_ids": [Command.set(self.group_portal.ids)],
         })
         portal_user.partner_id.invoice_sending_method = "email"
 

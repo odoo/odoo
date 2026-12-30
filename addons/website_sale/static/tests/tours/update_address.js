@@ -3,7 +3,7 @@ import * as tourUtils from "@website_sale/js/tours/tour_utils";
 
 registry.category("web_tour.tours").add("website_sale.update_billing_shipping_address", {
     steps: () => [
-        ...tourUtils.addToCart({ productName: "Office Chair Black TEST", expectUnloadPage: true }),
+        ...tourUtils.addToCart({ productName: "Test Product", expectUnloadPage: true }),
         tourUtils.goToCart(),
         tourUtils.goToCheckout(),
         tourUtils.confirmOrder(),

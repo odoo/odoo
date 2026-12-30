@@ -49,14 +49,7 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
 
         self._enable_reviews()
 
-        product_product_7 = self.env["product.product"].create({
-            "name": "Storage Box Test",
-            "standard_price": 70.0,
-            "list_price": 79.0,
-            "website_published": True,
-            "invoice_policy": "delivery",
-        })
-        message = product_product_7.product_tmpl_id.message_post(
+        message = self.product.product_tmpl_id.message_post(
             body="Bad box!",
             message_type="comment",
             rating_value="1",
@@ -68,7 +61,7 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
         )
 
         self.start_tour(
-            product_product_7.website_url,
+            self.product.website_url,
             "website_sale.product_reviews_reactions_public",
             login=None,
         )
@@ -121,10 +114,9 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
     @mute_logger("odoo.http")
     def test_public_user_cannot_post_product_review(self):
         self._enable_reviews()
-        public_user = self.env.ref("base.public_user")
         for product in (self.product_template_sofa, self.product_template_sofa.product_variant_id):
             with self.subTest(model=product._name):
-                self.assertFalse(self._post_review(product, public_user))
+                self.assertFalse(self._post_review(product, self.public_user))
 
     def test_portal_user_can_post_product_review(self):
         self._enable_reviews()
@@ -183,9 +175,7 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
         self.assertTrue(product.website_published)
 
     def test_open_shop_on_product_with_no_variants(self):
-        self.env['res.config.settings'].sudo().create({
-            "group_show_uom_price": True,
-        }).execute()
+        self._enable_feature_group(self.env.ref("product.group_show_uom_price"))
         self.product_template_sofa.product_variant_ids.unlink()
         response = self.url_open("/shop")
         self.assertEqual(response.status_code, 200)

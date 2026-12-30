@@ -25,9 +25,7 @@ class TestPricelistAutoCreation(ProductCommon):
         cls.env['res.company'].search([]).currency_id = cls.currency_euro
         cls.env['res.currency'].search([('name', '!=', 'EUR')]).action_archive()
 
-        # Disabled pricelists feature
-        cls.group_user = cls.env.ref('base.group_user').sudo()
-        cls.group_user._remove_group(cls.group_product_pricelist)
+        # Pricelists feature is already disabled by ProductCommon
         cls.env['product.pricelist'].search([]).unlink()
 
     def test_inactive_curr_set_on_company(self):

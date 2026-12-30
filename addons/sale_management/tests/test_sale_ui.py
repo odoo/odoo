@@ -47,11 +47,12 @@ class TestSaleFlowTourPostInstall(TestSaleCommon, HttpCase):
         Test that a sale user with minimal access rights (own document only) can open both the
         list and form view, create and process a sale order and open the associated invoice.
         """
+        self._enable_uom()
         sale_user = self.env["res.users"].create({
             "name": "Super Sale Woman",
             "login": "SuperSaleWoman",
             "group_ids": [
-                Command.set([self.ref("sales_team.group_sale_salesman"), self.ref("uom.group_uom")])
+                Command.set([self.ref("sales_team.group_sale_salesman")])
             ],
         })
         # create and confirm a sale order to populate the list view

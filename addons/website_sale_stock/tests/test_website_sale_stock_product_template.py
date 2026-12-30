@@ -131,7 +131,7 @@ class TestWebsiteSaleStockProductTemplate(HttpCase, WebsiteSaleStockCommon):
                 ._get_additional_combination_info(
                     self.product_oos_order_not_allowed,
                     quantity=9,
-                    uom=self.env.ref("uom.product_uom_pack_6"),
+                    uom=self.uom_pack_6,
                     website=self.website,
                     pricelist=request.pricelist,
                     fiscal_position=request.fiscal_position,

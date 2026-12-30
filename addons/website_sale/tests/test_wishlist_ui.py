@@ -3,14 +3,18 @@
 from odoo.fields import Command
 from odoo.tests import HttpCase, tagged
 
+from odoo.addons.base.tests.common import BaseCommon
+
 
 @tagged("-at_install", "post_install")
-class TestWishlistProcess(HttpCase):
+class TestWishlistProcess(HttpCase, BaseCommon):
+    _test_user_groups = ('product.group_product_manager',)
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.env["product.template"].search([]).write({"website_published": False})
-        cls.env["res.config.settings"].create({"group_product_variant": True}).execute()
+        cls._enable_feature_group(cls.env.ref("product.group_product_variant"))
 
     def test_wishlist_ui(self):
         # Setup attributes and attributes values
@@ -48,7 +52,8 @@ class TestWishlistProcess(HttpCase):
             ],
         })
 
-        self.env.ref("base.user_admin").name = "Mitchell Admin"
+        # sudo: the test user is not allowed to modify other users
+        self.env.ref("base.user_admin").sudo().name = "Mitchell Admin"
 
         self.start_tour(
             "/shop?search=Customizable Desk", "website_sale.wishlist_updates", timeout=120

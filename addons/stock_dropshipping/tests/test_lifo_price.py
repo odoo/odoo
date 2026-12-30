@@ -27,7 +27,7 @@ class TestLifoPrice(ValuationReconciliationTestCommon):
             'is_storable': True,
             'categ_id': product_category_001.id,
             'list_price': 100.0,
-            'uom_id': self.env.ref('uom.product_uom_kgm').id,
+            'uom_id': self.uom_kgm.id,
         })
 
         product_lifo_icecream.standard_price = 70.0

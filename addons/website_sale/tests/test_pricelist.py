@@ -52,7 +52,6 @@ class TestWebsitePriceList(WebsiteSaleCommon):
 
         cls.pricelist = cls._enable_pricelists()
         cls.pricelist.name = "Public Pricelist"  # reduce diff in existing tests
-        cls.country_be = cls.env.ref("base.be")
         cls.benelux = cls.env["res.country.group"].create({
             "name": "BeNeLux",
             "country_ids": [
@@ -219,11 +218,7 @@ class TestWebsitePriceList(WebsiteSaleCommon):
     def test_pricelist_combination(self):
         self.pricelist = self._enable_pricelists()
 
-        product = self.env["product.product"].create({
-            "name": "Super Product",
-            "list_price": 100,
-            "taxes_id": False,
-        })
+        product = self._create_product(name="Super Product", taxes_id=False)
         self.pricelist.sudo().write({
             "item_ids": [
                 Command.clear(),
@@ -273,11 +268,7 @@ class TestWebsitePriceList(WebsiteSaleCommon):
 
     def test_pricelist_with_no_list_price(self):
         self.pricelist = self._enable_pricelists()
-        product = self.env["product.product"].create({
-            "name": "Super Product",
-            "list_price": 0,
-            "taxes_id": False,
-        })
+        product = self._create_product(name="Super Product", list_price=0, taxes_id=False)
         self.pricelist.sudo().write({
             "item_ids": [
                 Command.clear(),
@@ -428,12 +419,7 @@ class TestWebsitePriceList(WebsiteSaleCommon):
         the catalog price must not be sent either: the product page would still
         print it as a hidden strikethrough, and it is also used as analytics price."""
         self.website.sudo().prevent_sale = True
-        product_tmpl = self.env["product.template"].create({
-            "name": "Test Product",
-            "list_price": 100.0,
-            "taxes_id": False,
-            "is_published": True,
-        })
+        product_tmpl = self._create_product(taxes_id=False).product_tmpl_id
         self.pricelist.write({
             "item_ids": [
                 Command.create({
@@ -562,30 +548,13 @@ class TestWebsitePriceList(WebsiteSaleCommon):
                 })
             ],
         })
-        product = self.env["product.product"].create({
-            "name": "Super Product",
-            "list_price": 100,
-            "taxes_id": False,
-        })
+        product = self._create_product(name="Super Product", taxes_id=False)
         with freeze_time(today) as frozen_time:
-            so = self.env["sale.order"].create({
-                "partner_id": self.env.user.partner_id.id,
-                "pricelist_id": pricelist.id,
-                "order_line": [
-                    (
-                        0,
-                        0,
-                        {
-                            "name": product.name,
-                            "product_id": product.id,
-                            "product_uom_qty": 1,
-                            "product_uom_id": product.uom_id.id,
-                            "price_unit": product.list_price,
-                        },
-                    )
-                ],
-                "website_id": self.website.id,
-            })
+            so = self._create_so(
+                partner_id=self.env.user.partner_id.id,
+                pricelist_id=pricelist.id,
+                order_line=[Command.create({"product_id": product.id})],
+            )
             sol = so.order_line
             self.assertEqual(sol.price_total, 100.0)
 
@@ -618,11 +587,7 @@ class TestWebsitePriceList(WebsiteSaleCommon):
             })
         )
         # Creating partner with address of belgium
-        partner = self.env["res.partner"].create({
-            "name": "Test Partner",
-            "company_id": False,
-            "country_id": self.env.ref("base.be").id,
-        })
+        partner = self._create_partner(country_id=self.country_be.id)
         with self.mock_request(
             website_sale_current_pl=list_benelux_2.id, website_sale_selected_pl_id=list_benelux_2.id
         ):
@@ -798,17 +763,15 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
                     6,
                     0,
                     (
-                        cls.env.ref("base.be") + cls.env.ref("base.lu") + cls.env.ref("base.nl")
+                        cls.country_be + cls.env.ref("base.lu") + cls.env.ref("base.nl")
                     ).ids,
                 )
             ],
         })
 
-        cls.BE = cls.env.ref("base.be")
-        cls.US = cls.env.ref("base.us")
         NL = cls.env.ref("base.nl")
         c_BE, c_NL = cls.env["res.country.group"].create([
-            {"name": "Belgium", "country_ids": [(6, 0, [cls.BE.id])]},
+            {"name": "Belgium", "country_ids": [(6, 0, [cls.country_be.id])]},
             {"name": "Netherlands", "country_ids": [(6, 0, [NL.id])]},
         ])
 
@@ -852,7 +815,7 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
             website_id=website_id
         ).partner_id.property_product_pricelist
 
-        with self.mock_request(country_code=self.BE.code):
+        with self.mock_request(country_code=self.country_be.code):
             pls = self.website.get_pricelist_available()
         self.assertEqual(
             pls,
@@ -864,7 +827,7 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
     def test_get_pricelist_available_geoip2(self):
         # Test get all available pricelists with geoip and a partner pricelist not website compliant
         self.env.user.partner_id.property_product_pricelist = self.backend_pl
-        with self.mock_request(country_code=self.BE.code):
+        with self.mock_request(country_code=self.country_be.code):
             pls = self.website.get_pricelist_available()
         self.assertEqual(
             pls,
@@ -877,7 +840,7 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
         # Test get all available pricelists with geoip and a partner pricelist website compliant
         # (but not geoip compliant)
         self.env.user.partner_id.property_product_pricelist = self.w1_pl_code_select
-        with self.mock_request(country_code=self.BE.code):
+        with self.mock_request(country_code=self.country_be.code):
             pls = self.website.get_pricelist_available()
         self.assertEqual(
             pls,
@@ -896,7 +859,7 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
         ).partner_id.property_product_pricelist
 
         current_pl = self.w1_pl_code
-        with self.mock_request(website_sale_current_pl=current_pl.id, country_code=self.BE.code):
+        with self.mock_request(website_sale_current_pl=current_pl.id, country_code=self.country_be.code):
             pls = self.website.get_pricelist_available(show_visible=True)
         self.assertEqual(
             pls,
@@ -908,7 +871,7 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
     def test_get_pricelist_available_geoip5(self):
         # Test get all available pricelists with geoip for a country not existing in any pricelists
 
-        with self.mock_request(country_code=self.US.code):
+        with self.mock_request(country_code=self.country_us.code):
             pricelists = self.website.get_pricelist_available()
         self.assertFalse(
             pricelists, "Pricelists specific to NL and BE should not be returned for US."
@@ -922,12 +885,12 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
         exclude.country_group_ids = False
         self.website1_be_pl -= exclude
 
-        with self.mock_request(country_code=self.BE.code):
+        with self.mock_request(country_code=self.country_be.code):
             pls = self.website.get_pricelist_available()
 
         for pl in pls:
             self.assertIn(
-                self.BE,
+                self.country_be,
                 pl.country_group_ids.country_ids,
                 "Pricelists should have a country group that includes BE",
             )

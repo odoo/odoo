@@ -22,6 +22,14 @@ class TestAccessRights(SaleCommon, MailCommon):
     def setUpClass(cls):
         super().setUpClass()
 
+        cls.sale_user = cls._create_new_sale_user()
+        cls.sale_manager = cls._create_new_sale_user(
+            login='salesmanager',
+            groups='sales_team.group_sale_manager',
+            name='Test Sales Manager',
+            email='default_user_salesmanager@example.com',
+            signature='--\nDamien',
+        )
         cls.user_portal = cls._create_new_portal_user()
         cls.user_internal = cls._create_new_internal_user()
 

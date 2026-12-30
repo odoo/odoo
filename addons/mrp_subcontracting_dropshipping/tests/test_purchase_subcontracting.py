@@ -453,7 +453,6 @@ class TestSubcontractingDropshippingFlows(TestMrpSubcontractingCommon, TestStock
             bom = bom_form.save()
             finished_products += finished_product
             boms += bom
-        uom_unit = self.env.ref('uom.product_uom_unit')
         so = self.env['sale.order'].create({
             "partner_id": customer.id,
             "order_line": [
@@ -461,14 +460,14 @@ class TestSubcontractingDropshippingFlows(TestMrpSubcontractingCommon, TestStock
                     'product_id': finished_products[0].id,
                     'name': finished_products[0].name,
                     'product_uom_qty': 2,
-                    'product_uom_id': uom_unit.id,
+                    'product_uom_id': self.uom_unit.id,
                     'analytic_distribution': {analytic_account.id: 100},
                 }),
                 Command.create({
                     'product_id': finished_products[1].id,
                     'name': finished_products[1].name,
                     'product_uom_qty': 2,
-                    'product_uom_id': uom_unit.id,
+                    'product_uom_id': self.uom_unit.id,
                     'analytic_distribution': {analytic_account.id: 100},
                 }),
             ],

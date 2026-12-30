@@ -15,10 +15,18 @@ from odoo.addons.payment.tests.common import PaymentCommon
 @tagged("-at_install", "post_install")
 class TestPaymentToken(PaymentCommon):
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        cls.internal_user = cls._create_new_internal_user()
+        cls.portal_user = cls._create_new_portal_user()
+        cls.public_user = cls.env.ref("base.public_user")
+
     @mute_logger('odoo.addons.base.models.ir_access')
     def test_users_have_no_access_to_other_users_tokens(self):
         users = [self.public_user, self.portal_user, self.internal_user]
-        token = self._create_token(partner_id=self.admin_partner.id)
+        token = self._create_token(partner_id=self.partner.id)
         for user in users:
             with self.assertRaises(AccessError):
                 token.with_user(user).read()

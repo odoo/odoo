@@ -1,4 +1,4 @@
-from odoo import api, Command, fields
+from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import HttpCase, tagged
 
@@ -17,7 +17,7 @@ class TestPurchaseProductCatalog(AccountTestInvoicingCommon, HttpCase):
         When it's the same currency, the price shouldn't be changed
         """
         # Enable UoM
-        self.env['res.users'].sudo().browse(api.SUPERUSER_ID).group_ids += self.env.ref('uom.group_uom')
+        self._enable_uom()
 
         self.authenticate(self.env.user.login, self.env.user.login)
         company_currency = self.env.company.currency_id
@@ -110,8 +110,7 @@ class TestPurchaseProductCatalog(AccountTestInvoicingCommon, HttpCase):
         self.assertEqual(resp.json()['result']['price'], company_product_price)
 
         self._enable_uom()
-        pack_6_uom = self.env.ref('uom.product_uom_pack_6')
-        purchase_order.order_line[0].uom_id = pack_6_uom
+        purchase_order.order_line[0].uom_id = self.uom_pack_6
         resp = self.make_jsonrpc_request(
             route='/product/catalog/update_order_line_info',
             params={
@@ -120,7 +119,7 @@ class TestPurchaseProductCatalog(AccountTestInvoicingCommon, HttpCase):
                 'product_id': other_product.id,
                 'quantity': 2,
                 'res_model': 'purchase.order',
-                'uom_id': pack_6_uom.id,
+                'uom_id': self.uom_pack_6.id,
             },
             headers={'Content-Type': 'application/json'},
         )['price']

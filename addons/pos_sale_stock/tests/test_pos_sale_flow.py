@@ -27,7 +27,7 @@ class TestPoSSaleStock(TestPosStockHttpCommon, TestPoSSale):
             'name': 'Chicken',
             'is_storable': True,
             'available_in_pos': True,
-            'uom_id': self.env.ref('uom.product_uom_gram').id,
+            'uom_id': self.uom_gram.id,
             'lst_price': 10.0,
         })
         self.location = self.env['stock.location'].sudo().create({
@@ -314,7 +314,7 @@ class TestPoSSaleStock(TestPosStockHttpCommon, TestPoSSale):
                 'product_id': product_a.id,
                 'name': product_a.name,
                 'product_uom_qty': 1,
-                'product_uom_id': self.env.ref('uom.product_uom_dozen').id,
+                'product_uom_id': self.uom_dozen.id,
                 'price_unit': product_a.lst_price,
             })],
         })

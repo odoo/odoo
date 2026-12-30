@@ -17,6 +17,12 @@ from odoo.addons.payment_mercado_pago.tests.common import MercadoPagoCommon
 
 @tagged("post_install", "-at_install")
 class TestOnboarding(MercadoPagoCommon, PaymentHttpCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        cls.admin_user = cls.env.ref("base.user_admin")
+
     def test_failed_authorization_renders_error_page(self):
         self.authenticate(self.admin_user.login, self.admin_user.password)
         url = self._build_url(const.OAUTH_RETURN_ROUTE)

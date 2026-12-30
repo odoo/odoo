@@ -119,7 +119,7 @@ class L10nInTestInvoicingCommon(AccountTestInvoicingCommon):
 
         cls.product_b.write({
             "l10n_in_hsn_code": "111111",
-            'uom_id': cls.env.ref('uom.product_uom_unit').id,
+            'uom_id': cls.uom_unit.id,
             'lst_price': 1000.0,
             'standard_price': 1000.0,
             'taxes_id': cls.sgst_sale_5.ids,
@@ -127,7 +127,7 @@ class L10nInTestInvoicingCommon(AccountTestInvoicingCommon):
         })
         cls.product_with_cess = cls.env["product.product"].create({
             "name": "product_with_cess",
-            "uom_id": cls.env.ref("uom.product_uom_unit").id,
+            "uom_id": cls.uom_unit.id,
             "lst_price": 1000.0,
             "standard_price": 800.0,
             "property_account_income_id": cls.company_data["default_account_revenue"].id,

@@ -57,8 +57,8 @@ class TestEcommerceAccess(HttpCaseWithUserDemo, WebsiteSaleCommon):
         Ensures that the '/shop' URL returns a 200 OK status code even if categories are empty when
         not logged.
         """
-        self.quick_ref("website_sale.products_categories").active = True
-        self.quick_ref("website_sale.option_collapse_products_categories").active = False
+        self.env.ref("website_sale.products_categories").active = True
+        self.env.ref("website_sale.option_collapse_products_categories").active = False
 
         response = self.url_open("/shop")
         self.assertEqual(response.status_code, 200)  # Check that customers can access
@@ -108,8 +108,8 @@ class TestEcommerceAccess(HttpCaseWithUserDemo, WebsiteSaleCommon):
         Ensures that the '/shop' URL returns a 200 OK status code even if categories are empty when
         logged as portal user.
         """
-        self.quick_ref("website_sale.products_categories").active = True
-        self.quick_ref("website_sale.option_collapse_products_categories").active = False
+        self.env.ref("website_sale.products_categories").active = True
+        self.env.ref("website_sale.option_collapse_products_categories").active = False
         portal_user = self._create_new_portal_user(website_id=self.website.id)
 
         self.authenticate(portal_user.login, portal_user.login)

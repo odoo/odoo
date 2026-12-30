@@ -17,7 +17,7 @@ class TestPortalAddresses(BaseCommon, HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.country_be = cls.quick_ref('base.be')
+        cls.country_be = cls.env.ref('base.be')
         cls.env.company.country_id = cls.country_be
         cls.portal_user = cls._create_new_portal_user()
         cls.internal_user = cls._create_new_internal_user()

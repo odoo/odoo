@@ -2,14 +2,20 @@
 
 import logging
 
-from odoo.tests import TransactionCase, loaded_demo_data, tagged
+from odoo.tests import loaded_demo_data, tagged
 from odoo.tools import mute_logger
+
+from odoo.addons.product.tests.common import ProductCommon
 
 _logger = logging.getLogger(__name__)
 
 
 @tagged("post_install", "-at_install", "xlrd")
-class TestImportFiles(TransactionCase):
+class TestImportFiles(ProductCommon):
+    _test_user_groups = (
+        'product.group_product_manager',
+        'stock.group_stock_user',  # quantity on hand import, when stock is installed
+    )
 
     def import_product_xls(self, model, filepath=None):
         if filepath is None:

@@ -61,7 +61,7 @@ class TestWebsiteSaleProductTemplate(WebsiteSaleCommon):
         self.assertEqual(len(markup_data["hasVariant"]), 2)
 
     def test_markup_data_uses_product_schema_when_single_variant(self):
-        product_template = self.env["product.template"].create({"name": "Test product"})
+        product_template = self.product.product_tmpl_id
         with self.mock_request():
             markup_data = product_template.with_context(
                 website_id=self.website.id

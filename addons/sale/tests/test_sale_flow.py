@@ -29,8 +29,6 @@ class TestSaleFlow(TestSaleCommon):
         cls.env = cls.env(user=user)
         cls.cr = cls.env.cr
 
-        cls.partner_a = cls.env["res.partner"].create({"name": "partner_a", "company_id": False})
-
         cls.analytic_plan = cls.env["account.analytic.plan"].create({"name": "Plan"})
 
         cls.analytic_account = cls.env["account.analytic.account"].create({

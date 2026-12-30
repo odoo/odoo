@@ -265,9 +265,8 @@ class TestSaleStockInvoices(TestSaleCommon):
         # Customer language with a decimal comma: the lot quantity must still print (2,5)
         self.env['res.lang']._activate_lang('fr_FR')
         self.partner_a.lang = 'fr_FR'
-        display_lots = self.env.ref('stock_account.group_lot_on_invoice')
-        display_uom = self.env.ref('uom.group_uom')
-        self.env.user.write({'group_ids': [(4, display_lots.id), (4, display_uom.id)]})
+        self._enable_feature_group(self.env.ref('stock_account.group_lot_on_invoice'))
+        self._enable_uom()
 
         so = self.env['sale.order'].create({
             'partner_id': self.partner_a.id,
@@ -299,9 +298,8 @@ class TestSaleStockInvoices(TestSaleCommon):
         A user invoice a tracked product with a smaller quantity than delivered.
         On the invoice, the quantity of the used lot should be the invoiced one.
         """
-        display_lots = self.env.ref('stock_account.group_lot_on_invoice')
-        display_uom = self.env.ref('uom.group_uom')
-        self.env.user.write({'group_ids': [(4, display_lots.id), (4, display_uom.id)]})
+        self._enable_feature_group(self.env.ref('stock_account.group_lot_on_invoice'))
+        self._enable_uom()
 
         self.product_by_lot.invoice_policy = "order"
 
@@ -366,9 +364,8 @@ class TestSaleStockInvoices(TestSaleCommon):
         Then, he delivers the other one and invoices it too. Each invoice should have the
         correct USN
         """
-        display_lots = self.env.ref('stock_account.group_lot_on_invoice')
-        display_uom = self.env.ref('uom.group_uom')
-        self.env.user.write({'group_ids': [(4, display_lots.id), (4, display_uom.id)]})
+        self._enable_feature_group(self.env.ref('stock_account.group_lot_on_invoice'))
+        self._enable_uom()
 
         so = self.env['sale.order'].create({
             'partner_id': self.partner_a.id,
@@ -438,9 +435,8 @@ class TestSaleStockInvoices(TestSaleCommon):
         - Rename the credit note so that it sorts before the invoices, then repost it.
         - The 3 invoices should still show LOT0001, LOT0002 and LOT0001 respectively.
         """
-        display_lots = self.env.ref('stock_account.group_lot_on_invoice')
-        display_uom = self.env.ref('uom.group_uom')
-        self.env.user.write({'group_ids': [(4, display_lots.id), (4, display_uom.id)]})
+        self._enable_feature_group(self.env.ref('stock_account.group_lot_on_invoice'))
+        self._enable_uom()
         self.product_by_lot.invoice_policy = 'delivery'
 
         lot01 = self.env['stock.lot'].search([
@@ -559,9 +555,8 @@ class TestSaleStockInvoices(TestSaleCommon):
         - Deliver 05 x Lot02 + 02 x Lot03
         - Invoice 08 x P
         """
-        display_lots = self.env.ref('stock_account.group_lot_on_invoice')
-        display_uom = self.env.ref('uom.group_uom')
-        self.env.user.write({'group_ids': [(4, display_lots.id), (4, display_uom.id)]})
+        self._enable_feature_group(self.env.ref('stock_account.group_lot_on_invoice'))
+        self._enable_uom()
 
         lot01 = self.env['stock.lot'].search([('name', '=', 'LOT0001')])
         lot02, lot03 = self.env['stock.lot'].create([{
@@ -660,9 +655,8 @@ class TestSaleStockInvoices(TestSaleCommon):
         Then he adds credit notes and issues a full refund. Receive the products.
         The reversed invoice should also have correct USN
         """
-        display_lots = self.env.ref('stock_account.group_lot_on_invoice')
-        display_uom = self.env.ref('uom.group_uom')
-        self.env.user.write({'group_ids': [(4, display_lots.id), (4, display_uom.id)]})
+        self._enable_feature_group(self.env.ref('stock_account.group_lot_on_invoice'))
+        self._enable_uom()
 
         so = self.env['sale.order'].create({
             'partner_id': self.partner_a.id,
@@ -723,9 +717,8 @@ class TestSaleStockInvoices(TestSaleCommon):
         Then he adds credit notes and issues full refund and new draft invoice.
         The new draft invoice should have correct USN
         """
-        display_lots = self.env.ref('stock_account.group_lot_on_invoice')
-        display_uom = self.env.ref('uom.group_uom')
-        self.env.user.write({'group_ids': [(4, display_lots.id), (4, display_uom.id)]})
+        self._enable_feature_group(self.env.ref('stock_account.group_lot_on_invoice'))
+        self._enable_uom()
 
         so = self.env['sale.order'].create({
             'partner_id': self.partner_a.id,

@@ -200,12 +200,9 @@ class TestArCommon(AccountTestInvoicingCommon):
         cls.tax_no_gravado_purchase = cls._search_tax(cls, 'iva_no_gravado', type_tax_use='purchase')
 
         # ==== Products ====
-        uom_unit = cls.env.ref('uom.product_uom_unit')
-        uom_hour = cls.env.ref('uom.product_uom_hour')
-
         cls.product_iva_21 = cls.env['product.product'].create({
             'name': 'Large Cabinet (VAT 21)',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'lst_price': 320.0,
             'standard_price': 800.0,
             'type': "consu",
@@ -214,7 +211,7 @@ class TestArCommon(AccountTestInvoicingCommon):
         cls.service_iva_27 = cls.env['product.product'].create({
             # demo 'product_product_telefonia'
             'name': 'Telephone service (VAT 27)',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'lst_price': 130.0,
             'standard_price': 250.0,
             'type': 'service',
@@ -224,7 +221,7 @@ class TestArCommon(AccountTestInvoicingCommon):
         cls.product_iva_cero = cls.env['product.product'].create({
             # demo 'product_product_cero'
             'name': 'Non-industrialized animals and vegetables (VAT Zero)',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'list_price': 160.0,
             'standard_price': 200.0,
             'type': 'consu',
@@ -234,7 +231,7 @@ class TestArCommon(AccountTestInvoicingCommon):
         cls.product_iva_105 = cls.env['product.product'].create({
             # demo 'product.product_product_27'
             'name': 'Laptop Customized (VAT 10,5)',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'standard_price': 4500.0,
             'type': 'consu',
             'default_code': '10,5',
@@ -243,7 +240,7 @@ class TestArCommon(AccountTestInvoicingCommon):
         cls.service_iva_21 = cls.env['product.product'].create({
             # demo data product.product_product_2
             'name': 'Virtual Home Staging (VAT 21)',
-            'uom_id': uom_hour.id,
+            'uom_id': cls.uom_hour.id,
             'list_price': 38.25,
             'standard_price': 45.5,
             'type': 'service',
@@ -253,7 +250,7 @@ class TestArCommon(AccountTestInvoicingCommon):
         cls.product_no_gravado = cls.env['product.product'].create({
             # demo data product_product_no_gravado
             'name': 'Untaxed concepts (VAT NT)',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'list_price': 40.00,
             'standard_price': 50.0,
             'type': 'consu',
@@ -263,7 +260,7 @@ class TestArCommon(AccountTestInvoicingCommon):
         cls.product_iva_105_perc = cls.env['product.product'].create({
             # product.product_product_25
             "name": "Laptop E5023 (VAT 10,5)",
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             "standard_price": 3280.0,
             'type': 'consu',
             'default_code': '10,5',
@@ -273,7 +270,7 @@ class TestArCommon(AccountTestInvoicingCommon):
         cls.product_iva_exento = cls.env['product.product'].create({
             # demo product_product_exento
             'name': 'Book: Development in Odoo (VAT Exempt)',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'standard_price': 100.0,
             "list_price": 80.0,
             'type': 'consu',
@@ -284,14 +281,14 @@ class TestArCommon(AccountTestInvoicingCommon):
             # demo product_product_quote_despacho
             'name': 'Service WO TAX',
             'type': 'service',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'default_code': 'ARCA_DESPACHO',
         })
         cls.service_iva_no_gravado = cls.env['product.product'].create({
             # demo product_product_arancel
             'name': 'Server VAT Untaxed',
             'type': 'service',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'default_code': 'ARCA_ARANCEL',
             "supplier_taxes_id": [(6, 0, (cls.tax_no_gravado_purchase).ids)],
         })

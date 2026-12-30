@@ -19,19 +19,15 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.company_data_2 = cls.setup_other_company()
-
-        cls.uom_units = cls.env.ref('uom.product_uom_unit')
-        cls.uom_dozens = cls.env.ref('uom.product_uom_dozen')
-
         cls.displace_prdct = cls.env['product.product'].create({
             'name': 'Displacement',
-            'uom_id': cls.uom_units.id,
+            'uom_id': cls.uom_unit.id,
             'standard_price': 90.0,
         })
 
         cls.place_prdct = cls.env['product.product'].create({
             'name': 'Placement',
-            'uom_id': cls.uom_units.id,
+            'uom_id': cls.uom_unit.id,
             'standard_price': 80.0,
         })
 
@@ -87,7 +83,7 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
             {
                 'product_id': self.place_prdct.id,
                 'label': 'Placement',
-                'product_uom_id': self.uom_units.id,
+                'product_uom_id': self.uom_unit.id,
                 'tax_ids': [self.company_data_2['default_tax_sale'].id]
             }, {
                 'product_id': self.displace_prdct.id,
@@ -97,32 +93,32 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
             }, {
                 'product_id': self.displace_prdct.id,
                 'label': 'Displacement',
-                'product_uom_id': self.uom_units.id,
+                'product_uom_id': self.uom_unit.id,
                 'tax_ids': [self.company_data_2['default_tax_sale'].id]
             }, {
                 'product_id': self.displace_prdct.id,
                 'label': 'Displacement',
-                'product_uom_id': self.uom_dozens.id,
+                'product_uom_id': self.uom_dozen.id,
                 'tax_ids': [self.company_data_2['default_tax_sale'].id]
             }, {
                 'product_id': products[0].id,
                 'label': '[1234] XYZ\nAwesome Product',
-                'product_uom_id': self.uom_units.id,
+                'product_uom_id': self.uom_unit.id,
                 'tax_ids': [self.company_data_2['default_tax_sale'].id],
             }, {
                 'product_id': products[1].id,
                 'label': '[5678] XYZ',
-                'product_uom_id': self.uom_units.id,
+                'product_uom_id': self.uom_unit.id,
                 'tax_ids': [self.company_data_2['default_tax_sale'].id],
             }, {
                 'product_id': products[2].id,
                 'label': '[1111] XXX',
-                'product_uom_id': self.uom_units.id,
+                'product_uom_id': self.uom_unit.id,
                 'tax_ids': [self.company_data_2['default_tax_sale'].id],
             }, {
                 'product_id': products[3].id,
                 'label': '[1111] YYY',
-                'product_uom_id': self.uom_units.id,
+                'product_uom_id': self.uom_unit.id,
                 'tax_ids': [self.company_data_2['default_tax_sale'].id],
             },
         ]

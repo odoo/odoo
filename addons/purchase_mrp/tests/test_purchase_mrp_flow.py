@@ -23,16 +23,7 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         cls.warehouse = cls.env['stock.warehouse'].search([('company_id', '=', cls.env.company.id)])
         cls.stock_location = cls.warehouse.lot_stock_id
 
-        grp_uom = cls.env.ref('uom.group_uom')
-        group_user = cls.env.ref('base.group_user')
-        group_user.write({'implied_ids': [(4, grp_uom.id)]})
-        cls.env.user.write({'group_ids': [(4, grp_uom.id)]})
-
-        cls.uom_kg = cls.env.ref('uom.product_uom_kgm')
-        cls.uom_gm = cls.env.ref('uom.product_uom_gram')
-        cls.uom_unit = cls.env.ref('uom.product_uom_unit')
-        cls.uom_dozen = cls.env.ref('uom.product_uom_dozen')
-
+        cls._enable_uom()
         # Creating all components
         cls.component_a = cls._create_storable_product('Comp A', cls.uom_unit)
         cls.component_b = cls._create_storable_product('Comp B', cls.uom_unit)
@@ -231,7 +222,7 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         UoM as packaging UoM."""
         kit, component = self.env['product.product'].create([
             {'name': 'Kit UoM', 'uom_id': self.uom_unit.id},
-            {'name': 'Comp Kg', 'is_storable': True, 'uom_id': self.uom_kg.id},
+            {'name': 'Comp Kg', 'is_storable': True, 'uom_id': self.uom_kgm.id},
         ])
         self.env['mrp.bom'].create({
             'product_tmpl_id': kit.product_tmpl_id.id,
@@ -244,8 +235,8 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         })
         po.button_confirm()
         component_move = po.picking_ids.move_ids
-        self.assertEqual(component_move.uom_id, self.uom_kg)
-        self.assertEqual(component_move.packaging_uom_id, self.uom_kg)
+        self.assertEqual(component_move.uom_id, self.uom_kgm)
+        self.assertEqual(component_move.packaging_uom_id, self.uom_kgm)
 
     def test_kit_component_cost_multi_currency(self):
         # Set kit and component product to automated FIFO
@@ -780,7 +771,6 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
             POs for the second line and third line.
         """
         location = self.stock_location
-        uom_unit = self.env.ref('uom.product_uom_unit')
         final_product_tmpl = self.env['product.template'].create({'name': 'Final Product', 'is_storable': True})
         component_product = self.env['product.product'].create({'name': 'Compo 1', 'is_storable': True})
 
@@ -795,17 +785,17 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
                 Command.create({
                     'product_id': component_product.id,
                     'product_qty': 3,
-                    'uom_id': uom_unit.id,
+                    'uom_id': self.uom_unit.id,
                 }),
                 Command.create({
                     'product_id': component_product.id,
                     'product_qty': 3,
-                    'uom_id': uom_unit.id,
+                    'uom_id': self.uom_unit.id,
                 }),
                 Command.create({
                     'product_id': component_product.id,
                     'product_qty': 4,
-                    'uom_id': uom_unit.id,
+                    'uom_id': self.uom_unit.id,
                 })
             ]
         })
@@ -836,7 +826,6 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         """ Test report bom structure with duplicated components
             With an incoming PO for the first and second line.
         """
-        uom_unit = self.env.ref('uom.product_uom_unit')
         final_product_tmpl = self.env['product.template'].create({'name': 'Final Product', 'is_storable': True})
         component_product = self.env['product.product'].create({'name': 'Compo 1', 'is_storable': True})
 
@@ -849,12 +838,12 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
                 Command.create({
                     'product_id': component_product.id,
                     'product_qty': 3,
-                    'uom_id': uom_unit.id,
+                    'uom_id': self.uom_unit.id,
                 }),
                 Command.create({
                     'product_id': component_product.id,
                     'product_qty': 3,
-                    'uom_id': uom_unit.id,
+                    'uom_id': self.uom_unit.id,
                 }),
             ]
         })
@@ -1027,20 +1016,20 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
             'is_storable': True,
             'categ_id': fifo_category.id,
         } for name in ['Kit', 'Cmp1', 'Cmp2', 'Cmp3']])
-        kit.uom_id = self.uom_gm.id
-        cmp1.uom_id = self.uom_gm.id
-        cmp2.uom_id = self.uom_kg.id
-        cmp3.uom_id = self.uom_kg.id
+        kit.uom_id = self.uom_gram.id
+        cmp1.uom_id = self.uom_gram.id
+        cmp2.uom_id = self.uom_kgm.id
+        cmp3.uom_id = self.uom_kgm.id
 
         self.env['mrp.bom'].create({
-            'uom_id': self.uom_kg.id,
+            'uom_id': self.uom_kgm.id,
             'product_qty': 3,
             'product_tmpl_id': kit.product_tmpl_id.id,
             'type': 'phantom',
             'bom_line_ids': [
-                Command.create({'product_id': cmp1.id, 'product_qty': 2, 'uom_id': self.uom_kg.id, 'cost_share': 50}),
-                Command.create({'product_id': cmp2.id, 'product_qty': 1000, 'uom_id': self.uom_gm.id, 'cost_share': 50}),
-                Command.create({'product_id': cmp3.id, 'product_qty': 1, 'uom_id': self.uom_gm.id, 'cost_share': 0}),
+                Command.create({'product_id': cmp1.id, 'product_qty': 2, 'uom_id': self.uom_kgm.id, 'cost_share': 50}),
+                Command.create({'product_id': cmp2.id, 'product_qty': 1000, 'uom_id': self.uom_gram.id, 'cost_share': 50}),
+                Command.create({'product_id': cmp3.id, 'product_qty': 1, 'uom_id': self.uom_gram.id, 'cost_share': 0}),
             ],
         })
 
@@ -1050,7 +1039,7 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         with po_form.order_line.new() as pol_form:
             pol_form.product_id = kit
             pol_form.product_qty = 30
-            pol_form.uom_id = self.uom_kg
+            pol_form.uom_id = self.uom_kgm
             pol_form.price_unit = 100
             pol_form.tax_ids.clear()
         po = po_form.save()

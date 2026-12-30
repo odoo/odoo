@@ -248,7 +248,7 @@ class TestUi(PosHttpCommon):
                 "list_price": 20,
                 "name": "Sofa Combo",
                 "type": "combo",
-                "uom_id": self.env.ref("uom.product_uom_unit").id,
+                "uom_id": self.uom_unit.id,
                 "combo_ids": [
                     Command.set([self.sofa_combo.id]),
                 ],
@@ -301,12 +301,12 @@ class TestUi(PosHttpCommon):
             {
                 'name': 'Pack of 6',
                 'relative_factor': 6,
-                'relative_uom_id': self.env.ref('uom.product_uom_unit').id,
+                'relative_uom_id': self.uom_unit.id,
                 'is_pos_groupable': True,
             }, {
                 'name': 'Pack of 12',
                 'relative_factor': 12,
-                'relative_uom_id': self.env.ref('uom.product_uom_unit').id,
+                'relative_uom_id': self.uom_unit.id,
                 'is_pos_groupable': True,
             }
         ])
@@ -513,7 +513,7 @@ class TestUi(PosHttpCommon):
 
     def test_refund_few_quantities(self):
         """ Test to check that refund works with quantities of less than 0.5 """
-        self.create_pos_product('Sugar', 3, uom_id=self.env.ref('uom.product_uom_kgm').id)
+        self.create_pos_product('Sugar', 3, uom_id=self.uom_kgm.id)
 
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('RefundFewQuantities')
@@ -597,7 +597,7 @@ class TestUi(PosHttpCommon):
         })
         product_template = self.env['product.template'].create({
             'name': 'Dynamic Product',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'is_storable': True,
             'available_in_pos': True,
         })

@@ -81,10 +81,10 @@ class BaseCommon(TransactionCase):
             'name': 'Test Partner',
         })
 
-        cls.group_public = cls.quick_ref('base.group_public')
-        cls.group_portal = cls.quick_ref('base.group_portal')
-        cls.group_user = cls.quick_ref('base.group_user')
-        cls.group_system = cls.quick_ref('base.group_system')
+        cls.group_public = cls.env.ref('base.group_public')
+        cls.group_portal = cls.env.ref('base.group_portal')
+        cls.group_user = cls.env.ref('base.group_user')
+        cls.group_system = cls.env.ref('base.group_system')
 
     def _callSetUp(self):
         super()._callSetUp()
@@ -160,6 +160,14 @@ class BaseCommon(TransactionCase):
         return currency
 
     @classmethod
+    def _enable_feature_group(cls, res_group):
+        cls.group_user._apply_group(res_group)
+
+    @classmethod
+    def _disable_feature_group(cls, res_group):
+        cls.group_user._remove_group(res_group)
+
+    @classmethod
     def _use_currency(cls, company, currency_code):
         # Enforce constant currency
         currency = cls._enable_currency(currency_code)
@@ -220,12 +228,6 @@ class BaseCommon(TransactionCase):
             groups='base.group_portal',
             **({'login': 'portal_user'} | kwargs),
         )
-
-    @classmethod
-    def quick_ref(cls, xmlid):
-        """Find the matching record, without an existence check."""
-        model, id = cls.env['ir.model.data']._xmlid_to_res_model_res_id(xmlid)
-        return cls.env[model].browse(id)
 
 
 class TransactionCaseWithUserDemo(TransactionCase):

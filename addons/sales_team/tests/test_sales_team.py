@@ -256,7 +256,6 @@ class TestAccessRights(SalesTeamCommon):
 
     _test_user_name = 'Test Sales Manager'
 
-    @users('salesmanager')
     def test_access_sales_manager(self):
         """ Test sales manager's access rights """
         # Manager can create a Sales Team
