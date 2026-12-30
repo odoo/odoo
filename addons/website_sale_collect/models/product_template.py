@@ -23,6 +23,8 @@ class ProductTemplate(models.Model):
         if not (product_or_template.is_product_variant and product_or_template.type == "consu"):
             # Dynamic/Impossible combination or product that is not a Goods (e.g. a service).
             return res
+        if not self.env.context.get("website_sale_product_page"):
+            return res
 
         in_store_dm = website.sudo().in_store_dm_id
         if not in_store_dm:  # Click & Collect is disabled

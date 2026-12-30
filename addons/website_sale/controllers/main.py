@@ -709,8 +709,11 @@ class WebsiteSale(payment_portal.PaymentPortal):
         # Preselect the variant matching the search term, unless attribute values are already
         # given in the URL.
         if search_term and not self._get_attribute_value_params(kwargs):
-            attribute_values = product._get_attribute_values_from_search_term(search_term)
+            attribute_values = product._get_search_term_attribute_values(search_term)[product]
             if attribute_values:
+                # Open on the variant of the search suggestion, if any, else on the matched values
+                if combination := product._get_combination_from_attribute_values(attribute_values):
+                    attribute_values = combination.product_attribute_value_id
                 redirect_url = self._get_url_with_attribute_values(
                     attribute_values.sorted().grouped("attribute_id")
                 )

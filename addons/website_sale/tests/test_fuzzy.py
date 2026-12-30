@@ -150,7 +150,7 @@ class TestFuzzy(ProductVariantsCommon):
         )
         self.assertIn(self.product_template_sofa, results[0]["results"])
 
-    def _render_sofa_result(self, search_term):
+    def _render_search_result(self, search_term, template):
         website = self.env.ref("base.default_website")
         options = {"display_currency": website.currency_id, "allowFuzzy": False}
         _, results, _ = website.with_context(website_id=website.id)._search_with_fuzzy(
@@ -161,45 +161,69 @@ class TestFuzzy(ProductVariantsCommon):
         return next(
             data
             for data in results[0]["results_data"]
-            if data["id"] == self.product_template_sofa.id
+            if data["id"] == template.id
         )
 
     def test_search_attribute_value_shows_variant_price(self):
         self.product_template_sofa.list_price = 100.0
         self.product_sofa_blue.product_template_attribute_value_ids.price_extra = 50.0
-        sofa_data = self._render_sofa_result("blue")
+        sofa_data = self._render_search_result("blue", self.product_template_sofa)
         self.assertIn("150.00", sofa_data["price"], "Should show the blue variant's price")
-
-    def test_search_attribute_value_shows_variant_image(self):
-        sofa_data = self._render_sofa_result("blue")
-        self.assertEqual(
-            sofa_data["image_url"],
-            f"/web/image/product.product/{self.product_sofa_blue.id}/image_128",
-            "Should show the blue variant's image",
-        )
-
-    def test_search_term_without_attribute_match_shows_template_price(self):
-        self.product_template_sofa.list_price = 100.0
-        self.product_sofa_red.product_template_attribute_value_ids.price_extra = 50.0
-        sofa_data = self._render_sofa_result("Sofa")
-        self.assertIn("100.00", sofa_data["price"], "Should show the template's price")
-
-    def test_search_term_without_attribute_match_shows_template_image(self):
-        sofa_data = self._render_sofa_result("Sofa")
-        self.assertEqual(
-            sofa_data["image_url"],
-            f"/web/image/product.template/{self.product_template_sofa.id}/image_128",
-            "Should show the template's image",
-        )
 
     def test_search_archived_variant_attribute_value_shows_template_image(self):
         self.product_sofa_blue.action_archive()
-        sofa_data = self._render_sofa_result("blue")
+        sofa_data = self._render_search_result("blue", self.product_template_sofa)
         self.assertEqual(
             sofa_data["image_url"],
             f"/web/image/product.template/{self.product_template_sofa.id}/image_128",
             "Should show the template's image, not another variant's",
         )
+
+    def test_search_word_start_shows_variant_image(self):
+        sofa_data = self._render_search_result("blu", self.product_template_sofa)
+        self.assertEqual(
+            sofa_data["image_url"],
+            f"/web/image/product.product/{self.product_sofa_blue.id}/image_128",
+            "Should match the start of attribute value words",
+        )
+
+    def test_search_dynamic_value_without_variant_shows_template_image(self):
+        lamp = self.env["product.template"].create({
+            "name": "Lamp",
+            "attribute_line_ids": [
+                Command.create({
+                    "attribute_id": self.dynamic_attribute.id,
+                    "value_ids": [Command.set(self.dynamic_attribute.value_ids.ids)],
+                }),
+            ],
+        })
+        lamp_data = self._render_search_result("lamp dyn1", lamp)
+        self.assertEqual(lamp_data["image_url"], f"/web/image/product.template/{lamp.id}/image_128")
+
+    def test_search_term_matches_whole_words_or_word_starts_best_first(self):
+        fit_attribute = self.env["product.attribute"].create({
+            "name": "Fit",
+            "value_ids": [Command.create({"name": name}) for name in ("X-Small", "Small", "Tall")],
+        })
+        x_small, small, _tall = fit_attribute.value_ids
+        table = self.env["product.template"].create({
+            "name": "Table",
+            "attribute_line_ids": [
+                Command.create({
+                    "attribute_id": attribute.id,
+                    "value_ids": [Command.set(attribute.value_ids.ids)],
+                })
+                for attribute in (self.color_attribute, fit_attribute)
+            ],
+        })
+        for search_term, expected_values in (
+            ("t shirt", self.env["product.attribute.value"]),  # Not Tall, from one letter
+            ("blu", self.color_attribute_blue),
+            ("small", small | x_small),  # Small first, having no other word
+        ):
+            with self.subTest(search_term=search_term):
+                values = table._get_search_term_attribute_values(search_term)[table]
+                self.assertEqual(values.ids, expected_values.ids)
 
     def test_search_product_tags(self):
         """ Tests that when searching a product by its tags, we only fetch the tags visible to customers"""

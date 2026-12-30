@@ -21,7 +21,9 @@ class TestProductTemplate(ClickAndCollectCommon):
         product = self._create_product(allow_out_of_stock_order=True)
         self.free_delivery.is_published = True
         with self.mock_request(sale_order_id=self.cart.id) as request:
-            comb_info = self.env["product.template"]._get_additional_combination_info(
+            comb_info = self.env["product.template"].with_context(
+                website_sale_product_page=True
+            )._get_additional_combination_info(
                 product,
                 quantity=1,
                 uom=self.uom_unit,
@@ -38,7 +40,9 @@ class TestProductTemplate(ClickAndCollectCommon):
         self.in_store_dm.excluded_tag_ids = [Command.set(excluded_tag.ids)]
         self.storable_product.all_product_tag_ids = [Command.set(excluded_tag.ids)]
         with self.mock_request(sale_order_id=self.cart.id) as request:
-            combination_info = self.env["product.template"]._get_additional_combination_info(
+            combination_info = self.env["product.template"].with_context(
+                website_sale_product_page=True
+            )._get_additional_combination_info(
                 self.storable_product,
                 quantity=3,
                 uom=self.uom_unit,

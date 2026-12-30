@@ -2,6 +2,7 @@
 
 import logging
 import random
+import re
 from collections import defaultdict
 from urllib.parse import urlencode, urlparse
 
@@ -21,6 +22,9 @@ from odoo.addons.website_sale.const import SHOP_PATH
 
 # A delimiter that users aren't likely to search for in product codes.
 RARE_DELIMITER = "\u241e"
+
+WORD_PATTERN = re.compile(r"\w+(?:['’]\w+|[.,]\d+)*")  # Keep "men's" and "42.5" as one word
+MIN_PREFIX_LENGTH = 3  # Shorter words typed in the search bar only match whole words
 
 _logger = logging.getLogger(__name__)
 
@@ -1615,31 +1619,25 @@ class ProductTemplate(models.Model):
         search_term = self.env.context.get("search_term", "")
         website_domain = self.env.website.website_domain()
 
-        matched_variant_by_template_id = {}
+        combination_by_product = {}
         if search_term:
-            matched_variants = (
-                self
-                .env["product.product"]
-                .sudo()
-                .search([("product_tmpl_id", "in", self.ids), ("barcode", "=", search_term)])
-            )
-            matched_variant_by_template_id = {
-                variant.product_tmpl_id.id: variant for variant in matched_variants
+            combination_by_product = {
+                product: product._get_combination_from_attribute_values(values)
+                for product, values in self._get_search_term_attribute_values(search_term).items()
+                if values
             }
+            # Load them together rather than one by one in `_get_combination_info`
+            self.fetch(["taxes_id"])
+            self.env["product.product"].concat(
+                product._get_variant_for_combination(combination)
+                for product, combination in combination_by_product.items()
+                if combination
+            ).fetch(["product_template_attribute_value_ids"])
 
         for product, data in zip(self, results_data):
-            combination = self.env["product.template.attribute.value"]
-            if search_term and product.product_variant_count > 1:
-                search_term_values = product._get_attribute_values_from_search_term(
-                    search_term,
-                    matched_variant=matched_variant_by_template_id.get(
-                        product.id, self.env["product.product"]
-                    ),
-                )
-                if search_term_values:
-                    combination = product._get_combination_from_attribute_values(
-                        search_term_values.ids
-                    )
+            combination = combination_by_product.get(
+                product, self.env["product.template.attribute.value"]
+            )
             combination_info = product._get_combination_info(
                 combination=combination, only_template=not combination
             )
@@ -1659,62 +1657,89 @@ class ProductTemplate(models.Model):
                 data["website_url"] = product._get_product_url(query_params={"search": search_term})
         return results_data
 
-    def _get_combination_from_attribute_values(self, attribute_value_ids):
-        """Return the first possible combination having all the given attribute values.
+    def _get_combination_from_attribute_values(self, attribute_values):
+        """Return a possible combination with the best given value of each line, or an empty one.
 
-        Only the first matching value of each attribute line is used. The stock is not checked,
-        to avoid checking it for each matching variant.
-
-        :param typing.Collection[int] attribute_value_ids: The `product.attribute.value` ids.
-        :return: The combination, empty if no possible combination has all the values.
-        :rtype: product.template.attribute.value
+        The values are given best first. The stock is not checked, to avoid checking it for each
+        matching variant.
         """
         self.ensure_one()
+        rank = {value_id: index for index, value_id in enumerate(attribute_values.ids)}
         matched_values = self.attribute_line_ids.mapped(
             lambda ptal: ptal.product_template_value_ids.filtered(
-                lambda ptav: (
-                    ptav.ptav_active and ptav.product_attribute_value_id.id in attribute_value_ids
-                )
-            )[:1]
+                lambda ptav: ptav.ptav_active and ptav.product_attribute_value_id.id in rank
+            ).sorted(lambda ptav: rank[ptav.product_attribute_value_id.id])[:1]
         )
-        if not matched_values:
+        variant_values = matched_values._without_no_variant_attributes()
+        if not variant_values:
             return self.env["product.template.attribute.value"]
-        return self._get_first_possible_combination(matched_values)
+        if self.has_dynamic_attributes():
+            return self._get_first_possible_combination(necessary_values=matched_values)
 
-    def _get_attribute_values_from_search_term(self, search_term, matched_variant=None):
-        """Return attribute values to preselect the matching product variant.
-
-        If the search term is a variant's barcode, return that variant's values. Otherwise,
-        return the values whose name contains any word of the search term, ignoring
-        `no_variant` attributes.
-
-        :param str search_term: The search term.
-        :param product.product matched_variant: The variant whose barcode is the search term, if
-            the caller already looked it up (empty if there is none).
-        :rtype: product.attribute.value
-        """
-        self.ensure_one()
-
-        # If the search term is a variant barcode, return the attribute values
-        # defining that variant so it is preselected on the product page.
-        if matched_variant is None:
-            matched_variant = (
-                self
-                .env["product.product"]
-                .sudo()
-                .search([("product_tmpl_id", "=", self.id), ("barcode", "=", search_term)], limit=1)
-            )
-        if matched_variant:
-            return matched_variant.product_template_attribute_value_ids.product_attribute_value_id
-
-        # Fall back to matching attribute values by name.
-        search_words = search_term.lower().split()
-        values = self.attribute_line_ids.value_ids._without_no_variant_attributes()
-        return values.filtered(
-            lambda attribute_value: any(
-                word in (attribute_value.name or "").lower() for word in search_words
-            )
+        # Prefer the first value of the other lines, as `_get_first_possible_combination` does
+        first_values = (
+            self.valid_product_template_attribute_line_ids - matched_values.attribute_line_id
+        ).filtered(lambda ptal: ptal.attribute_id.display_type != "multi").mapped(
+            lambda ptal: ptal.product_template_value_ids._only_active()[:1]
         )
+        if self._is_combination_possible(matched_values | first_values):
+            return matched_values | first_values
+        # Otherwise, complete with an existing variant, as trying each combination is slow
+        # sudo: product.product - only checks which variant exists, the template is readable
+        variant = self.env["product.product"].sudo().search(
+            [
+                ("product_tmpl_id", "=", self.id),
+                *(("product_template_attribute_value_ids", "in", v.id) for v in variant_values),
+            ],
+            limit=1,
+        )
+        if not variant:
+            return self.env["product.template.attribute.value"]
+        return self._get_first_possible_combination(
+            necessary_values=matched_values | variant.product_template_attribute_value_ids
+        )
+
+    def _get_search_term_attribute_values(self, search_term):
+        """Return the attribute values matching the search term, by template, exact ones first.
+
+        A variant's barcode matches that variant's values; otherwise, the values having a word of
+        the search term, or a word starting with one, match.
+        """
+        # sudo: product.product - only reads which variant has the barcode
+        barcode_variants = (
+            self
+            .env["product.product"]
+            .sudo()
+            .search([("product_tmpl_id", "in", self.ids), ("barcode", "=", search_term)])
+        )
+        barcode_variant_by_template_id = {
+            variant.product_tmpl_id.id: variant for variant in barcode_variants
+        }
+        search_words = set(WORD_PATTERN.findall(search_term.lower()))
+        prefixes = tuple(word for word in search_words if len(word) >= MIN_PREFIX_LENGTH)
+
+        values_by_template = {}
+        for template in self:
+            if variant := barcode_variant_by_template_id.get(template.id):
+                values_by_template[template] = (
+                    variant.product_template_attribute_value_ids.product_attribute_value_id
+                )
+                continue
+            values = template.attribute_line_ids.value_ids
+            value_words = {
+                value: set(WORD_PATTERN.findall((value.name or "").lower())) for value in values
+            }
+            # Values sharing the most search words, then having the fewest other words, first:
+            # e.g. X-Large before X-Small for "x-large", Small before X-Small for "small"
+            values_by_template[template] = values.filtered(
+                lambda value, vw=value_words: search_words & vw[value]
+                or any(word.startswith(prefixes) for word in vw[value])
+            ).sorted(
+                lambda value, vw=value_words: (
+                    -len(search_words & vw[value]), len(vw[value] - search_words)
+                )
+            )
+        return values_by_template
 
     def _search_render_results_prices(self, mapping, combination_info):
         if combination_info.get("hide_price"):
