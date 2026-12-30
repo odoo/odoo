@@ -136,10 +136,10 @@ class DiscussChannelWebclientController(WebclientController):
         self.store_has_hidden_channels(store)
 
     @store_handler("/discuss/get_or_create_chat", audience="everyone", readonly=False)
-    def store_get_or_create_chat(self, store: Store, partners_to):
-        if resolve_channel := request.env["discuss.channel"]._get_or_create_chat(
-            partners_to=partners_to,
-        ):
+    def store_get_or_create_chat(self, store: Store, *, users_to):
+        users = request.env["res.users"].browse(users_to)
+        users.check_access("read")
+        if resolve_channel := request.env["discuss.channel"]._get_or_create_chat(users_to=users):
             store.resolve_data_request(
                 lambda res: res.one("channel", "_store_channel_fields", value=resolve_channel),
             )
