@@ -778,10 +778,13 @@ class MrpWorkorder(models.Model):
                 ('date_finished', '!=', False),
             ])
         date = max(min([wo.date_start for wo in workorders if wo.date_start], default=datetime.min), datetime.now())
-        workorders._action_plan(from_date=date, alternative=False)
+        productions = workorders.production_id
+        with self.env.protecting([productions._fields['date_finished']], productions):
+            workorders._action_plan(from_date=date, alternative=False)
+        productions._compute_date_finished()
 
         # since date_start changes, we need to resequence
-        for mo in workorders.production_id:
+        for mo in productions:
             sorted_wos = mo.workorder_ids.sorted(
                 key=lambda w: (w.date_start or datetime.max, w.sequence, w.id)
             )
@@ -973,7 +976,10 @@ class MrpWorkorder(models.Model):
         date_to_plan_on = max((wo.leave_id.date_to for wo in self.blocked_by_workorder_ids if wo.leave_id), default=datetime.now())
         if self.env.context.get('date_to_plan_on'):
             date_to_plan_on = fields.Datetime.from_string(self.env.context.get('date_to_plan_on'))
-        self._action_plan(from_date=date_to_plan_on, alternative=False, consider_blocked_by=False)
+        productions = self.production_id
+        with self.env.protecting([productions._fields['date_finished']], productions):
+            self._action_plan(from_date=date_to_plan_on, alternative=False, consider_blocked_by=False)
+        productions._compute_date_finished()
 
     def action_unplan(self):
         self.leave_id.unlink()

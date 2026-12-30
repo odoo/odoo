@@ -1798,9 +1798,12 @@ class MrpProduction(models.Model):
         orders_to_confirm = orders_to_plan.filtered(lambda mo: mo.state == 'draft')
         orders_to_confirm.action_confirm()
         for order in orders_to_plan:
-            if as_soon_as_possible:
-                order.date_start = fields.Datetime.now()
-            order._plan_workorders()
+            # Don't estimate the end date after each workorder, it is known once they are all planned
+            with self.env.protecting([self._fields['date_finished']], order.filtered('workorder_ids')):
+                if as_soon_as_possible:
+                    order.date_start = fields.Datetime.now()
+                order._plan_workorders()
+            order._compute_date_finished()
             order.message_post(body=self.env._("The manufacturing order has been planned."), subtype_id=self.env.ref('mrp.mrp_mo_planned').id)
         return True
 

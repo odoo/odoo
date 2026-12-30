@@ -248,6 +248,13 @@ class TestWorkorder(TestMrpCommon):
         self.assertEqual(mo.date_start, datetime(2024, 9, 4, 15, 0, 0))
         self.assertEqual(mo.date_finished, datetime(2024, 9, 4, 16, 0, 0))
 
+        # Plan only the last operation, then the order: the finished product follows the order
+        mo.button_unplan()
+        workorders[-1].with_context(date_to_plan_on='2024-09-05 15:00:00').action_plan()
+        mo.button_plan()
+        self.assertEqual(mo.date_finished, datetime(2024, 9, 3, 17, 0, 0))
+        self.assertEqual(mo.move_finished_ids.date, datetime(2024, 9, 3, 17, 0, 0))
+
     def test_sequence_after_replanning(self):
         bom = self.env['mrp.bom'].create({
             'product_tmpl_id': self.product_6.product_tmpl_id.id,
