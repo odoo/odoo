@@ -439,12 +439,13 @@
                                                invisible="work_entry_type_request_unit != 'hour'"/>
                                         <field name="number_of_days" readonly="1" nolabel="1"
                                                invisible="work_entry_type_request_unit == 'hour'"
+                                               options="{'hide_trailing_zeros': True}"
                                                class="text-muted w-auto"/>
                                         <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit == 'hour'">day(s)</span>
                                         <div class="text-muted d-flex gap-1 me-1" invisible="not max_leaves">
-                                            (<field name="virtual_remaining_leaves" widget="float" class="w-auto" digits="[3,2]"/>
+                                            (<field name="virtual_remaining_leaves" widget="float" class="w-auto" digits="[3,2]" options="{'hide_trailing_zeros': True}"/>
                                             <span class="text-nowrap">remaining out of</span>
-                                            <field name="max_leaves" widget="float" class="w-auto" digits="[3,2]"/>)
+                                            <field name="max_leaves" widget="float" class="w-auto" digits="[3,2]" options="{'hide_trailing_zeros': True}"/>)
                                             <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit != 'hour'">hour(s)</span>
                                             <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit == 'hour'">day(s)</span>
                                         </div>
@@ -461,9 +462,9 @@
                                                required="1"
                                         />
                                         <div class="text-muted d-flex gap-1 me-1" invisible="not max_leaves">
-                                            <field name="virtual_remaining_leaves" widget="float" class="w-auto" digits="[3,2]"/>
+                                            <field name="virtual_remaining_leaves" widget="float" class="w-auto" digits="[3,2]" options="{'hide_trailing_zeros': True}"/>
                                             <span class="text-nowrap">remaining out of</span>
-                                            <field name="max_leaves" widget="float" class="w-auto" digits="[3,2]"/>
+                                            <field name="max_leaves" widget="float" class="w-auto" digits="[3,2]" options="{'hide_trailing_zeros': True}"/>
                                             <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit != 'hour'">hour(s)</span>
                                             <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit == 'hour'">day(s)</span>
                                         </div>
