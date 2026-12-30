@@ -205,17 +205,20 @@ export class GeneratePrinterData {
                 product_data: productData,
                 attribute_value_ids: line.constructAttributeString().replaceAll(", ", " - "),
                 child_combo_lines: this.generateComboLineStrings(line),
-                product_uom_name: line.product_id.uom_id?.name || "",
+                product_uom_name: line.product_uom_id?.name || "",
                 tax_group_labels: line.taxGroupLabels,
                 unit_price:
                     line.combo_line_ids.length && line.qty
                         ? formatCurrency(line.displayPrice / Math.abs(line.qty), line.currency.id)
                         : line.currencyDisplayPriceUnit,
-                product_unit_price: line.product_id.displayPriceUnit,
+                product_unit_price: line.product_id.getDisplayPriceUnit(line.product_uom_id),
                 price_subtotal_incl: line.currencyDisplayPrice,
                 is_service_fee_line: line.isServiceFeeLine(),
                 service_fee_display_info: line.getServiceFeeDisplayInfo(),
-                show_unit_price: Math.abs(line.qty) != 1 || showUnitPrice,
+                show_unit_price:
+                    Math.abs(line.qty) != 1 ||
+                    showUnitPrice ||
+                    line.product_uom_id.id !== line.product_id.uom_id.id,
                 no_discount_price: formatCurrency(line.displayPriceNoDiscount, line.currency.id),
             };
         });

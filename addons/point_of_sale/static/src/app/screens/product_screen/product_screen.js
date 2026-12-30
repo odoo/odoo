@@ -375,7 +375,7 @@ export class ProductScreen extends Component {
         const allocation = this.pos.autoCourseAllocation(product);
         const line = await this.pos.addLineToCurrentOrder(
             { product_id: product, product_tmpl_id: product.product_tmpl_id },
-            { code },
+            { code, hideUoMSelection: true },
             product.needToConfigure()
         );
         this.pos.cleanAutoCourseAllocation(line, allocation);
@@ -464,14 +464,21 @@ export class ProductScreen extends Component {
             const packaging =
                 uoms.getBy("barcode", productBarcode.code) ||
                 uoms.getBy("barcode", productBarcode.code.replace(/^0+/, ""));
-            if (packaging) {
+            if (
+                packaging &&
+                product.product_tmpl_id
+                    .getPackagingUoms(product)
+                    .some((uom) => uom.id === packaging.uom_id.id)
+            ) {
+                vals.product_uom_id = packaging.uom_id;
+            } else if (packaging) {
                 vals.qty = packaging.uom_id.factor / product.product_tmpl_id.uom_id.factor;
             }
         }
 
         const line = await this.pos.addLineToCurrentOrder(
             vals,
-            { code: lotBarcode },
+            { code: lotBarcode, hideUoMSelection: true },
             product.needToConfigure()
         );
         this.numberBuffer.reset();

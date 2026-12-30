@@ -63,6 +63,7 @@ test("BarcodeScanningProductPackagingTour: scan product packaging barcodes", asy
         price: 10,
         barcode: "12345601",
     });
+    prodVariant.product_tmpl_id.uom_ids = [packOf10];
 
     store.models["product.uom"].create({
         id: 9403,
@@ -97,11 +98,18 @@ test("BarcodeScanningProductPackagingTour: scan product packaging barcodes", asy
     await Utils.scanBarcode("12345601");
     expect(Utils.hasOrderline({ productName: "Packaging Product", quantity: "2" })).toBe(true);
 
-    await Utils.scanBarcode("12345610");
-    expect(Utils.hasOrderline({ productName: "Packaging Product", quantity: "12" })).toBe(true);
+    const getPackLine = () =>
+        store.getOrder().lines.find((line) => line.product_uom_id.id === packOf10.id);
 
     await Utils.scanBarcode("12345610");
-    expect(Utils.hasOrderline({ productName: "Packaging Product", quantity: "22" })).toBe(true);
+    expect(getPackLine().qty).toBe(1);
+    expect(getPackLine().price_unit).toBe(100);
+
+    await Utils.scanBarcode("12345610");
+    expect(store.getOrder().lines).toHaveLength(2);
+    expect(getPackLine().qty).toBe(2);
+    expect(getPackLine().price_unit).toBe(100);
+    expect(getPackLine().packagingUom.name).toBe("Pack of 10");
 
     await Utils.scanBarcode("12345618");
 
@@ -112,7 +120,7 @@ test("BarcodeScanningProductPackagingTour: scan product packaging barcodes", asy
     expect(
         Utils.hasOrderline({
             productName: "Packaging Product2",
-            quantity: "10",
+            quantity: "1",
             attributeLine: "Cushion",
         })
     ).toBe(true);
@@ -153,7 +161,7 @@ test("test_quantity_package_of_non_basic_unit: barcode packaging sets the packag
     });
 
     await Utils.scanBarcode("555555");
-    expect(Utils.hasOrderline({ productName: "Cord", quantity: "6" })).toBe(true);
+    expect(Utils.hasOrderline({ productName: "Cord", quantity: "1" })).toBe(true);
 });
 
 test("test_one_attribute_value_scan_barcode: scan barcode adds variant with attributes", async () => {

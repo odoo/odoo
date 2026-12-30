@@ -46,7 +46,8 @@ patch(PosStore.prototype, {
                 false,
                 values.product_id,
                 selectedOrderline,
-                related_lines
+                related_lines,
+                selectedOrderline.product_uom_id
             );
             related_lines
                 .filter((line) => line.price_type === "original")

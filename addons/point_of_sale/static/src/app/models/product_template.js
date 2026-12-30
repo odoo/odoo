@@ -23,11 +23,28 @@ export class ProductTemplate extends ProductTemplateAccounting {
 
     async _onScaleNotAvailable() {}
 
+    _skipUomSelection() {
+        return this.isCombo();
+    }
+
+    getPackagingUoms(variant) {
+        if (this._skipUomSelection()) {
+            return [];
+        }
+        if (!variant && this.product_variant_ids.length === 1) {
+            variant = this.product_variant_ids[0];
+        }
+        const packagings = new Set([...this.uom_ids, ...(variant?.extra_uom_ids || [])]);
+        packagings.delete(this.uom_id);
+        return packagings.size ? [this.uom_id, ...packagings] : [];
+    }
+
+    hasAttributes() {
+        return this.attribute_line_ids.length > 0;
+    }
+
     isConfigurable() {
-        return (
-            this.attribute_line_ids.map((a) => a.active !== false && a.product_template_value_ids)
-                .length >= 1
-        );
+        return this.hasAttributes() || this.getPackagingUoms().length > 0;
     }
 
     needToConfigure() {

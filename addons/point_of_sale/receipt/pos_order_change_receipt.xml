@@ -86,6 +86,7 @@
                     <span class="me-3 font-monospace" t-out="line['quantity']"/>
                     <span class="product-name text-break" t-out="line['basic_name']"/>
                 </div>
+                <div t-if="line.get('packaging_name')" class="ps-5">- <t t-out="line['packaging_name']"/></div>
                 <div t-if="line.get('attribute_value_names') and len(line['attribute_value_names'])" class="ps-5">
                     <t t-foreach="line['attribute_value_names']" t-as="name">
                         <div class="text-large">- <t t-out="name" /></div>

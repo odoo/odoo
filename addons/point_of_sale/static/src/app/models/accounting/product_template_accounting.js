@@ -12,7 +12,13 @@ export class ProductTemplateAccounting extends Base {
     }
 
     prepareProductBaseLineForTaxesComputationExtraValues(opts = {}) {
-        const { price = false, pricelist = false, fiscalPosition = false, priceExtra = 0 } = opts;
+        const {
+            price = false,
+            pricelist = false,
+            fiscalPosition = false,
+            priceExtra = 0,
+            uom = false,
+        } = opts;
         const isVariant = Boolean(this?.product_tmpl_id);
         const productTemplate = isVariant ? this.product_tmpl_id : this;
         const baseP = productTemplate.getPrice(
@@ -20,7 +26,10 @@ export class ProductTemplateAccounting extends Base {
             1,
             priceExtra,
             false,
-            isVariant ? this : false
+            isVariant ? this : false,
+            false,
+            [],
+            uom
         );
         const priceUnit = price || price === 0 ? price : baseP;
         const currency = this.config.currency_id;
@@ -44,9 +53,8 @@ export class ProductTemplateAccounting extends Base {
 
     // Port of _get_product_price on product.pricelist.
     //
-    // Anything related to UOM can be ignored, the POS will always use
-    // the default UOM set on the product and the user cannot change
-    // it.
+    // `quantity` and the returned price are expressed in `uom` (the
+    // product UoM when not given).
     //
     // Pricelist items do not have to be sorted. All
     // product.pricelist.item records are loaded with a search_read
@@ -59,7 +67,8 @@ export class ProductTemplateAccounting extends Base {
         recurring = false,
         variant = false,
         original_line = false,
-        related_lines = []
+        related_lines = [],
+        uom = false
     ) {
         // In case of nested pricelists, it is necessary that all pricelists are made available in
         // the POS. Display a basic alert to the user in the case where there is a pricelist item
@@ -77,11 +86,13 @@ export class ProductTemplateAccounting extends Base {
 
         const product = variant;
         const productTmpl = variant.product_tmpl_id || this;
-        const standardPrice = variant ? variant.standard_price : this.standard_price;
-        const basePrice = variant ? variant.lst_price : this.list_price;
-        let price = basePrice + (price_extra || 0);
+        const uomFactor = productTmpl.getUomPriceFactor(uom);
+        const standardPrice = (variant ? variant.standard_price : this.standard_price) * uomFactor;
+        const basePrice = (variant ? variant.lst_price : this.list_price) * uomFactor;
+        const priceExtra = (price_extra || 0) * uomFactor;
+        let price = basePrice + priceExtra;
         const variantExtraPrice = variant ? variant.lst_price - productTmpl.list_price : 0;
-        const attributesExtraPrice = variantExtraPrice + (price_extra || 0);
+        const attributesExtraPrice = variantExtraPrice * uomFactor + priceExtra;
 
         if (!pricelist) {
             return price;
@@ -93,14 +104,14 @@ export class ProductTemplateAccounting extends Base {
         // 1. Variant Rules
         if (product) {
             const productRules = pricelist.getRulesByProductId(product.id);
-            rule = pricelist.findBestRule(productRules, quantity);
+            rule = pricelist.findBestRule(productRules, quantity, uom, productTmpl.uom_id);
             isVariantSpecificRule = Boolean(rule);
         }
 
         // 2. Template Rules
         if (!rule) {
             const tmplRules = pricelist.getRulesByTmplId(productTmpl.id);
-            rule = pricelist.findBestRule(tmplRules, quantity);
+            rule = pricelist.findBestRule(tmplRules, quantity, uom, productTmpl.uom_id);
         }
 
         // 3. Category Rules
@@ -109,7 +120,7 @@ export class ProductTemplateAccounting extends Base {
             if (categoryRulesIds.length > 0) {
                 const categoryRules =
                     this.models["product.pricelist.item"].readMany(categoryRulesIds);
-                rule = pricelist.findBestRule(categoryRules, quantity);
+                rule = pricelist.findBestRule(categoryRules, quantity, uom, productTmpl.uom_id);
             }
         }
 
@@ -118,7 +129,7 @@ export class ProductTemplateAccounting extends Base {
             const globalRulesIds = pricelist.getGlobalRulesIds();
             if (globalRulesIds.length > 0) {
                 const globalRules = this.models["product.pricelist.item"].readMany(globalRulesIds);
-                rule = pricelist.findBestRule(globalRules, quantity);
+                rule = pricelist.findBestRule(globalRules, quantity, uom, productTmpl.uom_id);
             }
         }
 
@@ -128,7 +139,16 @@ export class ProductTemplateAccounting extends Base {
 
         if (rule.base === "pricelist") {
             if (rule.base_pricelist_id) {
-                price = this.getPrice(rule.base_pricelist_id, quantity, price_extra, true, variant);
+                price = this.getPrice(
+                    rule.base_pricelist_id,
+                    quantity,
+                    price_extra,
+                    true,
+                    variant,
+                    false,
+                    [],
+                    uom
+                );
             }
         } else if (rule.base === "standard_price") {
             price = standardPrice;
@@ -144,10 +164,8 @@ export class ProductTemplateAccounting extends Base {
         }
 
         if (rule.compute_price === "fixed") {
-            price = rule.fixed_price;
-            const fixedPriceExtraPrice = isVariantSpecificRule
-                ? price_extra || 0
-                : attributesExtraPrice;
+            price = rule.fixed_price * uomFactor;
+            const fixedPriceExtraPrice = isVariantSpecificRule ? priceExtra : attributesExtraPrice;
             if (fixedPriceExtraPrice) {
                 price += needsCurrencyConversion
                     ? fixedPriceExtraPrice * (pricelistCurrency.rate / posCurrency.rate)
@@ -160,13 +178,13 @@ export class ProductTemplateAccounting extends Base {
                 price = roundPrecision(price, rule.price_round);
             }
             if (rule.price_surcharge) {
-                price += rule.price_surcharge;
+                price += rule.price_surcharge * uomFactor;
             }
             if (rule.price_min_margin) {
-                price = Math.max(price, price_limit + rule.price_min_margin);
+                price = Math.max(price, price_limit + rule.price_min_margin * uomFactor);
             }
             if (rule.price_max_margin) {
-                price = Math.min(price, price_limit + rule.price_max_margin);
+                price = Math.min(price, price_limit + rule.price_max_margin * uomFactor);
             }
         }
 
@@ -179,6 +197,10 @@ export class ProductTemplateAccounting extends Base {
         // because it would cause inconsistencies with the backend for
         // pricelist that have base == 'pricelist'.
         return price;
+    }
+
+    getUomPriceFactor(uom) {
+        return uom ? uom.getFactorTo(this.uom_id) : 1;
     }
 
     getBaseLine(opts = {}) {
@@ -206,11 +228,16 @@ export class ProductTemplateAccounting extends Base {
     }
 
     get displayPriceUnit() {
+        return this.getDisplayPriceUnit();
+    }
+
+    getDisplayPriceUnit(uom = false) {
         const config = this.config;
+        const taxDetails = this.getTaxDetails({ overridedValues: { uom } });
         const price =
             config.iface_tax_included === "total"
-                ? this.getTaxDetails().total_included
-                : this.getTaxDetails().total_excluded;
+                ? taxDetails.total_included
+                : taxDetails.total_excluded;
         return formatCurrency(price, config.currency_id.id);
     }
 
@@ -230,7 +257,7 @@ export class ProductTemplateAccounting extends Base {
             const item = cheaps[0];
             let configuration = undefined;
 
-            if (item.product_id.isConfigurable()) {
+            if (item.product_id.hasAttributes()) {
                 const attrValIds = [];
                 let priceExtra = 0;
                 for (const attr of item.product_id.attribute_line_ids) {

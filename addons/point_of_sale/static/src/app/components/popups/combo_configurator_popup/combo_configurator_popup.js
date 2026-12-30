@@ -154,14 +154,14 @@ export class ComboConfiguratorPopup extends Component {
 
     shouldShowCombo(combo) {
         const items = combo.combo_item_ids;
-        return items.length > 1 || combo.qty_max > 1 || items[0]?.product_id?.isConfigurable();
+        return items.length > 1 || combo.qty_max > 1 || items[0]?.product_id?.hasAttributes();
     }
 
     autoSelectSingleChoices() {
         this.props.productTemplate.combo_ids.forEach((combo) => {
             if (
                 combo.combo_item_ids.length === 1 &&
-                !combo.combo_item_ids[0].product_id.isConfigurable()
+                !combo.combo_item_ids[0].product_id.hasAttributes()
             ) {
                 this.state.qty[combo.id][combo.combo_item_ids[0].id] = 1;
             }
@@ -314,6 +314,7 @@ export class ComboConfiguratorPopup extends Component {
                     forceVariantValue: product.product_template_variant_value_ids,
                     line,
                     comboItem: combo_item,
+                    hideUoMSelection: true,
                 });
 
                 if (payload) {

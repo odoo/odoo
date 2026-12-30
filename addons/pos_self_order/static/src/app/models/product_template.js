@@ -4,12 +4,16 @@ import { patch } from "@web/core/utils/patch";
 patch(ProductTemplate.prototype, {
     get isConfigurableForSelfOrder() {
         if (this.config.self_ordering_mode !== "kiosk") {
-            return this.isConfigurable();
+            return this.hasAttributes();
         }
         return this.attribute_line_ids.some(
             (a) =>
                 a.product_template_value_ids.length > 1 || a.attribute_id.display_type === "multi"
         );
+    },
+
+    get hasUoMs() {
+        return this.product_variant_ids.some((variant) => this.getPackagingUoms(variant).length);
     },
 
     showComboSelectionPage() {

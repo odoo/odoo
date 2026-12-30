@@ -1282,7 +1282,7 @@ class PosOrder(models.Model):
             return
         sign = 1 if reverse else -1
         for line in self.lines.filtered(lambda line: line.product_id.is_storable):
-            line.product_id.sudo().with_company(line.company_id).qty_available += sign * line.qty
+            line.product_id.sudo().with_company(line.company_id).qty_available += sign * line._get_qty_in_product_uom()
 
     @api.model
     def _should_update_quantity_on_product(self):
@@ -1419,9 +1419,10 @@ class PosOrder(models.Model):
                     },
                 })
 
+            list_price = line.product_id.uom_id._compute_price(line.product_id.lst_price, line.product_uom_id)
             price_changed = float_compare(
                 line.price_unit,
-                line.product_id.lst_price,
+                list_price,
                 precision_rounding=self.currency_id.rounding,
             )
 
@@ -1429,7 +1430,7 @@ class PosOrder(models.Model):
                 decimal = self.currency_id.decimal_places
                 name = _(
                     'Price discount from %(list_price)s to %(price_unit)s',
-                    list_price=float_repr(line.product_id.lst_price, decimal),
+                    list_price=float_repr(list_price, decimal),
                     price_unit=float_repr(line.price_unit, decimal),
                 )
                 add_customer_note(name)

@@ -23,7 +23,7 @@ class SaleOrderLine(models.Model):
 
         def _get_pos_line_qty(pos_line):
             # Refunds return the goods through incoming pickings, which `qty_delivered` ignores.
-            return pos_line.qty_delivered if pos_line.qty > 0 else pos_line.qty
+            return pos_line._get_qty_in_product_uom(pos_line.qty_delivered if pos_line.qty > 0 else pos_line.qty)
 
         def _get_pos_delivered_qty(sale_line, pos_lines):
             pickings = pos_lines.order_id.picking_ids
@@ -56,7 +56,7 @@ class SaleOrderLine(models.Model):
             return qty
         pos_lines = self.sudo().pos_order_line_ids.filtered(lambda order_line: order_line.order_id.state not in ['cancel', 'draft'])
         refund_lines = pos_lines.refund_orderline_ids.filtered(lambda order_line: order_line.order_id.state not in ['cancel', 'draft'])
-        return qty + sum(self._convert_qty(self, pos_line.qty, 'p2s') for pos_line in pos_lines | refund_lines)
+        return qty + sum(self._convert_qty(self, pos_line._get_qty_in_product_uom(), 'p2s') for pos_line in pos_lines | refund_lines)
 
     def _get_read_converted_extra_items(self, sale_line):
         extra_items = super()._get_read_converted_extra_items(sale_line)
