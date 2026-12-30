@@ -428,6 +428,14 @@ export class Composer extends Component {
                 ...this.composerActions.partition.group,
             ],
             disabledCondition: ({ owner }) => owner.areAllActionsDisabled,
+            dropdownNavigationOptions: {
+                hotkeys: {
+                    escape: () => {
+                        this.moreActions.dropdownState.close();
+                        this.props.composer.autofocus++;
+                    },
+                },
+            },
             dropdownPosition: "top-start",
             icon: "add_circle",
             name: _t("More Actions"),

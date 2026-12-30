@@ -1,4 +1,19 @@
+<<<<<<< 3ec6b98c4b4d9e0afa7b5bcef6406e773f98a4c0
 import { pickerGetAnchor, registerComposerAction } from "@mail/core/common/composer_actions";
+||||||| 9f433f34502aa8fcb7558121e2877bb81cef075d
+import {
+    registerComposerAction,
+    pickerGetAnchor,
+    pickerSetup,
+} from "@mail/core/common/composer_actions";
+=======
+import {
+    registerComposerAction,
+    pickerGetAnchor,
+    pickerOnClose,
+    pickerSetup,
+} from "@mail/core/common/composer_actions";
+>>>>>>> 2547f8d66ac87fd0d3d16b30815a37c817763de4
 import { markup } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
@@ -32,13 +47,24 @@ registerComposerAction("add-gif", {
     onSelected(params, ev) {
         markEventHandled(ev, "Composer.onClickAddGif");
     },
+<<<<<<< 3ec6b98c4b4d9e0afa7b5bcef6406e773f98a4c0
     setup({ store }) {
+||||||| 9f433f34502aa8fcb7558121e2877bb81cef075d
+    setup({ store }) {
+        pickerSetup();
+=======
+    setup({ owner, store }) {
+        pickerSetup();
+>>>>>>> 2547f8d66ac87fd0d3d16b30815a37c817763de4
         if (store.env.services.ui.isSmall) {
             return;
         }
         this.popover = usePopover(GifPicker, {
             arrow: false,
-            onClose: () => this.actionPanelClose(),
+            onClose: () => {
+                this.actionPanelClose();
+                pickerOnClose(owner);
+            },
         });
     },
     sequence: ({ owner }) => (!owner.env.inDiscussApp ? 40 : undefined),
