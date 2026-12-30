@@ -383,3 +383,35 @@ class TestImage(TransactionCase):
         image1 = Image.new('P', (1, 1), color='red')
         image2 = Image.new('RGB', (1, 1), color='red')
         self.assertEqual(tools.image_apply_opt(image1, 'JPEG'), tools.image_apply_opt(image2, 'JPEG'))
+
+    def test_webp_related_images_find_sibling_variants(self):
+        """Related image fields must find variants linked to the uploaded original."""
+        from PIL import WebPImagePlugin  # noqa: F401
+
+        attachments = self.env['ir.attachment']
+
+        def webp(size):
+            output = io.BytesIO()
+            Image.new('RGB', (size, size * 3 // 4), (173, 41, 96)).save(output, 'WEBP')
+            return base64.b64encode(output.getvalue())
+
+        original = webp(4000)
+        origin = attachments.create({
+            'name': 'original.webp', 'datas': original, 'mimetype': 'image/webp',
+        })
+        variants = {}
+        for size in (1920, 1024, 512, 256, 128):
+            data = webp(size)
+            attachments.create({
+                'name': 'variant.webp', 'datas': data, 'mimetype': 'image/webp',
+                'res_model': 'ir.attachment', 'res_id': origin.id,
+                'description': f'resize: {size}',
+            })
+            variants[size] = data
+
+        partner = self.env['res.partner'].create({'name': 'WebP image test', 'image_1920': original})
+        for size, data in variants.items():
+            with self.subTest(size=size):
+                value = partner[f'image_{size}']
+                self.assertEqual(value, data)
+                self.assertEqual(img_open(base64.b64decode(value)).size, (size, size * 3 // 4))
