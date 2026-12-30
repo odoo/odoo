@@ -227,14 +227,14 @@ class MrpUnbuild(models.Model):
                 )
             for move_line in moves_lines:
                 # Iterate over all move_lines until we unbuilded the correct quantity.
-                taken_quantity = min(needed_quantity, move_line.quantity - qty_already_used[move_line])
-                taken_quantity = move.uom_id.round(taken_quantity)
+                taken_quantity = min(move.uom_id._compute_quantity(needed_quantity, move_line.uom_id, round=False), move_line.quantity - qty_already_used[move_line])
+                taken_quantity = move_line.uom_id.round(taken_quantity)
                 if taken_quantity:
                     move_line_vals = self._prepare_move_line_vals(move, move_line, taken_quantity)
                     if move_line.owner_id:
                         move_line_vals['owner_id'] = move_line.owner_id.id
                     unbuild_move_line = self.env["stock.move.line"].create(move_line_vals)
-                    needed_quantity -= taken_quantity
+                    needed_quantity -= move_line.uom_id._compute_quantity(taken_quantity, move.uom_id, round=False)
                     qty_already_used[move_line] += taken_quantity
                     unbuild_move_line._apply_putaway_strategy()
             if move in produce_moves and move.uom_id.compare(needed_quantity, 0) > 0:
