@@ -2,7 +2,7 @@
 
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase
-from odoo.tests import Form, tagged
+from odoo.tests import Form, new_test_user, tagged
 from odoo import Command
 
 
@@ -73,6 +73,62 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
             {'name': 'Plan 1'},
             {'name': 'Plan 2'},
         ])
+
+    def test_rename_mo_without_analytic_access(self):
+        """Renaming a MO relabels its analytic lines, even for a user who cannot
+        access them.
+        """
+        mo_form = Form(self.env['mrp.production'])
+        mo_form.product_id = self.product
+        mo_form.bom_id = self.bom
+        mo_form.project_id = self.project
+        mo = mo_form.save()
+        mo.action_confirm()
+        mo.move_raw_ids.quantity = 1
+        mo.move_raw_ids.picked = True
+        mo.workorder_ids.duration = 60
+        lines = mo.move_raw_ids.analytic_account_line_ids
+        workorder_lines = mo.workorder_ids.mo_analytic_account_line_ids
+        self.assertTrue(lines)
+        self.assertTrue(workorder_lines)
+        user = new_test_user(self.env, login='basic_mrp_user', groups='mrp.group_mrp_user')
+
+        mo.with_user(user).name = 'MO renamed'
+
+        self.assertEqual((lines | workorder_lines).mapped('ref'), ['MO renamed'] * 2)
+
+    def test_update_mo_analytic_hidden_by_record_rule(self):
+        """Updating the analytic lines of a MO must work for a user whose record
+        rules hide them, with or without them in cache.
+        """
+        user = new_test_user(
+            self.env, login='restricted_mrp_user',
+            groups='mrp.group_mrp_user,analytic.group_analytic_accounting')
+        self.env['ir.rule'].create({
+            'name': 'Own analytic lines only',
+            'model_id': self.env['ir.model']._get_id('account.analytic.line'),
+            'domain_force': "[('user_id', '=', user.id)]",
+        })
+        mo_form = Form(self.env['mrp.production'])
+        mo_form.product_id = self.product
+        mo_form.bom_id = self.bom
+        mo_form.project_id = self.project
+        mo = mo_form.save()
+        mo.action_confirm()
+        mo.move_raw_ids.quantity = 1
+        mo.move_raw_ids.picked = True
+        lines = mo.move_raw_ids.analytic_account_line_ids
+        self.env.invalidate_all()
+
+        mo.with_user(user).name = 'MO renamed'
+        mo.with_user(user).move_raw_ids.quantity = 2
+        self.assertEqual(lines.mapped('unit_amount'), [2.0])
+
+        # With an empty cache the hidden line must be updated, not duplicated
+        self.env.invalidate_all()
+        mo.with_user(user).move_raw_ids.quantity = 3
+        self.env.invalidate_all()
+        self.assertEqual(mo.move_raw_ids.analytic_account_line_ids.mapped('unit_amount'), [3.0])
 
     def test_mo_analytic(self):
         """Test the amount on analytic line will change when consumed qty of the

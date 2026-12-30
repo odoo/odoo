@@ -5524,6 +5524,39 @@ class TestMrpOrder(TestMrpCommon):
 
 
 @tagged('-at_install', 'post_install')
+class TestMrpOrderPostInstall(TestMrpCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_mrp_user.groups_id += cls.env.ref('stock.group_production_lot')
+
+    @users('hilda')
+    def test_basic_flow_with_minimal_access_rigths(self):
+        """
+        Test that an mrp user with minimal access rights can process and split an mo
+        """
+        self.bom_3.product_id.tracking = 'serial'
+        mo = self.env['mrp.production'].create({
+            'product_qty': 3.0,
+            'bom_id': self.bom_3.id,
+        })
+        mo.action_confirm()
+        split_wizard = Form.from_action(self.env, mo.action_split())
+        split_wizard.counter = 2
+        split_wizard.save().action_split()
+        self.assertEqual(len(mo.procurement_group_id.mrp_production_ids), 2)
+        mo.action_generate_serial()
+        Form.from_action(self.env, mo.button_mark_done()).save().action_backorder()
+        self.assertRecordValues(
+            mo.procurement_group_id.mrp_production_ids.sorted('backorder_sequence'),
+            [
+                {'state': 'done', 'product_qty': 1.0},
+                {'state': 'confirmed', 'product_qty': 18.0},
+                {'state': 'confirmed', 'product_qty': 17.0},
+            ])
+
+
+@tagged('-at_install', 'post_install')
 class TestTourMrpOrder(HttpCase):
     def test_mrp_order_product_catalog(self):
         product = self.env['product.product'].create({
