@@ -1139,7 +1139,7 @@ export class DeletePlugin extends Plugin {
 
                 if (
                     leaf.nodeType === Node.TEXT_NODE &&
-                    !(blockSwitch && isEmptyBlock(leafClosestBlock))
+                    !(blockSwitch && !isWhitespace(leaf) && isEmptyBlock(leafClosestBlock))
                 ) {
                     const [char, index] = findVisibleChar(...textEdgePos(leaf));
                     if (char) {

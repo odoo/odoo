@@ -1456,6 +1456,20 @@ describe("Selection collapsed", () => {
             });
         });
 
+        for (const tagName of ["h1", "pre", "blockquote"]) {
+            test(`should convert an empty ${tagName} at the start of the nested zone into a base container, ignoring formatting whitespace`, async () => {
+                await testEditor({
+                    contentBefore: `<div contenteditable="false"><div contenteditable="true">
+                        <${tagName}>[]<br></${tagName}>
+                    </div></div>`,
+                    stepFunction: deleteBackward,
+                    contentAfter: `<div contenteditable="false"><div contenteditable="true">
+                        <p>[]<br></p>
+                    </div></div>`,
+                });
+            });
+        }
+
         test("should remove the uneditable nesting zone from the outside", async () => {
             await testEditor({
                 contentBefore: unformat(`
