@@ -874,7 +874,7 @@ class PosOrder(models.Model):
         The receipts are rendered server side, as the client only has to forward
         them to the printers it can reach: an ePOS document for the printers on
         its local network, an image for the ones behind an IoT box. Rendering is
-        done once per format and paper size, printers sharing both share theirs.
+        done once per format and receipt style, printers sharing both share theirs.
         The receipt html is always returned to allow the browser printing flow,
         used when no printer is configured or when they all failed to print.
         """
@@ -886,7 +886,7 @@ class PosOrder(models.Model):
         receipts = {}
         printers_data = []
         for printer in printers:
-            key = (printer._get_backend_receipt_format(), printer.paper_size)
+            key = (printer._get_backend_receipt_format(), printer.receipt_width, printer.receipt_font_size)
             if key not in receipts:
                 receipts[key] = order._order_receipt_generate_for_format(*key)
             if receipts[key]:

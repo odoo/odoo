@@ -294,7 +294,9 @@ class PosSelfOrderController(http.Controller):
             # For the moment, the backend only generates 80mm receipts
             if printer.paper_size != '80' or not htmls:
                 continue
-            images = pos_order_sudo.env['ir.actions.report']._run_image_engine('wkhtmltopdf', htmls, 512, 0)
+            printer_style = pos_order_sudo._order_receipt_paper_style_css(printer.receipt_width, printer.receipt_font_size)
+            htmls = [pos_order_sudo._receipt_html_add_style(html, printer_style) for html in htmls]
+            images = pos_order_sudo.env['ir.actions.report']._run_image_engine('wkhtmltopdf', htmls, printer.receipt_width, 0)
             receipts[printer.id] = [base64.b64encode(image).decode() for image in images] if all(images) else []
 
         return {'receipts': receipts}

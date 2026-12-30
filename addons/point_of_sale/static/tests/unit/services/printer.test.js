@@ -3,6 +3,7 @@ import { registerTemplate } from "@web/core/templates";
 import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 
 definePosModels();
 
@@ -88,7 +89,7 @@ test("Cashdrawer: the default printer is restored after a refresh", async () => 
     expect.verifySteps(["cashbox opened"]);
 });
 
-test("printWithFallback shows the retry popup when the printer has no instance", async () => {
+test("printWithFallback tries the next printer, or shows the retry popup", async () => {
     const store = await setupPosEnv();
     const printer = store.models["pos.printer"].get(1);
     printer._instance = false;
@@ -108,6 +109,37 @@ test("printWithFallback shows the retry popup when the printer has no instance",
     });
     expect(status.successful).toBe(false);
     expect.verifySteps(["An unexpected error occurred while printing."]);
+
+    // The next printer gets the receipt in its own style
+    const receiptPrinter = store.models["pos.printer"].get(3);
+    receiptPrinter._instance = await store.ticketPrinter.createPrinterInstance({
+        printer_type: "epson_epos",
+        printer_ip: "0.0.0.0",
+        receipt_width: 200,
+        receipt_font_size: 12,
+    });
+    patch(receiptPrinter._instance, {
+        async sendPrintingJob() {
+            expect.step("sent to the next printer");
+            return { result: true };
+        },
+    });
+    patch(store.ticketPrinter, {
+        async generateImage() {
+            return document.createElement("canvas");
+        },
+    });
+    const fallbackStatus = await store.ticketPrinter.printWithFallback({
+        iframe,
+        printer,
+        fallbacks: [receiptPrinter],
+    });
+    expect(fallbackStatus.successful).toBe(true);
+    expect.verifySteps(["sent to the next printer"]);
+    const style = iframe.contentDocument.getElementById("printer-receipt-style");
+    expect(style.textContent).toInclude(
+        "#pos-receipt { width: 200px !important; font-size: 12px !important; }"
+    );
 });
 
 test("printWeb gives the focus back to the POS window after printing", async () => {
