@@ -41,11 +41,17 @@ import {
     findUpTo,
     selectElements,
 } from "../utils/dom_traversal";
-import { FORMATTABLE_TAGS, removeStyle } from "../utils/formatting";
+import { FONT_SIZE_CLASSES, FORMATTABLE_TAGS, removeStyle } from "../utils/formatting";
 import { boundariesIn, leftPos, rightPos } from "../utils/position";
 import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 
 const NOT_A_NUMBER = /[^\d]/g;
+// Font size classes that can be redundant when nested within the same class.
+// "o_small-fs" is excluded because its relative size compounds when nested,
+// making each instance smaller than its parent.
+const FONT_SIZE_CLASSES_REGEX = new RegExp(
+    `^(${FONT_SIZE_CLASSES.filter((cls) => cls !== "o_small-fs").join("|")})$`
+);
 
 /**
  * @typedef {Object} FormatShared
@@ -1016,7 +1022,8 @@ export class FormatPlugin extends Plugin {
             return !!closestElement(node.parentElement, node.tagName);
         }
 
-        // Check if inline styles or color classes are already provided by ancestors.
+        // Check if inline styles or format classes are already provided
+        // by ancestors.
         if (node.tagName === "SPAN" || node.tagName === "FONT") {
             const hasStyle = node.hasAttribute("style");
             const hasClass = node.hasAttribute("class");
@@ -1047,19 +1054,21 @@ export class FormatPlugin extends Plugin {
                 });
             }
 
-            // Check if color classes are covered by a closer ancestor span/font.
+            // Check if format classes are covered by a closer ancestor
+            // span/font.
             let classRedundant = !hasClass;
             if (hasClass) {
-                const COLOR_CLASS_REGEXES = [
+                const FORMAT_CLASS_REGEXES = [
                     TEXT_CLASSES_REGEX,
                     BG_CLASSES_REGEX,
                     COLOR_COMBINATION_CLASSES_REGEX,
+                    FONT_SIZE_CLASSES_REGEX,
                 ];
                 const nodeClasses = [...node.classList];
-                // All classes must be recognized color classes.
+                // All classes must be recognized format classes.
                 if (
                     !nodeClasses.every((nodeClass) =>
-                        COLOR_CLASS_REGEXES.some((colorRegex) => colorRegex.test(nodeClass))
+                        FORMAT_CLASS_REGEXES.some((formatRegex) => formatRegex.test(nodeClass))
                     )
                 ) {
                     return false;
@@ -1069,10 +1078,11 @@ export class FormatPlugin extends Plugin {
                 while (ancestor && ancestor !== blockBoundary) {
                     if (ancestor.tagName === "SPAN" || ancestor.tagName === "FONT") {
                         const ancestorClasses = [...ancestor.classList];
-                        // Check if this node overrides a color class of the ancestor.
+                        // Check if this node overrides a format class of
+                        // the ancestor.
                         const isOverridingAncestor = nodeClasses.some((nodeClass) => {
-                            const sameTypeRegex = COLOR_CLASS_REGEXES.find((colorRegex) =>
-                                colorRegex.test(nodeClass)
+                            const sameTypeRegex = FORMAT_CLASS_REGEXES.find((formatRegex) =>
+                                formatRegex.test(nodeClass)
                             );
                             return ancestorClasses.some(
                                 (ancestorClass) =>

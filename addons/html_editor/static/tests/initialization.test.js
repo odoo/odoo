@@ -349,6 +349,55 @@ describe("formatting normalization", () => {
         });
     });
 
+    test("should unwrap nested redundant italic formats", async () => {
+        await testEditor({
+            contentBefore: `<p>a<em>b<i>c<em>d</em></i>e</em>f</p>`,
+            contentAfter: `<p>a<em>bcde</em>f</p>`,
+        });
+    });
+
+    test("should unwrap nested redundant underline formats", async () => {
+        await testEditor({
+            contentBefore: `<p>a<u>b<u>c<u>d</u></u>e</u>f</p>`,
+            contentAfter: `<p>a<u>bcde</u>f</p>`,
+        });
+    });
+
+    test("should unwrap nested redundant strikethrough formats", async () => {
+        await testEditor({
+            contentBefore: `<p>a<s>b<s>c<s>d</s></s>e</s>f</p>`,
+            contentAfter: `<p>a<s>bcde</s>f</p>`,
+        });
+    });
+
+    test("should unwrap nested identical font size spans", async () => {
+        await testEditor({
+            contentBefore: `<p>a<span style="font-size: 18px;">b<span style="font-size: 18px;">c</span>d</span>e</p>`,
+            contentAfter: `<p>a<span style="font-size: 18px;">bcd</span>e</p>`,
+        });
+    });
+
+    test("should unwrap nested identical font family spans", async () => {
+        await testEditor({
+            contentBefore: `<p>a<span style="font-family: Arial, sans-serif;">b<span style="font-family: Arial, sans-serif;">c</span>d</span>e</p>`,
+            contentAfter: `<p>a<span style="font-family: Arial, sans-serif;">bcd</span>e</p>`,
+        });
+    });
+
+    test("should unwrap nested identical font size classes", async () => {
+        await testEditor({
+            contentBefore: `<p>a<span class="h2-fs">b<span class="h2-fs">c</span>d</span>e</p>`,
+            contentAfter: `<p>a<span class="h2-fs">bcd</span>e</p>`,
+        });
+    });
+
+    test("should not unwrap nested o_small-fs classes as their relative sizes stack", async () => {
+        await testEditor({
+            contentBefore: `<p><span class="o_small-fs">a<span class="o_small-fs">b</span></span></p>`,
+            contentAfter: `<p><span class="o_small-fs">a<span class="o_small-fs">b</span></span></p>`,
+        });
+    });
+
     test("should merge nested strong inside formatting tags", async () => {
         await testEditor({
             contentBefore: unformat(`

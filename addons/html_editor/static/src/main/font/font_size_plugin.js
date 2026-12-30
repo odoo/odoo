@@ -118,7 +118,7 @@ export class FontSizePlugin extends Plugin {
         on_collapsed_formats_removed_handlers: this.updateFontSizeSelectorParams.bind(this),
         on_will_set_tag_handlers: this.removeFontSizeFormat.bind(this),
         on_all_formats_removed_handlers: this.updateFontSizeSelectorParams.bind(this),
-        redundant_element_selectors: "small",
+        redundant_element_selectors: "small, span[style*='font-size'], span[class*='-fs']",
 
         is_format_class_predicates: (className, targetClassName) => {
             if (
