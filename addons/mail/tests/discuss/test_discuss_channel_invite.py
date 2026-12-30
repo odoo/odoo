@@ -201,14 +201,28 @@ class TestDiscussChannelInvite(HttpCase, MailCommon):
         public_channel = self.env["discuss.channel"].create(
             {"name": "Rotation Test Channel", "group_public_id": False},
         )
+        subchannel = public_channel._create_sub_channel(name="Subchannel")
+        archived_subchannel = public_channel._create_sub_channel(name="Archived subchannel")
+        archived_subchannel.active = False
         old_url = public_channel.invitation_url
         response = self.url_open(old_url)
         self.assertEqual(response.status_code, 200)
+        old_subchannel_url = subchannel.invitation_url
+        response = self.url_open(old_subchannel_url)
+        self.assertEqual(response.status_code, 200)
+        old_archived_subchannel_url = archived_subchannel.invitation_url
+        response = self.url_open(old_archived_subchannel_url)
+        self.assertEqual(response.status_code, 200)
         public_channel.action_reset_invitation_uuid()
-        new_url = public_channel.invitation_url
         response = self.url_open(old_url)
         self.assertEqual(response.status_code, 404)
-        response = self.url_open(new_url)
+        response = self.url_open(old_subchannel_url)
+        self.assertEqual(response.status_code, 404)
+        response = self.url_open(old_archived_subchannel_url)
+        self.assertEqual(response.status_code, 404)
+        response = self.url_open(public_channel.invitation_url)
+        self.assertEqual(response.status_code, 200)
+        response = self.url_open(subchannel.invitation_url)
         self.assertEqual(response.status_code, 200)
 
     def test_08_reset_invite_link_as_channel_owner_or_admin(self):
