@@ -47,7 +47,12 @@ patch(ActionpadWidget.prototype, {
         if (!order) {
             return false;
         } else {
-            return order.lines.reduce((totalQty, line) => totalQty + line.getQuantity(), 0) > 0;
+            return (
+                order.nonSplitPaymentLines.reduce(
+                    (totalQty, line) => totalQty + line.getQuantity(),
+                    0
+                ) > 0
+            );
         }
     },
     get highlightPay() {

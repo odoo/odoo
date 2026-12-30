@@ -13,4 +13,7 @@ patch(LoyaltyReward.prototype, {
         }
         return lineValues;
     },
+    isDiscountApplicableLine(line) {
+        return !line.isSplitPaymentLine && super.isDiscountApplicableLine(line);
+    },
 });

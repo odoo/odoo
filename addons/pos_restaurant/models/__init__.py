@@ -11,3 +11,4 @@ from . import restaurant_order_course
 from . import pos_category
 from . import pos_course
 from . import product_template
+from . import report_sale_details

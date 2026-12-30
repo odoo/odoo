@@ -11,6 +11,9 @@ class PosOrderReceipt(models.AbstractModel):
         self._set_pos_restaurant_receipt_common_data(data)
         return data
 
+    def _is_item_count_excluded_line(self, line):
+        return super()._is_item_count_excluded_line(line) or line._is_split_payment_line()
+
     def _get_receipt_lines(self):
         lines = super()._get_receipt_lines()
         if not self.course_ids:
