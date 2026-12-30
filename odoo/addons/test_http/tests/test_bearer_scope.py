@@ -2,9 +2,10 @@
 from datetime import datetime, timedelta
 from http import HTTPStatus
 
-from odoo.tests import new_test_user, tagged
+from odoo.tests import Like, new_test_user, tagged
 from odoo.tools import mute_logger
 
+from ..utils import wait_for_http_server_log  # ruff: ignore[relative-imports]
 from .test_common import TestHttpBase
 
 
@@ -56,3 +57,12 @@ class TestBearerScope(TestHttpBase):
                 },
             )
         self.assertNotEqual(res.status_code, HTTPStatus.OK)
+
+    def test_readonly_null_token(self):
+        with self.assertLogs('odoo.http') as capture:
+            res = self.db_url_open('/test_http/greeting-bearer?readonly=1', headers={
+                'Authorization': f'Bearer {self.rpc_ro_key}\0'},
+            )
+            self.assertEqual(res.status_code, HTTPStatus.BAD_REQUEST)
+            wait_for_http_server_log(capture)
+        self.assertEqual(capture.output, [Like("...RemoteProtocolError: illegal header line...")])

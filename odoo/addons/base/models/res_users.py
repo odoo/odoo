@@ -1828,7 +1828,7 @@ class ResUsersApikeys(models.Model):
                     )
             ''', table=SQL.identifier(self._table), index=key[:INDEX_SIZE]))
             for key_id, current_key in self.env.cr.fetchall():
-                if key and KEY_CRYPT_CONTEXT.verify(key, current_key):
+                if key and api_key.is_api_key(key) and KEY_CRYPT_CONTEXT.verify(key, current_key):
                     self.env['res.users.apikeys'].browse(key_id)._remove()
                     return True
             raise AccessDenied(_("The provided API key is invalid."))
@@ -1856,6 +1856,8 @@ def _check_apikey_credentials(cr, *, scope, key, table='res_users_apikeys'):
     :rtype: int|None
     """
     assert scope and key, "scope and key required"
+    if not api_key.is_api_key(key):
+        return None
     index = key[:INDEX_SIZE]
     cr.execute(SQL('''
         SELECT user_id, key
