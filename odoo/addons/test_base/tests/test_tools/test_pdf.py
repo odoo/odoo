@@ -17,7 +17,7 @@ from odoo.tests.common import TransactionCase, tagged
 from odoo.tools import pdf
 from odoo.tools.misc import file_open, mute_logger
 from odoo.tools.pdf import reshape_text
-from odoo.tools.pdf.incremental_pdf_merge import IncrementalPdfMerge, get_page_media_box
+from odoo.tools.pdf.incremental_pdf_merge import get_page_media_box, merge_pdf_regions_as_annotations
 from odoo.tools.pdf.signature import (
     PdfSigner,
     SignaturePolicy,
@@ -654,12 +654,11 @@ class TestSignature(TransactionCase):
         raw = base_buffer.getvalue()
         overlay_raw = self._build_nested_xobject_overlay(612, 792)
 
-        merger = IncrementalPdfMerge(raw)
-        merger.merge_pdf_regions_as_annotations(
+        merged = merge_pdf_regions_as_annotations(
+            raw,
             pdf.PdfFileReader(io.BytesIO(overlay_raw), strict=False),
             {0: [(10, 10, 110, 60)]},
             annotations_title="nested")
-        merged = merger.get_output_stream_value()
 
         # The increment only appended bytes
         self.assertEqual(merged[:len(raw)], raw)

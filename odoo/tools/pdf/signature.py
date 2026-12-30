@@ -43,7 +43,7 @@ from odoo.tools.pdf import (
     create_string_object
 )
 
-from .incremental_pdf_merge import IncrementalPdfMerge, get_page_media_box
+from .incremental_pdf_merge import get_page_media_box
 from .incremental_writer import IncrementalWriter
 from .constants import TrailerKeys as TK, PageAttributes as PG, CatalogDictionary as CD, InteractiveFormDictEntries as IF
 
