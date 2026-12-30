@@ -190,6 +190,7 @@ class TestMimeGuessingOdoo(BaseCase, MimeGuessingCases):
             ('filename.Abc', 'filename', '.Abc'),
             ('filename.scss', 'filename', '.scss'),
             ('filename.torrent', 'filename', '.torrent'),
+            ('filename.jsonl', 'filename', '.jsonl'),
             ('filename.ab_c', 'filename', '.ab_c'),
             ('report v1.2.pdf', 'report v1.2', '.pdf'),
             ('folder.v2/test.pdf', 'folder.v2/test', '.pdf'),
