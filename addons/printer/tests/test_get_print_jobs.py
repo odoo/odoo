@@ -97,3 +97,13 @@ class TestGetPrintJobs(TransactionCase):
             jobs = self.report.get_print_jobs(self.report.report_name, self.doc.ids, {})
         self.assertIn('<style>html { zoom: ', run_image_engine.call_args.args[1][0])
         self.assertIn('height="256"', base64.b64decode(jobs[0]['report']).decode())
+
+    def test_report_action_with_records(self):
+        self._link_printer('epos')
+        with patch(
+            'odoo.addons.base_report_wkhtmltox.models.ir_actions_report.IrActionsReport._run_image_engine',
+            return_value=[make_png_bytes()],
+        ):
+            jobs = self.report.report_action(self.doc)['context']['jobs']
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0]['type'], 'epos')
