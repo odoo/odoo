@@ -502,6 +502,21 @@ class TestPurchase(AccountTestInvoicingCommon):
 
         self.assertEqual(po.order_line.product_id.seller_ids.mapped('partner_id'), delivery_address)
 
+    def test_purchase_vendor_limit(self):
+        """PO confirmation adds the tenth vendor and skips the eleventh."""
+        vendors = self.env['res.partner'].create([{'name': f'Vendor {i}'} for i in range(1, 10)])
+        self.product_a.seller_ids = [Command.create({'partner_id': vendor.id}) for vendor in vendors]
+
+        for partner in (self.partner_a, self.partner_b):
+            order = self.env['purchase.order'].create({
+                'partner_id': partner.id,
+                'order_line': [Command.create({'product_id': self.product_a.id, 'product_qty': 1})],
+            })
+            order.button_confirm()
+            self.assertEqual(order.state, 'purchase')
+            self.assertEqual(len(self.product_a.seller_ids), 10)
+            self.assertEqual(self.product_a.seller_ids.partner_id, vendors | self.partner_a)
+
     def test_supplier_list_in_product_with_multicompany(self):
         """
         Check that a different supplier list can be added to a product for each company.
