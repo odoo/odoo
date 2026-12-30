@@ -436,6 +436,9 @@ export class PaymentForm extends Interaction {
             if (error instanceof RPCError) {
                 this._displayErrorDialog(_t("Payment processing failed"), error.data.message);
                 this._enableButton(); // The button has been disabled before initiating the flow.
+            } else if (flow !== 'token') {
+                // Only tokens are charged at this point, the customer can safely try again.
+                this._enableButton();
             }
             return Promise.reject(error);
         }
