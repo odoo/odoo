@@ -477,6 +477,50 @@ test("phone holding only the prefilled country code is treated as empty", async 
     expect((await rpcDone).getAll("phone")).toEqual(["0470123456"]);
 });
 
+test("requirement error messages", async () => {
+    await startInteractions(/* html */ `
+        <div id="wrapwrap">
+            <section class="s_website_form">
+                <form action="/website/form/" method="post" data-model_name="mail.mail">
+                    <div class="s_website_form_field s_website_form_custom" data-type="integer"
+                            data-requirement-comparator="greater" data-requirement-condition="10"
+                            data-error-message="Stored default message">
+                        <div class="col-sm">
+                            <input class="form-control s_website_form_input" type="number" name="default"/>
+                        </div>
+                    </div>
+                    <div class="s_website_form_field s_website_form_custom" data-type="integer"
+                            data-requirement-comparator="greater" data-requirement-condition="10"
+                            data-custom-error="true" data-error-message="Too small!">
+                        <div class="col-sm">
+                            <input class="form-control s_website_form_input" type="number" name="custom"/>
+                        </div>
+                    </div>
+                    <div class="s_website_form_submit">
+                        <span id="s_website_form_result"></span>
+                        <a href="#" role="button" class="s_website_form_send">Submit</a>
+                    </div>
+                </form>
+            </section>
+        </div>
+    `);
+    const defaultInputEl = queryOne("input[name=default]");
+    const customInputEl = queryOne("input[name=custom]");
+    await click(defaultInputEl);
+    await fill("5");
+    await click(customInputEl);
+    await fill("5");
+    await advanceTime(400); // Debounce delay.
+    await click("a.s_website_form_send");
+    checkField(defaultInputEl, true, true);
+    checkField(customInputEl, true, true);
+    // The default message is generated, the stored one is only used if custom.
+    expect(defaultInputEl.closest(".s_website_form_field")).toHaveText(
+        "Invalid: field is not greater than 10."
+    );
+    expect(customInputEl.closest(".s_website_form_field")).toHaveText("Too small!");
+});
+
 test("form submit result cleaned but not removed on stop", async () => {
     const { core } = await startInteractions(formTemplate);
     expect(core.interactions).toHaveLength(1);
