@@ -8,11 +8,12 @@ the workers. The hashtable takes 5% of it, then grows with the number of
 values (see :meth:`SharedMemory._grow__`)::
 
     footer:
-    +---------+---------+---------+-----------+
-    | written | slots   | used    | (free)    |
-    | 8 bytes | 8 bytes | 8 bytes | 40 bytes  |
-    | Q       | Q       | Q       | 40x       |
-    +---------+---------+---------+-----------+
+    +---------+---------+---------+---------+---------+-----------+
+    | written | slots   | used    | cycled  | cycled  | (free)    |
+    |         |         |         | last    | before  |           |
+    | 8 bytes | 8 bytes | 8 bytes | 8 bytes | 8 bytes | 24 bytes  |
+    | Q       | Q       | Q       | d       | d       | 24x       |
+    +---------+---------+---------+---------+---------+-----------+
 
     hashtable:
     +-----------+---------+---------+
@@ -30,7 +31,10 @@ values (see :meth:`SharedMemory._grow__`)::
 - footer (64 bytes, its own cache line, 3 integers): ``written``, the
     absolute write position in the ring (from 1, never wraps), the
     number of slots, which gives the ring size, and ``used``, the number of
-    slots an insert took while not alive (see the growth below).
+    slots an insert took while not alive (see the growth below), and the
+    times (``time.time()``) of the last two starts of a new turn of the ring,
+    for the statistics: their difference is the time a value stays in the
+    ring.
 - ring: a value goes at ``pos % ring size``; a value never
     crosses the end of the ring, the writing goes back to its start and
     overwrites the oldest values.
@@ -126,6 +130,7 @@ import pickle
 import struct
 import tempfile
 import threading
+import time
 import typing
 from types import MappingProxyType
 
@@ -141,11 +146,12 @@ except ImportError:  # Windows: no fork, a single process
 
 _logger = logging.getLogger(__name__)
 
-# footer: 3 unsigned 64-bit integers, in their own cache line, at the end
+# footer: 3 unsigned 64-bit integers and 2 doubles, in their own cache line, at the end
 FOOTER_SIZE = 64
 WRITTEN = 0                     # absolute position of the next value in the ring
 SLOTS = 8                       # number of hashtable slots
 USED = 16                       # number of slots taken while not alive
+CYCLED = 24                     # the times of the last two turns of the ring: last, before (two doubles)
 
 HASHTABLE_SLOT = struct.Struct('=20sIQ')  # key hash, len, pos: 32 bytes, two per cache line
 HASH_SIZE = 20                  # the bytes of the digest of the key in its slot
@@ -273,6 +279,7 @@ class SharedMemory:
         self.written = ctypes.c_uint64.from_buffer(self.buffer, footer + WRITTEN)
         self.slots = ctypes.c_uint64.from_buffer(self.buffer, footer + SLOTS)
         self.used = ctypes.c_uint64.from_buffer(self.buffer, footer + USED)
+        self.cycled = (ctypes.c_double * 2).from_buffer(self.buffer, footer + CYCLED)
         self.written.value = 1
         self.slots.value = int(size * HASHTABLE_RATIO) // SLOT_SIZE
         self._set_layout__(self.slots.value)
@@ -439,6 +446,11 @@ class SharedMemory:
             pos, at = written - at + ring_size, 0  # no room left at the end: next turn
         else:
             pos = written
+        if pos // ring_size != (written - 1) // ring_size:
+            # a new turn of the ring (under the lock)
+            cycled = self.cycled
+            cycled[1] = cycled[0]
+            cycled[0] = time.time()
         self.written.value = pos + length
         for part in parts:
             buffer[at:at + len(part)] = part
@@ -495,10 +507,16 @@ class SharedMemory:
         slots, ring_size = self._set_layout__(self.slots.value)
         alive = self.alive_values()
         used = min(self.written.value - 1, ring_size)
-        return (
+        report = (
             f"{alive} alive values in {slots} slots ({alive / slots:.1%}), "
             f"ring {human_size(used) or '0 bytes'}/{human_size(ring_size)}"
         )
+        last, before = self.cycled
+        if used == ring_size and last:
+            report += f", cycled {time.time() - last:.1f}s ago"
+            if before:
+                report += f", cycle time {last - before:.1f}s"
+        return report
 
 
 #####################################################
