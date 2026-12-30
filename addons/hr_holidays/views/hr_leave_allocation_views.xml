@@ -328,8 +328,8 @@
                 <field name="work_entry_type_id" widget="many2one_work_entry_type" class="fw-bold" readonly="state in ['validate', 'validate1']" options="{'no_open': true}"/>
                 <field name="name" string="Title" optional="hide"/>
                 <field name="duration_display" string="Amount"/>
-                <field name="date_from" string="Validity Start" optional="hide"/>
-                <field name="date_to" string="Validity Stop" optional="hide" readonly="state in ['validate', 'validate1']"/>
+                <field name="date_from" string="Validity Start" optional="show"/>
+                <field name="date_to" string="Validity Stop" optional="show" placeholder="No limit" readonly="state in ['validate', 'validate1']"/>
                 <field name="accrual_plan_id"/>
                 <field name="notes" string="Reason" optional="hide"/>
                 <field name="active_employee" column_invisible="True"/> <!-- drives decoration-muted of the employee_id column -->
@@ -459,6 +459,15 @@
                                                     <field name="duration_display"/>
                                                 </div>
                                                 <span class="text-muted">Amount</span>
+                                            </div>
+                                            <div class="col-2 o_hr_holidays_card">
+                                                <div class="fw-bold d-flex gap-1">
+                                                    <field name="date_from"/>
+                                                    <i class="oi" data-icon="arrow_forward" title="to"/>
+                                                    <field name="date_to" t-if="record.date_to.raw_value"/>
+                                                    <span t-else="">No limit</span>
+                                                </div>
+                                                <span class="text-muted">Validity Period</span>
                                             </div>
                                             <div class="col-2 o_hr_holidays_card" invisible="1">
                                                 <div class="fw-bold d-flex gap-1 me-1">
