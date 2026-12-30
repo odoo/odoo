@@ -292,6 +292,7 @@ export class MassMailingHtmlField extends HtmlField {
         return {
             ...config,
             allowChecklist: false,
+            allowColorTransparency: false,
             allowTextColumnResize: false,
             record: this.props.record,
             mobileBreakpoint: "md",
@@ -312,6 +313,7 @@ export class MassMailingHtmlField extends HtmlField {
         }
         return {
             ...config,
+            allowColorTransparency: false,
             onEditorReady: () => this.onEditorReady(),
             measureReference: this.converter.measureReference,
             mediaModalParams: { ...config.mediaModalParams, validateUrl },

@@ -61,6 +61,10 @@ export class ColorUIPlugin extends Plugin {
         );
     }
 
+    get allowColorTransparency() {
+        return this.config.allowColorTransparency ?? true;
+    }
+
     /**
      * @param {'foreground'|'background'} type
      */
@@ -69,7 +73,7 @@ export class ColorUIPlugin extends Plugin {
         return {
             type,
             mode,
-
+            noTransparency: !this.allowColorTransparency,
             getUsedCustomColors: () => this.getUsedCustomColors(mode),
             getSelectedColors: () => this.selectedColors,
             applyColor: (color) => this.applyColorCommit({ color, mode }),
@@ -213,7 +217,11 @@ export class ColorUIPlugin extends Plugin {
 
     applyBackgroundColorProcessor(brackgroundColor) {
         const activeTab = this.getActiveColorTabEl();
-        if (activeTab?.classList.contains("solid-tab") && brackgroundColor.startsWith("#")) {
+        if (
+            this.allowColorTransparency &&
+            activeTab?.classList.contains("solid-tab") &&
+            brackgroundColor.startsWith("#")
+        ) {
             // Apply default transparency to selected solid tab colors in background
             // mode to make text highlighting more usable between light and dark modes.
             brackgroundColor += HEX_OPACITY;
