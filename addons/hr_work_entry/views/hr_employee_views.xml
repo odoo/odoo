@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
             <field name="resource_calendar_id" position="after">
-                <field name="work_entry_source" placeholder="Time Off and Schedule"/>
+                <field name="work_entry_source" placeholder="Time Off and Schedule" invisible="1"/> <!-- shown by the modules adding an option, e.g. hr_attendance -->
             </field>
             <group name="identification_group" position="after">
                 <group name="exports" string="Export">
@@ -22,7 +22,7 @@
         <field name="inherit_id" ref="hr.hr_contract_template_form_view"/>
         <field name="arch" type="xml">
             <field name="resource_calendar_id" position="after">
-                <field name="work_entry_source" placeholder="Time Off and Schedule"/>
+                <field name="work_entry_source" placeholder="Time Off and Schedule" invisible="1"/> <!-- shown by the modules adding an option, e.g. hr_attendance -->
             </field>
         </field>
     </record>
