@@ -316,11 +316,8 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         )
 
     def test_receive_peppol_document_parsing_failure_creates_empty_move(self):
-        # return False to simulate an error during the parsing
-        with patch(
-            'odoo.addons.account.models.account_move.AccountMove._extend_with_attachments',
-            return_value=False,
-        ):
+        # no decoder to simulate a document that can't be parsed
+        with patch.object(self.env.registry['account.move'], '_get_edi_decoder', return_value=None):
             with self.mock_mail_gateway(), mock_documents_retrieval([{'uuid': self.MESSAGE_UUID, 'direction': 'incoming'}]), mock_ack():
                 self.env['account_edi_proxy_client.user']._cron_peppol_get_new_documents()
 
@@ -339,7 +336,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
             ('res_id', '=', move.id),
         ])
         self.assertTrue(
-            messages.filtered(lambda m: 'error' in (m.body or '').lower()),
+            messages.filtered(lambda m: 'not imported' in (m.body or '')),
             "an error should be surfaced to the user on the failed import",
         )
 
