@@ -1299,7 +1299,9 @@ Please change the quantity done or the rounding precision in your settings.""",
                     move_auto.add(move.id)
                 else:
                     move_vals = move.copy_data(rule._push_prepare_move_copy_values(move))[0]
-                    move_vals['product_uom_qty'] = sum(mls.mapped('quantity')) if mls else move.product_uom_qty
+                    move_vals['product_uom_qty'] = sum(
+                        ml.uom_id._compute_quantity(ml.quantity, move.uom_id, round=False) for ml in mls
+                    ) if mls else move.product_uom_qty
                     move_vals_list.append(move_vals)
 
         moves_auto = StockMove.browse(move_auto)

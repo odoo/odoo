@@ -3165,6 +3165,38 @@ class TestRoutes(TestStockCommon):
         pushed_move = move1.move_dest_ids
         self.assertEqual(pushed_move.location_dest_id.id, push_location.id)
 
+    def test_push_rule_quantity_with_mixed_uom_move_lines(self):
+        """
+        Two-step receipt of 2 packs of 6 of a product tracked by lot.
+        Receive one lot as 1 pack and the other one as 6 units.
+        The second step should ask for the full 2 packs.
+        """
+        self.env.user.group_ids = [Command.link(self.ref('uom.group_uom'))]
+        self.warehouse_1.reception_steps = 'two_steps'
+        self.product1.tracking = 'lot'
+        receipt = self.env['stock.picking'].create({
+            'picking_type_id': self.picking_type_in.id,
+            'move_ids': [Command.create({
+                'product_id': self.product1.id,
+                'uom_id': self.uom_pack_6.id,
+                'product_uom_qty': 2,
+            })],
+        })
+        receipt.action_confirm()
+        with Form(receipt.move_ids, view='stock.view_stock_move_operations') as move_form:
+            with move_form.move_line_ids.edit(0) as line:
+                line.lot_name = 'LOT1'
+                line.quantity = 1
+            with move_form.move_line_ids.new() as line:
+                line.lot_name = 'LOT2'
+                line.uom_id = self.uom_unit
+                line.quantity = 6
+        receipt.button_validate()
+
+        self.assertRecordValues(receipt.move_ids.move_dest_ids, [
+            {'product_id': self.product1.id, 'product_uom_qty': 2, 'quantity': 2, 'uom_id': self.uom_pack_6.id},
+        ])
+
     def test_location_dest_update(self):
         """ Check the location dest of a stock move changed by a push rule
         with auto field set to transparent is done correctly. The stock_move
