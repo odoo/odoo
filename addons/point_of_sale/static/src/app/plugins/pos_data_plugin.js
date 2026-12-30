@@ -525,6 +525,17 @@ export class PosDataPlugin extends Plugin {
         return {};
     }
 
+    /**
+     * Loads in memory the products the PoS keeps locally without having them in memory, before
+     * a module looks for them there. The server is not asked.
+     *
+     * @param {number[]} ids of product.template
+     * @returns {Promise<void>}
+     */
+    async loadLocalProducts(ids) {
+        // Every product kept is in memory
+    }
+
     async loadInitialData() {
         // Here the order is important. We first init the indexedDB with stored params
         // about the models loaded in the PoS. Then we load the data from the server

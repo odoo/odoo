@@ -575,7 +575,7 @@ patch(PosDataPlugin.prototype, {
             storage: this.storage,
             prepare,
             isReady,
-            load: (ids) => this.loadProductsFromCache(ids),
+            load: (ids) => this.loadLocalProducts(ids),
         });
         this.productPages = new ProductPages({
             storage: this.storage,
@@ -639,12 +639,16 @@ patch(PosDataPlugin.prototype, {
         }
     },
     /**
-     * Loads in memory the products the local database keeps, with their variants and prices.
+     * In "new" mode, loads in memory the products the local database keeps, with their variants
+     * and prices.
      *
      * @param {number[]} ids those in memory already are left as they are
      * @returns {Promise<void>}
      */
-    async loadProductsFromCache(ids) {
+    async loadLocalProducts(ids) {
+        if (getStorageEngine() !== "new") {
+            return super.loadLocalProducts(...arguments);
+        }
         const templates = this.models["product.template"];
         const missing = [...new Set(ids)].filter((id) => !templates.get(id));
         if (missing.length) {
@@ -722,7 +726,7 @@ patch(PosDataPlugin.prototype, {
      */
     async loadListedProducts({ groups, categories }) {
         const hidden = new Set(groups.flatMap((group) => group.hidden));
-        await this.loadProductsFromCache(
+        await this.loadLocalProducts(
             groups.flatMap((group) => group.ids).filter((id) => !hidden.has(id))
         );
         const filled = new Set(categories);
