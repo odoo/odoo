@@ -2191,14 +2191,12 @@ class HrLeave(models.Model):
             Holiday.browse(meeting.res_id).meeting_id = meeting
 
         for holiday in holidays:
-            user_tz = ZoneInfo(holiday.tz)
-            utc_tz = holiday.date_from.replace(tzinfo=UTC).astimezone(user_tz)
             notify_partner_ids = holiday.employee_id.user_id.partner_id.ids
             holiday.message_post(
                 body=_(
                     'Your %(work_entry_type)s planned on %(date)s has been accepted',
                     work_entry_type=holiday.work_entry_type_id.display_name,
-                    date=utc_tz.replace(tzinfo=None)
+                    date=format_date(self.env, holiday.request_date_from),
                 ),
                 partner_ids=notify_partner_ids)
 
@@ -2483,7 +2481,11 @@ class HrLeave(models.Model):
         for holiday in self:
             if holiday.employee_id.user_id:
                 holiday.message_post(
-                    body=_('Your %(work_entry_type)s planned on %(date)s has been refused', work_entry_type=holiday.work_entry_type_id.display_name, date=holiday.date_from),
+                    body=_(
+                        'Your %(work_entry_type)s planned on %(date)s has been refused',
+                        work_entry_type=holiday.work_entry_type_id.display_name,
+                        date=format_date(self.env, holiday.request_date_from),
+                    ),
                     partner_ids=holiday.employee_id.user_id.partner_id.ids)
 
         self.activity_update()

@@ -69,7 +69,7 @@ class TestHolidaysMail(TestHrHolidaysCommon, MailCase):
                 leave.action_approve()
                 admin_emails = self._new_mails.filtered(lambda x: self.admin_employee in x.partner_ids.employee_ids)
                 self.assertEqual(len(admin_emails), 1, "Mitchell Admin should receive an email")
-                self.assertTrue("has been accepted" in admin_emails.preview)
+                self.assertIn("planned on 01/02/2022 has been accepted", admin_emails.preview)
 
     def test_refuse_cancel_notification_model_description(self):
         """ The approvers notified of a refusal or a cancellation get the model description """
@@ -92,6 +92,7 @@ class TestHolidaysMail(TestHrHolidaysCommon, MailCase):
         with patch.object(self.registry['hr.leave'], 'message_notify', autospec=True) as message_notify:
             leaves[0].action_refuse()
             leaves[1]._force_cancel('No longer needed')
+        self.assertTrue(leaves[0].message_ids.filtered(lambda m: "planned on 01/07/2030 has been refused" in m.preview))
         self.assertEqual(
             [call.kwargs['model_description'] for call in message_notify.call_args_list],
             ['Time Off', 'Time Off'],
