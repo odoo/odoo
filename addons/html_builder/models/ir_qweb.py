@@ -38,10 +38,11 @@ class IrQweb(models.AbstractModel):
         # - "form": forbid if forms are sanitized
         forbid_sanitize = el.attrib.pop('t-forbid-sanitize', None)
         grid_column_span = el.attrib.pop('t-grid-column-span', None)
+        unavailable_expr = el.attrib.pop('t-unavailable', None)
         snippet_group = el.attrib.pop('snippet-group', None)
         group = el.attrib.pop('group', None)
         label = el.attrib.pop('label', None)
-        div = Markup('<div name="%s" data-oe-type="snippet" data-o-image-preview="%s" data-oe-thumbnail="%s" data-oe-snippet-id="%s" data-oe-snippet-key="%s" data-oe-keywords="%s" %s %s %s %s %s %s>') % (
+        div = Markup('<div name="%s" data-oe-type="snippet" data-o-image-preview="%s" data-oe-thumbnail="%s" data-oe-snippet-id="%s" data-oe-snippet-key="%s" data-oe-keywords="%s" %s %s %s %s %s %s') % (
             name,
             escape_silent(image_preview),
             thumbnail,
@@ -56,9 +57,17 @@ class IrQweb(models.AbstractModel):
             Markup('data-o-drag-image-preview="%s"') % drag_image_preview if drag_image_preview else '',
         )
         self._append_text(div, compile_context)
+        code = []
+        if unavailable_expr:
+            code.extend(self._flush_text(compile_context, indent))
+            code.append(indent_code(f"""
+                if {self._compile_expr(unavailable_expr, compile_context)}:
+                    yield ' data-unavailable="true"'
+                """, indent))
+        self._append_text('>', compile_context)
 
         el.set('t-snippet-call', key)
-        code = self._compile_directive_snippet_call(el, compile_context, indent)
+        code.extend(self._compile_directive_snippet_call(el, compile_context, indent))
 
         self._append_text('</div>', compile_context)
         return code

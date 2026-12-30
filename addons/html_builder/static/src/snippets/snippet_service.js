@@ -23,6 +23,13 @@ export class SnippetModel {
             snippet_content: [],
             snippet_custom_content: [],
         };
+        this.unavailableSnippetsByCategory = {
+            snippet_groups: [],
+            snippet_custom: [],
+            snippet_structure: [],
+            snippet_content: [],
+            snippet_custom_content: [],
+        };
         this.originalSnippets = {};
         return proxy(this);
     }
@@ -59,15 +66,17 @@ export class SnippetModel {
     }
 
     isCustomInnerContent(customSnippetName) {
-        return !!this.snippetsByCategory.snippet_content.find(
-            (snippet) => snippet.name === customSnippetName
-        );
+        return !![
+            ...this.snippetsByCategory.snippet_content,
+            ...this.unavailableSnippetsByCategory.snippet_content,
+        ].find((snippet) => snippet.name === customSnippetName);
     }
 
     isCustomStructure(customSnippetName) {
-        return !!this.snippetsByCategory.snippet_structure.find(
-            (snippet) => snippet.name === customSnippetName
-        );
+        return !![
+            ...this.snippetsByCategory.snippet_structure,
+            ...this.unavailableSnippetsByCategory.snippet_structure,
+        ].find((snippet) => snippet.name === customSnippetName);
     }
 
     /**
@@ -81,9 +90,10 @@ export class SnippetModel {
         if (!snippetName) {
             return false;
         }
-        return !!this.snippetsByCategory.snippet_content.find(
-            (snippet) => snippet.name === snippetName
-        );
+        return !![
+            ...this.snippetsByCategory.snippet_content,
+            ...this.unavailableSnippetsByCategory.snippet_content,
+        ].find((snippet) => snippet.name === snippetName);
     }
 
     getSnippet(category, id) {
@@ -189,9 +199,11 @@ export class SnippetModel {
 
     computeSnippetTemplates(snippetsDocument) {
         const snippetsBody = snippetsDocument.body;
+        this.unavailableSnippetsByCategory = {};
         this.snippetsByCategory = {};
         for (const snippetCategory of snippetsBody.querySelectorAll("snippets")) {
             const snippets = [];
+            const unavailableSnippets = [];
             for (const snippetEl of snippetCategory.children) {
                 const snippet = {
                     id: uniqueId(),
@@ -237,14 +249,22 @@ export class SnippetModel {
                         break;
                 }
                 snippet.label = !snippet.isCustom ? this.getSnippetLabel(snippetEl) : "";
-                snippets.push(snippet);
+                if (snippetEl.dataset.unavailable) {
+                    unavailableSnippets.push(snippet);
+                } else {
+                    snippets.push(snippet);
+                }
             }
             this.snippetsByCategory[snippetCategory.id] = snippets;
+            this.unavailableSnippetsByCategory[snippetCategory.id] = unavailableSnippets;
         }
 
         this.originalSnippets = {};
         for (const category of ["snippet_content", "snippet_structure"]) {
-            for (const snippet of this.snippetsByCategory[category]) {
+            for (const snippet of [
+                ...this.snippetsByCategory[category],
+                ...this.unavailableSnippetsByCategory[category],
+            ]) {
                 this.originalSnippets[snippet.name] ??= snippet;
             }
         }
