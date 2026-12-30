@@ -259,6 +259,16 @@
     }
 }
 
+.o-mail-Message-avatarContainer, .o-mail-Message-author, .o-mail-Message-content {
+    &.opacity-50 {
+        transition: opacity .4s cubic-bezier(.2, 0, 0, 1) .5s;
+
+        @starting-style {
+            opacity: 1 !important;
+        }
+    }
+}
+
 .o-mail-Message-searchHighlight {
     background: color-mix(in srgb, var(--warning) 75%, transparent);
 }
