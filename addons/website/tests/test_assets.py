@@ -141,10 +141,12 @@ class TestWebsiteAssets(odoo.tests.HttpCase):
         gradient = 'linear-gradient(135deg, rgb(255, 204, 51) 0%, rgb(226, 51, 255) 100%)'
         Assets.make_scss_customization('/website/static/src/scss/options/user_values.scss', {
             'o-cc1-headings-gradient': gradient,
+            'o-cc1-h3-gradient': gradient,
         })
         Assets.make_scss_customization('/website/static/src/scss/options/colors/user_color_palette.scss', {
             'o-cc1-headings': '#F18099',
             'o-cc1-h2': '#FF0000',
+            'o-cc1-h3': '#00FF00',
         })
         bundle = self.env['ir.qweb'].with_context(website_id=website_id)._get_asset_bundle(
             'web.assets_frontend', js=False, assets_params={'website_id': website_id},
@@ -166,6 +168,16 @@ class TestWebsiteAssets(odoo.tests.HttpCase):
             self.assertIn('color: #FF0000', get_rule(f'{preset}{headings}:is(.h2)'))
         # This allows to nest a preset without gradient in one which has a gradient.
         self.assertIn('--o-heading-gradient: none', get_rule(f'.o_cc5 {headings}'))
+        # Outside of a preset, the gradient of a level has the same priority as its
+        # solid color: it must come after it, otherwise it would not be visible.
+        solid_rule = re.search(r'}\s*h3\b[^{}]*{\s*color: #00FF00', css)
+        gradient_rule = re.search(r'[{}]\s*:is\(h3\):where\(', css)
+        self.assertLess(solid_rule.start(), gradient_rule.start())
+        # The gradient is not used where the solid color is not used (e.g. in a
+        # card). The presets have the same priority: they must come after it.
+        reset_rule = re.search(r'\.card-title,[^{}]*{\s*--o-heading-gradient: none', css)
+        preset_rule = re.search(r'\.o_cc1 :is\(h1, h2, h3, h4, h5, h6\):where\(', css)
+        self.assertLess(reset_rule.start(), preset_rule.start())
 
     def test_invalid_unlink(self):
         self.env['ir.attachment'].search([('url', '=like', '/web/assets/%')]).unlink()

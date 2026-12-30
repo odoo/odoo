@@ -216,8 +216,10 @@ export class ColorPlugin extends Plugin {
                 if (colorNode) {
                     this.activeColorInfo[mode] = "";
                     if (mode === "color") {
-                        // Show the color the next typed character will inherit.
-                        this.setCaretColor(getComputedStyle(colorNode.parentElement).color);
+                        // Show the color the next typed character will inherit. Do
+                        // not read `color`: it is transparent if the page draws the
+                        // text with a gradient (e.g. the headings of a website).
+                        this.setCaretColor(getComputedStyle(colorNode.parentElement).caretColor);
                     }
                 }
             }

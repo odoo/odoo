@@ -2551,13 +2551,15 @@ $o-offcanvas-horizontal-width: var(--Offcanvas-horizontal-width, #{$o-offcanvas-
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            caret-color: var(--o-heading-color);
+            // The text cursor would be transparent too. The editor sets the first
+            // variable when the next typed character will have another color.
+            caret-color: var(--oe-caret-color, var(--o-heading-color));
 
             // The gradient must be as wide as the text: a short heading would
             // otherwise only show the beginning of it. As the box no longer takes
             // the full width, it has to be aligned like the text it contains.
             width: fit-content;
-            margin-inline: var(--o-heading-margin-start, 0) var(--o-heading-margin-end, 0);
+            margin-inline: var(--o-heading-align, 0);
 
             // The gradient cannot be drawn outside of the box, which cuts the
             // bottom of letters like "g" or "p" if the line height is small. This
@@ -2574,12 +2576,25 @@ $o-offcanvas-horizontal-width: var(--Offcanvas-horizontal-width, #{$o-offcanvas-
                 // The size of those boxes is used by their layout or is visible.
                 width: auto;
             }
+            &:where([dir="ltr"] [dir="rtl"], [dir="rtl"] [dir="ltr"]) {
+                // The direction of a heading only moves the text inside its box.
+                // If it is not the one of the page, the box has to be moved too.
+                margin-inline: var(--o-heading-align-switched, 0 auto);
+            }
+            &:where(:has(.o_text_highlight)) {
+                // The drawings of the highlights go behind the text of the whole
+                // heading (see `.o_text_highlight` in website.scss).
+                isolation: isolate;
+                --o-heading-highlight-isolation: auto;
+            }
         }
     } @else {
         // Cancel the gradient of the preset in which this one is nested, or the
         // one of the main headings for a level which has its own color.
         --o-heading-gradient: none;
         --o-heading-color: currentcolor;
+        --o-heading-highlight-isolation: isolate;
+        isolation: auto;
         background-image: none;
         color: $color or inherit;
     }
@@ -2587,10 +2602,11 @@ $o-offcanvas-horizontal-width: var(--Offcanvas-horizontal-width, #{$o-offcanvas-
 
 // Colors all the headings of a color preset. Like solid colors, a level which
 // does not have its own color uses the one of the main headings.
-@mixin o-preset-headings-gradient($index) {
-    // Those headings keep their solid color: the button of an accordion has its
-    // own color, the gradient would replace the background of the others, and
-    // the hint of the editor is only displayed in empty headings.
+@mixin o-preset-headings-gradient($index, $in-preset: true) {
+    // Those headings keep their solid color, as the gradient uses their box: they
+    // would lose their background (card, popover, `bg-*`, translate mode) or their
+    // padding (badge, dropdown), the button of an accordion would shrink to its
+    // text, and the placeholder of an empty heading would be hidden.
     $-filter: ':where(:not(.accordion-header, .badge, .card-header, .dropdown-header, .popover-header, [class*="bg-"], [data-oe-translation-state], .o-we-hint))';
 
     // The `.h1` to `.h6` classes are not colored on other elements than headings,
@@ -2599,8 +2615,14 @@ $o-offcanvas-horizontal-width: var(--Offcanvas-horizontal-width, #{$o-offcanvas-
     // like for solid colors, the class defines the level (e.g. `<h1 class="h3">`).
     $-headings: ':is(h1, h2, h3, h4, h5, h6)';
 
+    // Outside of the presets, card titles do not use the solid color of
+    // "Headings": they must not get its gradient either. The `.card-title` rule
+    // of website.scss removes it, but the second selector below is stronger if
+    // the title also has a level class (e.g. `<h2 class="card-title h5">`).
+    $-main-filter: if($in-preset, '', ':where(:not(.card-title))');
+
     #{$-headings}#{$-filter},
-    #{$-headings}:is(.h1, .h2, .h3, .h4, .h5, .h6)#{$-filter} {
+    #{$-headings}:is(.h1, .h2, .h3, .h4, .h5, .h6)#{$-filter}#{$-main-filter} {
         @include o-heading-gradient(o-website-value('o-cc#{$index}-headings-gradient'), o-color('o-cc#{$index}-headings'));
     }
     @for $-level from 2 through 6 {

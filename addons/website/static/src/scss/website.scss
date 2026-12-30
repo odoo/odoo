@@ -423,74 +423,105 @@ h1, h2, h3, h4, h5, h6,
 }
 
 @if o-has-heading-gradient() {
+    /* The solid color of the headings is not used there (it is inherited or has
+       its own rule): do not use the gradient either. This must stay before the
+       presets: both have the same priority, so the last one wins. */
+    .card-title, %o-bg-color-component-color-reset :is(h1, h2, h3, h4, h5, h6) {
+        --o-heading-gradient: none;
+        --o-heading-color: currentcolor;
+    }
+    /* Same for a box inside another colored element (e.g. a column with a
+       background in a preset). This must stay in its own rule: the SCSS
+       compiler would drop this selector from the one above as a duplicate. */
+    .o_colored_level %o-bg-color-component-color-reset :is(h1, h2, h3, h4, h5, h6) {
+        --o-heading-gradient: none;
+        --o-heading-color: currentcolor;
+    }
+
     /* A heading with a gradient is as wide as its text (see
-       `o-heading-gradient`). Give its alignment to its box: like `text-align`,
-       those variables come from the closest parent which defines them. */
+       `o-heading-gradient`). Give its alignment to its box, as the margins at its
+       start and at its end: like `text-align`, those variables come from the
+       closest parent which defines them. The second one is for the headings whose
+       direction was switched: their start is on the other side of the page. */
     @each $-breakpoint in map-keys($grid-breakpoints) {
         $-infix: breakpoint-infix($-breakpoint, $grid-breakpoints);
         @include media-breakpoint-up($-breakpoint) {
             .text#{$-infix}-start {
-                --o-heading-margin-start: 0;
-                --o-heading-margin-end: 0;
+                --o-heading-align: 0;
+                --o-heading-align-switched: auto 0;
             }
             .text#{$-infix}-center {
-                --o-heading-margin-start: auto;
-                --o-heading-margin-end: auto;
+                --o-heading-align: auto;
+                --o-heading-align-switched: auto;
             }
             .text#{$-infix}-end {
-                --o-heading-margin-start: auto;
-                --o-heading-margin-end: 0;
+                --o-heading-align: auto 0;
+                --o-heading-align-switched: 0 auto;
             }
         }
     }
     @each $-align, $-margins in (
-        'start': (0, 0),
-        'justify': (0, 0),
+        'start': (0, 0 auto),
+        'justify': (0, 0 auto),
         'center': (auto, auto),
-        'end': (auto, 0),
+        'end': (auto 0, auto 0),
         /* Those are not flipped in right-to-left languages */
-        'left': (0 #{"/*rtl:auto*/"}, 0),
-        'right': (auto #{"/*rtl:0*/"}, 0),
+        'left': (0 #{"/*rtl:auto 0*/"}, auto 0 #{"/*rtl:0 auto*/"}),
+        'right': (auto 0 #{"/*rtl:0*/"}, 0 auto #{"/*rtl:auto 0*/"}),
     ) {
         [style*="text-align: #{$-align}"], [style*="text-align:#{$-align}"] {
-            --o-heading-margin-start: #{nth($-margins, 1)};
-            --o-heading-margin-end: #{nth($-margins, 2)};
+            --o-heading-align: #{nth($-margins, 1)};
+            --o-heading-align-switched: #{nth($-margins, 2)};
         }
     }
-
-    /* The solid color of the headings which are not inside a color preset is the
-       one of the first preset: use its gradient too. */
-    @include o-preset-headings-gradient(1);
 
     /* Parts of a heading which would not be visible with a transparent text. The
        variables are not defined if the heading does not have a gradient. */
     :is(h1, h2, h3, h4, h5, h6) {
-        /* The text of those headings is not transparent, they have a color which
-           takes precedence over the one of the preset: use it for their parts. */
-        $-own-color-selector: '.text-muted, .text-white, .text-black, .text-reset, [class*="text-o-color-"], [style^="color:"], [style*=" color:"]';
+        /* This text is not transparent, it has a color which takes precedence over
+           the one of the preset: use it for its parts, instead of the gradient. */
+        $-own-color-selector: 'a, font[class*="text-"], [class*="bg-"], .text-muted, .text-white, .text-black, .text-reset, [class*="text-o-color-"], [style^="color:"], [style*=" color:"]';
         @each $-name in map-keys($theme-colors) {
             $-own-color-selector: '#{$-own-color-selector}, .text-#{$-name}';
         }
-        &:is(#{$-own-color-selector}) {
+        &:is(#{$-own-color-selector}), :is(#{$-own-color-selector}) {
+            --o-heading-gradient: none !important;
             --o-heading-color: currentcolor !important;
         }
+        /* It would inherit the color of the text cursor from the heading: use the
+           color of this text instead. The excluded ones have a transparent text. */
+        :is(#{$-own-color-selector}):not(.text-gradient, .text-reset) {
+            caret-color: var(--oe-caret-color, auto);
+        }
 
-        .o_animated_text {
-            /* Chrome does not draw the gradient of the heading on the words which
-               are transformed: they need their own one. */
+        .o_animated_text, .o_text_highlight {
+            /* Those words need their own gradient: Chrome does not draw the one of
+               the heading on the words which are transformed, and the drawing of a
+               highlight is in front of the background of the heading. */
             background-image: var(--o-heading-gradient);
             -webkit-background-clip: text;
             background-clip: text;
+        }
+        .o_text_highlight {
+            /* By default, a drawing is only behind the text of its highlight, which
+               is transparent: also put it behind the gradient of the highlight. */
+            isolation: var(--o-heading-highlight-isolation, isolate);
         }
         /* Elements in a colored text (`<font>`) already have a visible color. */
         .o_text_highlight:not(font *) {
             --text-highlight-color: var(--o-heading-color, currentcolor);
         }
-        :is(u, s):not(font *) {
-            text-decoration-color: var(--o-heading-color);
+        :is(u, s) {
+            /* Their line is transparent like the text, and only Chrome shows the
+               gradient of the heading on it: draw it like `.text-gradient` does. */
+            background: var(--o-heading-gradient) 0 95% / 100% 0.1em no-repeat;
+        }
+        s {
+            background-position-y: 50%;
         }
         font[style*="background"]:not(.text-gradient):not(font *),
         span[data-oe-translation-state], .o_translation_state_inner_span {
+            --o-heading-gradient: none;
             color: var(--o-heading-color);
         }
     }
@@ -512,6 +543,13 @@ h1, h2, h3, h4, h5, h6,
                otherwise use the one of the preset in which they are nested. */
             #{$o-color-extras-nesting-selector} {
                 @include o-preset-headings-gradient($index);
+            }
+            /* If the preset is in another colored element, its solid color is
+               not used on headings with a `.h1` to `.h6` class (e.g. in the
+               results of the search window): the color reset of `o-bg-color` is
+               stronger. Do not use the gradient either. */
+            .o_colored_level & :is(h1, h2, h3, h4, h5, h6):is(.h1, .h2, .h3, .h4, .h5, .h6) {
+                @include o-heading-gradient(null, null);
             }
         }
 
@@ -939,6 +977,13 @@ h5 {
 }
 h6 {
     color: map-get($colors, 'o-cc1-h6');
+}
+
+@if o-has-heading-gradient() {
+    /* The solid color of the headings which are not inside a color preset is the
+       one of the first preset: use its gradient too. This must stay after the
+       solid colors above: both have the same priority, so the last one wins. */
+    @include o-preset-headings-gradient(1, $in-preset: false);
 }
 
 $heading-font-families: () !default;
