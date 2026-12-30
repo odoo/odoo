@@ -1,12 +1,18 @@
 
 .o-mail-ChatBubble {
     --o-mail-ChatBubble-zindex: 1001;
+    --o-mail-ChatBubble-appear: none;
 
     height: auto !important;
     z-index: var(--o-mail-ChatBubble-zindex);
     border: none !important;
     padding: 0;
     background-color: transparent !important;
+    animation: var(--o-mail-ChatBubble-appear);
+
+    @media (prefers-reduced-motion: no-preference) {
+        --o-mail-ChatBubble-appear: o-mail-ChatBubble-appear .3s cubic-bezier(.34, 1.6, .64, 1);
+    }
 
     &:hover {
         .o-mail-ChatBubble-close {
@@ -14,6 +20,9 @@
         }
         .o-mail-ChatBubble-counter {
             display: none;
+        }
+        .o-mail-ChatHub-bubbleBtn {
+            scale: 1.06;
         }
     }
 
@@ -24,11 +33,26 @@
     &.o-bouncing {
         /* One iteration is a full bounce, so the component can stop the
            animation on any iteration boundary without the bubble jumping. */
-        animation: o-mail-ChatBubble-bouncing 0.5s;
-        animation-timing-function: cubic-bezier(.5, 0.95, 0, .5);
-        animation-iteration-count: infinite;
+        animation: var(--o-mail-ChatBubble-appear), o-mail-ChatBubble-bouncing 0.5s cubic-bezier(.5, 0.95, 0, .5) infinite;
     }
 
+}
+
+.o-mail-ChatBubble .o-mail-ChatHub-bubbleBtn {
+    @media (prefers-reduced-motion: no-preference) {
+        transition: scale .25s cubic-bezier(.34, 1.6, .64, 1);
+    }
+
+    &:active {
+        scale: .95;
+    }
+}
+
+@keyframes o-mail-ChatBubble-appear {
+    from {
+        opacity: 0;
+        scale: .4;
+    }
 }
 
 .o-mail-ChatBubble-close {
@@ -79,4 +103,4 @@
     50% {
         transform: translate3d(0, -10px, 0);
     }
-} 
+}
