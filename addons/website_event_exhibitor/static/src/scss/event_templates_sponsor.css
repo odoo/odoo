@@ -1,8 +1,16 @@
 /*
  * EVENT TOOL: SPONSOR WIDGET
  */
+.o_wevent_sponsor_sm {
+    --SponsorCard__width: 5rem;
+}
+
+.o_wevent_sponsor_lg {
+    --SponsorCard__width: 8rem;
+}
+
 .o_wevent_event .o_wevent_sponsor_card {
-    width: 6rem;
+    width: var(--SponsorCard__width, 6rem);
 
     &:hover {
         --SponsorCard__logo-shadow: var(--box-shadow-sm);
@@ -10,9 +18,26 @@
     }
 
     .o_wevent_sponsor_logo {
+        --SponsorCard__logo-padding: var(--event-sponsor-padding-bottom, .5rem);
+        --SponsorCard__logo-radius: var(--event-sponsor-border-radius, var(--border-radius));
+
         aspect-ratio: 1;
+        padding: var(--SponsorCard__logo-padding);
+        border-width: var(--event-sponsor-border-width, var(--border-width));
+        border-style: var(--event-sponsor-border-style, solid);
+        border-color: var(--event-sponsor-border-color, var(--border-color));
+        border-radius: var(--SponsorCard__logo-radius);
         box-shadow: var(--SponsorCard__logo-shadow, none);
         transition: box-shadow .15s;
+
+        /* Room for the badge */
+        &:has(> .badge) {
+            padding-top: max(var(--SponsorCard__logo-padding), 1rem);
+        }
+
+        img {
+            border-radius: max(0px, var(--SponsorCard__logo-radius) - var(--SponsorCard__logo-padding));
+        }
 
         .badge {
             --badge-padding-y: .2em;

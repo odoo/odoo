@@ -104,6 +104,16 @@ class TestSponsorData(TestEventExhibitorCommon):
                 self.sponsor_type_0.bg_color = bg_color
                 self.assertEqual(self.sponsor_type_0.text_color, text_color)
 
+    def test_sponsor_level_website_title(self):
+        """ The title styled from the website doesn't outlive the name it was written for. """
+        level = self.sponsor_type_0
+        level.website_title = '<h3><strong>Giga</strong></h3>'
+        self.assertFalse(level.copy().website_title)
+        level.sequence = 5
+        self.assertTrue(level.website_title)
+        level.name = 'TeraTop'
+        self.assertFalse(level.website_title)
+
 
 @tagged('post_install', '-at_install')
 class TestSponsorLevelBadge(HttpCase, TestEventExhibitorCommon):
@@ -130,3 +140,50 @@ class TestSponsorLevelBadge(HttpCase, TestEventExhibitorCommon):
         self.assertIn(style, badge.get('style'))
         [badge] = page.xpath("//ul[@id='collapse_exhibitor_aside']//span[contains(@class, 'badge')]")
         self.assertEqual(badge.text, 'Partner')
+
+    def test_sponsor_layout_options(self):
+        """ The sponsors at the bottom of the event pages follow the layout options. """
+        self.event_0.write({'is_published': True, 'website_menu': True})
+        self.sponsor_type_0.sequence = 2
+        self.sponsor_0.write({'is_published': True, 'sequence': 1})
+        self.sponsor_0.copy({
+            'is_published': True,
+            'sponsor_type_id': self.env['event.sponsor.type'].create({'name': 'TeraTop', 'sequence': 1}).id,
+        })
+
+        def get_sponsors():
+            page = html.fromstring(self.url_open(f'{self.event_0.website_url}/register').content)
+            return page.xpath("//div[contains(@class, 'o_wevent_sponsor_wrapper')]")[0]
+
+        def toggle(*options, active=True):
+            for option in options:
+                self.env.ref(f'website_event_exhibitor.opt_event_sponsor_{option}').active = active
+
+        sponsors = get_sponsors()
+        self.assertTrue(sponsors.xpath(".//h2"))
+        self.assertFalse(sponsors.xpath(".//h3"))
+        self.assertEqual(len(sponsors.xpath(".//div[contains(@class, 'justify-content-center')]")), 1)
+        self.assertEqual(len(sponsors.xpath(".//span[contains(@class, 'o_wevent_sponsor_name')]")), 2)
+        self.assertEqual(len(sponsors.xpath(".//span[contains(@class, 'badge')]")), 2)
+
+        toggle('width_full', 'group_by_level', 'size_lg', 'align_start')
+        toggle('title', 'names', 'badges', active=False)
+        sponsors = get_sponsors()
+        self.assertIn('o_wevent_sponsor_lg', sponsors.get('class'))
+        self.assertTrue(sponsors.xpath("./div[contains(@class, 'container-fluid')]"))
+        self.assertEqual(sponsors.xpath(".//h3/text()"), ['TeraTop', 'GigaTop'])
+        self.assertEqual(
+            [len(group.xpath("./a")) for group in sponsors.xpath(".//div[contains(@class, 'justify-content-start')]")],
+            [1, 1],
+        )
+        self.assertFalse(sponsors.xpath(".//h2"))
+        self.assertFalse(sponsors.xpath(".//span[contains(@class, 'o_wevent_sponsor_name')]"))
+        self.assertFalse(sponsors.xpath(".//span[contains(@class, 'badge')]"))
+
+        # The title of a level can be styled from the page, by the users who can write on it.
+        self.sponsor_type_0.website_title = '<h3><strong>Giga</strong></h3>'
+        sponsors = get_sponsors()
+        self.assertEqual(sponsors.xpath(".//h3//text()"), ['TeraTop', 'Giga'])
+        self.assertEqual(len(sponsors.xpath(".//div[contains(@class, 'o_not_editable')]/h3")), 2)
+        self.authenticate('admin', 'admin')
+        self.assertFalse(get_sponsors().xpath(".//div[contains(@class, 'o_not_editable')]/h3"))

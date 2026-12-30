@@ -14,6 +14,55 @@
     </BuilderRow>
 </t>
 
+<t t-name="website_event_exhibitor.EventSponsorsOption">
+    <BuilderContext action="'websiteConfig'">
+        <BuilderRow label.translate="Content Width">
+            <BuilderButtonGroup>
+                <BuilderButton title.translate="Thin" iconImg="'/website/static/src/img/snippets_options/content_width_small.svg'" actionParam="{views: ['website_event_exhibitor.opt_event_sponsor_width_sm']}"/>
+                <BuilderButton title.translate="Regular" iconImg="'/website/static/src/img/snippets_options/content_width_normal.svg'" actionParam="{views: []}"/>
+                <BuilderButton title.translate="Full-width" iconImg="'/website/static/src/img/snippets_options/content_width_full.svg'" actionParam="{views: ['website_event_exhibitor.opt_event_sponsor_width_full']}"/>
+            </BuilderButtonGroup>
+        </BuilderRow>
+        <BuilderRow label.translate="Layout">
+            <BuilderButtonGroup>
+                <BuilderButton actionParam="{views: []}">Together</BuilderButton>
+                <BuilderButton actionParam="{views: ['website_event_exhibitor.opt_event_sponsor_group_by_level']}">By level</BuilderButton>
+            </BuilderButtonGroup>
+        </BuilderRow>
+        <BuilderRow label.translate="Size">
+            <BuilderSelect>
+                <BuilderSelectItem actionParam="{views: ['website_event_exhibitor.opt_event_sponsor_size_sm']}">Small</BuilderSelectItem>
+                <BuilderSelectItem actionParam="{views: []}">Medium</BuilderSelectItem>
+                <BuilderSelectItem actionParam="{views: ['website_event_exhibitor.opt_event_sponsor_size_lg']}">Large</BuilderSelectItem>
+            </BuilderSelect>
+        </BuilderRow>
+        <BuilderRow label.translate="Alignment">
+            <BuilderButtonGroup>
+                <BuilderButton ltrRtlMapping="'left-right'" icon="'format_align_left'" title.translate="Left" actionParam="{views: ['website_event_exhibitor.opt_event_sponsor_align_start']}"/>
+                <BuilderButton icon="'format_align_center'" title.translate="Center" actionParam="{views: []}"/>
+                <BuilderButton ltrRtlMapping="'left-right'" icon="'format_align_right'" title.translate="Right" actionParam="{views: ['website_event_exhibitor.opt_event_sponsor_align_end']}"/>
+            </BuilderButtonGroup>
+        </BuilderRow>
+        <!-- One card is enough, they all share the same style. The first div may be a level title. -->
+        <BuilderContext applyTo="'div:nth-of-type(-n+2) > a:first-child > .o_wevent_sponsor_logo'">
+            <BorderConfigurator label.translate="Border" withBSClass="false" action="'setSponsorStyle'"/>
+            <BuilderRow label.translate="Logo Padding">
+                <!-- The top padding also makes room for the badge. -->
+                <BuilderNumberInput action="'setSponsorStyle'" actionParam="'padding-bottom'" unit="'px'" min="0" max="32"/>
+            </BuilderRow>
+        </BuilderContext>
+        <BuilderRow label.translate="Title">
+            <BuilderCheckbox actionParam="{views: ['website_event_exhibitor.opt_event_sponsor_title']}"/>
+        </BuilderRow>
+        <BuilderRow label.translate="Names">
+            <BuilderCheckbox actionParam="{views: ['website_event_exhibitor.opt_event_sponsor_names']}"/>
+        </BuilderRow>
+        <BuilderRow label.translate="Level Badges">
+            <BuilderCheckbox actionParam="{views: ['website_event_exhibitor.opt_event_sponsor_badges']}"/>
+        </BuilderRow>
+    </BuilderContext>
+</t>
+
 <t t-inherit="website.BuilderOptions" t-inherit-mode="extension">
     <xpath expr="//t[@id='page_options_hook']" position="after">
         <event_page_filter_option
@@ -26,6 +75,13 @@
             selector="main:has(.o_wevent_event)"
             groups='["website.group_website_designer"]'
             editableOnly="false"/>
+        <event_sponsors_option
+            template="website_event_exhibitor.EventSponsorsOption"
+            selector=".o_wevent_sponsor_wrapper"
+            title="Sponsors"
+            groups='["website.group_website_designer"]'
+            editableOnly="false"
+            reloadTarget="true"/>
     </xpath>
 </t>
 

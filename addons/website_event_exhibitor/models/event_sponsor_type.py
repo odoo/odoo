@@ -4,6 +4,7 @@
 import re
 
 from odoo import api, fields, models
+from odoo.tools import html_translate
 from odoo.tools.image import hex_to_rgb, rgb_to_hex
 
 
@@ -16,9 +17,17 @@ class EventSponsorType(models.Model):
         return (self.search([], order="sequence desc", limit=1).sequence or 0) + 1
 
     name = fields.Char('Sponsor Level', required=True, translate=True)
+    website_title = fields.Html(
+        'Website Title', compute='_compute_website_title', store=True, readonly=False,
+        copy=False, translate=html_translate)
     sequence = fields.Integer('Sequence', default=_default_sequence)
     bg_color = fields.Char('Badge Color', required=True, default='#000000')
     text_color = fields.Char('Badge Text Color', compute='_compute_text_color')
+
+    @api.depends('name')
+    def _compute_website_title(self):
+        """ The website shows the name, until its title is styled from the editor. """
+        self.website_title = False
 
     @api.depends('bg_color')
     def _compute_text_color(self):

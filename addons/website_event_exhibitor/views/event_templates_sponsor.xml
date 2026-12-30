@@ -3,37 +3,74 @@
 
 <template name="Sponsors" id="event_sponsor" inherit_id="website_event.layout">
     <xpath expr="//div[@id='wrap']" position="inside">
-        <section class="o_wevent_sponsor_wrapper d-none d-md-block d-print-none mt-auto">
-            <div class="container pt32 pb16" t-if="event.sponsor_ids">
-                <h2 class="h4 mb-5 text-center">Our sponsors</h2>
-                <div class="d-flex flex-wrap justify-content-center gap-4 mb-5">
-                    <t t-foreach="event.sponsor_ids.sorted(
-                            lambda sponsor: (not sponsor.website_published, sponsor.sudo().sponsor_type_id.sequence, sponsor.sequence)
-                        )" t-as="sponsor">
-                        <a class="o_wevent_sponsor_card position-relative text-center text-decoration-none text-body"
-                            t-att-href="sponsor.url" t-att-target="sponsor.url and '_blank'" t-att-rel="sponsor.url and 'noopener'"
-                            t-att-title="sponsor.name"
-                            t-att-data-publish="'on' if sponsor.website_published else 'off'">
-                            <t t-if="not sponsor.website_published" t-call="website.unpublished_badge" is_minimal_badge="True" badge_offset="'3'"/>
-                            <t t-call="website_event_exhibitor.event_sponsor_thumb_details"/>
-                        </a>
-                    </t>
-                </div>
+        <t t-set="opt_event_sponsor_width_sm" t-value="is_view_active('website_event_exhibitor.opt_event_sponsor_width_sm')"/>
+        <t t-set="opt_event_sponsor_width_full" t-value="is_view_active('website_event_exhibitor.opt_event_sponsor_width_full')"/>
+        <t t-set="opt_event_sponsor_size_sm" t-value="is_view_active('website_event_exhibitor.opt_event_sponsor_size_sm')"/>
+        <t t-set="opt_event_sponsor_size_lg" t-value="is_view_active('website_event_exhibitor.opt_event_sponsor_size_lg')"/>
+        <t t-set="opt_event_sponsor_align_start" t-value="is_view_active('website_event_exhibitor.opt_event_sponsor_align_start')"/>
+        <t t-set="opt_event_sponsor_align_end" t-value="is_view_active('website_event_exhibitor.opt_event_sponsor_align_end')"/>
+        <t t-set="opt_event_sponsor_group_by_level" t-value="is_view_active('website_event_exhibitor.opt_event_sponsor_group_by_level')"/>
+        <t t-set="opt_event_sponsor_title" t-value="is_view_active('website_event_exhibitor.opt_event_sponsor_title')"/>
+        <t t-set="opt_event_sponsor_names" t-value="is_view_active('website_event_exhibitor.opt_event_sponsor_names')"/>
+        <t t-set="opt_event_sponsor_badges" t-value="is_view_active('website_event_exhibitor.opt_event_sponsor_badges')"/>
+        <t t-set="sponsors_align" t-value="'start' if opt_event_sponsor_align_start else 'end' if opt_event_sponsor_align_end else 'center'"/>
+        <div t-attf-class="o_wevent_sponsor_wrapper #{'o_wevent_sponsor_sm' if opt_event_sponsor_size_sm else 'o_wevent_sponsor_lg' if opt_event_sponsor_size_lg else ''} d-none d-md-block d-print-none mt-auto">
+            <div t-attf-class="#{'o_container_small' if opt_event_sponsor_width_sm else 'container-fluid' if opt_event_sponsor_width_full else 'container'} pt32 pb16 text-#{sponsors_align}" t-if="event.sponsor_ids">
+                <t t-if="opt_event_sponsor_title" t-call="website_event_exhibitor.event_sponsor_title"/>
+                <t t-set="sponsors" t-value="event.sponsor_ids.sorted(
+                    lambda sponsor: (not sponsor.website_published, sponsor.sudo().sponsor_type_id.sequence, sponsor.sequence)
+                )"/>
+                <!-- A single group, without level, when the sponsors are shown together. -->
+                <t t-set="sponsors_by_level" t-value="sponsors.grouped(lambda sponsor: opt_event_sponsor_group_by_level and sponsor.sudo().sponsor_type_id)"/>
+                <t t-foreach="sorted(sponsors_by_level, key=lambda level: level and level.sequence)" t-as="level">
+                    <div t-if="level" t-field="level.website_title"
+                        t-attf-class="mb-4 #{'' if level.sudo(False).has_access('write') else 'o_not_editable'}">
+                        <h3 class="h6 mb-0" t-out="level.name"/>
+                    </div>
+                    <div t-attf-class="d-flex flex-wrap justify-content-#{sponsors_align} gap-4 mb-5">
+                        <t t-foreach="sponsors_by_level[level]" t-as="sponsor">
+                            <a class="o_wevent_sponsor_card position-relative text-center text-decoration-none text-body"
+                                t-att-href="sponsor.url" t-att-target="sponsor.url and '_blank'" t-att-rel="sponsor.url and 'noopener'"
+                                t-att-title="sponsor.name"
+                                t-att-data-publish="'on' if sponsor.website_published else 'off'">
+                                <t t-if="not sponsor.website_published" t-call="website.unpublished_badge" is_minimal_badge="True" badge_offset="'3'"/>
+                                <t t-call="website_event_exhibitor.event_sponsor_thumb_details"/>
+                            </a>
+                        </t>
+                    </div>
+                </t>
             </div>
-        </section>
+        </div>
     </xpath>
 </template>
 
+<template id="event_sponsor_title" name="Sponsors Title">
+    <h2 class="h4 mb-5">Our sponsors</h2>
+</template>
+
 <template id="event_sponsor_thumb_details">
-    <div class="o_wevent_sponsor_logo position-relative border rounded p-2 pt-3 bg-white">
-        <span t-field="sponsor.image_128"
-            t-options='{"widget": "image", "class": "img w-100 h-100 object-fit-contain", "filename-field": "partner_name", "alt": ""}'/>
-        <span t-out="sponsor.sudo().sponsor_type_id.name"
+    <div class="o_wevent_sponsor_logo position-relative bg-white">
+        <span t-field="sponsor.image_256"
+            t-options='{"widget": "image", "class": "img w-100 h-100 object-fit-contain", "filename-field": "partner_name", "alt": "" if opt_event_sponsor_names else sponsor.name}'/>
+        <span t-if="opt_event_sponsor_badges"
+            t-out="sponsor.sudo().sponsor_type_id.name"
             t-att-title="sponsor.sudo().sponsor_type_id.name"
             class="badge position-absolute top-0 start-50 translate-middle fw-medium text-truncate"
             t-attf-style="--badge-bg: #{sponsor.sponsor_type_bg_color}; --badge-color: #{sponsor.sponsor_type_text_color};"/>
     </div>
-    <span class="o_wevent_sponsor_name o_line_clamp mt-2 smaller lh-sm text-break" t-out="sponsor.name"/>
+    <span t-if="opt_event_sponsor_names" class="o_wevent_sponsor_name o_line_clamp mt-2 smaller lh-sm text-break" t-out="sponsor.name"/>
 </template>
+
+<!-- Sponsors Layout Options -->
+<template id="opt_event_sponsor_width_sm" name="Thin Sponsors Section" inherit_id="website_event_exhibitor.event_sponsor" active="False"/>
+<template id="opt_event_sponsor_width_full" name="Full-width Sponsors Section" inherit_id="website_event_exhibitor.event_sponsor" active="False"/>
+<template id="opt_event_sponsor_size_sm" name="Small Sponsors" inherit_id="website_event_exhibitor.event_sponsor" active="False"/>
+<template id="opt_event_sponsor_size_lg" name="Large Sponsors" inherit_id="website_event_exhibitor.event_sponsor" active="False"/>
+<template id="opt_event_sponsor_align_start" name="Sponsors Aligned Left" inherit_id="website_event_exhibitor.event_sponsor" active="False"/>
+<template id="opt_event_sponsor_align_end" name="Sponsors Aligned Right" inherit_id="website_event_exhibitor.event_sponsor" active="False"/>
+<template id="opt_event_sponsor_group_by_level" name="Sponsors Grouped by Level" inherit_id="website_event_exhibitor.event_sponsor" active="False"/>
+<template id="opt_event_sponsor_title" name="Show Sponsors Title" inherit_id="website_event_exhibitor.event_sponsor" active="True"/>
+<template id="opt_event_sponsor_names" name="Sponsor Names" inherit_id="website_event_exhibitor.event_sponsor" active="True"/>
+<template id="opt_event_sponsor_badges" name="Sponsor Level Badges" inherit_id="website_event_exhibitor.event_sponsor" active="True"/>
 
 </odoo>
