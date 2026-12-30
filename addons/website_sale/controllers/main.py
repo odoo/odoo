@@ -585,7 +585,12 @@ class WebsiteSale(payment_portal.PaymentPortal):
             order="attribute_id",
             aggregates=["id:recordset"],
         )
-        pavs_per_attribute.update({attribute: pavs.sorted() for attribute, pavs in grouped_pavs})
+
+        pavs_per_attribute.update({
+            attribute: pavs.mapped(lambda pav: pav.parent_id or pav).sorted()
+            for attribute, pavs in grouped_pavs
+        })
+
         # Return attributes as recordset of `product.attribute`
         attributes = ProductAttribute.union(pavs_per_attribute.keys())
         products_prices = products._get_sales_prices(
@@ -994,7 +999,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
                 args = []
                 converted = []
                 for k, v in query:
-                    if k not in ('min_price', 'max_price'):
+                    if k not in ("min_price", "max_price"):
                         args.append((k, v))
                         continue
                     if not v or k in converted:
@@ -1004,11 +1009,15 @@ class WebsiteSale(payment_portal.PaymentPortal):
                         price = float(v)
                     except (ValueError, TypeError):
                         continue
-                    args.append((k, price and str(
-                        prev_currency._convert(
-                            price, website.currency_id, website.company_id, round=False
-                        )
-                    )))
+                    args.append((
+                        k,
+                        price
+                        and str(
+                            prev_currency._convert(
+                                price, website.currency_id, website.company_id, round=False
+                            )
+                        ),
+                    ))
                 return args
 
             redirect_url = query_update(redirect_url, update=convert_prices)
@@ -1461,7 +1470,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
         creation_context = clean_context(self.env.context)
         creation_context.update({
             # The customer creates their own address: don't notify the assigned salesperson.
-            "mail_auto_subscribe_no_notify": True,
+            "mail_auto_subscribe_no_notify": True
             # 'no_vat_validation': True,  # TODO VCR VAT validation or not ?
         })
         return self.env["res.partner"].sudo().with_context(creation_context).create(address_values)
@@ -2063,7 +2072,8 @@ class WebsiteSale(payment_portal.PaymentPortal):
                     value_ids.append(value_id)  # noqa: PERF401
 
             if value_ids:
-                attribute_value_dict[attr_id] = value_ids
+                pavs = self.env["product.attribute.value"].browse(value_ids)
+                attribute_value_dict[attr_id] = value_ids + pavs.child_ids.ids
 
         return attribute_value_dict
 

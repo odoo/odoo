@@ -1,5 +1,9 @@
 import { clickOnElement } from '@website/js/tours/tour_utils';
 
+// -----------------------------------------------------------------------------
+// Product page helpers
+// -----------------------------------------------------------------------------
+
 export function goToProductPage({
     productName,
     search = true,
@@ -70,6 +74,10 @@ export function addToCart({
         ...addToCartFromProductPage({ productHasVariants }),
     ];
 }
+
+// -----------------------------------------------------------------------------
+// Checkout pages helpers
+// -----------------------------------------------------------------------------
 
 export function assertCartAmounts({ taxes = false, untaxed = false, total = false, delivery = false }) {
     let steps = [];
@@ -160,16 +168,6 @@ export function assertCartContains({
     }
 
     return steps;
-}
-
-/**
- * Used to assert if the price attribute of a given product is correct on the /shop view
- */
-export function assertProductPrice(attribute, value, productName) {
-    return {
-        content: `The ${attribute} of the ${productName} is ${value}`,
-        trigger: `div:contains("${productName}") [data-oe-expression="template_price_vals['${attribute}']"] .oe_currency_value:contains("${value}")`,
-    };
 }
 
 export function login({login = 'admin', password = 'admin', redirectUrl = false} = {}) {
@@ -345,6 +343,20 @@ export function payWithTransfer({
     }
 }
 
+// -----------------------------------------------------------------------------
+// Shop helpers
+// -----------------------------------------------------------------------------
+
+/**
+ * Used to assert if the price attribute of a given product is correct on the /shop view
+ */
+export function assertProductPrice(attribute, value, productName) {
+    return {
+        content: `The ${attribute} of the ${productName} is ${value}`,
+        trigger: `div:contains("${productName}") [data-oe-expression="template_price_vals['${attribute}']"] .oe_currency_value:contains("${value}")`,
+    };
+}
+
 export function searchProduct(productName, { select = false, willOpenModel = false } = {}) {
     const searchInputTrigger = willOpenModel
         ? ".modal_shown form input[name='search']"
@@ -377,6 +389,40 @@ export function searchProduct(productName, { select = false, willOpenModel = fal
         });
     }
     return steps;
+}
+
+export function pickPills(valueName) {
+    return {
+        content: `Pick pills attribute value ${valueName}`,
+        trigger: `li.o_variant_pills label:contains("${valueName}")`,
+        run: "click",
+    };
+}
+
+/**
+ * @param {boolean} [states.active] - Whether the pill should be selected.
+ * @param {boolean} [states.available] - Whether the pill should be available (not
+ *     `css_not_available`); an unavailable pill must remain clickable.
+ */
+export function assertPills(valueName, { active, available } = {}) {
+    let pillsSelector = "li.o_variant_pills";
+    const contentStates = [];
+    if (active !== undefined) {
+        pillsSelector += active ? ".active:has(input:checked)" : ":not(.active)";
+        contentStates.push(active ? "active" : "not active");
+    }
+    if (available !== undefined) {
+        pillsSelector += available
+            ? ":not(.css_not_available)"
+            : ".css_not_available:has(input:not([disabled]))";
+        contentStates.push(available ? "available" : "not available");
+    }
+    return {
+        content: `Check that pills attribute value ${valueName} is ${
+            contentStates.join(" and ") || "displayed"
+        }`,
+        trigger: `${pillsSelector}:has(label:contains("${valueName}"))`,
+    };
 }
 
 /**
