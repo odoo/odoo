@@ -470,7 +470,11 @@ export class MosaicStrategyPlugin extends Plugin {
                 }
                 let cellNode;
                 if (cellMeasure.emailNode) {
-                    cellNode = this.buildCell(cellMeasure, { contextStyleInfo, verticalAlign });
+                    cellNode = this.buildCell(cellMeasure, {
+                        contextStyleInfo,
+                        verticalAlign,
+                        backdrop: referenceNode,
+                    });
                 } else {
                     cellNode = this.buildEmptyCell(cellMeasure);
                 }
@@ -554,7 +558,7 @@ export class MosaicStrategyPlugin extends Plugin {
         return cellEmailNode;
     }
 
-    buildCell(cellMeasure, { contextStyleInfo, verticalAlign }) {
+    buildCell(cellMeasure, { contextStyleInfo, verticalAlign, backdrop }) {
         const { widthRatio, emailNode, rowspan, colspan, styleInfo } = cellMeasure;
         const refs = { root: {} };
         const style = { width: `${widthRatio}%` };
@@ -578,7 +582,7 @@ export class MosaicStrategyPlugin extends Plugin {
                 cellMeasure.backgroundColors
             );
             const bgColor = convertRgbaToCSSColor(red, green, blue, opacity);
-            refs.root.style.setProperty("background-color", bgColor);
+            refs.root.style.setProperty("background-color", this.getOpaqueColor(bgColor, backdrop));
         }
         const analysis = new Analysis({
             facts: { attemptCellMerge: true },

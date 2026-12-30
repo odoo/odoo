@@ -390,8 +390,11 @@ export class ImageStrategyPlugin extends Plugin {
         if (isTransparent) {
             bg = "rgba(0,0,0,0)";
         }
+        // The email also paints this color behind the image: blend it, so that
+        // it does not add up. `element` is the parent of the one supplying it.
         const pilBg =
-            this.convertCSSColorToPILRgba(bg) || this.convertCSSColorToPILRgba("rgba(0,0,0,0)");
+            this.convertCSSColorToPILRgba(this.getOpaqueColor(bg, element)) ||
+            this.convertCSSColorToPILRgba("rgba(0,0,0,0)");
         const fontSize = parseCssValue(this.getFontIconPropertyValue(fontIcon, "font-size"));
         const iconScale = this.getScaling(this.getFontIconPropertyValue(fontIcon, "transform"));
         const scaledFontSize = fontSize.number * iconScale;

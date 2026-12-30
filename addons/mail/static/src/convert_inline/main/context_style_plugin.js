@@ -233,7 +233,7 @@ export class ContextStylePlugin extends Plugin {
             !areCSSColorEqual(computedColor, this.bodyColor) ||
             !this.isTransparentFromReferenceDescendant(element)
         ) {
-            styleInfo.setProperty("color", computedColor);
+            styleInfo.setProperty("color", this.getOpaqueColor(computedColor, element));
         }
     }
 }

@@ -3,12 +3,14 @@ import { registry } from "@web/core/registry";
 import {
     generateLonghands,
     BACKGROUND_VARIANTS,
+    computeCompositeColor,
     CONTOUR_VARIANTS,
     DIRECTION_VARIANTS,
     DOM_RECT_PROPERTIES,
     FONT_VARIANTS,
 } from "@mail/convert_inline/core/utils";
 import { ComputedStyle } from "@mail/convert_inline/core/style_models";
+import { convertCSSColorToRgba } from "@web/core/utils/colors";
 import { blockTagNames } from "@html_editor/utils/blocks";
 
 export class MeasurementSnapshotPlugin extends Plugin {
@@ -18,6 +20,7 @@ export class MeasurementSnapshotPlugin extends Plugin {
         "getBoundingClientRect",
         "getComputedStyle",
         "getNodeClusterRange",
+        "getOpaqueColor",
         "getRectValue",
         "getStylePropertyValue",
         "isBlock",
@@ -337,6 +340,33 @@ export class MeasurementSnapshotPlugin extends Plugin {
         return this.getComputedStyle(element, null, layoutDimensions).getPropertyValue(
             propertyName
         );
+    }
+
+    /**
+     * Some mail clients (e.g. Outlook) ignore colors with an alpha channel.
+     * Return the color seen when `color` is painted over `backdrop`, or `color`
+     * itself if there is an image or a gradient behind it. A fully transparent
+     * color is only blended with `blendTransparent`.
+     */
+    getOpaqueColor(color, backdrop, blendTransparent = false) {
+        const { opacity } = convertCSSColorToRgba(color);
+        if (opacity === undefined || opacity === 100 || (!opacity && !blendTransparent)) {
+            return color;
+        }
+        const colors = [color];
+        for (let element = backdrop; element; element = element.parentElement) {
+            const style = this.getComputedStyle(element);
+            const bgColor = style.getPropertyValue("background-color");
+            if (style.getPropertyValue("background-image") !== "none") {
+                return color;
+            }
+            colors.push(bgColor);
+            if (convertCSSColorToRgba(bgColor).opacity === 100) {
+                break;
+            }
+        }
+        const { red, green, blue } = computeCompositeColor([...colors, "rgb(255, 255, 255)"]);
+        return `rgb(${red}, ${green}, ${blue})`;
     }
 
     /**
