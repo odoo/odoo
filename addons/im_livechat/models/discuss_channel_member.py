@@ -87,9 +87,8 @@ class DiscussChannelMember(models.Model):
             member.agent_expertise_ids = member.livechat_member_history_ids.agent_expertise_ids
 
     def _create_or_update_history(self, values_by_member):
-        if self.channel_id.livechat_end_dt:
-            return
-        members_without_history = self.filtered(lambda m: not m.livechat_member_history_ids)
+        members = self.filtered(lambda m: not m.channel_id.livechat_end_dt)
+        members_without_history = members.filtered(lambda m: not m.livechat_member_history_ids)
         history_domain = Domain.OR(
             [
                 [
@@ -113,7 +112,7 @@ class DiscussChannelMember(models.Model):
         self.env["im_livechat.channel.member.history"].create(
             [{"member_id": member.id, **values_by_member[member]} for member in to_create]
         )
-        for member in self - to_create:
+        for member in members - to_create:
             persona = member.partner_id or member.guest_id
             history = (
                 member.livechat_member_history_ids

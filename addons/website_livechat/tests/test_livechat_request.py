@@ -74,6 +74,15 @@ class TestLivechatRequestHttpCase(HttpCaseWithUserDemo, TestLivechatCommon):
         self.url_open(url=self.open_chat_url, json=self.open_chat_params)
         self.assertFalse(chat_request.livechat_end_dt)
 
+    def test_chat_request_to_several_visitors(self):
+        visitors = self.visitor_demo + self.visitor
+        visitors.with_user(self.operator).sudo().action_send_chat_request()
+        self.assertEqual(len(visitors.discuss_channel_ids), 2)
+        for channel in visitors.discuss_channel_ids:
+            self.assertEqual(channel.livechat_agent_partner_ids, self.operator.partner_id)
+            member_types = channel.channel_member_ids.mapped("livechat_member_type")
+            self.assertEqual(member_types, ["agent", "visitor"])
+
     def _common_chat_request_flow(self):
         self.visitor.with_user(self.operator).sudo().action_send_chat_request()
         channel = self.env["discuss.channel"].search(
