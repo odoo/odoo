@@ -301,6 +301,68 @@ test("preview of sub thread of a message when not a member of the sub thread", a
     await waitFor(sideChannel("Bob's thread"));
 });
 
+test("preview of sub thread whose message has no author", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        author_id: false,
+        body: "<p>Hello world</p>",
+        email_from: "bob@example.com",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    pyEnv["discuss.channel"].create({
+        from_message_id: messageId,
+        name: "Bob's thread",
+        parent_channel_id: channelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(
+        ".o-mail-Message .o-mail-SubChannelPreview-lastMessage img[data-src='/mail/static/src/img/smiley/avatar.jpg']:count(1)"
+    );
+    await click("button[title='Threads']");
+    await waitFor(
+        ".o-mail-SubChannelList .o-mail-SubChannelPreview:has(span:text('Bob\\'s thread')):count(1)"
+    );
+    await waitFor(
+        ".o-mail-SubChannelList .o-mail-SubChannelPreview-lastMessage img[data-src='/mail/static/src/img/smiley/avatar.jpg']:count(1)"
+    );
+    await waitFor(
+        ".o-mail-SubChannelList .o-mail-SubChannelPreview-lastMessage span:text('bob@example.com:') + span:text('Hello world'):count(1)"
+    );
+});
+
+test("preview of sub thread whose email message has no author", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        author_id: false,
+        body: "<p>Hello world</p>",
+        email_from: "bob@example.com",
+        message_type: "email",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    pyEnv["discuss.channel"].create({
+        from_message_id: messageId,
+        name: "Bob's thread",
+        parent_channel_id: channelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(
+        ".o-mail-Message .o-mail-SubChannelPreview-lastMessage img[data-src*='mail/static/src/img/email_icon.png']:count(1)"
+    );
+    await click("button[title='Threads']");
+    await waitFor(
+        ".o-mail-SubChannelList .o-mail-SubChannelPreview:has(span:text('Bob\\'s thread')):count(1)"
+    );
+    await waitFor(
+        ".o-mail-SubChannelList .o-mail-SubChannelPreview-lastMessage img[data-src*='mail/static/src/img/email_icon.png']:count(1)"
+    );
+});
+
 test("view sub thread of a group message when not a member of the sub thread", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Bob" });
