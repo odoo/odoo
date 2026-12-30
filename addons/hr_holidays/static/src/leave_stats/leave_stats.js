@@ -161,6 +161,7 @@ export class LeaveStatsComponent extends Component {
                     },
                     unit_of_measure: vals.unit_of_measure,
                     leaves_approved: format(vals.leaves_approved),
+                    leaves_requested: format(vals.leaves_requested),
                     max_leaves: format(vals.max_leaves),
                     remaining_leaves: format(vals.remaining_leaves),
                     raw_remaining_leaves: vals.remaining_leaves,

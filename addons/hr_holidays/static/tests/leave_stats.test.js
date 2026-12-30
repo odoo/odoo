@@ -100,6 +100,7 @@ test("leave stats render correctly", async () => {
                     "Legal Leave",
                     {
                         leaves_approved: 2,
+                        leaves_requested: 3,
                         max_leaves: 20,
                         remaining_leaves: 18,
                         unit_of_measure: "day",
@@ -155,6 +156,10 @@ test("leave stats render correctly", async () => {
     expect(queryAll("p.mb-2:not(.text-muted):contains(1)", { root: individualLeaves })).toHaveCount(
         1
     );
+
+    // Displays the days waiting for an approval
+    expect(queryAll("p:contains(to approve)", { root: individualLeaves })).toHaveCount(1);
+    expect(queryAll("p:contains(3 to approve)", { root: individualLeaves })).toHaveCount(1);
 
     // Displays all leaves for that department
     expect(DepartmentLeaves).toBeVisible();
