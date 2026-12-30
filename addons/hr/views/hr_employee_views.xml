@@ -354,14 +354,14 @@
                                             </div>
                                         </div>
 
-                                        <div class="o-row d-flex justify-content-between gap-2 align-items-start" invisible="has_multiple_bank_accounts">
+                                        <div class="o-row d-flex flex-wrap justify-content-between gap-2 align-items-start" invisible="has_multiple_bank_accounts">
                                             <field name="bank_account_ids"
                                                 widget="many2many_tags_salary_bank"
                                                 class="flex-grow-1 min-w-0"
                                                 context="{'default_partner_id': work_contact_id}"
                                                 options="{'color_field': 'color', 'no_quick_create': True, 'on_tag_click': 'open_form'}"/>
                                             <div class="d-flex align-items-start flex-shrink-0" invisible="not bank_account_ids">
-                                                <span class="d-flex w-50">
+                                                <span class="me-2">
                                                     <span invisible="is_trusted_bank_account" class="text-muted">Untrusted</span>
                                                     <span invisible="not is_trusted_bank_account" class="text-success">Trusted</span>
                                                 </span>
