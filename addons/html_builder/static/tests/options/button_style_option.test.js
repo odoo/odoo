@@ -123,6 +123,99 @@ test("should correctly set custom style on button", async () => {
     );
 });
 
+test("should correctly set custom hover style on button", async () => {
+    await setupHTMLBuilder('<p><a href="https://test.com/" class="btn">Link label</a></p>');
+
+    await contains(":iframe p > a").click();
+
+    await contains("[data-label=Type] .o_hb_select_toggle").click();
+    await contains(".o_popover .dropdown-item:contains('Custom')").click();
+
+    // A dark fill is shaded on hover
+    await contains("[data-label=Fill] .o_we_color_preview").click();
+    await contains(".o_color_button[data-color='#0000FF']").click();
+    expect(":iframe p > a").toHaveStyle({ "--o-btn-custom-hover-bg": "#0000D9" });
+
+    // A light fill is tinted on hover
+    await contains("[data-label=Fill] .o_we_color_preview").click();
+    await contains(".o_color_button[data-color='#FFFF00']").click();
+    expect(":iframe p > a").toHaveStyle({ "--o-btn-custom-hover-bg": "#FFFF26" });
+    expect(":iframe p > a").not.toHaveStyle("--o-btn-outline-custom-hover-color", {
+        inline: true,
+    });
+
+    await contains("[data-label=Type] .o_hb_select_toggle").click();
+    await contains(".o_popover .dropdown-item:contains('Button Primary')").click();
+    expect(":iframe p > a").not.toHaveStyle("--o-btn-custom-hover-bg", { inline: true });
+    expect(":iframe p > a").not.toHaveStyle("--o-btn-outline-custom-hover-color", {
+        inline: true,
+    });
+});
+
+test("outline custom button should get a contrasting hover text color", async () => {
+    await setupHTMLBuilder('<p><a href="https://test.com/" class="btn">Link label</a></p>');
+
+    await contains(":iframe p > a").click();
+
+    await contains("[data-label=Type] .o_hb_select_toggle").click();
+    await contains(".o_popover .dropdown-item:contains('Custom')").click();
+    await contains("[data-label=Shape] .o_hb_select_toggle").click();
+    await contains(".o_popover .dropdown-item:contains('Outline')").click();
+
+    await contains("[data-label=Fill] .o_we_color_preview").click();
+    await contains(".o_color_button[data-color='#0000FF']").click();
+    expect(":iframe p > a").toHaveStyle({ "--o-btn-outline-custom-hover-color": "#FFFFFF" });
+
+    await contains("[data-label=Fill] .o_we_color_preview").click();
+    await contains(".o_color_button[data-color='#FFFF00']").click();
+    expect(":iframe p > a").toHaveStyle({ "--o-btn-outline-custom-hover-color": "#000000" });
+    expect(":iframe p > a").not.toHaveStyle("--o-btn-custom-hover-bg", { inline: true });
+
+    // Each shape only keeps the hover color it uses
+    await contains("[data-label=Shape] .o_hb_select_toggle").click();
+    await contains(".o_popover .dropdown-item:contains('Default')").click();
+    expect(":iframe p > a").toHaveStyle({ "--o-btn-custom-hover-bg": "#FFFF26" });
+    expect(":iframe p > a").not.toHaveStyle("--o-btn-outline-custom-hover-color", {
+        inline: true,
+    });
+});
+
+test("custom button with theme colors should get themed hover colors", async () => {
+    await setupHTMLBuilder('<p><a href="https://test.com/" class="btn">Link label</a></p>', {
+        styleContent: ".bg-o-color-1 { background-color: #0000FF !important; }",
+    });
+
+    await contains(":iframe p > a").click();
+
+    await contains("[data-label=Type] .o_hb_select_toggle").click();
+    await contains(".o_popover .dropdown-item:contains('Custom')").click();
+
+    await contains("[data-label=Fill] .o_we_color_preview").click();
+    await contains(".o_color_button[data-color='#0000FF']").click();
+    expect(":iframe p > a").toHaveStyle({ "--o-btn-custom-hover-bg": "#0000D9" });
+
+    await contains("[data-label=Fill] .o_we_color_preview").click();
+    await contains(".o-overlay-item [data-color='o-color-1']").click();
+    expect(":iframe p > a").toHaveClass("bg-o-color-1");
+    expect(":iframe p > a").not.toHaveStyle("--o-btn-custom-hover-bg", { inline: true });
+    expect(":iframe p > a").not.toHaveStyle("--o-btn-outline-custom-hover-color", {
+        inline: true,
+    });
+});
+
+test("fill picker should show the theme fill of an outline button", async () => {
+    await setupHTMLBuilder(
+        '<p><a href="https://test.com/" class="btn btn-outline-custom bg-o-color-1">Link label</a></p>',
+        { styleContent: ":root { --o-color-1: #0000FF; }" }
+    );
+
+    await contains(":iframe p > a").click();
+
+    expect("[data-label=Fill] .o_we_color_preview").toHaveStyle({
+        backgroundColor: "rgb(0, 0, 255)",
+    });
+});
+
 test("fill gradient should be stored as background-image", async () => {
     await setupHTMLBuilder(
         '<p><a href="http://test.com/" class="btn btn-custom">Link label</a></p>'
