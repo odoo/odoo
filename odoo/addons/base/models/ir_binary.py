@@ -118,7 +118,6 @@ class IrBinary(models.AbstractModel):
         field_name: str = 'raw',
         filename: str | None = None,
         filename_field: str | None = 'name',
-        mimetype: str | None = None,
         default_mimetype: str = 'application/octet-stream',
     ) -> Stream:
         """
@@ -132,8 +131,6 @@ class IrBinary(models.AbstractModel):
             determined thanks to the mimetype.
         :param filename_field: like ``filename`` but use one of the
             record's char field as filename.
-        :param mimetype: the data mimetype to use instead of the stored
-            one (attachment) or the one determined by ``guess_mimetype``.
         :param default_mimetype: the mimetype to use when the mimetype
             couldn't be determined. By default it is
             ``application/octet-stream``.
@@ -156,9 +153,7 @@ class IrBinary(models.AbstractModel):
         stream = self._record_to_stream(record, field_name)
 
         if stream.type in ('data', 'path'):
-            if mimetype:
-                stream.mimetype = mimetype
-            elif not stream.mimetype:
+            if not stream.mimetype:
                 stream.mimetype = (
                     guess_mimetype(stream.data, default=default_mimetype)
                     if stream.type == 'data' else
@@ -185,7 +180,6 @@ class IrBinary(models.AbstractModel):
         field_name: str = 'raw',
         filename: str | None = None,
         filename_field: str | None = 'name',
-        mimetype: str | None = None,
         default_mimetype: str = 'application/octet-stream',
         placeholder: str | None = None,
         width: int = 0,
@@ -216,8 +210,6 @@ class IrBinary(models.AbstractModel):
             determined thanks to the mimetype.
         :param filename_field: like ``filename`` but use one of the
             record's char field as filename.
-        :param mimetype: the data mimetype to use instead of the stored
-            one (attachment) or the one determined by ``guess_mimetype``.
         :param default_mimetype: the mimetype to use when the mimetype
             couldn't be determined. By default it is
             ``application/octet-stream``.
@@ -238,7 +230,6 @@ class IrBinary(models.AbstractModel):
                 field_name=field_name,
                 filename=filename,
                 filename_field=filename_field,
-                mimetype=mimetype,
                 default_mimetype=default_mimetype,
             )
         except UserError:
