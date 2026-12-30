@@ -6,7 +6,7 @@ import { accountTaxHelpers } from "@account/helpers/account_tax";
 
 patch(PosOrderline.prototype, {
     get orderDisplayProductName() {
-        if (this.config.default_product_id.id === this.product_id.id) {
+        if (this.sale_order_line_id && this.config.default_product_id?.id === this.product_id.id) {
             return {
                 name: this.sale_order_line_id.name,
                 attributeString: "",
