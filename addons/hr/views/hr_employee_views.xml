@@ -156,26 +156,26 @@
                                 </h1>
                                 <group class="d-flex flex-column gap-md-0 w-100 m-0 p-0">
                                     <label for="work_email" class="d-md-none"/>
-                                    <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                    <div class="d-flex align-items-baseline w-md-75 gap-2">
                                         <i class="oi oi-filled d-none d-md-inline-flex" data-icon="mail" title="Work Email"/>
                                         <field name="work_email" widget="email" placeholder="e.g. johndoe@example.com" string="Work Email"/>
                                     </div>
                                     <label for="work_phone" class="d-md-none"/>
-                                    <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                    <div class="d-flex align-items-baseline w-md-75 gap-2">
                                         <i class="oi oi-filled d-none d-md-inline-flex" data-icon="phone" title="Work Phone"/>
                                         <field name="work_phone_sanitized" invisible="1"/> <!-- read by the phone widget of work_phone for the tel: link -->
                                         <field name="work_phone_formatted" invisible="1"/> <!-- read by the phone widget of work_phone for the displayed format -->
                                         <field name="work_phone" widget="phone" placeholder="Work Phone" string="Work Phone"/>
                                     </div>
                                     <label for="mobile_phone" class="d-md-none"/>
-                                    <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                    <div class="d-flex align-items-baseline w-md-75 gap-2">
                                         <i class="oi d-none d-md-inline-flex" data-icon="smartphone" title="Work Mobile"/>
                                         <field name="mobile_phone_sanitized" invisible="1"/> <!-- read by the phone widget of mobile_phone for the tel: link -->
                                         <field name="mobile_phone_formatted" invisible="1"/> <!-- read by the phone widget of mobile_phone for the displayed format -->
                                         <field name="mobile_phone" widget="phone" placeholder="Work Mobile" string="Work Mobile"/>
                                     </div>
                                     <label for="category_ids" class="d-md-none"/>
-                                    <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                    <div class="d-flex align-items-baseline w-md-75 gap-2">
                                         <i class="oi d-none d-md-inline-flex" data-icon="sell" title="Tags"/>
                                         <field name="category_ids" widget="many2many_tags"
                                             options="{'color_field': 'color', 'no_create_edit': True}"
