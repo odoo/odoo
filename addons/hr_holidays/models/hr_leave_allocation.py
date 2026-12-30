@@ -322,11 +322,13 @@ class HrLeaveAllocation(models.Model):
     @api.depends('number_of_hours', 'number_of_days_display')
     def _compute_duration_display(self):
         for allocation in self:
-            allocation.duration_display = '%g %s' % (
-                (float_round(allocation.number_of_hours, precision_digits=2)
-                if allocation.type_request_unit == 'hour'
-                else float_round(allocation.number_of_days_display, precision_digits=2)),
-                _('hours') if allocation.type_request_unit == 'hour' else _('days'))
+            if allocation.type_request_unit == 'hour':
+                duration = float_round(allocation.number_of_hours, precision_digits=2)
+                unit = _('hours')
+            else:
+                duration = float_round(allocation.number_of_days_display, precision_digits=2)
+                unit = _('day') if duration == 1 else _('days')
+            allocation.duration_display = '%g %s' % (duration, unit)
 
     @api.depends_context('uid')
     @api.depends('state', 'employee_id')
