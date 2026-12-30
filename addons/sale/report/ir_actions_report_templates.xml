@@ -323,23 +323,23 @@
                                     <span t-if="display_uom" t-field="line.product_uom_id">units</span>
                                 </td>
                                 <td name="td_product_priceunit" class="text-end text-nowrap">
+                                    <span
+                                        t-if="not collapse_prices and line.discount"
+                                        t-out="line._get_discounted_price()"
+                                        t-options='{"widget": "float", "min_precision": 2}'
+                                        style="display: block;"
+                                    />
+                                    <span
+                                        t-if="not collapse_prices and line.discount &gt;= 0"
+                                        t-field="line.price_unit"
+                                        t-att-style="line.discount &gt; 0 and 'text-decoration: line-through; text-muted;' or None"
+                                        t-att-class="line.discount &gt; 0 and 'text-muted' or ''"
+                                        t-options='{"widget": "float", "decimal_precision": "Product Price"}'
+                                    >
+                                        25.00
+                                    </span>
                                     <t t-if="not collapse_prices">
                                     <!-- ! Always check collapse_prices separately; keep discount condition below for XPath -->
-                                        <span
-                                            t-if="line.discount"
-                                            t-out="line._get_discounted_price()"
-                                            t-options='{"widget": "float", "min_precision": 2}'
-                                            style="display: block;"
-                                        />
-                                        <span
-                                            t-if="line.discount &gt;= 0"
-                                            t-field="line.price_unit"
-                                            t-att-style="line.discount &gt; 0 and 'text-decoration: line-through; opacity: 0.5;' or None"
-                                            t-att-class="line.discount &gt; 0 and 'text-muted' or ''"
-                                            t-options='{"widget": "float", "decimal_precision": "Product Price"}'
-                                        >
-                                            25.00
-                                        </span>
                                         <span
                                             t-if="line.discount &gt; 0"
                                             style="color: #198754; font-weight: 500; font-size: 85%;"
