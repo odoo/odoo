@@ -24,6 +24,8 @@ class L10n_IdQrisTransaction(models.Model):
     bank_id = fields.Many2one("res.partner.bank", help="Bank used to generate the current QRIS transaction")
     paid = fields.Boolean(help="Payment Status of QRIS")
 
+    _model_model_id_idx = models.Index("(model, model_id)")
+
     def _get_supported_models(self):
         return ['account.move']
 
@@ -42,6 +44,16 @@ class L10n_IdQrisTransaction(models.Model):
         if self.model != 'account.move':
             return
         return self.env['account.move'].browse(int(self.model_id)).exists()
+
+    def _process_payment(self, data):
+        """ Mark the QR code as paid and register the payment of its invoice.
+        To be overridden in other modules"""
+        self.ensure_one()
+        self.paid = True
+        if self.model == 'account.move' and (invoice := self._get_record()):
+            invoice.with_company(invoice.company_id)._l10n_id_process_invoices({
+                invoice.id: {'paid': True, 'qr_statuses': [data], 'transaction': self},
+            })
 
     @api.model
     def _get_latest_transaction(self, model, model_id):
@@ -76,11 +88,13 @@ class L10n_IdQrisTransaction(models.Model):
             'qr_statuses': unpaid_status_data
         }
 
+    def _get_pointless_transactions_domain(self):
+        time_limit = fields.Datetime.now() - timedelta(seconds=2100)
+        return fields.Domain([('qris_creation_datetime', '<=', time_limit), ('paid', '=', False)])
+
     @api.autovacuum
     def _gc_remove_pointless_qris_transactions(self):
         """ Removes unpaid transactions that have been for more than 35 minutes.
         These can no longer be paid and status will no longer change
         """
-        time_limit = fields.Datetime.now() - timedelta(seconds=2100)
-        transactions = self.env['l10n_id.qris.transaction'].search([('qris_creation_datetime', '<=', time_limit), ('paid', '=', False)])
-        transactions.unlink()
+        self.search(self._get_pointless_transactions_domain()).unlink()

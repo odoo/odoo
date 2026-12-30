@@ -144,7 +144,7 @@ class PaymentPortal(payment_portal.PaymentPortal):
         # Select all the payment methods and tokens that match the payment context.
         providers_sudo = self._get_allowed_providers_sudo(pos_order_sudo, partner_sudo.id, amount_to_pay)
         payment_methods_sudo = providers_sudo._find_available_payment_methods(
-            partner_sudo.id, currency_id=currency_id.id
+            partner_sudo.id, currency_id=currency_id.id, **kwargs
         )._deduplicate_by_code()
         if logged_in:
             tokens_sudo = providers_sudo._find_available_tokens(partner_sudo.id)

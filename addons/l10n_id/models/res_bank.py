@@ -222,8 +222,4 @@ class ResPartnerBank(models.Model):
             _logger.warning("QRIS webhook received for an unknown transaction: %s", data.get('invoice'))
             return
 
-        transaction.paid = True
-        if transaction.model == 'account.move' and (invoice := transaction._get_record()):
-            invoice.with_company(invoice.company_id)._l10n_id_process_invoices({
-                invoice.id: {'paid': True, 'qr_statuses': [data], 'transaction': transaction},
-            })
+        transaction._process_payment(data)

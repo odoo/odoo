@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">payment.provider.form.inherit.l10n_id_payment_custom</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment_custom.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <!-- Hidden for custom providers, but Wire Transfer has two payment methods with QRIS -->
+            <page name="payment_methods" position="attributes">
+                <attribute name="invisible" separator="and" add="custom_mode != 'wire_transfer'"/>
+            </page>
+        </field>
+    </record>
+
+</odoo>

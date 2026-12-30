@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="payment_method_qris" model="payment.method">
+        <field name="name">QRIS</field>
+        <field name="code">qris</field>
+        <field name="provider_id" ref="payment.payment_provider_transfer"/>
+        <field name="active">True</field>
+        <field name="image" type="bytes" file="payment/static/img/qris.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.IDR')])]"/>
+    </record>
+
+</odoo>
