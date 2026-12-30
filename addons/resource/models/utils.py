@@ -7,6 +7,15 @@ from odoo.fields import Domain, parse_field_expr
 # is not available.
 HOURS_PER_DAY = 8
 
+# Digits at which hours, days, and amounts times a whole rate are rounded or
+# compared to remove their float error, with float_round or float_compare.
+# A tolerance of d digits drops an error E and keeps a real difference g when
+# 2E < 10**-d <= 2(g - E). The durations are stored with 5 decimals, so 9 of
+# them added carry E <= 4.5e-5, while a second in hours is 2.8e-4 and a cent
+# times a whole percentage is 1e-4: 4 digits fit both. A rate or a ratio
+# computed by a division does not use it.
+TOLERANCE_DIGITS = 4
+
 
 def filter_map_domain(domain, map_function) -> Domain:
     """
