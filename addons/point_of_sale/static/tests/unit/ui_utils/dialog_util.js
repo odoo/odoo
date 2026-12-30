@@ -1,3 +1,4 @@
+import { expect } from "@odoo/hoot";
 import { animationFrame, waitFor } from "@odoo/hoot-dom";
 import { contains } from "@web/../tests/web_test_helpers";
 import { normalizeText } from "./common";
@@ -12,9 +13,11 @@ export async function confirmDialog(buttonText) {
     await animationFrame();
 }
 
-export async function cancelDialog() {
+export async function cancelDialog({ label, title } = {}) {
     await waitFor(".modal");
-    await contains(".modal .btn-secondary").click();
+    const modal = title ? `.modal:has(.modal-title:contains(${title}))` : ".modal";
+    const button = label ? `.btn-secondary:contains(${label})` : ".btn-secondary";
+    await contains(`${modal} ${button}`).click();
     await animationFrame();
 }
 
@@ -32,4 +35,9 @@ export function dialogTitle() {
 export async function dialogBody() {
     await waitFor(".modal .modal-body");
     return normalizeText(document.querySelector(".modal .modal-body").textContent);
+}
+
+export async function checkErrorInPopup(errorMessage) {
+    const error = await waitFor(".modal .o_pos_popup_error");
+    expect(error.textContent).toInclude(errorMessage);
 }
