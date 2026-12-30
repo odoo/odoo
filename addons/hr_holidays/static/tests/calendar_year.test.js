@@ -1,5 +1,5 @@
 import { describe, expect, test } from "@odoo/hoot";
-import { queryAllTexts, waitFor } from "@odoo/hoot-dom";
+import { click, queryAllTexts, waitFor } from "@odoo/hoot-dom";
 import { mockDate, mockTimeZone } from "@odoo/hoot-mock";
 import { mountView, onRpc } from "@web/../tests/web_test_helpers";
 import { clickDate, closeCwPopOver } from "@web/../tests/views/calendar/calendar_test_helpers";
@@ -10,7 +10,11 @@ import { TimeOffCalendarModel } from "@hr_holidays/views/calendar/calendar_model
 describe.current.tags("desktop");
 defineHrHolidaysModels();
 
-async function mountYearCalendar(context = {}, getUnusualDays = () => ({})) {
+async function mountYearCalendar(
+    context = {},
+    getUnusualDays = () => ({}),
+    { jsClass = "time_off_calendar_dashboard", create = "0" } = {}
+) {
     onRpc("get_mandatory_days", () => ({}));
     onRpc("get_unusual_days", getUnusualDays);
     onRpc("get_special_days_data", () => ({ bankHolidays: [], mandatoryDays: [] }));
@@ -23,12 +27,12 @@ async function mountYearCalendar(context = {}, getUnusualDays = () => ({})) {
         resModel: "hr.leave",
         context,
         arch: `
-            <calendar js_class="time_off_calendar_dashboard"
+            <calendar js_class="${jsClass}"
                       date_start="date_from"
                       date_stop="date_to"
                       event_open_popup="1"
                       quick_create="0"
-                      create="0"
+                      create="${create}"
                       hide_time="1"
                       show_unusual_days="1"
                       mode="year">
@@ -160,4 +164,15 @@ test("a time off in hours ends inside the day it names", async () => {
 
     await clickDate("2024-01-10");
     expect(".o_calendar_popover_holidays").toHaveCount(0);
+});
+
+test("an officer who is not an employee requests a time off in the calendar of the managers", async () => {
+    mockDate("2024-01-03 12:00:00", 0);
+    onRpc("res.users", "read", ({ args }) => [{ id: args[0][0], employee_id: false }]);
+    onRpc("has_group", () => true);
+    await mountYearCalendar({}, undefined, { jsClass: "time_off_management_calendar", create: "1" });
+
+    await click(".o_control_panel .btn-primary:contains(New)");
+    await waitFor(".modal .o_form_view");
+    expect(".modal-title").toHaveText("New Time Off");
 });

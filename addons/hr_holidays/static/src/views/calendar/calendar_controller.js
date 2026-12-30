@@ -3,6 +3,7 @@ import { AlertDialog, ConfirmationDialog } from "@web/core/confirmation_dialog/c
 import { _t } from "@web/core/l10n/translation";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
+import { user } from "@web/core/user";
 import { CalendarController } from "@web/views/calendar/calendar_controller";
 
 import { serializeDate } from "@web/core/l10n/dates";
@@ -34,8 +35,12 @@ export class TimeOffCalendarController extends CalendarController {
         this.newAllocRequest = useNewAllocationRequest();
 
         onWillStart(async () => {
-            this.hasEmployee = await userHasEmployeeInCurrentCompany(this.orm);
-            if (!this.employeeId && !this.hasEmployee) {
+            const [hasEmployee, isOfficer] = await Promise.all([
+                userHasEmployeeInCurrentCompany(this.orm),
+                user.hasGroup("hr_holidays.group_hr_holidays_user"),
+            ]);
+            this.hasEmployee = hasEmployee;
+            if (!this.employeeId && !hasEmployee && !isOfficer) {
                 this.env.services.notification.add(
                     _t(
                         "You are not linked to an employee in the current company, so you cannot create requests for yourself."
@@ -50,8 +55,13 @@ export class TimeOffCalendarController extends CalendarController {
         return this.model.employeeId;
     }
 
+    /** Nobody to request a time off for: neither the employee of the view, nor the reader. */
+    get isEmployeeMissing() {
+        return !this.employeeId && !this.hasEmployee;
+    }
+
     newTimeOffRequest() {
-        if (!this.employeeId && !this.hasEmployee) {
+        if (this.isEmployeeMissing) {
             this.displayDialog(AlertDialog, {
                 title: _t("UserError"),
                 body: _t(
@@ -138,7 +148,8 @@ export class TimeOffCalendarController extends CalendarController {
     }
 
     _editRecord(record, context, props = {}) {
-        if (!this.employeeId && !this.hasEmployee) {
+        // An existing time off can always be opened
+        if (!record.id && this.isEmployeeMissing) {
             this.displayDialog(AlertDialog, {
                 title: _t("UserError"),
                 body: _t(

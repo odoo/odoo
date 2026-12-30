@@ -26,6 +26,17 @@ class TimeOffCalendarControllerHrLeave extends TimeOffCalendarController {
     }
 }
 
+class TimeOffManagementCalendarController extends TimeOffCalendarControllerHrLeave {
+    /**
+     * The officers pick the employee in the dialog.
+     *
+     * @override
+     */
+    get isEmployeeMissing() {
+        return super.isEmployeeMissing && !this.canCreateGroupTimeOff;
+    }
+}
+
 export const timeOffCalendarHrLeaveView = {
     ...calendarView,
     Controller: TimeOffCalendarControllerHrLeave,
@@ -42,5 +53,6 @@ registry.category("views").add("time_off_calendar_dashboard", {
 
 registry.category("views").add("time_off_management_calendar", {
     ...timeOffCalendarHrLeaveView,
+    Controller: TimeOffManagementCalendarController,
     buttonTemplate: "hr_holidays.CalendarController.ManagementButtons",
 });
