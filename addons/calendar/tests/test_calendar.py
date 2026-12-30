@@ -492,6 +492,82 @@ class TestCalendar(SavepointCaseWithUserDemo):
         })
         self.assertTrue(set(new_partners) == set(self.event_tech_presentation.videocall_channel_id.channel_partner_ids.ids), 'new partners must be invited to the channel')
 
+    def test_discuss_videocall_recurrence_edited_by_other_user(self):
+        event = self.CalendarEvent.create({
+            "name": "Weekly Meeting",
+            "start": "2011-04-30 10:00:00",
+            "stop": "2011-04-30 11:00:00",
+            "recurrency": True,
+            "rrule_type": "weekly",
+            "sat": True,
+            "count": 2,
+        })
+        event._create_videocall_channel()
+        channel = event.videocall_channel_id
+        self.assertNotIn(self.partner_demo, channel.channel_partner_ids)
+        event.with_user(self.user_demo).write({
+            "start": "2011-04-30 09:00:00",
+            "stop": "2011-04-30 10:00:00",
+            "recurrence_update": "all_events",
+        })
+        recurrent_events = event.recurrence_id.calendar_event_ids
+        self.assertEqual(len(recurrent_events), 2)
+        self.assertEqual(recurrent_events.videocall_channel_id, channel)
+
+    def test_private_recurrence_link_access(self):
+        user_admin = self.env.ref("base.user_admin")
+        event = self.CalendarEvent.with_user(user_admin).create({
+            "name": "Private Weekly",
+            "start": "2011-04-30 10:00:00",
+            "stop": "2011-04-30 11:00:00",
+            "privacy": "private",
+            "recurrency": True,
+            "rrule_type": "weekly",
+            "sat": True,
+            "count": 2,
+        })
+        recurrence = event.recurrence_id
+        with self.assertRaises(AccessError):
+            self.CalendarEvent.with_user(self.user_demo).create({
+                "name": "Linked Event",
+                "start": "2011-05-01 10:00:00",
+                "stop": "2011-05-01 11:00:00",
+                "recurrence_id": recurrence.id,
+            })
+        demo_event = self.CalendarEvent.with_user(self.user_demo).create({
+            "name": "Demo Event",
+            "start": "2011-05-01 10:00:00",
+            "stop": "2011-05-01 11:00:00",
+        })
+        with self.assertRaises(AccessError):
+            demo_event.write({"recurrence_id": recurrence.id})
+        with self.assertRaises(AccessError):
+            event.with_user(self.user_demo).copy({"user_id": self.user_demo.id, "privacy": "public"})
+        copied = event.with_user(user_admin).copy()
+        self.assertEqual(copied.recurrence_id, recurrence)
+
+    def test_videocall_location_default_is_normalized(self):
+        base_url = self.env["calendar.event"].get_base_url()
+        IrDefault = self.env["ir.default"].sudo()
+        IrDefault.with_user(self.user_demo).set(
+            "calendar.event", "videocall_location", "meet.example.com/call", user_id=True
+        )
+        event = self.env["calendar.event"].with_user(self.user_demo).create({"name": "Personal default"})
+        self.assertTrue(
+            event.videocall_location.startswith(base_url),
+            "a default meeting URL must be normalized like an entered one",
+        )
+        event_ctx = (
+            self.env["calendar.event"]
+            .with_user(self.user_demo)
+            .with_context(default_videocall_location="meet.example.com/call")
+            .create({"name": "Context default"})
+        )
+        self.assertTrue(
+            event_ctx.videocall_location.startswith(base_url),
+            "a context default meeting URL must be normalized like an entered one",
+        )
+
     def test_unauthorized_user_cannot_add_attendee(self):
         """ Check that a user that doesn't have access to a private event cannot add attendees to it """
         attendee_model = self.env['calendar.attendee'].with_user(self.user_demo.id)
