@@ -150,15 +150,6 @@ class ProductProduct(models.Model):
             extra_images = first_image + (extra_images - first_image)
         return extra_images or self
 
-    def _get_combination_info_variant(self, **kwargs):
-        """Return the variant info based on its combination.
-        See `_get_combination_info` for more information.
-        """
-        self.ensure_one()
-        return self.product_tmpl_id._get_combination_info(
-            combination=self.product_template_attribute_value_ids, product_id=self.id, **kwargs
-        )
-
     def _website_show_quick_add(self, price=None):
         self.ensure_one()
         return self.product_tmpl_id._website_show_quick_add(self, price=price)
@@ -206,8 +197,9 @@ class ProductProduct(models.Model):
         # Use sudo to access cross-company taxes.
         price = self._apply_taxes_to_price(product_price, website.currency_id, website=website)
 
-        is_zero_price = website.currency_id.is_zero(price)
-        hide_price = website._prevent_product_sale(self, is_zero_price) and is_zero_price
+        hide_price = website.prevent_sale_for == "zero_price" and website._prevent_product_sale(
+            self, website.currency_id.is_zero(price)
+        )
         offer = None
         if not hide_price:
             offer = {"@type": "Offer", "price": price, "priceCurrency": website.currency_id.name}
@@ -598,3 +590,6 @@ class ProductProduct(models.Model):
         ):
             return True
         return super()._can_return_content(field_name, access_token)
+
+    def _get_default_price_info(self, **kwargs):
+        return self.product_tmpl_id._get_default_price_info(product=self, **kwargs)

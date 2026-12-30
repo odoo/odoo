@@ -64,9 +64,9 @@
                         <!-- Optional pricing details set by other modules, e.g. the rental
                              price per period. -->
                         <div
-                            t-if="this.props.price_info"
-                            name="cart_lines_price_info"
-                            t-out="this.props.price_info"
+                            t-if="this.props.pricing_description"
+                            name="cart_lines_pricing_description"
+                            t-out="this.props.pricing_description"
                             class="text-muted d-md-block small"
                         />
                         <div

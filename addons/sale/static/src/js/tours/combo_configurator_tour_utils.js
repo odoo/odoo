@@ -108,10 +108,10 @@ function assertPrice(price) {
     };
 }
 
-function assertPriceInfo(priceInfo) {
+function assertPriceSuffix(priceSuffix) {
     return {
-        content: `Assert that the price info is ${priceInfo}`,
-        trigger: `.sale-combo-configurator-dialog footer.modal-footer:contains("${priceInfo}")`,
+        content: `Assert that the price suffix is ${priceSuffix}`,
+        trigger: `.sale-combo-configurator-dialog footer.modal-footer:contains("${priceSuffix}")`,
     };
 }
 
@@ -178,7 +178,7 @@ export default {
     setQuantity,
     assertQuantity,
     assertPrice,
-    assertPriceInfo,
+    assertPriceSuffix,
     assertFooterButtonsDisabled,
     assertFooterButtonsEnabled,
     assertConfirmButtonDisabled,

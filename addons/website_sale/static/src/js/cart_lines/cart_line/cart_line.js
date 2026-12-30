@@ -34,7 +34,7 @@ export class CartLine extends Component {
         uom_name: t.string().optional(),
         description_lines: t.array(t.string()),
         // Additional pricing details, e.g. the rental price per period.
-        price_info: t.string().optional(),
+        pricing_description: t.string().optional(),
         // Additional details shown in the cart summary, e.g. the event slot.
         short_summary: t.array(t.string()),
         website_url: t.string().optional(),
