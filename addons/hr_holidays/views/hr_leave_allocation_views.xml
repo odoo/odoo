@@ -511,6 +511,12 @@
                                 <div class="content d-flex flex-column">
                                     <field name="work_entry_type_id" widget="many2one_work_entry_type" class="text-muted" options="{'no_open': true}"/>
                                     <div class="text-muted">(<field name="duration_display"/>)</div>
+                                    <div class="text-muted">
+                                        <field name="date_from"/>
+                                        <i class="oi mx-1" data-icon="arrow_forward" title="to"/>
+                                        <field name="date_to" t-if="record.date_to.raw_value"/>
+                                        <span t-else="">No limit</span>
+                                    </div>
                                 </div>
                             </main>
                             <div class="o_hr_holidays_button d-grid align-self-start pt-1">
