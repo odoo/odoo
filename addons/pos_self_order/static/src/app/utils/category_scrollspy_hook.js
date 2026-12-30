@@ -28,6 +28,7 @@ export function useCategoryScrollSpy(
 
     let categorySections = [];
     let isScrolling = false;
+    let scrollFrame;
 
     let selectedCategoryId = categoryId;
 
@@ -92,7 +93,7 @@ export function useCategoryScrollSpy(
     function deferScroll() {
         if (!isScrolling) {
             isScrolling = true;
-            requestAnimationFrame(() => {
+            scrollFrame = requestAnimationFrame(() => {
                 onProductScroll();
                 isScrolling = false;
             });
@@ -108,6 +109,7 @@ export function useCategoryScrollSpy(
 
     onWillUnmount(() => {
         productScrollContainerRef().removeEventListener("scroll", deferScroll);
+        cancelAnimationFrame(scrollFrame);
     });
 
     return {

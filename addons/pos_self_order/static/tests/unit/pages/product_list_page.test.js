@@ -1,4 +1,5 @@
-import { test, expect } from "@odoo/hoot";
+import { animationFrame, expect, queryOne, test } from "@odoo/hoot";
+import { Component, signal, xml } from "@odoo/owl";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { ProductListPage } from "@pos_self_order/app/pages/product_list_page/product_list_page";
 import { setupSelfPosEnv, getFilledSelfOrder } from "../utils";
@@ -172,4 +173,22 @@ test("getProducts follows favorite, pos_sequence then name", async () => {
 
     models["product.template"].get(14).is_favorite = true;
     expect(comp.getProducts(foodCatg).map((p) => p.id)).toEqual([14, 13, 12]);
+});
+
+test("the page can be left right after a scroll", async () => {
+    await setupSelfPosEnv("mobile");
+    class Parent extends Component {
+        static template = xml`<ProductListPage t-if="this.isOpen()"/>`;
+        static components = { ProductListPage };
+        isOpen = signal(true);
+    }
+    const parent = await mountWithCleanup(Parent);
+    expect(".o_self_product_list_page").toHaveCount(1);
+
+    // A scroll fired while the page is being closed: the list is removed in the
+    // next frame, just before the one that looks for the category in sight
+    parent.isOpen.set(false);
+    queryOne(".o_self_product_list_page .o_self_fade").dispatchEvent(new Event("scroll"));
+    await animationFrame();
+    expect(".o_self_product_list_page").toHaveCount(0);
 });
