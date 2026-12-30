@@ -333,6 +333,7 @@ export class Rtc extends Record {
     /** @type {MediaStreamTrack} */
     micAudioTrack;
     isMicAudioTrackMuted = false;
+    isMicrophoneSilentWarningDismissed = false;
     /** @type {MediaStreamTrack} */
     screenAudioTrack;
     /** @type {MediaStreamTrack} */
@@ -529,12 +530,17 @@ export class Rtc extends Record {
         return (
             !this.isCallPermissionDialogOpen &&
             !this.isMicrophonePermissionWarningDismissed &&
+            !this.selfSession?.is_deaf &&
             this.microphonePermission !== "granted"
         );
     }
 
+    isMicrophoneSilent = this.computed(
+        () => !this.selfSession?.isMute && this.isMicAudioTrackMuted
+    );
+
     get showMicrophoneSilentWarning() {
-        return !this.selfSession?.isMute && this.isMicAudioTrackMuted;
+        return !this.isMicrophoneSilentWarningDismissed && this.isMicrophoneSilent;
     }
 
     showMicrophoneWarning = this.computed(
@@ -723,6 +729,15 @@ export class Rtc extends Record {
                 }
                 if (!isMuted || !usePushToTalk) {
                     this.isPttMutedWarningDismissed = false;
+                }
+            },
+            { initialRun: false }
+        );
+        this.onChange(
+            () => [this.isMicAudioTrackMuted],
+            function onChangeIsMicAudioTrackMuted(isMicAudioTrackMuted) {
+                if (!isMicAudioTrackMuted) {
+                    this.isMicrophoneSilentWarningDismissed = false;
                 }
             },
             { initialRun: false }
@@ -2400,6 +2415,7 @@ export class Rtc extends Record {
             isMicAudioTrackMuted: false,
             isCallPermissionDialogOpen: false,
             isMicrophonePermissionWarningDismissed: false,
+            isMicrophoneSilentWarningDismissed: false,
             isFullscreenHintDismissed: false,
             isPttMutedWarningDismissed: false,
             localChannel: undefined,

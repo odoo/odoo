@@ -51,12 +51,12 @@ export function registerCallAction(id, definition) {
 export const muteAction = {
     badge: ({ store }) =>
         store.rtc.microphonePermission !== "granted" ||
-        store.rtc.showMicrophoneSilentWarning ||
+        store.rtc.isMicrophoneSilent ||
         store.rtc.showPttMutedWarning,
     badgeIcon: "priority_high",
     condition: ({ ancestors, channel, store }) =>
         channel?.isSelfInCall && (ancestors.inCallMenu || !store.rtc.selfSession?.is_deaf),
-    disabledCondition: ({ store }) => store.rtc.showMicrophoneSilentWarning,
+    disabledCondition: ({ store }) => store.rtc.isMicrophoneSilent,
     name: ({ store }) => (store.rtc.selfSession?.isMute ? _t("Unmute") : _t("Mute")),
     isActive: ({ store }) => store.rtc.selfSession?.isMute,
     icon: ({ action, ancestors, store }) =>

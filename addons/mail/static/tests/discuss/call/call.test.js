@@ -1432,6 +1432,33 @@ test("changing the microphone twice in a row keeps the microphone unmuted", asyn
     await waitFor("[title='Mute']");
 });
 
+test("dismissed system-muted warning shows again only when the system mutes again", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    const rtc = getService("discuss.rtc");
+    await openDiscuss(channelId);
+    await contains("[title='Start Call']:count(1)").click();
+    await waitFor(".o-discuss-CallActionList button[title='Mute']:count(1)");
+    rtc.isMicAudioTrackMuted = true;
+    await waitFor(".o_popover:contains('Microphone muted by system'):count(1)");
+    await waitFor("button[title='Mute']:disabled .o-discuss-warningBadge:count(1)");
+    await contains(".o_popover [title='Dismiss warning']:count(1)").click();
+    await waitForNone(".o_popover");
+    await waitFor("button[title='Mute']:disabled .o-discuss-warningBadge:count(1)");
+    await contains(".o-discuss-CallActionList button[title='Voice Settings']:count(1)").click();
+    await contains(".dropdown-menu button:contains('Deafen'):count(1)").click();
+    await contains(".o-discuss-CallActionList button[title='Undeafen']:count(1)").click();
+    await waitFor("button[title='Mute']:disabled .o-discuss-warningBadge:count(1)");
+    await animationFrame();
+    expect(".o_popover").toHaveCount(0);
+    rtc.isMicAudioTrackMuted = false;
+    await waitFor("button[title='Mute']:enabled:not(:has(.o-discuss-warningBadge)):count(1)");
+    rtc.isMicAudioTrackMuted = true;
+    await waitFor(".o_popover:contains('Microphone muted by system'):count(1)");
+    await waitFor("button[title='Mute']:disabled .o-discuss-warningBadge:count(1)");
+});
+
 test("show call participants in discuss sidebar", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });

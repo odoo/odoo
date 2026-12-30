@@ -1,11 +1,9 @@
-import { Component, useProps, types as t } from "@odoo/owl";
+import { Component } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 
 export class MicrophoneWarning extends Component {
     static template = "discuss.MicrophoneWarning";
     static components = {};
-
-    props = useProps({ close: t.function() });
 
     setup() {
         super.setup();
@@ -18,7 +16,8 @@ export class MicrophoneWarning extends Component {
         } else if (this.rtc.showPttMutedWarning) {
             this.rtc.isPttMutedWarningDismissed = true;
             this.rtc.showPttMutedWarning = false;
+        } else if (this.rtc.showMicrophoneSilentWarning) {
+            this.rtc.isMicrophoneSilentWarningDismissed = true;
         }
-        this.props.close();
     }
 }
