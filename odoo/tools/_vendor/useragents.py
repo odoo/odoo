@@ -49,7 +49,7 @@ class UserAgentParser(object):
         ("ask jeeves", "ask"),
         (r"aol|america\s+online\s+browser", "aol"),
         (r"opera|\bopr", "opera"),
-        ("edge|edg", "edge"),
+        (r"edge|\bedg", "edge"),
         ("chrome|crios", "chrome"),
         ("seamonkey", "seamonkey"),
         ("firefox|firebird|phoenix|iceweasel", "firefox"),
