@@ -263,7 +263,7 @@ export class ProductPage extends Interaction {
                 }
             });
             if (combinationChanged) {
-                this._changeAttribute('label[name^="o_wsale_attribute_], .o_variant_pills');
+                this._changeAttribute('label[name^="o_wsale_attribute_"], .o_variant_pills');
             }
         }
     }
