@@ -24,6 +24,12 @@ class MailboxController(WebclientController):
         if not messages:
             return
         bus_store = Store(bus_channel=request.env.user)
+        channels = request.env["discuss.channel"]
+        if bookmarked:
+            # the bookmark tab shows the name and avatar of a chat, that come from its members
+            channel_ids = messages.filtered(lambda m: m.model == "discuss.channel").mapped("res_id")
+            if channel_ids:
+                channels = channels.search_fetch([("id", "in", channel_ids)])
         for cur_store in [store, bus_store]:
             if bookmarked:
                 # the message joins the bookmark tab: it needs the inbox fields (e.g. module icon),
@@ -33,6 +39,8 @@ class MailboxController(WebclientController):
                     "_store_message_fields",
                     fields_params={"inbox_fields": True},
                 )
+                if channels:
+                    cur_store.add(channels, "_store_channel_fields")
             else:
                 cur_store.add(messages, lambda res: res.attr("is_bookmarked", version=False))
 

@@ -130,3 +130,23 @@ class TestDiscussMessagingMenu(MailCommon, HttpCase):
         test_ids = set((pinned | unpinned | other | chat).ids)
         loaded_ids = {channel["id"] for channel in data["discuss.channel"]}
         self.assertEqual(loaded_ids & test_ids, set(pinned.ids))
+
+    @users("employee")
+    def test_messaging_menu_bookmark_tab_chat(self):
+        """The bookmark tab shows the name and avatar of a chat, that come from its members."""
+        self.authenticate(self.env.user.login, self.env.user.login)
+        chat = self.env["discuss.channel"]._get_or_create_chat(partners_to=self.partner_admin.ids)
+        message = chat.message_post(body="Hey", message_type="comment")
+        for fetch_params in (
+            [["add_bookmark", {"message_id": message.id}]],
+            [["/mail/messaging_menu/mail.message/load_more", {"tab_id": "bookmark", "limit": 30}]],
+        ):
+            with self.subTest(fetch_params=fetch_params[0][0]):
+                data = self.make_jsonrpc_request("/mail/store", {"fetch_params": fetch_params})
+                channel_data = next(c for c in data["discuss.channel"] if c["id"] == chat.id)
+                self.assertEqual(channel_data["channel_type"], "chat")
+                member_partner_ids = {
+                    member["partner_id"] for member in data["discuss.channel.member"]
+                    if member["channel_id"] == chat.id
+                }
+                self.assertIn(self.partner_admin.id, member_partner_ids)

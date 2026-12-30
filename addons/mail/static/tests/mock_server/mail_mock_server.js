@@ -1082,6 +1082,13 @@ function processRequest(fetchParams) {
         });
     }
     // channels (DiscussChannelWebclientController layer)
+    if (store.add_inbox_fields) {
+        for (const message of MailMessage.browse([...store.request_message_ids])) {
+            if (message.model === "discuss.channel") {
+                store.request_channel_ids.add(message.res_id);
+            }
+        }
+    }
     if (store.request_channel_ids.size) {
         const channelIds = [...store.request_channel_ids];
         // is_self is a per-current-user compute only refreshed at create/write in the mock
