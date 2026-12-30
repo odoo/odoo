@@ -66,6 +66,15 @@ class TestDashboard(TestHrHolidaysCommon):
         self.assertEqual({d["title"] for d in dashboard_data["mandatoryDays"]}, {'Super Event (employee schedule)', 'Super Event (no schedule)'})
         self.assertEqual({d["title"] for d in dashboard_data["bankHolidays"]}, {'Public holiday (employee schedule)', 'Public holiday (no schedule)'})
 
+    def test_time_off_banner_can_allocate(self):
+        """ The banner tells who can allocate time off to the employee whose calendar is open. """
+        Leave = self.env['hr.leave'].with_context(employee_id=[self.employee_emp_id])
+        self.assertTrue(Leave.with_user(self.user_hruser).get_time_off_banner_data()['can_allocate'])
+        self.assertFalse(Leave.with_user(self.user_employee).get_time_off_banner_data()['can_allocate'])
+        # the user's own calendar
+        own_banner = self.env['hr.leave'].with_user(self.user_hruser).get_time_off_banner_data()
+        self.assertFalse(own_banner['can_allocate'])
+
 
 @tagged('post_install', '-at_install', 'time_off_dashboard', 'future_leaves')
 class TestDashboardFutureLeaves(TestFutureLeavesCommon):
