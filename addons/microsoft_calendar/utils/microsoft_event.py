@@ -25,6 +25,9 @@ class MicrosoftEvent(abc.Set):
             if isinstance(item, self.__class__):
                 _events[item.id] = item._events[item.id]
             elif isinstance(item, Mapping):
+                for field in ('start', 'end'):
+                    if item.get(field) and item[field].get('timeZone') == 'tzone://Microsoft/Utc':
+                        item = {**item, field: dict(item[field], timeZone='UTC')}
                 _events[item.get('id')] = item
             else:
                 raise ValueError("Only %s or iterable of dict are supported" % self.__class__.__name__)
