@@ -178,18 +178,21 @@ class MailThread(models.AbstractModel):
     message_attachment_count = fields.Integer('Attachment Count', compute='_compute_message_attachment_count', groups="base.group_user")
 
     @api.depends('message_follower_ids')
+    @api.depends_context("uid")
     def _compute_message_partner_ids(self):
+        # Fill the cache, as an assignment checks that the user of the request, not env.user, can read the partners.
+        field = self._fields["message_partner_ids"]
         is_internal = self.env.su or self.env.user.has_group('base.group_user')
         if is_internal:
             for thread in self:
-                thread.message_partner_ids = thread.message_follower_ids.partner_id
+                field._update_cache(thread, field.convert_to_cache(thread.message_follower_ids.partner_id, thread))
         else:
             # see only partners that can be searched
             user_partner = self.env.user.partner_id
             allow_partner_ids = set((user_partner | user_partner.commercial_partner_id).ids)
             for thread in self:
                 partners = thread.sudo().message_follower_ids.partner_id.filtered(lambda p: p.id in allow_partner_ids)
-                thread.message_partner_ids = partners
+                field._update_cache(thread, field.convert_to_cache(partners, thread))
 
     def _inverse_message_partner_ids(self):
         is_internal = self.env.su or self.env.user.has_group('base.group_user')
@@ -235,6 +238,7 @@ class MailThread(models.AbstractModel):
         return [('id', 'in', followers.subselect('res_id'))]
 
     @api.depends('message_follower_ids')
+    @api.depends_context("uid")
     def _compute_message_is_follower(self):
         followers = self.env['mail.followers'].sudo().search_fetch(
             [('res_model', '=', self._name), ('res_id', 'in', self.ids), ('partner_id', '=', self.env.user.partner_id.id)],
@@ -272,6 +276,7 @@ class MailThread(models.AbstractModel):
             return NotImplemented
         return [('id', 'in', SQL("(SELECT res_id FROM mail_message WHERE model = %s)", self._name))]
 
+    @api.depends_context("uid")
     def _compute_message_needaction(self):
         res = dict.fromkeys(self.ids, 0)
         if self.ids:
@@ -292,6 +297,7 @@ class MailThread(models.AbstractModel):
     def _search_message_needaction(self, operator, operand):
         return [('message_ids.needaction', operator, operand)]
 
+    @api.depends_context("uid")
     def _compute_message_has_error(self):
         res = {}
         if self.ids:
