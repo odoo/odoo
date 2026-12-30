@@ -35,6 +35,8 @@ from odoo.tools.partner_identifier_validation import (
     hr_en_validate,
     pl_bdo_validate,
     pl_krs_validate,
+    xk_fn_validate,
+    xk_pn_validate,
 )
 
 from odoo.addons.base.models.res_country import (
@@ -482,6 +484,11 @@ TIN_METADATA = {
         'placeholder': 'XI123456782',
         'category': 'TIN',
         'countries': ['XI'],
+    },
+    'XK_VAT': {
+        'placeholder': '330000001',
+        'category': 'VAT',
+        'countries': ['XK'],
     },
 }
 
@@ -998,6 +1005,24 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'placeholder': _lt("402118559023"),
         'category': 'EN',
         'countries': ['UZ'],
+    },
+    'XK_FN': {
+        'sequence': 10,
+        'label': _lt('Fiscal Number'),
+        'help': _lt('Kosovar fiscal number: 9 digits starting with 81 (business number) or 6 (tax number).'),
+        'placeholder': '810000000',
+        'category': 'EN',
+        'validation_function': xk_fn_validate,
+        'countries': ['XK'],
+    },
+    'XK_PN': {
+        'sequence': 20,
+        'label': _lt('Personal Number'),
+        'help': _lt('Kosovar personal number of an individual without a business: 10 digits starting with 1 or 2.'),
+        'placeholder': '1234567890',
+        'category': 'CN',
+        'validation_function': xk_pn_validate,
+        'countries': ['XK'],
     },
     'PASSPORT': {
         'label': _lt('Passport'),

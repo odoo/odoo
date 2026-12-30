@@ -1,0 +1,734 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo auto_sequence="1">
+    <record id="l10n_xk_vat_return" model="account.report">
+        <field name="name">VAT Return (TV)</field>
+        <field name="name@sq">Deklarata e TVSH-së (TV)</field>
+        <field name="name@sr@latin">PDV prijava (TV)</field>
+        <field name="root_report_id" ref="account.generic_tax_report"/>
+        <field name="country_id" ref="base.xk"/>
+        <field name="availability_condition">country</field>
+        <field name="column_ids">
+            <record id="l10n_xk_col_base" model="account.report.column">
+                <field name="name">Tax Base</field>
+                <field name="name@sq">Baza tatimore</field>
+                <field name="name@sr@latin">Poreska osnovica</field>
+                <field name="expression_label">base</field>
+            </record>
+            <record id="l10n_xk_col_tax" model="account.report.column">
+                <field name="name">VAT</field>
+                <field name="name@sq">TVSH</field>
+                <field name="name@sr@latin">PDV</field>
+                <field name="expression_label">tax</field>
+            </record>
+        </field>
+        <field name="line_ids">
+            <record id="l10n_xk_vat_line_09" model="account.report.line">
+                <field name="name">[9] Exempt sales without the right to deduct</field>
+                <field name="name@sq">[9] Shitjet e liruara pa të drejtë kreditimi</field>
+                <field name="name@sr@latin">[9] Oslobođene prodaje bez prava kreditiranja</field>
+                <field name="code">l10n_xk_09</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_09_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-09</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_10" model="account.report.line">
+                <field name="name">[10] Exempt sales with the right to deduct</field>
+                <field name="name@sq">[10] Shitjet e liruara me të drejtë kreditimi</field>
+                <field name="name@sr@latin">[10] Oslobođene prodaje sa pravom kreditiranja</field>
+                <field name="code">l10n_xk_10</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_10_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">l10n_xk_10a.base + l10n_xk_10b.base + l10n_xk_10c.base</field>
+                    </record>
+                </field>
+                <field name="children_ids">
+                    <record id="l10n_xk_vat_line_10a" model="account.report.line">
+                        <field name="name">[10a] Sales of services abroad</field>
+                        <field name="name@sq">[10a] Shitjet e shërbimeve jashtë vendit</field>
+                        <field name="name@sr@latin">[10a] Prodaje usluga van zemlje</field>
+                        <field name="code">l10n_xk_10a</field>
+                        <field name="expression_ids">
+                            <record id="l10n_xk_10a_base" model="account.report.expression">
+                                <field name="label">base</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-10a</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="l10n_xk_vat_line_10b" model="account.report.line">
+                        <field name="name">[10b] Domestic sales under reverse charge</field>
+                        <field name="name@sq">[10b] Shitjet brenda vendit me ngarkesë të kundërt të TVSH-së</field>
+                        <field name="name@sr@latin">[10b] Domaće prodaje sa prenosnom obavezom PDV-a</field>
+                        <field name="code">l10n_xk_10b</field>
+                        <field name="expression_ids">
+                            <record id="l10n_xk_10b_base" model="account.report.expression">
+                                <field name="label">base</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-10b</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="l10n_xk_vat_line_10c" model="account.report.line">
+                        <field name="name">[10c] Other exempt sales with the right to deduct</field>
+                        <field name="name@sq">[10c] Shitjet tjera të liruara me të drejtë kreditimi</field>
+                        <field name="name@sr@latin">[10c] Ostale oslobođene prodaje sa pravom kreditiranja</field>
+                        <field name="code">l10n_xk_10c</field>
+                        <field name="expression_ids">
+                            <record id="l10n_xk_10c_base" model="account.report.expression">
+                                <field name="label">base</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-10c</field>
+                            </record>
+                        </field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_11" model="account.report.line">
+                <field name="name">[11] Exports</field>
+                <field name="name@sq">[11] Eksportet</field>
+                <field name="name@sr@latin">[11] Izvozi</field>
+                <field name="code">l10n_xk_11</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_11_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-11</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_12_13" model="account.report.line">
+                <field name="name">[12/13] Taxable sales at 18%</field>
+                <field name="name@sq">[12/13] Shitjet e tatueshme me normën 18%</field>
+                <field name="name@sr@latin">[12/13] Oporezive prodaje sa stopom od 18%</field>
+                <field name="code">l10n_xk_12_13</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_12_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-12</field>
+                    </record>
+                    <record id="l10n_xk_13_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-13</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_14_15" model="account.report.line">
+                <field name="name">[14/15] Taxable sales at 8%</field>
+                <field name="name@sq">[14/15] Shitjet e tatueshme me normën 8%</field>
+                <field name="name@sr@latin">[14/15] Oporezive prodaje sa stopom od 8%</field>
+                <field name="code">l10n_xk_14_15</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_14_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-14</field>
+                    </record>
+                    <record id="l10n_xk_15_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-15</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_16_17" model="account.report.line">
+                <field name="name">[16/17] Debit notes issued and credit notes received at 18%</field>
+                <field name="name@sq">[16/17] Nota debitore e lëshuar, nota kreditore e pranuar me normë 18%</field>
+                <field name="name@sr@latin">[16/17] Izdata debitna nota, primljena kreditna nota sa stopom od 18%</field>
+                <field name="code">l10n_xk_16_17</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_16_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-16</field>
+                    </record>
+                    <record id="l10n_xk_17_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-17</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_18_19" model="account.report.line">
+                <field name="name">[18/19] Debit notes issued and credit notes received at 8%</field>
+                <field name="name@sq">[18/19] Nota debitore e lëshuar, nota kreditore e pranuar me normë 8%</field>
+                <field name="name@sr@latin">[18/19] Izdata debitna nota, primljena kreditna nota sa stopom od 8%</field>
+                <field name="code">l10n_xk_18_19</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_18_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-18</field>
+                    </record>
+                    <record id="l10n_xk_19_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-19</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_20_21" model="account.report.line">
+                <field name="name">[20/21] Bad debt invoices received and bad debts collected at 18%</field>
+                <field name="name@sq">[20/21] Fatura e borxhit të keq e pranuar, inkasimi I B.K. me normë 18%</field>
+                <field name="name@sr@latin">[20/21] Račun primljenog lošeg duga, naplata lošeg duga sa stopom od 18%</field>
+                <field name="code">l10n_xk_20_21</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_20_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                    <record id="l10n_xk_21_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_22_23" model="account.report.line">
+                <field name="name">[22/23] Bad debt invoices received and bad debts collected at 8%</field>
+                <field name="name@sq">[22/23] Fatura e borxhit të keq e pranuar, inkasimi I B.K. me normë 8%</field>
+                <field name="name@sr@latin">[22/23] Račun primljenog lošeg duga, naplata lošeg duga sa stopom od 8%</field>
+                <field name="code">l10n_xk_22_23</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_22_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                    <record id="l10n_xk_23_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_24_25" model="account.report.line">
+                <field name="name">[24/25] Adjustments increasing VAT at 18%</field>
+                <field name="name@sq">[24/25] Rregullimet për të rritur TVSH-në me normë 18%</field>
+                <field name="name@sr@latin">[24/25] Regulisanje za povećanje PDV-a sa stopom od 18%</field>
+                <field name="code">l10n_xk_24_25</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_24_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                    <record id="l10n_xk_25_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_26_27" model="account.report.line">
+                <field name="name">[26/27] Adjustments increasing VAT at 8%</field>
+                <field name="name@sq">[26/27] Rregullimet për të rritur TVSH-në me normë 8%</field>
+                <field name="name@sr@latin">[26/27] Regulisanje za povećanje PDV-a sa stopom od 8%</field>
+                <field name="code">l10n_xk_26_27</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_26_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                    <record id="l10n_xk_27_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_28_29" model="account.report.line">
+                <field name="name">[28/29] Purchases subject to reverse charge</field>
+                <field name="name@sq">[28/29] Blerjet që i nënshtrohen ngarkeses së kundërt</field>
+                <field name="name@sr@latin">[28/29] Kupovine koje podležu prenosnoj obavezi sa stopom od 18%</field>
+                <field name="code">l10n_xk_28_29</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_28_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">28</field>
+                    </record>
+                    <record id="l10n_xk_29_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-29</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_30" model="account.report.line">
+                <field name="name">[30] Total VAT calculated</field>
+                <field name="name@sq">[30] Totali i TVSH-së së llogaritur</field>
+                <field name="name@sr@latin">[30] Ukupan Obračunati PDV</field>
+                <field name="code">l10n_xk_30</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_30_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">l10n_xk_12_13.tax + l10n_xk_14_15.tax + l10n_xk_16_17.tax + l10n_xk_18_19.tax + l10n_xk_20_21.tax + l10n_xk_22_23.tax + l10n_xk_24_25.tax + l10n_xk_26_27.tax + l10n_xk_28_29.tax</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_31" model="account.report.line">
+                <field name="name">[31] Purchases and imports without VAT</field>
+                <field name="name@sq">[31] Blerjet dhe importet pa TVSH</field>
+                <field name="name@sr@latin">[31] Kupovine, uvozi bez PDV-a</field>
+                <field name="code">l10n_xk_31</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_31_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">31</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_32" model="account.report.line">
+                <field name="name">[32] Capital purchases and imports without VAT</field>
+                <field name="name@sq">[32] Blerjet dhe importet investive pa TVSH</field>
+                <field name="name@sr@latin">[32] Kupovine, investicioni uvozi bez PDV-a</field>
+                <field name="code">l10n_xk_32</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_32_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">32</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_33" model="account.report.line">
+                <field name="name">[33] Purchases and imports with non-deductible VAT</field>
+                <field name="name@sq">[33] Blerjet dhe importet me TVSH jo të zbritshme</field>
+                <field name="name@sr@latin">[33] Kupovine, uvozi sa PDV-om bez odbitka</field>
+                <field name="code">l10n_xk_33</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_33_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">33</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_34" model="account.report.line">
+                <field name="name">[34] Capital purchases and imports with non-deductible VAT</field>
+                <field name="name@sq">[34] Blerjet dhe importet investive me TVSH jo të zbritshme</field>
+                <field name="name@sr@latin">[34] Kupovine, investicioni uvozi sa PDV-om bez odbitka</field>
+                <field name="code">l10n_xk_34</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_34_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">34</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_35_36" model="account.report.line">
+                <field name="name">[35/36] Imports at 18%</field>
+                <field name="name@sq">[35/36] Importet me normë 18%</field>
+                <field name="name@sr@latin">[35/36] Uvozi sa stopom od 18 %</field>
+                <field name="code">l10n_xk_35_36</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_35_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">35</field>
+                    </record>
+                    <record id="l10n_xk_36_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">36</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_37_38" model="account.report.line">
+                <field name="name">[37/38] Imports at 8%</field>
+                <field name="name@sq">[37/38] Importet me normë 8%</field>
+                <field name="name@sr@latin">[37/38] Uvozi sa stopom od 8 %</field>
+                <field name="code">l10n_xk_37_38</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_37_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">37</field>
+                    </record>
+                    <record id="l10n_xk_38_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">38</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_39_40" model="account.report.line">
+                <field name="name">[39/40] Capital imports at 18%</field>
+                <field name="name@sq">[39/40] Importet investive me normë 18%</field>
+                <field name="name@sr@latin">[39/40] Investicioni uvozi sa stopom od 18%</field>
+                <field name="code">l10n_xk_39_40</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_39_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">39</field>
+                    </record>
+                    <record id="l10n_xk_40_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">40</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_41_42" model="account.report.line">
+                <field name="name">[41/42] Capital imports at 8%</field>
+                <field name="name@sq">[41/42] Importet investive me normë 8%</field>
+                <field name="name@sr@latin">[41/42] Investicioni uvozi sa stopom od 8%</field>
+                <field name="code">l10n_xk_41_42</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_41_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">41</field>
+                    </record>
+                    <record id="l10n_xk_42_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">42</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_43_44" model="account.report.line">
+                <field name="name">[43/44] Domestic purchases at 18%</field>
+                <field name="name@sq">[43/44] Blerjet vendore me normë 18%</field>
+                <field name="name@sr@latin">[43/44] Domaće kupovine sa stopom od 18%</field>
+                <field name="code">l10n_xk_43_44</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_43_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">43</field>
+                    </record>
+                    <record id="l10n_xk_44_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">44</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_45_46" model="account.report.line">
+                <field name="name">[45/46] Domestic purchases at 8%</field>
+                <field name="name@sq">[45/46] Blerjet vendore me normë 8%</field>
+                <field name="name@sr@latin">[45/46] Domaće kupovine sa stopom od 8%</field>
+                <field name="code">l10n_xk_45_46</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_45_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">45</field>
+                    </record>
+                    <record id="l10n_xk_46_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">46</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_47_48" model="account.report.line">
+                <field name="name">[47/48] Domestic capital purchases at 18%</field>
+                <field name="name@sq">[47/48] Blerjet investive vendore me normë 18%</field>
+                <field name="name@sr@latin">[47/48] Domaće investicione kupovine sa stopom od 18%</field>
+                <field name="code">l10n_xk_47_48</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_47_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">47</field>
+                    </record>
+                    <record id="l10n_xk_48_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">48</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_49_50" model="account.report.line">
+                <field name="name">[49/50] Domestic capital purchases at 8%</field>
+                <field name="name@sq">[49/50] Blerjet investive vendore me normë 8%</field>
+                <field name="name@sr@latin">[49/50] Domaće investicione kupovine sa stopom od 8%</field>
+                <field name="code">l10n_xk_49_50</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_49_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">49</field>
+                    </record>
+                    <record id="l10n_xk_50_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">50</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_51_52" model="account.report.line">
+                <field name="name">[51/52] Purchases from local farmers at 8%</field>
+                <field name="name@sq">[51/52] Blerjet nga fermeret vendore me normë 8%</field>
+                <field name="name@sr@latin">[51/52] Kupovine od domaćih poljoprivrednika (primenjuje se stopa od 8%)</field>
+                <field name="code">l10n_xk_51_52</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_51_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">51</field>
+                    </record>
+                    <record id="l10n_xk_52_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">52</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_53_54" model="account.report.line">
+                <field name="name">[53/54] Debit notes received and credit notes issued at 18%</field>
+                <field name="name@sq">[53/54] Nota debitore e pranuar, nota kreditore e lëshuar me normë 18%</field>
+                <field name="name@sr@latin">[53/54] Primljena debitna nota, izdata kreditna nota sa stopom od 18%</field>
+                <field name="code">l10n_xk_53_54</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_53_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">53</field>
+                    </record>
+                    <record id="l10n_xk_54_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">54</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_55_56" model="account.report.line">
+                <field name="name">[55/56] Debit notes received and credit notes issued at 8%</field>
+                <field name="name@sq">[55/56] Nota debitore e pranuar, nota kreditore e lëshuar me normë 8%</field>
+                <field name="name@sr@latin">[55/56] Primljena debitna nota, izdata kreditna nota sa stopom od 8%</field>
+                <field name="code">l10n_xk_55_56</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_55_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">55</field>
+                    </record>
+                    <record id="l10n_xk_56_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">56</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_57_58" model="account.report.line">
+                <field name="name">[57/58] Bad debt invoices issued and bad debts paid at 18%</field>
+                <field name="name@sq">[57/58] Fatura e borxhit të keq e lëshuar, pagesa e borxhit të keq me normë 18%</field>
+                <field name="name@sr@latin">[57/58] Račun izdatog lošeg duga, uplata lošeg duga sa stopom od 18%</field>
+                <field name="code">l10n_xk_57_58</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_57_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                    <record id="l10n_xk_58_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_59_60" model="account.report.line">
+                <field name="name">[59/60] Bad debt invoices issued and bad debts paid at 8%</field>
+                <field name="name@sq">[59/60] Fatura e borxhit të keq e lëshuar, pagesa e borxhit të keq me normë 8%</field>
+                <field name="name@sr@latin">[59/60] Račun izdatog lošeg duga, uplata lošeg duga sa stopom od 8%</field>
+                <field name="code">l10n_xk_59_60</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_59_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                    <record id="l10n_xk_60_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_61_62" model="account.report.line">
+                <field name="name">[61/62] Adjustments decreasing VAT at 18%</field>
+                <field name="name@sq">[61/62] Rregullimet për të ulur TVSH-në me normë 18%</field>
+                <field name="name@sr@latin">[61/62] Regulisanje za smanjivanje PDV-a sa stopom od 18%</field>
+                <field name="code">l10n_xk_61_62</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_61_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                    <record id="l10n_xk_62_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_63_64" model="account.report.line">
+                <field name="name">[63/64] Adjustments decreasing VAT at 8%</field>
+                <field name="name@sq">[63/64] Rregullimet për të ulur TVSH-në me normë 8%</field>
+                <field name="name@sr@latin">[63/64] Regulisanje za smanjivanje PDV-a sa stopom od 8%</field>
+                <field name="code">l10n_xk_63_64</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_63_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                    <record id="l10n_xk_64_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_65_66" model="account.report.line">
+                <field name="name">[65/66] Right to deduct VAT under reverse charge at 18%</field>
+                <field name="name@sq">[65/66] E drejta e kreditimit të TVSH-së në lidhje me ngarkesën e kundërt me normë 18%</field>
+                <field name="name@sr@latin">[65/66] Pravo kreditiranja PDV-a u vezi sa prenetom obvezom sa stopom od 18%</field>
+                <field name="code">l10n_xk_65_66</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_65_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">65</field>
+                    </record>
+                    <record id="l10n_xk_66_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">66</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_67" model="account.report.line">
+                <field name="name">[67] Total deductible VAT</field>
+                <field name="name@sq">[67] Totali i TVSH-së së zbritshme</field>
+                <field name="name@sr@latin">[67] Ukupan Ulazni PDV</field>
+                <field name="code">l10n_xk_67</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_67_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">l10n_xk_35_36.tax + l10n_xk_37_38.tax + l10n_xk_39_40.tax + l10n_xk_41_42.tax + l10n_xk_43_44.tax + l10n_xk_45_46.tax + l10n_xk_47_48.tax + l10n_xk_49_50.tax + l10n_xk_51_52.tax + l10n_xk_53_54.tax + l10n_xk_55_56.tax + l10n_xk_57_58.tax + l10n_xk_59_60.tax + l10n_xk_61_62.tax + l10n_xk_63_64.tax + l10n_xk_65_66.tax</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_68" model="account.report.line">
+                <field name="name">[68] VAT credit carried from the previous month</field>
+                <field name="name@sq">[68] Teprica a TVSH-së e bartur nga muaji i kaluar</field>
+                <field name="name@sr@latin">[68] Kreditiranje PDV-a prenetog iz prethodnog perioda</field>
+                <field name="code">l10n_xk_68</field>
+                <field name="expression_ids">
+                    <!-- Box 71 of the previous month, carried over when closing it. The accountant can correct it from the report (l10n_xk_reports). -->
+                    <record id="l10n_xk_68_applied_carryover" model="account.report.expression">
+                        <field name="label">_applied_carryover_tax</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                        <field name="date_scope">previous_return_period</field>
+                    </record>
+                    <record id="l10n_xk_68_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">l10n_xk_68._applied_carryover_tax</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_69" model="account.report.line">
+                <field name="name">[69] Remaining credit balance</field>
+                <field name="name@sq">[69] Balanca kreditore e mbetur</field>
+                <field name="name@sr@latin">[69] Preostali kreditni bilans</field>
+                <field name="code">l10n_xk_69</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_69_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">l10n_xk_67.tax + l10n_xk_68.tax - l10n_xk_30.tax</field>
+                        <field name="subformula">if_above(EUR(0))</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_70" model="account.report.line">
+                <field name="name">[70] Refund requested</field>
+                <field name="name@sq">[70] Kërkesa për rimbursim</field>
+                <field name="name@sr@latin">[70] Zahtev za refundaciju</field>
+                <field name="code">l10n_xk_70</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_70_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">external</field>
+                        <field name="formula">most_recent</field>
+                        <field name="subformula">editable;rounding=2</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_71" model="account.report.line">
+                <field name="name">[71] VAT credit carried to the next month</field>
+                <field name="name@sq">[71] Kreditimi i tvsh-së per muajin pasues</field>
+                <field name="name@sr@latin">[71] Kreditiranje PDV-a za naredni period</field>
+                <field name="code">l10n_xk_71</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_71_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">l10n_xk_69.tax - l10n_xk_70.tax</field>
+                        <field name="subformula">if_above(EUR(0))</field>
+                    </record>
+                    <record id="l10n_xk_71_carryover" model="account.report.expression">
+                        <field name="label">_carryover_tax</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">l10n_xk_71.tax</field>
+                        <field name="carryover_target">l10n_xk_68._applied_carryover_tax</field>
+                    </record>
+                </field>
+            </record>
+            <record id="l10n_xk_vat_line_72" model="account.report.line">
+                <field name="name">[72] VAT to pay</field>
+                <field name="name@sq">[72] TVSH që duhet të paguhet</field>
+                <field name="name@sr@latin">[72] PDV za uplatu</field>
+                <field name="code">l10n_xk_72</field>
+                <field name="expression_ids">
+                    <record id="l10n_xk_72_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">l10n_xk_30.tax - l10n_xk_67.tax - l10n_xk_68.tax</field>
+                        <field name="subformula">if_above(EUR(0))</field>
+                    </record>
+                </field>
+            </record>
+        </field>
+    </record>
+</odoo>

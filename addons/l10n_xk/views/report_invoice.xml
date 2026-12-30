@@ -1,0 +1,14 @@
+<odoo>
+    <template id="report_invoice_document" inherit_id="account.report_invoice_document">
+        <t t-call="web.external_layout" position="before">
+            <t t-set="xk_company_fiscal_number"
+               t-value="o.company_id.account_fiscal_country_id.code == 'XK' and o.company_id.partner_id._get_additional_identifier('XK_FN')"/>
+        </t>
+    </template>
+
+    <template id="company_address_list" inherit_id="web.company_address_list">
+        <xpath expr="//ul[@name='company_address_list']" position="inside">
+            <li t-if="xk_company_fiscal_number">Fiscal Number: <span t-out="xk_company_fiscal_number"/></li>
+        </xpath>
+    </template>
+</odoo>

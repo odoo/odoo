@@ -19,6 +19,10 @@ NL_OIN_RE = re.compile(r'\d{20}')
 TH_BRANCH_CODE_RE = re.compile(r'\d{5}')
 # PK Consumer Identification: 13-digit CNIC
 PK_CN_RE = re.compile(r'\d{13}')
+# XK Fiscal Number: 9 digits, starting with 81 (business) or 6 (tax number)
+XK_FN_RE = re.compile(r'81\d{7}|6\d{8}')
+# XK Personal Number: 10 digits, starting with 1 or 2
+XK_PN_RE = re.compile(r'[12]\d{9}')
 # Prefixes of the Peppol scheme 0195 participant identifiers: 'SGUEN'/'SGUXN' wrap a
 # Singapore UEN (for businesses and government bodies respectively) and have their
 # remainder validated as such; 'SGTST'/'SGGST' identify test participants and 'XXUID' is a
@@ -92,6 +96,22 @@ def pk_cn_validate(value):
     if not PK_CN_RE.fullmatch(value):
         raise InvalidFormat()
     return f'{value[:5]}-{value[5:12]}-{value[12]}'
+
+
+def xk_fn_validate(value):
+    """Normalize and validate a Kosovar fiscal number."""
+    value = NON_DIGIT_RE.sub('', value)
+    if not XK_FN_RE.fullmatch(value):
+        raise InvalidFormat()
+    return value
+
+
+def xk_pn_validate(value):
+    """Normalize and validate a Kosovar personal number."""
+    value = NON_DIGIT_RE.sub('', value)
+    if not XK_PN_RE.fullmatch(value):
+        raise InvalidFormat()
+    return value
 
 
 def validate_email(value):
