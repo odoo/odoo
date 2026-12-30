@@ -161,8 +161,8 @@
                         </span>
                         <div class="ms-1 w-100">
                             <div class="d-flex">
-                                <a href="#" t-att-target="linkPreviewTarget" t-attf-href="{{state.url}}" class="o_we_url_link fw-bold flex-grow-1 text-truncate" style="max-width: 160px;" t-attf-title="{{state.urlTitle}}">
-                                    <t t-esc="state.urlTitle"/>
+                                <a href="#" t-att-target="linkPreviewTarget" t-attf-href="{{state.url}}" class="o_we_url_link fw-bold flex-grow-1" style="max-width: 160px;" t-attf-title="{{state.urlTitle}}">
+                                    <span class="text-truncate" t-esc="state.urlTitle"/>
                                 </a>
                                 <div class="flex-grow-1 d-flex justify-content-end align-items-center gap-1">
                                     <a href="#" class="justify-content-center btn-link o_we_replace_title_btn text-dark"
