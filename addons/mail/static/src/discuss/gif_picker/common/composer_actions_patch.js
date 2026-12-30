@@ -1,6 +1,7 @@
 import {
     registerComposerAction,
     pickerGetAnchor,
+    pickerOnClose,
     pickerSetup,
 } from "@mail/core/common/composer_actions";
 import { markup } from "@odoo/owl";
@@ -36,14 +37,17 @@ registerComposerAction("add-gif", {
     onSelected(params, ev) {
         markEventHandled(ev, "Composer.onClickAddGif");
     },
-    setup({ store }) {
+    setup({ owner, store }) {
         pickerSetup();
         if (store.env.services.ui.isSmall) {
             return;
         }
         this.popover = usePopover(GifPicker, {
             arrow: false,
-            onClose: () => this.actionPanelClose(),
+            onClose: () => {
+                this.actionPanelClose();
+                pickerOnClose(owner);
+            },
         });
     },
     sequence: ({ owner }) => (!owner.env.inDiscussApp ? 40 : undefined),

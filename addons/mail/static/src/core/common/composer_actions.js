@@ -45,6 +45,21 @@ export function pickerGetAnchor({ action, owner }) {
     return anchorEl;
 }
 
+/**
+ * Gives the focus back to the composer when its picker closes, unless something else took it
+ * meanwhile, e.g. the composer of another chat window the user clicked into.
+ *
+ * @param {Component} component
+ */
+export async function pickerOnClose(component) {
+    const focusedEl = document.activeElement;
+    // Let the event that closed the picker move the focus first.
+    await new Promise(setTimeout);
+    if ([focusedEl, document.body].includes(document.activeElement)) {
+        component.props.composer.autofocus++;
+    }
+}
+
 export function pickerSetup() {
     const component = useComponent();
     component.quickActionsRef = useRef("quick-actions");
@@ -89,7 +104,7 @@ registerComposerAction("add-emoji", {
     onSelected(params, ev) {
         markEventHandled(ev, "Composer.onClickAddEmoji");
     },
-    setup({ store }) {
+    setup({ owner, store }) {
         pickerSetup();
         if (store.env.services.ui.isSmall) {
             return;
@@ -97,7 +112,10 @@ registerComposerAction("add-emoji", {
         this.emojiStoreScroll = useEmojiPickerStoreScroll();
         this.popover = usePopover(EmojiPicker, {
             arrow: false,
-            onClose: () => this.actionPanelClose(),
+            onClose: () => {
+                this.actionPanelClose();
+                pickerOnClose(owner);
+            },
         });
     },
     sequenceQuick: 20,
