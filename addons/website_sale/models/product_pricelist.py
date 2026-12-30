@@ -2,7 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError, UserError
+from odoo.exceptions import AccessError, ValidationError, UserError
 from odoo.addons.website.models import ir_http
 
 
@@ -49,6 +49,29 @@ class ProductPricelist(models.Model):
         self._check_website_pricelist()
         self and self.clear_caches()
         return res
+
+    # TODO: remove in master, together with the public access rights on the pricelists and their rules
+    @api.model
+    def check_access_rights(self, operation, raise_exception=True):
+        """ Override to deny the pricelists to the public and portal users, even though the access
+        rights of `website_sale` grant them to everyone. The pages of the website can still read
+        the records they hold, but not search on them since a domain can come from the client.
+        """
+        if (
+            not self.env.su
+            and not self.env.user._is_internal()
+            and not (operation == 'read' and self and ir_http.get_request_website())
+        ):
+            if raise_exception:
+                raise AccessError(_("You are not allowed to access the pricelists."))
+            return False
+        return super().check_access_rights(operation, raise_exception)
+
+    def _get_applicable_rules(self, products, date, **kwargs):
+        # sudo: the website users cannot access the rules, but the website has to apply them
+        if ir_http.get_request_website():
+            self = self.sudo()
+        return super()._get_applicable_rules(products, date, **kwargs)
 
     def _get_partner_pricelist_multi_search_domain_hook(self, company_id):
         domain = super()._get_partner_pricelist_multi_search_domain_hook(company_id)

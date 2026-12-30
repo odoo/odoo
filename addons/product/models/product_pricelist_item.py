@@ -310,6 +310,14 @@ class PricelistItem(models.Model):
     def toggle_active(self):
         raise ValidationError(_("You cannot disable a pricelist rule, please delete it or archive its pricelist instead."))
 
+    @api.model
+    def check_access_rights(self, operation, raise_exception=True):
+        # The rules cannot be accessed by the users who cannot access the pricelists
+        return (
+            self.env['product.pricelist'].check_access_rights('read', raise_exception)
+            and super().check_access_rights(operation, raise_exception)
+        )
+
     #=== BUSINESS METHODS ===#
 
     def _is_applicable_for(self, product, qty_in_product_uom):
