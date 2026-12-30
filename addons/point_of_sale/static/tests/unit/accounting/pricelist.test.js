@@ -405,3 +405,48 @@ test("Pricelist: global rules keep the order of item_ids", async () => {
     expect(pricelist.getItemPosition(rule913)).toBe(3);
     expect(pricelist.itemPositionById).not.toBe(cachedMap);
 });
+
+test("Pricelist: rules restricted to another UoM are ignored", async () => {
+    const store = await setupPosEnv();
+    const units = store.models["uom.uom"].get(1);
+    const packOf6 = store.models["uom.uom"].get(2);
+    const pricelist = store.models["product.pricelist"].create({ name: "UoM Pricelist" });
+    const productTemplate = store.models["product.template"].create({
+        name: "UoM Product",
+        list_price: 100,
+        uom_id: units,
+    });
+    const product = store.models["product.product"].create({
+        product_tmpl_id: productTemplate,
+        lst_price: 100,
+    });
+
+    const packRule = store.models["product.pricelist.item"].create({
+        pricelist_id: pricelist,
+        product_tmpl_id: productTemplate,
+        compute_price: "fixed",
+        fixed_price: 50,
+        uom_id: packOf6,
+    });
+    pricelist.update({ item_ids: [packRule] });
+    expect(product.getPrice(pricelist, 1, 0, false, product)).toBe(100);
+
+    const globalRule = store.models["product.pricelist.item"].create({
+        pricelist_id: pricelist,
+        compute_price: "discount",
+        price_discount: 10,
+        base: "list_price",
+    });
+    pricelist.update({ item_ids: [packRule, globalRule] });
+    expect(product.getPrice(pricelist, 1, 0, false, product)).toBe(90);
+
+    const unitRule = store.models["product.pricelist.item"].create({
+        pricelist_id: pricelist,
+        product_tmpl_id: productTemplate,
+        compute_price: "fixed",
+        fixed_price: 80,
+        uom_id: units,
+    });
+    pricelist.update({ item_ids: [packRule, globalRule, unitRule] });
+    expect(product.getPrice(pricelist, 1, 0, false, product)).toBe(80);
+});
