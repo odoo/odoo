@@ -23,7 +23,7 @@ class TestStockValuationCommon(BaseCommon):
         invoice_vals = {
             'partner_id': kwargs.get('partner_id', self.vendor.id),
             "move_type": move_type,
-            "invoice_date": kwargs.get('invoice_date', fields.Date.today()),
+            "invoice_date": kwargs.get('invoice_date', fields.Date.context_today(self.env.user)),
             "invoice_line_ids": [],
             'company_id': kwargs.get('company_id', self.env.company.id),
             'currency_id': kwargs.get('currency_id', self.env.company.currency_id.id),
