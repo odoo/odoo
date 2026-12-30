@@ -580,12 +580,12 @@ class TestUpgradeCodeTreeToList(BaseCase):
 
     @staticmethod
     def _write_file(path, content):
-        with open(path, 'w', encoding='utf-8', newline='\n') as file:
+        with path.open('w', encoding='utf-8', newline='\n') as file:
             file.write(content)
 
     @staticmethod
     def _read_file(path):
-        with open(path, encoding='utf-8') as file:
+        with path.open(encoding='utf-8') as file:
             return file.read()
 
     def test_upgrade_cli_end_to_end_and_idempotency(self):
@@ -593,14 +593,14 @@ class TestUpgradeCodeTreeToList(BaseCase):
 
         # Build the dummy addon in Odoo's test scratch directory (the default
         # --screenshots directory) instead of the repository checkout.
-        scratch_root = os.path.join(config['screenshots'], f'upgrade_code_{uuid.uuid4().hex}')
-        addon_dir = os.path.join(scratch_root, 'dummy_addon')
-        views_dir = os.path.join(addon_dir, 'views')
-        xml_file = os.path.join(views_dir, 'view.xml')
-        py_file = os.path.join(addon_dir, 'models.py')
+        scratch_root = Path(config['screenshots']) / f'upgrade_code_{uuid.uuid4().hex}'
+        addon_dir = scratch_root / 'dummy_addon'
+        views_dir = addon_dir / 'views'
+        xml_file = views_dir / 'view.xml'
+        py_file = addon_dir / 'models.py'
         try:
-            os.makedirs(views_dir)
-            self._write_file(os.path.join(addon_dir, '__manifest__.py'), "{'name': 'dummy'}\n")
+            views_dir.mkdir(parents=True)
+            self._write_file(addon_dir / '__manifest__.py', "{'name': 'dummy'}\n")
             self._write_file(xml_file, self._sub(
                 '<odoo>\n'
                 '    <field name="arch" type="xml">\n'
@@ -616,7 +616,7 @@ class TestUpgradeCodeTreeToList(BaseCase):
                 "ACTION = {'view_mode': '@T@,form', 'arch': '<@T@/>'}\n",
             ))
 
-            fm = FileManager([scratch_root])
+            fm = FileManager([str(scratch_root)])
             fm.print_progress = fm.print_summary = lambda *a, **kw: None
             self.assertTrue(migrate(fm, glob=None, script='17.5-01-tree-to-list', dry_run=False))
             self.assertEqual(
@@ -641,7 +641,7 @@ class TestUpgradeCodeTreeToList(BaseCase):
             )
 
             # Second run must make no further changes.
-            fm2 = FileManager([scratch_root])
+            fm2 = FileManager([str(scratch_root)])
             fm2.print_progress = fm2.print_summary = lambda *a, **kw: None
             self.assertFalse(migrate(fm2, glob=None, script='17.5-01-tree-to-list', dry_run=False))
         finally:
