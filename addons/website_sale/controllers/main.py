@@ -2195,7 +2195,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
                 pavs = attribute.value_ids.sorted("sequence")
                 min_slug, _separator, max_slug = attr_values.partition("<")
                 min_id = unslug(min_slug)[1]
-                max_id = unslug(max_slug)[1]
+                max_id = unslug(max_slug or min_slug)[1]  # A single value, as the product page sets
 
                 if min_id not in pavs._ids or max_id not in pavs._ids:
                     continue
