@@ -5,6 +5,7 @@ import {
     fields,
     models,
     mountView,
+    onRpc,
     selectFieldDropdownItem,
     serverState,
 } from "@web/../tests/web_test_helpers";
@@ -41,16 +42,26 @@ class HrTimeRule extends models.Model {
 
     name = fields.Char();
     company_id = fields.Many2one({ relation: "res.company" });
+    country_id = fields.Many2one({ relation: "res.country" });
     employee_domain = fields.Char();
 
     _records = [
         { id: 1, name: "Rule 1", company_id: 1, employee_domain: "[]" },
         { id: 2, name: "Rule 2", company_id: false, employee_domain: "[]" },
+        { id: 3, name: "Rule 3", company_id: false, country_id: 1, employee_domain: "[]" },
     ];
 }
 
+class Country extends models.Model {
+    _name = "res.country";
+
+    name = fields.Char();
+
+    _records = [{ id: 1, name: "Belgium" }];
+}
+
 defineMailModels();
-defineModels([HrEmployee, HrTimeRule]);
+defineModels([Country, HrEmployee, HrTimeRule]);
 
 beforeEach(() => {
     serverState.companies = [
@@ -85,4 +96,19 @@ test("domain_company widget shows all employees without company_id", async () =>
     expect(".o_domain_show_selection_button").toHaveText("3 record(s)");
     await contains(".o_domain_show_selection_button").click();
     expect(".modal .o_data_row").toHaveCount(3);
+});
+
+test("domain_company widget filters employees by the stored country of their company", async () => {
+    onRpc("hr.employee", "search_count", ({ args }) => {
+        expect.step(args[0]);
+        return 4;
+    });
+    await mountView({
+        type: "form",
+        resModel: "hr.time.rule",
+        resId: 3,
+        arch: FORM_ARCH.replace("<form>", `<form><field name="country_id"/>`),
+    });
+    expect(".o_domain_show_selection_button").toHaveText("4 record(s)");
+    expect.verifySteps([[["company_id.partner_id.country_id", "=", 1]]]);
 });
