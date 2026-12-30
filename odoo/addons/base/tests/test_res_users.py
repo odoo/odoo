@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from lxml import etree
+from markupsafe import Markup
 
 from odoo.api import SUPERUSER_ID
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -350,6 +351,14 @@ class TestUsers(UsersCommonCase):
         self.assertEqual(partners_before, partners_after)
         self.assertEqual(user_foo.name, 'Foo')
         self.assertEqual(user_foo.partner_id, partner_foo)
+
+    def test_admin_signature_takes_name_and_company_on_rename(self):
+        admin = self.env.ref('base.user_admin')
+        admin.signature = '<div>Administrator</div>'
+        admin.name = 'Jean Boonen'
+        self.assertEqual(
+            admin.signature, Markup('<div>Jean Boonen - %s</div>') % admin.company_id.name
+        )
 
     @mute_logger('odoo.models')
     def test_copy(self):

@@ -144,6 +144,13 @@
             <field name="description_sale" position="attributes">
                 <attribute name="placeholder">This note is added to sales orders, invoices, eCommerce listing and SEO descriptions.</attribute>
             </field>
+            <group name="group_general" position="inside">
+                <field
+                    string="Allow Overselling"
+                    name="allow_out_of_stock_order"
+                    invisible="not sale_ok or not is_storable"
+                />
+            </group>
             <notebook position="inside">
                 <page string="eCommerce" name="website_sale" invisible="not sale_ok">
                     <group>
@@ -168,18 +175,6 @@
                                 options="{'no_quick_create': True}"
                             />
                             <field name="minimum_quantity"/>
-                        </group>
-                        <group name="ecommerce_inventory" string="Inventory" invisible="not is_storable">
-                            <field name="allow_out_of_stock_order"/>
-                            <label for="show_availability" string="Show Available Qty"/>
-                            <div>
-                                <field name="show_availability" class="oe_inline"/>
-                                <span invisible="not show_availability">
-                                    <label for="available_threshold" string="Below" class="o_light_label me-1"/>
-                                    <field name="available_threshold" class="oe_inline col-1" digits="[42, 0]"/>
-                                </span>
-                            </div>
-                            <field name="out_of_stock_message" placeholder="e.g. 'Will be back soon'"/>
                         </group>
                         <group string="Long Description" name="ecom_description">
                             <field

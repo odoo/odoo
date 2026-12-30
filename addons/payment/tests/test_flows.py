@@ -407,3 +407,15 @@ class TestFlows(PaymentHttpCommon):
 
         show_tokenize_input = PaymentPortal._compute_show_tokenize_input_mapping(self.provider)
         self.assertDictEqual(show_tokenize_input, {self.provider.id: True})
+
+    def test_admin_is_warned_when_no_provider_is_published(self):
+        self.env["payment.provider"].search([]).is_published = False
+        self.authenticate("admin", "admin")
+        response = self._portal_pay(**self._prepare_pay_values())
+        self.assertIn("o_payment_no_published_provider", response.text)
+
+    def test_admin_is_not_warned_when_a_provider_is_published(self):
+        self.provider.is_published = True
+        self.authenticate("admin", "admin")
+        response = self._portal_pay(**self._prepare_pay_values())
+        self.assertNotIn("o_payment_no_published_provider", response.text)

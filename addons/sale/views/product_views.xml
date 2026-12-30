@@ -15,7 +15,7 @@
             <field name="type" position="after">
                 <field
                     name="invoice_policy"
-                    invisible="not sale_ok or type == 'combo'"
+                    invisible="1 or not sale_ok or type == 'combo'"
                 />
             </field>
             <field name="service_tracking" position="attributes">
@@ -23,7 +23,7 @@
             </field>
             <group name="sale" position="inside">
                 <t groups="sales_team.group_sale_salesman">
-                    <group string="Warning on Sales Orders">
+                    <group string="Warning on Sales Orders" name="sale_warning" invisible="1">
                         <field name="sale_line_warn_msg"
                                placeholder="e.g. This product is defective."
                                nolabel="1" colspan="2"/>

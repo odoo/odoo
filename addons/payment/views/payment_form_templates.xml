@@ -94,6 +94,36 @@
                         <t t-else="">Other payment methods</t>
                         <t t-call="payment.availability_report_button"/>
                     </p>
+                    <!-- === No published provider warning === -->
+                    <div t-if="(env.su or env.user._is_system())
+                               and not any(providers_sudo.mapped('is_published'))"
+                         name="o_payment_no_published_provider"
+                         class="alert alert-warning"
+                    >
+                        <p><strong>No payment method configured.</strong></p>
+                        <t t-set="onboarding_provider" t-value="env.company.onboarding_payment_module"/>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a t-if="onboarding_provider"
+                               name="start_payment_onboarding"
+                               href="/odoo/action-payment.action_start_payment_onboarding"
+                               role="button"
+                               class="btn btn-warning"
+                            >
+                                <t t-if="onboarding_provider == 'stripe'">
+                                    Create <span t-field="env.company.onboarding_payment_module"/> Account
+                                </t>
+                                <t t-else="">
+                                    Connect <span t-field="env.company.onboarding_payment_module"/>
+                                </t>
+                            </a>
+                            <a href="/odoo/action-payment.action_payment_provider"
+                               role="button"
+                               class="btn btn-warning"
+                            >
+                                Configure Payments
+                            </a>
+                        </div>
+                    </div>
                     <!-- === Body === -->
                     <ul class="list-group">
                         <t t-foreach="payment_methods_sudo" t-as="pm_sudo">
@@ -179,11 +209,8 @@
                                    t-attf-for="o_payment_token_{{token_sudo.id}}"
                             />
                             <div class="d-flex flex-nowrap gap-2">
-                                <!-- === "Unpublished" icon === -->
-                                <t t-if="is_unpublished" t-call="payment.form_icon"
-                                    icon_name.f="visibility_off"
-                                    color_name.f="danger"
-                                    title.translate="Unpublished"/>
+                                <!-- === "Unpublished" tag === -->
+                                <span t-if="is_unpublished" class="badge text-bg-dark">Unpublished</span>
                                 <!-- === "Test mode" icon === -->
                                 <t t-if="is_test" t-call="payment.form_icon"
                                     icon_name.f="warning"
@@ -271,11 +298,8 @@
                                t-attf-for="o_payment_method_{{pm_sudo.id}}"
                         />
                         <div class="d-flex flex-nowrap gap-2 mt-1">
-                            <!-- === "Unpublished" icon === -->
-                            <t t-if="is_unpublished" t-call="payment.form_icon"
-                                icon_name.f="visibility_off"
-                                color_name.f="danger"
-                                title.translate="Unpublished"/>
+                            <!-- === "Unpublished" tag === -->
+                            <span t-if="is_unpublished" class="badge text-bg-dark">Unpublished</span>
                             <!-- === "Test mode" icon === -->
                             <t t-if="is_test" t-call="payment.form_icon"
                                 icon_name.f="warning"
