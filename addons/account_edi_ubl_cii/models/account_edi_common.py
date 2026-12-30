@@ -1460,6 +1460,7 @@ class AccountEdiCommon(models.AbstractModel):
     def _import_retrieve_taxes_search_plan(self, collected_values):
         AccountTax = self.env['account.tax']
         return [
+            AccountTax._import_retrieve_tax_from_fiscal_position,
             AccountTax._import_retrieve_tax_from_account_default_tax,
             AccountTax._import_retrieve_tax_from_invoice_predictive,
             AccountTax._import_retrieve_tax_from_price_include_exclude,
@@ -1488,6 +1489,11 @@ class AccountEdiCommon(models.AbstractModel):
             }).fiscal_position_id
             for tax_values in tax_values_list:
                 tax_values['fiscal_position'] = fiscal_position
+                tax_values['use_fiscal_position_matching'] = (
+                    collected_values['invoice'].move_type in ('in_invoice', 'in_refund')
+                    and bool(fiscal_position)
+                    and tax_values['amount_type'] == 'percent'
+                )
 
         self.env['account.tax']._import_retrieve_tax(
             search_plan=self._import_retrieve_taxes_search_plan(collected_values),
