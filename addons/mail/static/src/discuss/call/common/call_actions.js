@@ -76,11 +76,7 @@ export const muteAction = {
             position: "top-middle",
         });
         useEffect(() => {
-            const hasWarning =
-                store.rtc.showMicrophonePermissionWarning ||
-                store.rtc.showMicrophoneSilentWarning ||
-                store.rtc.showPttMutedWarning;
-            if (!untrack(popover.isOpen) && action.actionRef() && hasWarning) {
+            if (store.rtc.showMicrophoneWarning && !untrack(popover.isOpen) && action.actionRef()) {
                 popover.open(action.actionRef(), {});
             } else {
                 popover.close();

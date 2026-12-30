@@ -537,6 +537,13 @@ export class Rtc extends Record {
         return !this.selfSession?.isMute && this.isMicAudioTrackMuted;
     }
 
+    showMicrophoneWarning = this.computed(
+        () =>
+            this.showMicrophonePermissionWarning ||
+            this.showMicrophoneSilentWarning ||
+            this.showPttMutedWarning
+    );
+
     /**
      * Warnings take priority over the hint, and it is hidden in PiP since the main
      * window still offers Fullscreen there but has no video to show.
@@ -548,9 +555,7 @@ export class Rtc extends Record {
             this.channel?.isFullscreenPromotable &&
             !this.isPipMode &&
             !this.isCallPermissionDialogOpen &&
-            !this.showMicrophonePermissionWarning &&
-            !this.showMicrophoneSilentWarning &&
-            !this.showPttMutedWarning
+            !this.showMicrophoneWarning
     );
 
     callActions = this.computed(() => {
