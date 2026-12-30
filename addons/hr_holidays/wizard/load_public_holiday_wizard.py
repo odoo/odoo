@@ -93,8 +93,9 @@ class LoadPublicHolidaysWizard(models.TransientModel):
             created_leaves = self.env['resource.calendar.leaves'].with_context(convert_datetime=convert_datetime).create(create_values)
             if created_leaves:
                 notification_messages.append(self.env._(
-                    'Created %(count)s public holiday(s) for %(company)s.',
+                    'Created %(count)s public holiday(s) of %(year)s for %(company)s.',
                     count=len(created_leaves),
+                    year=str(self.year),
                     company=company.name,
                 ))
         notification_messages.extend(warning_messages)
