@@ -287,6 +287,8 @@ class TestPointOfSaleFlow(CommonPosTest):
         order_payment.with_context(**payment_context).check()
 
         self.assertEqual(order.account_move.invoice_date_due, (datetime.now() + timedelta(days=30)).date())
+        payment_term_line = order.account_move.line_ids.filtered(lambda line: line.display_type == 'payment_term')
+        self.assertEqual(payment_term_line.date_maturity, order.account_move.invoice_date_due)
 
     def test_order_with_different_payments_and_refund(self):
         """
