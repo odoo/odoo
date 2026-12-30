@@ -25,7 +25,7 @@
 							t-model.proxy="this.state.reason"
 						/>
 						<label class="form-check-label" for="reason_correction">
-							Correction of contract terms
+							Fixed-term contract
 						</label>
 					</div>
 					<div class="form-check">
@@ -68,13 +68,13 @@
 						resModel="'hr.version'"
 						update="(records) => this.onTemplateUpdate(records)"
 						value="this.state.template.name"
-						placeholder.translate="Use Employee's current version information"
+						placeholder.translate="Same terms as the current contract"
 					/>
 				</div>
 			</div>
             <t t-set-slot="footer">
                 <button t-if="this.state.reason === 'correction'" type="button" class="btn btn-primary" t-on-click="this.onCorrectContract">
-                    Correct terms
+                    Set End Date
                 </button>
                 <button t-elif="this.state.reason === 'end_collaboration'" type="button" class="btn btn-primary" t-on-click="this.onEndCollaboration">
                     End of Collaboration
