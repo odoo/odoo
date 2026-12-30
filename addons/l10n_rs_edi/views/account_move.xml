@@ -13,7 +13,7 @@
             </xpath>
 
             <xpath expr="//field[@name='delivery_date']" position="attributes">
-                <attribute name="required">country_code == 'RS' and l10n_rs_tax_date_obligations_code == '35'</attribute>
+                <attribute name="required">country_code == 'RS' and move_type in ('out_invoice', 'out_refund') and l10n_rs_tax_date_obligations_code == '35'</attribute>
             </xpath>
 
             <xpath expr="//sheet" position="before">
