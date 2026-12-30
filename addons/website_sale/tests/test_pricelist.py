@@ -371,6 +371,166 @@ class TestWebsitePriceList(WebsiteSaleCommon):
             )[product_template.id]["price_reduce"]
             self.assertEqual(price, 18, msg)
 
+    def test_shop_prices_with_variant_pricelist_rule(self):
+        """The /shop grid and the search suggestions apply a pricelist rule set on the variant
+        the product page opens on.
+        """
+        pricelist = self._enable_pricelists()
+        pa = self.env["product.attribute"].create({"name": "Attribute"})
+        pav1, pav2 = self.env["product.attribute.value"].create([
+            {"name": "Value1", "attribute_id": pa.id},
+            {"name": "Value2", "attribute_id": pa.id},
+        ])
+        template = self.env["product.template"].create({
+            "name": "Two Variants",
+            "list_price": 100.0,
+            "taxes_id": [Command.clear()],
+            "website_published": True,
+            "attribute_line_ids": [
+                Command.create({
+                    "attribute_id": pa.id,
+                    "value_ids": [Command.set([pav1.id, pav2.id])],
+                }),
+            ],
+        })
+        pricelist.item_ids = [
+            Command.create({
+                "applied_on": "0_product_variant",
+                "product_id": template._get_first_possible_variant_id(),
+                "compute_price": "fixed",
+                "fixed_price": 80.0,
+            }),
+        ]
+        mapping = {
+            "name": {"name": "name", "type": "text", "match": True},
+            "search_item_metadata": {"display_currency": self.website.currency_id},
+        }
+        with self.mock_request(website_sale_current_pl=pricelist.id) as request:
+            template = template.with_env(request.env)
+            shop_price = template._get_sales_prices(
+                request.pricelist, request.fiscal_position, request.website,
+            )[template.id]["price_reduce"]
+            [suggestion] = template._search_render_results(["id", "name"], mapping, "", 5)
+        self.assertEqual(shop_price, 80.0)
+        self.assertIn("80.00", suggestion["price"])
+
+    def test_shop_prices_skip_sold_out_first_variant(self):
+        """The /shop grid prices the first variant in stock, as the product page does."""
+        pricelist = self._enable_pricelists()
+        pa = self.env["product.attribute"].create({"name": "Attribute"})
+        pav1, pav2 = self.env["product.attribute.value"].create([
+            {"name": "Value1", "attribute_id": pa.id},
+            {"name": "Value2", "attribute_id": pa.id},
+        ])
+        template = self.env["product.template"].create({
+            "name": "Two Variants",
+            "list_price": 100.0,
+            "taxes_id": [Command.clear()],
+            "website_published": True,
+            "is_storable": True,
+            "allow_out_of_stock_order": False,
+            "attribute_line_ids": [
+                Command.create({
+                    "attribute_id": pa.id,
+                    "value_ids": [Command.set([pav1.id, pav2.id])],
+                }),
+            ],
+        })
+        _sold_out_variant, in_stock_variant = template.product_variant_ids
+        pricelist.item_ids = [
+            Command.create({
+                "applied_on": "0_product_variant",
+                "product_id": in_stock_variant.id,
+                "compute_price": "fixed",
+                "fixed_price": 80.0,
+            }),
+        ]
+        with (
+            patch.object(
+                self.env.registry["product.product"],
+                "_get_free_qty",
+                lambda product, **_kwargs: 10.0 if product == in_stock_variant else 0.0,
+            ),
+            self.mock_request(website_sale_current_pl=pricelist.id) as request,
+        ):
+            template = template.with_env(request.env)
+            shop_price = template._get_sales_prices(
+                request.pricelist, request.fiscal_position, request.website,
+            )[template.id]["price_reduce"]
+            product_page_info = template._get_combination_info()
+        self.assertEqual(product_page_info["product_id"], in_stock_variant.id)
+        self.assertEqual(shop_price, 80.0)
+
+    def _assert_shop_price_matches_product_page(self, create_variant, expected_price):
+        """Check the /shop price of a product whose first attribute value has a price extra."""
+        pricelist = self._enable_pricelists()
+        pa = self.env["product.attribute"].create({
+            "name": "Attribute",
+            "create_variant": create_variant,
+            "value_ids": [Command.create({"name": f"Value{i}"}) for i in range(2)],
+        })
+        template = self.env["product.template"].create({
+            "name": "Price Extra",
+            "list_price": 100.0,
+            "taxes_id": [Command.clear()],
+            "website_published": True,
+            "attribute_line_ids": [
+                Command.create({
+                    "attribute_id": pa.id,
+                    "value_ids": [Command.set(pa.value_ids.ids)],
+                }),
+            ],
+        })
+        template.attribute_line_ids.product_template_value_ids[0].price_extra = 10.0
+        variants = template.product_variant_ids
+        with self.mock_request(website_sale_current_pl=pricelist.id) as request:
+            template = template.with_env(request.env)
+            shop_price = template._get_sales_prices(
+                request.pricelist, request.fiscal_position, request.website,
+            )[template.id]["price_reduce"]
+            product_page_price = template._get_combination_info()["price"]
+        self.assertEqual(product_page_price, expected_price)
+        self.assertEqual(shop_price, expected_price)
+        self.assertEqual(template.product_variant_ids.ids, variants.ids)
+
+    def test_shop_price_with_no_variant_price_extra(self):
+        """The /shop grid includes the price extra of values that don't create variants."""
+        self._assert_shop_price_matches_product_page("no_variant", 110.0)
+
+    def test_shop_price_with_missing_dynamic_variant(self):
+        """The /shop grid includes the price extra of a variant that is not created yet, and
+        doesn't create it.
+        """
+        self._assert_shop_price_matches_product_page("dynamic", 110.0)
+
+    def test_search_suggestion_price_with_single_variant_price_extra(self):
+        """The search suggestions include the price extra of a single variant, as the grid does."""
+        pricelist = self._enable_pricelists()
+        pa = self.env["product.attribute"].create({"name": "Attribute"})
+        pav = self.env["product.attribute.value"].create({"name": "Value", "attribute_id": pa.id})
+        template = self.env["product.template"].create({
+            "name": "Single Variant",
+            "list_price": 100.0,
+            "taxes_id": [Command.clear()],
+            "website_published": True,
+            "attribute_line_ids": [
+                Command.create({"attribute_id": pa.id, "value_ids": [Command.set(pav.ids)]}),
+            ],
+        })
+        template.attribute_line_ids.product_template_value_ids.price_extra = 10.0
+        mapping = {
+            "name": {"name": "name", "type": "text", "match": True},
+            "search_item_metadata": {"display_currency": self.website.currency_id},
+        }
+        with self.mock_request(website_sale_current_pl=pricelist.id) as request:
+            template = template.with_env(request.env)
+            shop_price = template._get_sales_prices(
+                request.pricelist, request.fiscal_position, request.website,
+            )[template.id]["price_reduce"]
+            [suggestion] = template._search_render_results(["id", "name"], mapping, "", 5)
+        self.assertEqual(shop_price, 110.0)
+        self.assertIn("110.00", suggestion["price"])
+
     def test_reference_price_with_restricted_main_uom(self):
         """Test that the reference price is correct when the website's main uom for a product
         differs from its base uom.

@@ -304,8 +304,10 @@ class TestWebsiteAllPerformance(TestWebsitePerformanceCommon, TestWebsitePriceLi
             'product_template': 3,
             'product_tag': 1,
             'product_public_category': 2,
-            'product_product': 1,
+            'product_product': 2,
             'product_template_attribute_line': 2,
+            # Search of the variant to price
+            'product_template_attribute_value': 3,
             'product_category': 1,
             'product_pricelist_item': 1,
             'account_tax': 1,
@@ -355,7 +357,6 @@ class TestWebsiteAllPerformance(TestWebsitePerformanceCommon, TestWebsitePriceLi
             queries['res_users'] = 1
             queries['res_partner'] = 1
             queries['product_ribbon'] += -1
-            queries['product_template_attribute_value'] = 2
 
         self._check_url_hot_query('/shop', sum(queries.values()), queries)
 
@@ -383,6 +384,5 @@ class TestWebsiteAllPerformanceShop(TestWebsiteAllPerformance):
         if self._has_demo_data():
             queries['product_ribbon'] += -1
             queries['res_company'] += -1
-            queries['product_template_attribute_value'] = 2
 
         self._check_url_hot_query('/shop', sum(queries.values()), queries)

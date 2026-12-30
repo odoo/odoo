@@ -174,6 +174,7 @@ class TestFuzzy(ProductVariantsCommon):
             request.fiscal_position = self.env['account.fiscal.position'].sudo().create({
                 'name': 'Some fiscal postion'
             })
+            request.cart = self.env['sale.order']
             results = website._search_render_results(results, 5)
             badges = results[0]['results_data'][0]['badges']
             badge_names = [badge['name'] for badge in badges]
