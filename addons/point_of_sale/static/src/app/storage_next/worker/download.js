@@ -77,11 +77,16 @@ function readCatalog(db) {
     for (const model of CATALOG_MODELS) {
         const table = tableOf(model);
         if (columnsOf(db, table).includes("write_date")) {
-            const rows = db.selectArrays(
-                `SELECT id, CAST(strftime('%s', write_date) AS INTEGER) FROM "${table}"
-                 WHERE typeof(id) = 'integer'`
-            );
-            kept.set(model, new Map(rows));
+            const dates = new Map();
+            db.exec({
+                sql: `SELECT id, CAST(strftime('%s', write_date) AS INTEGER) FROM "${table}"
+                      WHERE typeof(id) = 'integer'`,
+                rowMode: "array",
+                callback: ([id, date]) => {
+                    dates.set(id, date);
+                },
+            });
+            kept.set(model, dates);
         }
     }
     return kept;
@@ -92,7 +97,8 @@ function readCatalog(db) {
  * the page meanwhile (e.g. a product just created) may not be listed, it must stay.
  *
  * @param {Map<string, Map<number, ?number>>} kept see readCatalog
- * @param {Object<string, Array<[number, number]>>} inventory [id, write_date] by model
+ * @param {Object<string, [number[], number[]]>} inventory by model, the ids, and their
+ *     write_date in the same order
  * @returns {{ missing: Map<string, number[]>, gone: Map<string, number[]> }} by model: to
  *     download, in the order of the inventory, and not listed any more
  */
@@ -100,12 +106,11 @@ export function compareInventory(kept, inventory) {
     const missing = new Map();
     const gone = new Map();
     for (const [model, dates] of kept) {
-        const listed = new Map(inventory[model] || []);
+        const [ids, listedDates] = inventory[model] || [[], []];
+        const listed = new Set(ids);
         missing.set(
             model,
-            [...listed]
-                .filter(([id, date]) => !dates.has(id) || (dates.get(id) ?? 0) !== date)
-                .map(([id]) => id)
+            ids.filter((id, i) => !dates.has(id) || (dates.get(id) ?? 0) !== listedDates[i])
         );
         gone.set(
             model,
@@ -363,7 +368,7 @@ export class CatalogDownload {
             [[sessionId]],
             context
         );
-        if (!inventory?.["product.template"]?.length) {
+        if (!inventory?.["product.template"]?.[0].length) {
             // Never empty: it has at least the tip product. An access right lost must not empty
             // the register
             throw new StorageError("server_error", "The server listed no product");
@@ -416,7 +421,7 @@ export class CatalogDownload {
             }
         }
         for (const [model, ids] of last) {
-            const listed = new Set((inventory[model] || []).map(([id]) => id));
+            const listed = new Set(inventory[model]?.[0]);
             const changed = [...(parents.get(model) || [])].filter((id) => listed.has(id));
             last.set(model, kept.has(model) ? [...new Set([...ids, ...changed])] : []);
         }
@@ -432,7 +437,7 @@ export class CatalogDownload {
      * not show. They are only asked for when there are some, and not withdrawn already.
      */
     async _addOthers(sessionId, context, kept, inventory) {
-        const listed = new Set(inventory["product.template"].map(([id]) => id));
+        const listed = new Set(inventory["product.template"][0]);
         const withdrawn = new Set(
             this.db.selectValues(
                 "SELECT id FROM withdrawn_records WHERE model = 'product.template'"
@@ -450,12 +455,15 @@ export class CatalogDownload {
             [[sessionId], others],
             context
         );
-        for (const [model, rows] of Object.entries(added)) {
-            const ids = new Set((inventory[model] || []).map(([id]) => id));
-            inventory[model] = [
-                ...(inventory[model] || []),
-                ...rows.filter(([id]) => !ids.has(id)),
-            ];
+        for (const [model, [ids, dates]] of Object.entries(added)) {
+            const [allIds, allDates] = (inventory[model] ||= [[], []]);
+            const known = new Set(allIds);
+            ids.forEach((id, i) => {
+                if (!known.has(id)) {
+                    allIds.push(id);
+                    allDates.push(dates[i]);
+                }
+            });
         }
     }
 }

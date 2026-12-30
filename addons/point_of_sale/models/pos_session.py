@@ -262,7 +262,8 @@ class PosSession(models.Model):
         :param list product_tmpl_ids: only these products, and what comes with them, if they can
             still be sold, also out of the categories of the register: a scan finds them. For
             the products the register keeps without finding them in the whole inventory.
-        :return: ``{model: [[id, write_date], ...]}``, write_date in Unix seconds (0 if none)
+        :return: ``{model: [[id, ...], [write_date, ...]]}``, in the same order, write_date in Unix
+            seconds (0 if none): two lists, as tens of thousands of pairs weigh on the browser
         """
         self.ensure_one()
         search_params = {'catalog_limit': MAX_CATALOG_PRODUCTS}
@@ -274,13 +275,14 @@ class PosSession(models.Model):
         metadata = self._load_metadata(
             self._load_pos_data_models(self.config_id), {'product.template': search_params},
         )
-        return {
-            model: [
-                [record.id, floor(record.write_date.timestamp()) if record.write_date else 0]
-                for record in metadata[model]['records']._filtered_access('read')
+        inventory = {}
+        for model in self._load_pos_catalog_models():
+            records = metadata[model]['records']._filtered_access('read')
+            inventory[model] = [
+                records.ids,
+                [floor(record.write_date.timestamp()) if record.write_date else 0 for record in records],
             ]
-            for model in self._load_pos_catalog_models()
-        }
+        return inventory
 
     @api.readonly
     def load_catalog_records(self, ids_by_model):

@@ -95,12 +95,29 @@ const inCategories = (parameter) =>
 /**
  * The condition of the products `t` the screen shows: ?1 the excluded ones, ?2 the only
  * categories of the register (empty: all of them), ?3 the products shown whatever their
- * categories.
+ * categories. The categories are looked at product by product: those of a register hold most
+ * of the catalog, and only the first products are read.
  */
 const IS_SHOWN = `t.active = 1 AND t.available_in_pos = 1
     AND t.id NOT IN (SELECT value FROM json_each(?1))
-    AND (json_array_length(?2) = 0 OR ${inCategories("?2")}
+    AND (json_array_length(?2) = 0
+         OR EXISTS (SELECT 1 FROM pos_category_products
+                    WHERE product_id = +t.id
+                      AND category_id IN (SELECT value FROM json_each(?2)))
          OR t.id IN (SELECT value FROM json_each(?3)))`;
+
+/**
+ * The categories with at least a product: from one to the next through the index, as DISTINCT
+ * would read every link, i.e. a row per product, each time a category is shown.
+ */
+const FILLED_CATEGORIES = `
+    WITH RECURSIVE filled(id) AS (
+        SELECT min(category_id) FROM pos_category_products
+        UNION ALL
+        SELECT (SELECT min(category_id) FROM pos_category_products WHERE category_id > filled.id)
+        FROM filled WHERE filled.id IS NOT NULL
+    )
+    SELECT id FROM filled WHERE id IS NOT NULL`;
 
 /**
  * The first products of a list that the screen shows (e.g. those of a word searched): those the
@@ -232,6 +249,6 @@ export function listProducts(
     };
     return {
         groups: groups.map(list),
-        categories: db.selectValues("SELECT DISTINCT category_id FROM pos_category_products"),
+        categories: db.selectValues(FILLED_CATEGORIES),
     };
 }

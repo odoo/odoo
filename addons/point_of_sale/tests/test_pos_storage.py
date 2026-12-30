@@ -399,10 +399,10 @@ const same = (a, b, message) =>
         const isListed = (name, { id, unlisted }) =>
             args[1] ? name !== "product.template" || args[1].includes(id) : !unlisted;
         const answer = method === "load_catalog_inventory"
-            ? Object.fromEntries(Object.entries(server).map(([name, records]) => [
-                name,
-                [...records.values()].filter((r) => isListed(name, r)).map((r) => [r.id, seconds(r.write_date)]),
-            ]))
+            ? Object.fromEntries(Object.entries(server).map(([name, records]) => {
+                const list = [...records.values()].filter((r) => isListed(name, r));
+                return [name, [list.map((r) => r.id), list.map((r) => seconds(r.write_date))]];
+            }))
             : Object.fromEntries(Object.entries(args[1]).map(([name, ids]) => [
                 name, ids.map((id) => server[name].get(id)).filter(Boolean),
             ]));
@@ -661,21 +661,22 @@ DOWNLOAD_IN_POS_JS = """
     const params = { sessionId: odoo.pos_session_id };
     const inventory = await data.orm.call("pos.session", "load_catalog_inventory", [[odoo.pos_session_id]]);
     await data.serverCache._queue((client) => data.serverCache._prepareTables(client, Object.keys(inventory)));
-    if (inMemory >= inventory["product.template"].length) {
+    if (inMemory >= inventory["product.template"][0].length) {
         throw new Error(`the whole catalog is in memory: ${inMemory}`);
     }
 
     const result = await storage.request("download_catalog", params);
     const kept = await storage.request("read_ids", { models: Object.keys(inventory) });
-    for (const [model, rows] of Object.entries(inventory)) {
-        const ids = (list) => JSON.stringify(list.map(([id]) => id).sort((a, b) => a - b));
-        if (ids(kept[model]) !== ids(rows)) {
-            throw new Error(`${model}: ${ids(kept[model])} kept, ${ids(rows)} listed`);
+    for (const [model, [listed]] of Object.entries(inventory)) {
+        const sorted = (ids) => JSON.stringify([...ids].sort((a, b) => a - b));
+        const keptIds = kept[model].map(([id]) => id);
+        if (sorted(keptIds) !== sorted(listed)) {
+            throw new Error(`${model}: ${sorted(keptIds)} kept, ${sorted(listed)} listed`);
         }
     }
-    for (const [model, rows] of Object.entries(inventory)) {
+    for (const [model, [listed, listedDates]] of Object.entries(inventory)) {
         const dates = new Map(kept[model]);
-        const wrong = rows.find(([id, date]) => Date.parse(`${dates.get(id)?.replace(" ", "T")}Z`) / 1000 !== date);
+        const wrong = listed.map((id, i) => [id, listedDates[i]]).find(([id, date]) => Date.parse(`${dates.get(id)?.replace(" ", "T")}Z`) / 1000 !== date);
         if (wrong) {
             throw new Error(`${model}: listed ${wrong}, kept ${dates.get(wrong[0])}`);
         }

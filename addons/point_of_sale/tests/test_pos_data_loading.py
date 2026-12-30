@@ -347,12 +347,12 @@ class TestPosDataLoading(CommonPosTest):
         data = session.load_data({'only_records': True})
         inventory = session.load_catalog_inventory()
 
-        self.assertTrue(inventory['product.template'])
-        self.assertTrue(inventory['product.pricelist'])
+        self.assertTrue(inventory['product.template'][0])
+        self.assertTrue(inventory['product.pricelist'][0])
         for model, rows in inventory.items():
             with self.subTest(model=model):
                 self.assertEqual(
-                    dict(rows),
+                    dict(zip(*rows)),
                     {
                         record['id']: int(record['write_date'].replace(microsecond=0).timestamp())
                         for record in data[model]
@@ -372,12 +372,12 @@ class TestPosDataLoading(CommonPosTest):
         self.assertFalse(set(templates.ids) <= loaded)
 
         inventory = session.load_catalog_inventory()
-        listed = [record_id for record_id, _date in inventory['product.template']]
+        listed = inventory['product.template'][0]
         self.assertEqual(
             [record_id for record_id in listed if record_id in templates.ids],
             templates.sorted('name').ids,
         )
-        variants = {record_id for record_id, _date in inventory['product.product']}
+        variants = set(inventory['product.product'][0])
         self.assertLessEqual(set(templates.product_variant_ids.ids), variants)
 
     def test_catalog_inventory_leaves_out_what_left_the_pos(self):
@@ -387,12 +387,12 @@ class TestPosDataLoading(CommonPosTest):
         archived, unavailable = self.env['product.template'].create([
             {'name': name, 'available_in_pos': True} for name in ('Archived', 'Unavailable')
         ])
-        before = {record_id for record_id, _date in session.load_catalog_inventory()['product.template']}
+        before = set(session.load_catalog_inventory()['product.template'][0])
         self.assertLessEqual({archived.id, unavailable.id}, before)
 
         archived.active = False
         unavailable.available_in_pos = False
-        after = {record_id for record_id, _date in session.load_catalog_inventory()['product.template']}
+        after = set(session.load_catalog_inventory()['product.template'][0])
         self.assertEqual(before - after, {archived.id, unavailable.id})
 
     def test_catalog_inventory_of_given_products(self):
@@ -407,13 +407,13 @@ class TestPosDataLoading(CommonPosTest):
         unavailable = self.env['product.template'].create({'name': 'Unavailable', 'available_in_pos': False})
         # Not limited by the number of products loaded at the start
         self.env['ir.config_parameter'].sudo().set_int('point_of_sale.limited_product_count', 1)
-        listed = {record_id for record_id, _date in session.load_catalog_inventory()['product.template']}
+        listed = set(session.load_catalog_inventory()['product.template'][0])
         self.assertFalse(listed & {*hidden.ids, unavailable.id})
 
         inventory = session.load_catalog_inventory([*hidden.ids, unavailable.id])
-        self.assertEqual([record_id for record_id, _date in inventory['product.template']], hidden.ids)
+        self.assertEqual(inventory['product.template'][0], hidden.ids)
         self.assertEqual(
-            [record_id for record_id, _date in inventory['product.product']],
+            inventory['product.product'][0],
             hidden.product_variant_ids.ids,
         )
 
@@ -461,7 +461,7 @@ class TestPosDataLoading(CommonPosTest):
         data = session.load_data({'only_records': True})
         inventory = session.load_catalog_inventory()
         records = session.load_catalog_records({
-            model: [record_id for record_id, _date in rows] for model, rows in inventory.items()
+            model: ids for model, (ids, _dates) in inventory.items()
         })
 
         for model, values in records.items():
