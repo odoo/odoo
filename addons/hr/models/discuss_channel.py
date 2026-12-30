@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from collections import defaultdict
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -21,11 +23,27 @@ class DiscussChannel(models.Model):
     def _subscribe_users_automatically_get_members(self):
         """ Auto-subscribe members of a department to a channel """
         new_members = super()._subscribe_users_automatically_get_members()
-        for channel in self:
-            new_members[channel.id] = list(
-                set(new_members[channel.id]) |
-                set((channel.subscription_department_ids.member_ids.user_id.partner_id.filtered(lambda p: p.active) - channel.channel_partner_ids).ids)
+        channels = self.filtered("subscription_department_ids")
+        if not channels:
+            return new_members
+        employees = self.env["hr.employee"].search_fetch(
+            [
+                ("department_id", "child_of", channels.subscription_department_ids.ids),
+                ("department_id.active", "=", True),
+                ("user_id.partner_id.active", "=", True),
+            ],
+            field_names=["department_id", "user_id"],
+        )
+        partner_ids_by_department = defaultdict(set)
+        for department, department_employees in employees.grouped("department_id").items():
+            partner_ids = department_employees.user_id.partner_id.ids
+            for department_id in department.parent_path.split("/")[:-1]:
+                partner_ids_by_department[int(department_id)].update(partner_ids)
+        for channel in channels:
+            partner_ids = set(new_members[channel.id]).union(
+                *(partner_ids_by_department[department_id] for department_id in channel.subscription_department_ids.ids),
             )
+            new_members[channel.id] = list(partner_ids.difference(channel.channel_partner_ids.ids))
         return new_members
 
     def write(self, vals):

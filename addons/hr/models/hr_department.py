@@ -128,7 +128,12 @@ class HrDepartment(models.Model):
             manager_id = vals.get("manager_id")
             # set the employees's parent to the new manager
             self._update_employee_manager(manager_id)
-        return super().write(vals)
+        res = super().write(vals)
+        if vals.get("parent_id"):
+            self.env["discuss.channel"].sudo().search([
+                ("subscription_department_ids", "parent_of", vals["parent_id"])
+            ])._subscribe_users_automatically()
+        return res
 
     def _update_employee_manager(self, manager_id):
         employees = self.env['hr.employee']
