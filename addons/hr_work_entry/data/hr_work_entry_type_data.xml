@@ -2143,6 +2143,114 @@
         <field name="count_as">absence</field>
     </record>
 
+<!-- FI : Finland -->
+
+    <record id="fi_work_entry_type_attendance" model="hr.work.entry.type">
+        <field name="name">Work</field>
+        <field name="color">0</field>
+        <field name="display_code">A</field>
+        <field name="code">002.00</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.fi"/>
+    </record>
+
+    <!-- The first two hours of daily overtime, and weekly overtime, are paid 50% more (Working Hours Act 872/2019,
+         section 20) -->
+    <record id="fi_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="name">Overtime 150%</field>
+        <field name="color">4</field>
+        <field name="display_code">OT</field>
+        <field name="code">040.00</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.fi"/>
+        <field name="amount_rate">1.5</field>
+    </record>
+
+    <record id="fi_hr_work_entry_type_out_of_contract" model="hr.work.entry.type">
+        <field name="name">Out Of Contract</field>
+        <field name="color">0</field>
+        <field name="display_code">OoC</field>
+        <field name="code">000.00</field>
+        <field name="country_id" ref="base.fi"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="fi_work_entry_type_leave" model="hr.work.entry.type">
+        <field name="name">Generic Time Off</field>
+        <field name="color">3</field>
+        <field name="display_code">GTO</field>
+        <field name="code">LEAVE100</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.fi"/>
+    </record>
+
+    <record id="fi_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="name">Compensatory Rest</field>
+        <field name="color">3</field>
+        <field name="display_code">CR</field>
+        <field name="code">LEAVE105</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.fi"/>
+    </record>
+
+    <record id="fi_work_entry_type_home_working" model="hr.work.entry.type">
+        <field name="name">Work from home</field>
+        <field name="color">2</field>
+        <field name="display_code">HW</field>
+        <field name="code">002.08</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.fi"/>
+    </record>
+
+    <record id="fi_work_entry_type_unpaid_leave" model="hr.work.entry.type">
+        <field name="name">Unpaid Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">UN</field>
+        <field name="code">158.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.fi"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="fi_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="name">Sick Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">SL</field>
+        <field name="code">013.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.fi"/>
+    </record>
+
+    <!-- Sick leave starting in the first month of employment is paid half (Employment Contracts Act 55/2001, chapter 2,
+         section 11) -->
+    <record id="fi_work_entry_type_sick_leave_50" model="hr.work.entry.type">
+        <field name="name">Sick Leave (50% Paid)</field>
+        <field name="color">5</field>
+        <field name="display_code">SLH</field>
+        <field name="code">FISICKLEAVE50</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.fi"/>
+        <field name="amount_rate">0.5</field>
+    </record>
+
+    <record id="fi_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="name">Annual Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">AL</field>
+        <field name="code">016.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.fi"/>
+    </record>
+
+    <record id="fi_work_entry_type_public_holiday" model="hr.work.entry.type">
+        <field name="name">Public Holiday</field>
+        <field name="color">3</field>
+        <field name="display_code">PH</field>
+        <field name="code">006.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.fi"/>
+    </record>
+
 <!-- FR : France -->
 
     <record id="fr_work_entry_type_attendance" model="hr.work.entry.type">
