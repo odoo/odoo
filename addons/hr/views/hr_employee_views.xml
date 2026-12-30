@@ -201,12 +201,13 @@
                                         <field name="employee_type_id" string="Employee Type" placeholder="Select employee type"
                                                 domain="[('country_id', 'in', [company_country_id, False]), '|', ('company_id', 'in', [company_id, False]), ('company_id', '=', parent_company_id)]"/>
                                         <label for="contract_date_start" string="Contract"/>
-                                        <div class="o_row" name="contract_dates">
+                                        <div class="o_row flex-wrap" name="contract_dates">
                                             <field name="contract_date_start" string="Start Date" placeholder="Not Employed" class="o_hr_narrow_field me-3"/>
                                             <span invisible="not contract_date_start">to</span>
                                             <field name="contract_date_end" string="End Date" placeholder="Indefinite" widget="date_dynamic_min" options="{'min_date_field': 'contract_date_start'}"
                                                 class="o_hr_narrow_field ms-3" invisible="not contract_date_start"/>
-                                            <widget name="button_new_contract"/>
+                                            <!-- on its own line: next to the dates, it leaves them too narrow to be read -->
+                                            <widget name="button_new_contract" class="flex-basis-100" invisible="not id or not contract_date_start or not contract_date_end"/>
                                         </div>
                                         <field name="fixed_term" string="Fixed Term" invisible="1"/> <!-- set by the contract end dialog of the hr_employee_form js class, must be in the view to be saved -->
                                         <label for="wage"/>
