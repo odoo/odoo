@@ -1,7 +1,22 @@
-import { usePlugin } from "@odoo/owl";
+import { Component, providePlugins, t, usePlugin, useProps, xml } from "@odoo/owl";
 import { uniqueId } from "@web/core/utils/functions";
-import { LocalOverlayContainerPlugin } from "../local_overlay_container";
+import { useRootCreator } from "@web/core/utils/hooks";
+import { LocalOverlayContainer, LocalOverlayContainerPlugin } from "../local_overlay_container";
 import { Plugin, shared } from "../plugin";
+
+/**
+ * Renders the local overlays of the iframe, apart from the ones of the host.
+ */
+class IframeLocalOverlayContainer extends Component {
+    static template = xml`<LocalOverlayContainer/>`;
+    static components = { LocalOverlayContainer };
+    props = useProps({ onLoad: t.function() });
+
+    setup() {
+        providePlugins([LocalOverlayContainerPlugin]);
+        this.props.onLoad(usePlugin(LocalOverlayContainerPlugin));
+    }
+}
 
 /**
  * This plugins provides a way to create a "local" overlays so that their
@@ -10,6 +25,9 @@ import { Plugin, shared } from "../plugin";
 export class LocalOverlayPlugin extends Plugin {
     static id = "localOverlay";
     static shared = shared(["makeLocalOverlay", "createElement", "addLocalOverlay"]);
+
+    // Mounts the local overlay container of the iframe.
+    createRoot = useRootCreator();
 
     setup() {
         this.localOverlayContainerPlugin = usePlugin(LocalOverlayContainerPlugin);
@@ -54,10 +72,17 @@ export class LocalOverlayPlugin extends Plugin {
      * @param {string} localOverlayId set as `data-oe-local-overlay-id` on the local overlay
      * @param {typeof import("@odoo/owl").Component} Component
      * @param {Object} [props]
+     * @param {Object} [options]
+     * @param {boolean} [options.renderInsideIframe] render it in `this.document.body`
+     *        so that it scrolls with the page (e.g. inside the website iframe).
+     *        The container is mounted on the next animation frame, so
+     *        `getLocalOverlayContainerRect` is available from then on.
      * @returns {{ remove: () => void, getLocalOverlayContainerRect: () => DOMRect }}
      */
-    addLocalOverlay(localOverlayId, Component, props) {
-        const localOverlayContainerPlugin = this.localOverlayContainerPlugin;
+    addLocalOverlay(localOverlayId, Component, props, { renderInsideIframe = false } = {}) {
+        const localOverlayContainerPlugin = renderInsideIframe
+            ? this.getIframeLocalOverlayContainerPlugin()
+            : this.localOverlayContainerPlugin;
         // Same localOverlayId, same key: removing and adding a local overlay
         // again updates its component instead of mounting a new one.
         const removeLocalOverlay = localOverlayContainerPlugin.add({
@@ -80,6 +105,27 @@ export class LocalOverlayPlugin extends Plugin {
         };
     }
 
+    /**
+     * The local overlay container of the iframe is mounted at the end of its
+     * body, for the first local overlay that needs it.
+     *
+     * @returns {LocalOverlayContainerPlugin}
+     */
+    getIframeLocalOverlayContainerPlugin() {
+        if (!this.iframeLocalOverlayContainerPlugin) {
+            // Lets destroy() remove this container.
+            this.iframeLocalOverlayRoot = this.createRoot(IframeLocalOverlayContainer, {
+                props: {
+                    onLoad: (localOverlayContainerPlugin) => {
+                        this.iframeLocalOverlayContainerPlugin = localOverlayContainerPlugin;
+                    },
+                },
+            });
+            this.iframeLocalOverlayRoot.mount(this.document.body);
+        }
+        return this.iframeLocalOverlayContainerPlugin;
+    }
+
     destroy() {
         for (const container of this.localOverlays) {
             container.remove();
@@ -88,6 +134,7 @@ export class LocalOverlayPlugin extends Plugin {
         for (const localOverlayCleanup of this.localOverlayCleanups) {
             localOverlayCleanup();
         }
+        this.iframeLocalOverlayRoot?.destroy();
         super.destroy();
     }
 }
