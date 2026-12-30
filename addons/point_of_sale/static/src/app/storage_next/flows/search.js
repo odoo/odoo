@@ -17,8 +17,10 @@ export class WorkerSearch {
      * @param {Object} params
      * @param {Promise<?import("../client/storage_client").StorageClient>} params.storage
      *     null: the PoS searches in memory
-     * @param {(storage: Object, query: any) => Promise<any>} params.request sends a search to
-     *     the worker, and gives what the screen gets (e.g. after loading the records found)
+     * @param {(storage: Object, query: any, onShow: (apply: () => void) => void) =>
+     *     Promise<any>} params.request sends a search to the worker, and gives what the screen
+     *     gets. What it gives to onShow is run just before the screen gets it: the records found
+     *     are loaded in memory with their list, and the screen is drawn once
      * @param {() => Promise<void>} [params.prepare] waited for before each search, e.g. the
      *     writes still noted (ServerCache.flush): the index then holds what is in memory; if
      *     it rejects, the PoS searches in memory from then on
@@ -77,6 +79,11 @@ export class WorkerSearch {
         this._shown = null;
     }
 
+    /** Makes the screen render again, without asking the search again */
+    refresh() {
+        this.state.version++;
+    }
+
     /** The records changed: the search is asked again at the next render */
     markStale() {
         this._stale = true;
@@ -94,10 +101,12 @@ export class WorkerSearch {
                 this._unavailable = true;
             } else {
                 await this.prepare();
-                const result = await this.request(storage, query);
+                let apply;
+                const result = await this.request(storage, query, (fn) => (apply = fn));
                 if (request !== this._request) {
                     return;
                 }
+                apply?.();
                 this._shown = { key, result };
             }
         } catch (error) {
@@ -113,8 +122,8 @@ export class WorkerSearch {
  * as the PoS sorts them in memory. Those the screen shows are loaded first.
  *
  * @param {Object} params see WorkerSearch
- * @param {(ids: number[]) => Promise<void>} params.load loads in memory the products that are
- *     not there yet
+ * @param {(ids: number[]) => Promise<() => void>} params.load reads the products that are not in
+ *     memory, and gives what loads them
  * @returns {WorkerSearch} its query: { word, ...params }, the word normalized as the PoS
  *     normalizes the text, and what the screen shows (see firstShownProducts of
  *     worker/catalog.js)
@@ -122,12 +131,12 @@ export class WorkerSearch {
 export function createProductSearch({ load, ...params }) {
     return new WorkerSearch({
         ...params,
-        request: async (storage, { word, ...shownParams }) => {
+        request: async (storage, { word, ...shownParams }, onShow) => {
             const { ids, shown } = await storage.request("search_products", {
                 query: word,
                 ...shownParams,
             });
-            await load(shown);
+            onShow(await load(shown));
             return ids;
         },
     });

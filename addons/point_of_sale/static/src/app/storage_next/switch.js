@@ -370,20 +370,40 @@ patch(PosDataPlugin.prototype, {
      *     rejects: the server is asked instead
      */
     async loadMissingFromCache(recordMap, search = []) {
+        const load = await this.readMissingFromCache(recordMap, search);
+        try {
+            return load();
+        } catch (error) {
+            console.warn("[PoS storage: new] The missing records could not be loaded:", error);
+            return {};
+        }
+    },
+    /**
+     * As loadMissingFromCache, in two times: reads the records, then loads them when asked, e.g.
+     * at once with what else changes on the screen.
+     *
+     * @param {Object<string, Object[]>} recordMap records by model
+     * @param {Object[]} [search] see findMissingRecords
+     * @returns {Promise<() => Object<string, Object[]>>} loads them, and gives them by model;
+     *     never rejects
+     */
+    async readMissingFromCache(recordMap, search = []) {
         try {
             const found = await this.findInCache(recordMap, { search });
-            // Received from the server meanwhile: more recent
-            const missing = Object.entries(found).map(([model, records]) => [
-                model,
-                records.filter(({ id }) => !this.models[model].get(id)),
-            ]);
-            if (missing.some(([, records]) => records.length)) {
-                return this.loadFromCache(Object.fromEntries(missing));
-            }
+            return () => {
+                // Received from the server meanwhile: more recent
+                const missing = Object.entries(found)
+                    .map(([model, records]) => [
+                        model,
+                        records.filter(({ id }) => !this.models[model].get(id)),
+                    ])
+                    .filter(([, records]) => records.length);
+                return missing.length ? this.loadFromCache(Object.fromEntries(missing)) : {};
+            };
         } catch (error) {
             console.warn("[PoS storage: new] The missing records could not be read:", error);
         }
-        return {};
+        return () => ({});
     },
     /**
      * The records these ones need and the local database keeps, without loading them.
@@ -585,13 +605,13 @@ patch(PosDataPlugin.prototype, {
             storage: this.storage,
             prepare,
             isReady,
-            load: (ids) => this.loadLocalProducts(ids),
+            load: (ids) => this.readLocalProducts(ids),
         });
         this.productPages = new ProductPages({
             storage: this.storage,
             prepare,
             isReady,
-            load: (answer) => this.loadListedProducts(answer),
+            load: (answer) => this.readListedProducts(answer),
         });
         // The customers found but not in memory are loaded from the local database
         const partners = this.models["res.partner"];
@@ -659,13 +679,24 @@ patch(PosDataPlugin.prototype, {
         if (getStorageEngine() !== "new") {
             return super.loadLocalProducts(...arguments);
         }
+        const load = await this.readLocalProducts(ids);
+        load();
+    },
+    /**
+     * As loadLocalProducts, in two times (see readMissingFromCache).
+     *
+     * @param {number[]} ids
+     * @returns {Promise<() => void>}
+     */
+    async readLocalProducts(ids) {
         const templates = this.models["product.template"];
         const missing = [...new Set(ids)].filter((id) => !templates.get(id));
-        if (missing.length) {
-            await this.loadMissingFromCache({}, [
-                { model: "product.template", field: "id", values: missing },
-            ]);
+        if (!missing.length) {
+            return () => {};
         }
+        return this.readMissingFromCache({}, [
+            { model: "product.template", field: "id", values: missing },
+        ]);
     },
     /**
      * Loads in memory records the worker changed in the local database (see flows/download.js),
@@ -728,23 +759,27 @@ patch(PosDataPlugin.prototype, {
         });
     },
     /**
-     * Loads in memory the products the worker listed and the screen shows, with their variants
-     * and prices, and notes which categories have products.
+     * Reads the products the worker listed and the screen shows, with their variants and prices,
+     * when they are not in memory.
      *
      * @param {Object} answer see listProducts of worker/catalog.js
-     * @returns {Promise<void>}
+     * @returns {Promise<() => void>} loads them in memory, and notes which categories have
+     *     products
      */
-    async loadListedProducts({ groups, categories }) {
+    async readListedProducts({ groups, categories }) {
         const hidden = new Set(groups.flatMap((group) => group.hidden));
-        await this.loadLocalProducts(
+        const load = await this.readLocalProducts(
             groups.flatMap((group) => group.ids).filter((id) => !hidden.has(id))
         );
         const filled = new Set(categories);
-        for (const category of this.models["pos.category"].getAll()) {
-            if (Boolean(category.hasLocalProducts) !== filled.has(category.id)) {
-                category.hasLocalProducts = filled.has(category.id);
+        return () => {
+            load();
+            for (const category of this.models["pos.category"].getAll()) {
+                if (Boolean(category.hasLocalProducts) !== filled.has(category.id)) {
+                    category.hasLocalProducts = filled.has(category.id);
+                }
             }
-        }
+        };
     },
 });
 
@@ -828,8 +863,9 @@ patch(PosStore.prototype, {
     },
     /**
      * In "new" mode, without a word searched: the products of the category selected (or all of
-     * them), as the worker lists them, by pages. What is in memory is shown until it answers;
-     * if nothing is, the products shown before stay. With a word, see getProductsBySearchWord.
+     * them), as the worker lists them, by pages. The products shown before stay until it
+     * answers, so that the screen is drawn once; if it is late, those in memory are shown
+     * meanwhile. With a word, see getProductsBySearchWord.
      *
      * @returns {Object[]} see PosStore
      */
@@ -850,7 +886,11 @@ patch(PosStore.prototype, {
         if (!answer) {
             return super.productsToDisplay;
         }
-        if (!answer.current) {
+        if (!answer.current && !answer.isLate && this.shownProducts?.groups === answer.groups) {
+            // Drawn already: nothing to compute until the worker answers
+            return this.shownProducts.products;
+        }
+        if (answer.isLate) {
             const inMemory = super.productsToDisplay;
             if (inMemory.length) {
                 return inMemory;
@@ -875,7 +915,9 @@ patch(PosStore.prototype, {
         if (!category && this.areAllProductsSpecial(products)) {
             return [];
         }
-        return this.orderProductBySequenceAndFav(products);
+        const sorted = this.orderProductBySequenceAndFav(products);
+        this.shownProducts = { groups: answer.groups, products: sorted };
+        return sorted;
     },
     /**
      * In "new" mode, with the products grouped by category: the worker finds the first

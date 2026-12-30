@@ -2675,6 +2675,7 @@ export class PosStore extends WithLazyGetterTrap {
         return [
             this.config.tip_product_id?.product_tmpl_id?.id,
             ...this.models["product.product"]
+                .toRaw()
                 .filter((p) => p._is_pos_special_product)
                 .map((p) => p.product_tmpl_id?.id),
         ].filter(Boolean);

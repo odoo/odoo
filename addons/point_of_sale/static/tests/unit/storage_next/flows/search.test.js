@@ -142,13 +142,16 @@ test("the products shown are loaded before the screen gets them", async () => {
                 return { ids: [3, 1, 2], shown: [3, 1] };
             },
         }),
-        load: async (ids) => expect.step(ids),
+        load: async (ids) => {
+            expect.step(`read ${ids}`);
+            return () => expect.step(`load ${ids}`);
+        },
     });
     const query = { word: "caf", limit: 2, categories: [4] };
     search.results(query);
     await settle();
     expect(asked).toEqual([{ query: "caf", limit: 2, categories: [4] }]);
-    expect.verifySteps([[3, 1]]);
+    expect.verifySteps(["read 3,1", "load 3,1"]);
     // All of them: the screen keeps those in memory
     expect(search.results(query)).toEqual([3, 1, 2]);
 });

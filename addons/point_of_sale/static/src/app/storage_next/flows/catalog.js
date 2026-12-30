@@ -3,28 +3,34 @@
  * sorted by the worker in the local database (worker/catalog.js), page by page. Those missing
  * in memory are loaded before they are shown.
  *
- * As for the searches (see search.js), the screen asks while it renders and cannot wait: it
- * shows what is in memory until the worker answers.
+ * As for the searches (see search.js), the screen asks while it renders and cannot wait. It
+ * keeps what it shows until the worker answers, a few ms later, to be drawn once; if the worker
+ * is late (e.g. it writes a part of the catalog), it shows what is in memory meanwhile.
  */
 import { WorkerSearch } from "@point_of_sale/app/storage_next/flows/search";
 
 /** How many products the screen shows per page: as many as the PoS shows at most */
 export const PRODUCT_PAGE = 100;
 
+/** ms the screen waits for the products of a category before it shows those in memory */
+export const LATE_DELAY = 100;
+
 /** The products of the category shown, and how many pages of them */
 export class ProductPages {
     /**
      * @param {Object} params see WorkerSearch
-     * @param {(answer: Object) => Promise<void>} params.load called with each answer of the
-     *     worker (see listProducts) before it is shown: loads the products missing in memory
+     * @param {(answer: Object) => Promise<() => void>} params.load called with each answer of
+     *     the worker (see listProducts) before it is shown: reads the products missing in memory,
+     *     and gives what loads them
      */
     constructor({ load, ...params }) {
         this._scrolled = { category: null, pages: 1 };
+        this._waiting = { category: null, isLate: false, timer: null };
         this._answers = new WorkerSearch({
             ...params,
-            request: async (storage, { category, ...query }) => {
+            request: async (storage, { category, ...query }, onShow) => {
                 const answer = await storage.request("list_products", query);
-                await load(answer);
+                onShow(await load(answer));
                 return { ...answer, category, limit: query.limit };
             },
         });
@@ -35,13 +41,38 @@ export class ProductPages {
      *
      * @param {number} category its id; 0: no category selected
      * @param {Object} params see listProducts of worker/catalog.js, without the limit
-     * @returns {?{ groups: Object[], current: boolean }} the last answer: for this category
-     *     (current), or for the one shown before; null: no answer yet, or none will come
+     * @returns {?{ groups: Object[], current: boolean, isLate: boolean }} the last answer: for
+     *     this category (current), or for the one shown before, late once it is waited for
+     *     LATE_DELAY ms; null: no answer yet, or none will come
      */
     get(category, params) {
         const limit = PRODUCT_PAGE * this._pages(category);
         const answer = this._answers.results({ category, ...params, limit });
-        return answer ? { groups: answer.groups, current: answer.category === category } : null;
+        if (!answer) {
+            return null;
+        }
+        const current = answer.category === category;
+        this._waitFor(current ? null : category);
+        return { groups: answer.groups, current, isLate: this._waiting.isLate };
+    }
+
+    /**
+     * Notes the category waited for (null: none any more): it is late after LATE_DELAY ms, and
+     * the screen renders again.
+     */
+    _waitFor(category) {
+        if (this._waiting.category === category) {
+            return;
+        }
+        clearTimeout(this._waiting.timer);
+        const waiting = { category, isLate: false, timer: null };
+        if (category !== null) {
+            waiting.timer = setTimeout(() => {
+                waiting.isLate = true;
+                this._answers.refresh();
+            }, LATE_DELAY);
+        }
+        this._waiting = waiting;
     }
 
     /**
