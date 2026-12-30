@@ -2,6 +2,12 @@ import { DataServiceOptions } from "@point_of_sale/app/models/data_service_optio
 import { patch } from "@web/core/utils/patch";
 
 patch(DataServiceOptions.prototype, {
+    get prohibitedAutoLoadedFields() {
+        return {
+            ...super.prohibitedAutoLoadedFields,
+            "sale.order": ["order_line"],
+        };
+    },
     get databaseTable() {
         return {
             ...super.databaseTable,
