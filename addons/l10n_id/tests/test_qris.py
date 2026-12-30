@@ -1,8 +1,14 @@
-from markupsafe import Markup
+import traceback
 
+from markupsafe import Markup
+from requests import Response
+from requests.exceptions import ConnectionError as RequestsConnectionError
+
+from odoo.exceptions import ValidationError
 from odoo.fields import Command
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 from unittest.mock import patch
 from freezegun import freeze_time
 
@@ -131,6 +137,22 @@ class TestQris(AccountTestInvoicingCommon):
 
             self.assertEqual(len(self.qris_qr_invoice.l10n_id_qris_transaction_ids), 3)
 
+            # The QR code of another bank account is not reused, as it would be paid to that account
+            other_bank = self.acc_qris_id.copy({'acc_number': '876543210987654321', 'allow_out_payment': True})
+            self.qris_qr_invoice.partner_bank_id = other_bank
+            self.qris_qr_invoice.with_context({'is_online_qr': True})._generate_qr_code()
+            self.assertEqual((self.qris_qr_invoice.l10n_id_qris_transaction_ids - qr_details).bank_id, other_bank)
+
+        # The status of each QR code is fetched with the bank account it was generated for
+        with patch.object(
+            self.env.registry['res.partner.bank'], '_l10n_id_qris_fetch_status', autospec=True, return_value=self.qris_status_fail,
+        ) as patched:
+            self.qris_qr_invoice.action_l10n_id_update_payment_status()
+            self.assertEqual(patched.call_count, 4)
+            for call in patched.call_args_list:
+                bank, transaction = call.args
+                self.assertEqual(bank, transaction.bank_id)
+
     @freeze_time("2024-02-27 04:15:00")
     def test_fetch_payment_status_fail(self):
         """ If API return unpaid status """
@@ -145,6 +167,22 @@ class TestQris(AccountTestInvoicingCommon):
         ):
             self.qris_qr_invoice.action_l10n_id_update_payment_status()
             self.assertEqual(self.qris_qr_invoice.payment_state, 'not_paid')
+
+        # The URL of a failed request contains the API key: it must not be part of the error
+        url = 'https://qris.online/restapi/qris/checkpaid_qris.php?apikey=apikey'
+        response = Response()
+        response.status_code, response.reason, response.url = 503, 'Service Unavailable', url
+        for request_result, message in (
+            ({'return_value': response}, "error: 503 Service Unavailable"),
+            ({'side_effect': RequestsConnectionError(url)}, "Could not establish a connection"),
+        ):
+            with (
+                patch('odoo.addons.l10n_id.models.res_bank.requests.get', **request_result),
+                mute_logger('odoo.tools.translate'),  # No language in a plain function outside of a request
+                self.assertRaisesRegex(ValidationError, message) as capture,
+            ):
+                self.qris_qr_invoice.action_l10n_id_update_payment_status()
+            self.assertNotIn('apikey=', ''.join(traceback.format_exception(capture.exception)))
 
     @freeze_time("2024-02-27 04:15:00")
     def test_fetch_payment_status_success(self):

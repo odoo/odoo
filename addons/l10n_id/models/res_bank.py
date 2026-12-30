@@ -18,9 +18,11 @@ def _l10n_id_make_qris_request(endpoint, params):
         response.raise_for_status()
         response = response.json()
     except requests.exceptions.HTTPError as err:
-        raise ValidationError(_("Communication with QRIS failed. QRIS returned with the following error: %s", err))
+        # The original errors contain the URL, and the API key with it: keep them out of the messages and logs
+        error = f"{err.response.status_code} {err.response.reason}"
+        raise ValidationError(_("Communication with QRIS failed. QRIS returned with the following error: %s", error)) from None
     except (requests.RequestException, ValueError):
-        raise ValidationError(_("Could not establish a connection to the QRIS API."))
+        raise ValidationError(_("Could not establish a connection to the QRIS API.")) from None
 
     return response
 
@@ -76,7 +78,7 @@ class ResBank(models.Model):
             # generated if the invoice is re-accessed before 25m. Otherwise, a new QR code is generated
             # Additionally, we want to check that it's requesting for the same amount as it's possible to change
             # amount in apps like PoS.
-            if qris_trx and qris_trx.qris_amount == int(amount):
+            if qris_trx and qris_trx.bank_id == self and qris_trx.qris_amount == int(amount):
                 now = fields.Datetime.now()
                 latest_qr_date = qris_trx.qris_creation_datetime
 

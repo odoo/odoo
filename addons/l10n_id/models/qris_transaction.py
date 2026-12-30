@@ -1,7 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import logging
 from datetime import timedelta
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
+
+_logger = logging.getLogger(__name__)
 
 
 class QRISTransaction(models.Model):
@@ -58,15 +61,22 @@ class QRISTransaction(models.Model):
         # Looping to make requests is far from ideal, but we have no choices as they don't allow getting multiple QR result at once.
         # Ensure to loop in reverse and check from the most recent QR code.
         for transaction in self.sorted(lambda t: t.qris_creation_datetime):
-            status_response = self.sudo().bank_id._l10n_id_qris_fetch_status(transaction)
-            if status_response['data'].get('qris_status') == 'paid':
+            status_response = transaction.sudo().bank_id._l10n_id_qris_fetch_status(transaction)
+            # The data is an empty list if QRIS refuses the request, e.g. because the API key is wrong
+            status_data = status_response['data'] or {}
+            if not status_data:
+                _logger.warning(
+                    "No status received from QRIS for the invoice %s (bank account id: %s): %s",
+                    transaction.qris_invoice_id, transaction.bank_id.id, status_response.get('status'),
+                )
+            if status_data.get('qris_status') == 'paid':
                 transaction.paid = True
                 return {
                     'paid': True,
-                    'qr_statuses': [status_response['data']]
+                    'qr_statuses': [status_data]
                 }
             else:
-                unpaid_status_data.append(status_response['data'])
+                unpaid_status_data.append(status_data)
 
         return {
             'paid': False,
