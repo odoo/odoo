@@ -6,6 +6,12 @@ from odoo.addons.account_edi_ubl_cii.models.account_edi_cii import DEFAULT_CII_D
 class L10nFRAccountEdiCii(models.AbstractModel):
     _inherit = "account.edi.cii"
 
+    def get_max_decimal_precision_price(self, vals):
+        # The French e-invoicing (PDP) profile caps the unit price at 6 decimals.
+        if vals['company']._get_peppol_proxy_type() == 'pdp':
+            return 6
+        return super().get_max_decimal_precision_price(vals)
+
     def _cii_add_exchanged_document_context_node(self, vals):
         node = vals['document_node'].setdefault('rsm:ExchangedDocumentContext', {})
         # Chorus Pro expects A1-A12 here and defaults to A1 (supplier invoice) when absent
