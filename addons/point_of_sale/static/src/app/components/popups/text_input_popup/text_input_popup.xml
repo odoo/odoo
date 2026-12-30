@@ -11,7 +11,10 @@
                     <t t-out="button.label"/>
                 </button>
             </t>
-            <textarea t-att-rows="this.props.rows" class="form-control form-control-lg mx-auto" type="text" t-model.proxy="this.state.inputValue" t-ref="this.inputRef" t-att-placeholder="this.props.placeholder" t-on-keydown="this.onKeydown" t-on-paste="this.onPaste" />
+            <div t-att-class="{ 'form-floating my-2': this.props.label }">
+                <textarea id="o_text_input_popup_input" t-att-rows="this.props.rows" class="form-control form-control-lg mx-auto" t-model.proxy="this.state.inputValue" t-ref="this.inputRef" t-att-placeholder="this.props.label || this.props.placeholder" t-on-keydown="this.onKeydown" t-on-paste="this.onPaste"/>
+                <label t-if="this.props.label" for="o_text_input_popup_input" t-out="this.props.label"/>
+            </div>
             <t t-set-slot="footer">
                 <button class="btn btn-primary" t-att-disabled="!this.state.inputValue.trim()" t-on-click="this.confirm">Apply</button>
                 <button class="btn btn-secondary" t-on-click="this.close">Discard</button>

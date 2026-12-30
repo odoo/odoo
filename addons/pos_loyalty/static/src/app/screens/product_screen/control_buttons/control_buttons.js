@@ -134,7 +134,7 @@ patch(ControlButtons.prototype, {
         const order = this.pos.getOrder();
         this.dialog.add(TextInputPopup, {
             title: _t("Enter Code"),
-            placeholder: _t("Gift card or Discount code"),
+            label: _t("Gift card or Discount code"),
             size: "md",
             removeNewLines: true,
             getPayload: async (code) => {

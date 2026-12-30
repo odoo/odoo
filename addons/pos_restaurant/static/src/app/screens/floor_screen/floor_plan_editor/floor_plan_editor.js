@@ -701,7 +701,7 @@ export class FloorPlanEditor extends FloorPlanBase {
     addFloor() {
         this.dialog.add(TextInputPopup, {
             title: _t("New Floor"),
-            placeholder: _t("Floor name"),
+            label: _t("Floor name"),
             getPayload: async (newName) => {
                 this.floorPlanStore.addFloor(newName);
             },

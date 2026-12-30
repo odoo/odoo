@@ -83,15 +83,9 @@ export class EventPage extends Component {
     isUserDataFields(question) {
         return ["name", "email", "phone", "company_name"].includes(question.question_type);
     }
-    getInputProps(question) {
-        const inputTypes = {
-            text_box: { type: "text", placeholder: "" },
-            name: { type: "text", placeholder: "Full Name" },
-            email: { type: "email", placeholder: "Email" },
-            phone: { type: "tel", placeholder: "Phone" },
-            company_name: { type: "text", placeholder: "Company Name" },
-        };
-        return inputTypes[question.question_type] || { type: "text", placeholder: "" };
+    getInputType(question) {
+        const inputTypes = { email: "email", phone: "tel" };
+        return inputTypes[question.question_type] || "text";
     }
 
     validateQuestion(question, value) {

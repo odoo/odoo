@@ -10,6 +10,7 @@ export class TextInputPopup extends Component {
         buttons: t.array().optional([]),
         startingValue: t.string().optional(""),
         placeholder: t.string().optional(""),
+        label: t.string().optional(""),
         rows: t.number().optional(1),
         removeNewLines: t.boolean().optional(),
         autofocus: t.boolean().optional(true),
