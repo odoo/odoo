@@ -2350,7 +2350,7 @@ class HrExpense(models.Model):
             return company_journal_id
         if closest_parent_company_journal := self.company_id.parent_ids[::-1].expense_journal_id[:1]:
             return closest_parent_company_journal
-        return self.env['account.journal'].search([
+        return self.env['account.journal'].sudo().search([
             *self.env['account.journal']._check_company_domain(self.company_id.id),
             ('type', '=', 'purchase'),
         ], limit=1)

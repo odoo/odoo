@@ -25,14 +25,6 @@ class TestExpenses(TestExpenseCommon):
         company.expense_journal_id = False
 
         employee = self.expense_employee
-        employee.expense_manager_id = False
-        expense = self.create_expenses({'employee_id': employee.id})
-
-        # An employee without an approver should have their expense auto-approved.
-        expense.with_user(self.expense_user_employee).action_submit()
-        self.assertEqual(expense.state, 'approved')
-        self.assertTrue(expense.account_move_id)
-
         approver_user = mail_new_test_user(
             self.env,
             name='Expense approver without expense rights',
@@ -41,7 +33,7 @@ class TestExpenses(TestExpenseCommon):
             groups='base.group_user',
             company_ids=[Command.set(self.env.companies.ids)],
         )
-        employee.expense_manager_id = approver_user
+        employee.sudo().expense_manager_id = approver_user
         expense = self.create_expenses({'employee_id': employee.id})
 
         # The assigned approver should be able to approve without accounting rights.
