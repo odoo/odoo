@@ -765,7 +765,7 @@ class TestStockMove(TestStockCommon):
             'location_out_id': self.shelf_1.id,
         })
         self.stock_location.write({
-            'putaway_rule_ids': [(4, putaway.id, 0)]
+            'putaway_rule_ids': [(6, 0, putaway.ids)]
         })
 
         # creation
