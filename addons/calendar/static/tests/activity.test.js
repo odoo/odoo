@@ -8,7 +8,7 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 import { test } from "@odoo/hoot";
-import { animationFrame } from "@odoo/hoot-dom";
+import { animationFrame, waitFor } from "@odoo/hoot-dom";
 import { serializeDateTime } from "@web/core/l10n/dates";
 import { clickEvent } from "@web/../tests/views/calendar/calendar_test_helpers";
 import { preloadBundle } from "@web/../tests/web_test_helpers";
@@ -83,4 +83,49 @@ test("Can delete activity linked to an event", async () => {
     await click(".o-overlay-container .o_cw_popover_delete");
     await click(".o_dialog .modal-footer button.btn.btn-danger");
     await contains(`.o_event[data-event-id="${calendaMeetingId}"]`, { count: 0 });
+});
+
+test("Join Meeting link is only shown for http(s) meeting URLs", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({});
+    const activityTypeId = pyEnv["mail.activity.type"].create({
+        icon: "calendar_today",
+        name: "Meeting",
+    });
+    const eventIds = pyEnv["calendar.event"].create([
+        {
+            name: "HTTPS meeting",
+            start: "2022-07-06 06:30:00",
+            videocall_location: "https://meet.example.com/room",
+        },
+        {
+            name: "HTTP meeting",
+            start: "2022-07-06 07:30:00",
+            videocall_location: "http://meet.example.com/room",
+        },
+        {
+            name: "Other scheme meeting",
+            start: "2022-07-06 08:30:00",
+            videocall_location: "ftp://meet.example.com/room",
+        },
+    ]);
+    pyEnv["mail.activity"].create(
+        eventIds.map((calendar_event_id) => ({
+            activity_type_id: activityTypeId,
+            calendar_event_id,
+            can_write: true,
+            res_id: partnerId,
+            res_model: "res.partner",
+        }))
+    );
+    await start();
+    await openFormView("res.partner", partnerId);
+    await waitFor(".o-mail-Activity button:text('View'):count(3)");
+    await waitFor(
+        ".o-mail-Activity a:text('Join Meeting')[href='https://meet.example.com/room']:count(1)"
+    );
+    await waitFor(
+        ".o-mail-Activity a:text('Join Meeting')[href='http://meet.example.com/room']:count(1)"
+    );
+    await waitFor(".o-mail-Activity a:text('Join Meeting'):count(2)");
 });
