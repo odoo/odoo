@@ -16,14 +16,6 @@
                         name="company_type" value="company" id="company_type_company" />
                     <label class="form-check-label" for="company_type_company">Company</label>
                 </div>
-
-                <t t-if="invalid_field and messages">
-                    <div class="fs-5 text-danger o_portal_address_error">
-                        <t t-foreach="messages" t-as="err">
-                            <t t-out="err" />
-                        </t>
-                    </div>
-                </t>
             </t>
         </xpath>
 

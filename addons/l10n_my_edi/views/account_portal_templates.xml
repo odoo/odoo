@@ -1,7 +1,7 @@
 <odoo>
     <template id="portal_my_details_fields" inherit_id="account.portal_my_details">
         <div t-if="invoice_edi_formats" position="after">
-            <t t-if="partner_sudo.country_id.code == 'MY'">
+            <t t-if="'MY' in (partner_sudo.country_id.code, res_company.account_fiscal_country_id.code)">
                 <div class="clearfix" />
                 <t t-if="len(l10n_my_identification_types) > 1">
                     <div class="mb-3 col-xl-6">

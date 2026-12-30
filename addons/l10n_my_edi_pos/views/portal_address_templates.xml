@@ -22,4 +22,25 @@
 
     </template>
 
+    <template id="portal_my_details" inherit_id="account.portal_my_details">
+        <div name="address_details" position="inside">
+            <t t-set="is_my_company" t-value="res_company.account_fiscal_country_id.code == 'MY'"/>
+            <div t-if="is_my_company and partner_sudo.country_id.code != 'MY'" class="col-lg-6 mb-2">
+                <div class="form-floating">
+                    <input
+                        id="o_l10n_my_edi_malaysian_tin"
+                        type="text"
+                        name="l10n_my_edi_malaysian_tin"
+                        class="form-control"
+                        t-att-value="partner_sudo.l10n_my_edi_malaysian_tin"
+                        placeholder=" "
+                    />
+                    <label class="col-form-label label-optional" for="o_l10n_my_edi_malaysian_tin">
+                        Malaysian TIN
+                    </label>
+                </div>
+            </div>
+        </div>
+    </template>
+
 </odoo>

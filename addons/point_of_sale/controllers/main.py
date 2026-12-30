@@ -9,7 +9,6 @@ from odoo.http import request
 from odoo.http.session import touch
 from odoo.tools import format_amount, file_open
 from odoo.addons.account.controllers.portal import PortalAccount
-from odoo.exceptions import UserError
 from datetime import timedelta, datetime
 
 _logger = logging.getLogger(__name__)
@@ -171,133 +170,125 @@ class PosController(PortalAccount):
 
     @http.route(['/pos/ticket/validate'], type='http', auth="public", website=True, sitemap=False)
     def show_ticket_validation_screen(self, access_token='', **kwargs):
-        def _parse_additional_values(fields, prefix, kwargs):
-            """ Parse the values in the kwargs by extracting the ones matching the given fields name.
-            :return a dict with the parsed value and the field name as key, and another on with the prefix to
-            re-render the form with previous values if needed.
-            """
-            res, res_prefixed = {}, {}
-            for field in fields:
-                key = prefix + field.name
-                if key in kwargs:
-                    val = kwargs.pop(key)
-                    res[field.name] = val
-                    res_prefixed[key] = val
-            return res, res_prefixed
+        pos_order = self._get_order_to_self_invoice(access_token)
+        if pos_order.is_singly_invoiced:
+            return request.redirect(self._get_self_invoice_url(pos_order))
 
-        def _validate_connected_user_data(partner):
-            missing_fields, error_message = set(), []
-            for field in partner._get_mandatory_billing_address_fields(partner.country_id):
-                if not partner[field]:
-                    missing_fields.add(field)
-                    error_message.append(_('The %s must be filled in your details.', request.env['ir.model.fields']._get('res.partner', field).field_description))
-            return missing_fields, error_message
+        is_self_invoicing_allowed = pos_order._is_self_invoicing_allowed()
+        partner = self._get_self_invoicing_partner(pos_order)
+        missing_address_messages = []
+        address_url = ''
+        if is_self_invoicing_allowed and partner:
+            if not partner._can_be_edited_by_current_customer():
+                # The customer data can neither be shown nor edited: there is nothing to validate
+                self._create_self_invoice(pos_order, partner)
+                return request.redirect(self._get_self_invoice_url(pos_order))
+            partner = pos_order._get_invoice_address(partner)
+            if partner._can_be_edited_by_current_customer():
+                missing_fields = self._get_missing_billing_fields(pos_order, partner)
+                missing_address_messages = [
+                    self.env._(
+                        "The %s must be filled in your details.",
+                        partner.country_id._get_vat_label() if fname == 'vat'
+                        else partner._fields[fname]._description_string(self.env),
+                    )
+                    for fname in sorted(missing_fields)
+                ]
+                validation_url = f'/pos/ticket/validate?access_token={access_token}'
+                if (
+                    partner == self.env.user.partner_id
+                    # Commercial fields can only be edited on the main address
+                    or not missing_fields.isdisjoint(partner._commercial_fields())
+                ):
+                    address_url = f'/my/account?redirect={validation_url}'
+                else:
+                    address_url = f'/my/address?partner_id={partner.id}&callback={validation_url}'
 
-        # If the route is called directly, return a 404
-        if not access_token:
-            raise request.not_found()
-        # Get the order using the access token. We can't use the id in the route because we may not have it yet when the QR code is generated.
-        pos_order = request.env['pos.order'].sudo().search([
+        return request.render("point_of_sale.ticket_validation_screen", {
+            **self._prepare_address_form_values(partner, pos_order=pos_order),
+            'partner': partner,
+            'address_url': address_url,
+            'missing_address_messages': missing_address_messages,
+            'is_self_invoicing_allowed': is_self_invoicing_allowed,
+            'format_amount': format_amount,
+            'env': request.env,
+            'pos_order': pos_order,
+            'access_token': access_token,
+        })
+
+    @http.route(
+        '/pos/ticket/get_invoice',
+        type='http',
+        methods=['POST'],
+        auth='public',
+        website=True,
+        sitemap=False,
+    )
+    def pos_ticket_get_invoice(self, access_token='', **form_data):
+        """Invoice the order, after creating its customer from the address form if it has none."""
+        pos_order = self._get_order_to_self_invoice(access_token)
+        if not pos_order.is_singly_invoiced:
+            if not pos_order._is_self_invoicing_allowed():
+                raise request.not_found()
+            partner = self._get_self_invoicing_partner(pos_order)
+            invoice_address = pos_order._get_invoice_address(partner)
+            if not partner:
+                partner, feedback = self._create_or_update_address(partner, **form_data)
+                if feedback.get('invalid_fields'):
+                    return request.make_json_response(feedback)
+            elif (
+                invoice_address._can_be_edited_by_current_customer()
+                and self._get_missing_billing_fields(pos_order, invoice_address)
+            ):
+                return request.redirect(f'/pos/ticket/validate?access_token={access_token}')
+            self._create_self_invoice(pos_order, partner, **form_data)
+
+        invoice_url = self._get_self_invoice_url(pos_order)
+        if 'address_type' in form_data:  # The address form is submitted through JS
+            return request.make_json_response({'redirectUrl': invoice_url})
+        return request.redirect(invoice_url)
+
+    def _get_order_to_self_invoice(self, access_token):
+        """Return the paid order matching the token, in the context of its company."""
+        # The order id is unknown when the QR code is generated: only the token can be used
+        pos_order = access_token and self.env['pos.order'].sudo().search([
             ('access_token', '=', access_token),
             ('state', 'in', ('paid', 'done')),
         ], limit=1)
         if not pos_order:
             raise request.not_found()
+        # Unauthenticated users may access the order from the website of another company
+        return pos_order.with_company(pos_order.company_id).with_context(
+            allowed_company_ids=pos_order.company_id.ids,
+        )
 
-        # Set the proper context in case of unauthenticated user accessing
-        # from the main company website
-        pos_order = pos_order.with_company(pos_order.company_id).with_context(allowed_company_ids=pos_order.company_id.ids)
+    def _get_self_invoicing_partner(self, pos_order):
+        """Return the customer to invoice, empty if it must be created from the address form."""
+        if pos_order.partner_id or self.env.user._is_public():
+            return pos_order.partner_id
+        return self.env.user.partner_id.sudo()
 
-        # If the order was already invoiced, return the invoice directly by forcing the access token so that the non-connected user can see it.
-        if pos_order.is_singly_invoiced:
-            return request.redirect('/my/invoices/%s?access_token=%s' % (pos_order.account_move.id, pos_order.account_move._portal_ensure_token()))
+    def _get_missing_billing_fields(self, pos_order, partner):
+        """Return the names of the fields the customer must fill before invoicing the order.
 
-        if not request.env['res.company']._with_locked_records(pos_order, allow_raising=False):
-            return
+        Meant to be overridden to add the fields required by a localization.
+        """
+        mandatory_fields = partner._get_mandatory_billing_address_fields(partner.country_id)
+        return {fname for fname in mandatory_fields if not partner[fname]}
 
-        # Get the optional extra fields that could be required for a localisation.
-        pos_order_country = pos_order.company_id.account_fiscal_country_id
-        additional_partner_fields = request.env['res.partner'].get_partner_localisation_fields_required_to_invoice(pos_order_country)
-        additional_invoice_fields = request.env['account.move'].get_invoice_localisation_fields_required_to_invoice(pos_order_country)
+    def _create_self_invoice(self, pos_order, partner, **form_data):
+        """Invoice the order to the given customer.
 
-        user_is_connected = not request.env.user._is_public()
+        Meant to be overridden to store the additional form data needed on the invoice.
+        """
+        self.env['res.company']._with_locked_records(pos_order)
+        pos_order.partner_id = partner
+        pos_order.action_pos_order_invoice()
 
-        # Validate the form by ensuring required fields are filled and the VAT is correct.
-        form_values = {'extra_field_values': {}}
-        has_order_partner = bool(pos_order.partner_id)
-        partner = (user_is_connected and (pos_order.partner_id or request.env.user.partner_id)) or pos_order.partner_id
-        if kwargs and request.httprequest.method == 'POST':
-            form_values.update(kwargs)
-            # Extract the additional fields values from the kwargs now as they can't be there when validating the 'regular' partner form.
-            partner_values, prefixed_partner_values = _parse_additional_values(additional_partner_fields, 'partner_', kwargs)
-            form_values['extra_field_values'].update(prefixed_partner_values)
-            # Do the same for invoice values, separately as they are only needed for the invoice creation.
-            invoice_values, prefixed_invoice_values = _parse_additional_values(additional_invoice_fields, 'invoice_', kwargs)
-            form_values['extra_field_values'].update(prefixed_invoice_values)
-            # Allow partner creation for anonymous and connected users, only connected users may modify it.
-            if not partner or (user_is_connected and self._user_can_edit_partner(partner, request.env.user.partner_id)):
-                authorized_partner_fields = request.env['res.partner']._get_frontend_writable_fields()
-                address_values = {k: v for k, v in kwargs.items() if k in authorized_partner_fields} | partner_values
-                partner, feedback_dict = self._create_or_update_address(partner, **address_values)
-                form_values.update(feedback_dict)
-            missing_fields, error_messages = self._validate_extra_form_details(
-                partner_values | invoice_values,
-                additional_partner_fields + additional_invoice_fields
-            )
-            form_values.update({
-                'invalid_field': form_values.get('invalid_fields', []) + list(missing_fields),
-                'error_message': form_values.get('messages', []) + error_messages
-            })
-            if not form_values.get('invalid_fields'):
-                return self._get_invoice(partner, invoice_values, pos_order, additional_invoice_fields, kwargs)
-            raise UserError(_(
-                "Message: %(messages)s\nPlease update the %(invalid_fields)s",
-                messages=form_values.get('messages'),
-                invalid_fields=form_values.get('invalid_fields'),
-            ))
-
-        elif user_is_connected:
-            partner_to_check = pos_order.partner_id or request.env.user.partner_id
-            missing_fields, error_messages = set(), []
-            if self._user_can_edit_partner(partner_to_check, request.env.user.partner_id):
-                missing_fields, error_messages = _validate_connected_user_data(partner_to_check)
-            if not missing_fields:
-                return self._get_invoice(partner, {}, pos_order, additional_invoice_fields, kwargs)
-            else:
-                form_values.update({
-                    'invalid_field': form_values.get('invalid_fields', []) + list(missing_fields),
-                    'error_message': form_values.get('messages', []) + error_messages
-                })
-        elif pos_order.partner_id:
-            return self._get_invoice(pos_order.partner_id, {}, pos_order, additional_invoice_fields, kwargs)
-
-        # Prefill the customer extra values if there is any and an user is connected
-        if partner:
-            if additional_partner_fields:
-                form_values['extra_field_values'] = {'partner_' + field.name: partner[field.name] for field in additional_partner_fields if field.name not in form_values['extra_field_values']}
-
-            # This is just to ensure that the user went and filled its information at least once.
-            # Another more thorough check is done upon posting the form.
-            if not partner.country_id or not partner.street:
-                form_values['partner_address'] = False
-            else:
-                form_values['partner_address'] = partner.contact_address
-
-        return request.render("point_of_sale.ticket_validation_screen", {
-            **self._prepare_address_form_values(partner, pos_order=pos_order, **kwargs),
-            'partner': partner,
-            'has_order_partner': has_order_partner,
-            'address_url': f'/my/account?redirect=/pos/ticket/validate?access_token={access_token}',
-            'user_is_connected': user_is_connected,
-            'format_amount': format_amount,
-            'env': request.env,
-            'pos_order': pos_order,
-            'invoice_required_fields': additional_invoice_fields,
-            'partner_required_fields': additional_partner_fields,
-            'access_token': access_token,
-            'invoice_sending_methods': {'email': _("by Email")},
-            **form_values,
-        })
+    def _get_self_invoice_url(self, pos_order):
+        invoice = pos_order.account_move
+        # Force the access token so that public users can see the invoice
+        return f'/my/invoices/{invoice.id}?access_token={invoice._portal_ensure_token()}'
 
     def _get_default_country(self, pos_order=False, **kwargs):
         if pos_order:
@@ -305,31 +296,3 @@ class PosController(PortalAccount):
             # prefill it by default with the country of the company.
             return pos_order.company_id.account_fiscal_country_id
         return super()._get_default_country(pos_order=pos_order, **kwargs)
-
-    def _validate_extra_form_details(self, addtional_form_values, additional_required_fields):
-        """ Ensure that all additional required fields have a value in the data. """
-        missing_fields = set()
-        error_messages = []
-        for field in additional_required_fields:
-            if field.name not in addtional_form_values or not addtional_form_values[field.name]:
-                missing_fields.add(field.name)
-                error_messages.append(_("The field %s must be filled.", field.field_description.lower()))
-        return missing_fields, error_messages
-
-    def _get_invoice(self, partner, invoice_values, pos_order, additional_invoice_fields, kwargs):
-
-        pos_order.partner_id = partner
-        # Get the required fields for the invoice and add them to the context as default values.
-        with_context = {}
-        for field in additional_invoice_fields:
-            with_context.update({f'default_{field.name}': invoice_values.get(field.name)})
-        # Allowing default values for moves is important for some localizations that would need specific fields to be set on the invoice, such as Mexico.
-        pos_order.with_context(with_context).action_pos_order_invoice()
-        return request.redirect('/my/invoices/%s?access_token=%s' % (pos_order.account_move.id, pos_order.account_move._portal_ensure_token()))
-
-    def _user_can_edit_partner(self, partner_to_edit, partner_edited_by):
-        children_partner_ids = request.env['res.partner']._search([
-            ('id', 'child_of', partner_edited_by.commercial_partner_id.id),
-            ('type', 'in', ('invoice', 'delivery', 'other')),
-        ])
-        return partner_to_edit == partner_edited_by or partner_to_edit.id in children_partner_ids

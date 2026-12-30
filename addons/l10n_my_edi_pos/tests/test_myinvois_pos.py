@@ -1194,7 +1194,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
         }
 
         with patch(CONTACT_PROXY_METHOD, new=self._mock_successful_submission):
-            self.url_open(url=url, data=requested_invoice_data)
+            self.url_open('/pos/ticket/get_invoice', data=requested_invoice_data)
 
         self.assertTrue(order.account_move, "Invoice is not created")
 

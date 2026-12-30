@@ -28,6 +28,13 @@ class PosOrder(models.Model):
             date_order = order.date_order or fields.Datetime.now()
             order.currency_rate = self.env['res.currency']._get_conversion_rate(order.company_id.currency_id, order.currency_id, order.company_id, date_order.date())
 
+    def _get_invoice_address(self, partner):
+        # EXTENDS point_of_sale
+        sale_order = self.lines.sale_order_origin_id[:1]
+        if sale_order.partner_invoice_id != sale_order.partner_id:
+            return sale_order.partner_invoice_id
+        return super()._get_invoice_address(partner)
+
     def _prepare_invoice_vals(self):
         invoice_vals = super(PosOrder, self)._prepare_invoice_vals()
         invoice_vals['team_id'] = self.crm_team_id.id
@@ -42,8 +49,6 @@ class PosOrder(models.Model):
                 invoice_vals['invoice_payment_term_id'] = sale_orders[0].payment_term_id.id
             else:
                 invoice_vals['invoice_payment_term_id'] = False
-            if sale_orders[0].partner_invoice_id != sale_orders[0].partner_id:
-                invoice_vals['partner_id'] = sale_orders[0].partner_invoice_id.id
             if not invoice_vals.get('reversed_entry_id'):
                 refs = list(dict.fromkeys(so.client_order_ref or so.name for so in sale_orders if so.client_order_ref or so.name))
                 invoice_vals['ref'] = ', '.join(refs)[:2000]

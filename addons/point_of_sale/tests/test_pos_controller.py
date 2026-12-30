@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from odoo import Command
 from odoo.tests import tagged
 
 from odoo.addons.mail.tests.common import mail_new_test_user
@@ -37,7 +38,7 @@ class TestPoSController(PosHttpCommon):
             'phone': "123456789",
             'csrf_token': self.csrf_token()
         }
-        self.url_open(f'/pos/ticket/validate?access_token={self.pos_order.access_token}', data=get_invoice_data)
+        self.url_open('/pos/ticket/get_invoice', data=get_invoice_data)
         self.assertEqual(self.env['res.partner'].sudo().search_count([('name', '=', self.new_partner.name)]), 1)
         self.assertTrue(self.pos_order.is_singly_invoiced, "The pos order should have an invoice")
         self.assertTrue(len(self.pos_order.pos_reference) >= 12, "The pos reference should not be less than 12 characters")
@@ -69,7 +70,10 @@ class TestPoSController(PosHttpCommon):
         self.open_new_session()
         self.pos_order_2 = self.create_pos_order([[self.wall_shelf.product_variant_id]])
         self.close_pos_session()
-        res = self.url_open(f'/pos/ticket/validate?access_token={self.pos_order_2.access_token}', timeout=30000)
+        res = self.url_open('/pos/ticket/get_invoice', data={
+            'access_token': self.pos_order_2.access_token,
+            'csrf_token': self.csrf_token(),
+        }, timeout=30000)
         # Invoice will be created because user contains all required fields
         self.assertNotIn('The Phone must be filled in your details.', res.content.decode('utf-8'))
         self.assertTrue(self.pos_order_2.is_singly_invoiced, "The pos order should have an invoice")
@@ -142,7 +146,7 @@ class TestPoSController(PosHttpCommon):
             'phone': '999999999',
             'csrf_token': self.csrf_token(),
         }
-        res = self.url_open(f'/pos/ticket/validate?access_token={self.pos_order.access_token}', data=form_data)
+        res = self.url_open('/pos/ticket/get_invoice', data=form_data)
         self.assertEqual(self.new_partner.name, original_name)
         self.assertEqual(self.new_partner.email, original_email)
         self.assertEqual(self.new_partner.street, 'Original street')
@@ -184,7 +188,7 @@ class TestPoSController(PosHttpCommon):
             'state_id': self.partner_full.state_id.id,
             'csrf_token': self.csrf_token()
         }
-        self.url_open(f'/pos/ticket/validate?access_token={self.pos_order_2.access_token}', data=get_invoice_data, timeout=30000)
+        self.url_open('/pos/ticket/get_invoice', data=get_invoice_data, timeout=30000)
         partner_2 = self.pos_order_2.partner_id
         self.assertEqual(partner_2.name, 'New Customer')
         self.assertEqual(partner_2.email, 'test@test.com')
@@ -220,7 +224,7 @@ class TestPoSController(PosHttpCommon):
         self.assertEqual(res.status_code, 200)
         self.assertIn('No sale order found.', res.text)
 
-        res = self.url_open(f'/pos/ticket/validate?access_token={self.pos_order.access_token}', data={
+        res = self.url_open('/pos/ticket/get_invoice', data={
             'access_token': self.pos_order.access_token,
             'name': 'Hungry Customer',
             'email': 'hungry@customer.com',
@@ -259,3 +263,46 @@ class TestPoSController(PosHttpCommon):
         res = self.url_open('/pos/ticket', data={**form_data, 'pos_reference': f'  {order.pos_reference}  '}, allow_redirects=False)
         self.assertEqual(res.status_code, 303)
         self.assertIn(f'/pos/ticket/validate?access_token={order.access_token}', res.headers['Location'])
+
+    def test_self_invoicing_restriction_applies_to_connected_users(self):
+        """Being logged in must not bypass the countries where self-invoicing is not allowed."""
+        self.env.company.account_fiscal_country_id = self.env.ref('base.ar')
+        self.partner_full.phone = '+1 (555) 555-5555'
+        mail_new_test_user(
+            self.env,
+            login='portal_customer',
+            groups='base.group_portal',
+            partner_id=self.partner_full.id,
+        )
+        self.open_new_session()
+        order = self.create_pos_order(
+            [[self.wall_shelf.product_variant_id]], customer=self.partner_full,
+        )
+        self.close_pos_session()
+        self.authenticate('portal_customer', 'portal_customer')
+        self.url_open(f'/pos/ticket/validate?access_token={order.access_token}')
+        self.url_open('/pos/ticket/get_invoice', data={
+            'access_token': order.access_token,
+            'csrf_token': self.csrf_token(),
+        })
+        self.assertFalse(order.is_singly_invoiced)
+
+    def test_connected_customer_confirms_the_address_to_invoice(self):
+        """The address shown must be the one of the invoice, not the main one of the customer."""
+        self.partner_full.phone = '+1 (555) 555-5555'
+        self.partner_full.child_ids = [Command.create({
+            'name': "Accounting Office",
+            'type': 'invoice',
+        })]
+        mail_new_test_user(
+            self.env,
+            login='portal_customer',
+            groups='base.group_portal',
+            partner_id=self.partner_full.id,
+        )
+        self.open_new_session()
+        order = self.create_pos_order([[self.wall_shelf.product_variant_id]])
+        self.close_pos_session()
+        self.authenticate('portal_customer', 'portal_customer')
+        response = self.url_open(f'/pos/ticket/validate?access_token={order.access_token}')
+        self.assertIn("Accounting Office", response.text)

@@ -12,7 +12,6 @@ Install this if you are using the Point of Sale app in Argentina.
     ],
     'data': [
         'views/res_partner_views.xml',
-        'views/templates.xml',
     ],
     'assets': {
         'point_of_sale._assets_pos': [
