@@ -391,6 +391,14 @@ export class Composer extends Component {
         this.moreActions = this.composerActions.more(this.composerActionsParams, {
             actions: partitionedActions.other,
             disabledCondition: ({ owner }) => owner.areAllActionsDisabled,
+            dropdownNavigationOptions: {
+                hotkeys: {
+                    escape: () => {
+                        this.moreActions.dropdownState.close();
+                        this.props.composer.autofocus++;
+                    },
+                },
+            },
             dropdownPosition: "top-start",
             icon: "fa fa-plus-circle",
             name: _t("More Actions"),
