@@ -77,3 +77,17 @@
 .o-mail-Thread-bannerHover:hover {
     filter: brightness(95%);
 }
+
+.o-mail-Thread-content, .o-mail-Thread-jumpPresent {
+    @media (prefers-reduced-motion: no-preference) {
+        transition: translate .2s cubic-bezier(.25, .5, .4, 1);
+    }
+}
+
+.o-mail-Thread:has(~ * .o-mail-Composer-replyingTo) {
+    margin-bottom: calc(-1 * var(--o-mail-Composer-replyingToHeight));
+
+    .o-mail-Thread-content, .o-mail-Thread-jumpPresent {
+        translate: 0 calc(-1 * var(--o-mail-Composer-replyingToHeight));
+    }
+}
