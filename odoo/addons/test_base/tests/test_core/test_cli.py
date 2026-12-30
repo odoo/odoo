@@ -6,14 +6,14 @@ import subprocess as sp
 import sys
 import unittest
 from contextlib import redirect_stdout
-from io import BytesIO, TextIOWrapper
+from io import BytesIO, StringIO, TextIOWrapper
 from pathlib import Path
 
 from odoo.cli.command import commands, load_addons_commands, load_internal_commands
 from odoo.cli.i18n import I18n
 from odoo.tests import BaseCase, TransactionCase, tagged
 from odoo.tests.common import Like
-from odoo.tools import config, file_path
+from odoo.tools import config, file_path, parse_version
 
 _logger = logging.getLogger(__name__)
 
@@ -115,6 +115,77 @@ class TestCommand(BaseCase):
         self.assertIn("usage: ", proc.stdout)
         self.assertIn("Rewrite the entire source code", proc.stdout)
         self.assertFalse(proc.stderr)
+
+    def test_upgrade_code_deleted_files(self):
+        from odoo import addons  # noqa: PLC0415
+        from odoo.cli.upgrade_code import FileAccessor, FileManager, migrate  # noqa: PLC0415
+
+        file_manager = FileManager(list(addons.__path__), glob='test_base/views/*.xml')
+        file_manager.print_progress = file_manager.print_summary = lambda *a, **kw: None
+        initial_count = len(file_manager)
+        self.assertGreaterEqual(initial_count, 2)
+
+        # Accessing a non-existent file does not expose it during iteration.
+        missing = file_manager.get_file('test_base', 'views/missing_upgrade_test.xml')
+        self.assertIsNone(missing.content)
+        self.assertEqual(len(file_manager), initial_count)
+        self.assertNotIn(missing, list(file_manager))
+
+        # Deleting an existing file hides it from subsequent scripts while keeping it dirty.
+        deleted_file = file_manager.get_file('test_base', 'views/test_acl.xml')
+        original_content = deleted_file.content
+        deleted_file.content = None
+        self.assertEqual(len(file_manager), initial_count - 1)
+        self.assertNotIn(deleted_file, list(file_manager))
+
+        # Deletion-only migration still reports the deleted file as dirty.
+        output = StringIO()
+        with redirect_stdout(output):
+            result = migrate(file_manager, glob=None, script='17.5-00-example', dry_run=True)
+        self.assertTrue(result)
+        self.assertIn(f"deleted: {deleted_file.path}", output.getvalue())
+
+        # Subsequent XML scripts skip the deleted file without raising TypeError
+        # while still migrating remaining files.
+        icon = 'fa-user'
+        kept_file = file_manager.get_file('test_base', 'views/test_orm_views.xml')
+        kept_file.content = f'<odoo><i class="fa {icon}"/></odoo>\n'
+        output = StringIO()
+        with redirect_stdout(output):
+            result = migrate(
+                file_manager, glob=None,
+                from_version=parse_version('19.5'), to_version=parse_version('20.0'),
+                dry_run=True,
+            )
+        self.assertTrue(result)
+        self.assertIn(f"deleted: {deleted_file.path}", output.getvalue())
+        self.assertEqual(
+            kept_file.content,
+            '<odoo><i class="oi oi-filled" data-icon="person"/></odoo>\n',
+        )
+
+        # Running without dry_run saves both deleted and updated files.
+        saved = []
+        with (
+            unittest.mock.patch.object(FileAccessor, '_save', lambda f: saved.append((f.path, f.content))),
+            redirect_stdout(StringIO()),
+        ):
+            result = migrate(
+                file_manager, glob=None,
+                from_version=parse_version('19.5'), to_version=parse_version('20.0'),
+                dry_run=False,
+            )
+        self.assertTrue(result)
+        self.assertIn((deleted_file.path, None), saved)
+        self.assertIn((kept_file.path, '<odoo><i class="oi oi-filled" data-icon="person"/></odoo>\n'), saved)
+
+        # Reset restores deleted files and removes added non-existent files.
+        file_manager.reset()
+        self.assertEqual(len(file_manager), initial_count)
+        self.assertIn(deleted_file, list(file_manager))
+        self.assertNotIn(missing, list(file_manager))
+        self.assertFalse(deleted_file.dirty)
+        self.assertEqual(deleted_file.content, original_content)
 
     def test_upgrade_code_migrations(self):
         from odoo import addons  # noqa: PLC0415

@@ -70,6 +70,9 @@ except ImportError:
     initialize_sys_path = None
 
 
+_UNSET = object()
+
+
 class FileAccessor:
     addon: Path
     path: Path
@@ -78,11 +81,12 @@ class FileAccessor:
     def __init__(self, path: Path, addon_path: Path) -> None:
         self.path = path
         self.addon = addon_path / path.relative_to(addon_path).parts[0]
+        self._content = _UNSET
         self.dirty = False
 
     @property
     def content(self):
-        if not hasattr(self, '_content'):
+        if self._content is _UNSET:
             try:
                 self._content = self.path.read_text()
             except FileNotFoundError:
@@ -103,7 +107,7 @@ class FileAccessor:
             if self._content is not None:
                 self.path.write_text(self._content)
             else:
-                self.path.unlink()
+                self.path.unlink(missing_ok=True)
 
 
 class FileManager:
@@ -134,10 +138,13 @@ class FileManager:
         self._summary = []
 
     def __iter__(self) -> Iterator[FileAccessor]:
-        return iter(self._files.values())
+        return (
+            file for file in self._files.values()
+            if file._content is not None
+        )
 
     def __len__(self):
-        return len(self._files)
+        return sum(1 for _ in self)
 
     def get_modules(self) -> list[str]:
         """ Return the list of all modules in the addons-path. """
@@ -153,6 +160,8 @@ class FileManager:
             if file is None:
                 file_path = str(path)
                 file = FileAccessor(path, addon.parent)
+                if not path.is_file():
+                    file._content = None
                 self._files[file_path] = file
                 self._added_files.add(file_path)
             return file
@@ -165,9 +174,9 @@ class FileManager:
         for file in self._added_files:
             self._files.pop(file)
         self._added_files.clear()
-        for file in self:
+        for file in self._files.values():
             if file.dirty:
-                del file._content
+                file._content = _UNSET
                 file.dirty = False
 
     def add_to_summary(self, message: str) -> None:
@@ -236,15 +245,15 @@ def migrate(
         module.upgrade(file_manager)
         file_manager.print_progress(len(file_manager))  # 100%
 
-    for file in sorted(file_manager, key=lambda file: str(file.path)):
-        if file.dirty:
-            status = 'deleted' if file.content is None else 'updated'
-            print(f"{status}: {file.path}")  # noqa: T201
-            if not dry_run:
-                file._save()
+    dirty_files = [file for file in file_manager._files.values() if file.dirty]
+    for file in sorted(dirty_files, key=lambda file: str(file.path)):
+        status = 'deleted' if file.content is None else 'updated'
+        print(f"{status}: {file.path}")  # noqa: T201
+        if not dry_run:
+            file._save()
 
     file_manager.print_summary()
-    return any(file.dirty for file in file_manager)
+    return bool(dirty_files)
 
 
 class UpgradeCode(Command):
