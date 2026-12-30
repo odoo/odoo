@@ -12,7 +12,7 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test } from "@odoo/hoot";
-import { waitFor, waitForNone, waitUntil } from "@odoo/hoot-dom";
+import { queryRect, waitFor, waitForNone, waitUntil } from "@odoo/hoot-dom";
 import { mockUserAgent, tick } from "@odoo/hoot-mock";
 import {
     Command,
@@ -85,10 +85,12 @@ test("reset new message separator from unread messages banner", async () => {
     await openDiscuss(channelId);
     await waitFor(".o-mail-Message:count(30)");
     await waitFor(".o-mail-Message:has(:text('message 0')):count(1)");
+    const { top } = queryRect(".o-mail-Thread-content");
     await click("span:text('Mark as Read')", {
         parent: ["span:text('30 new messages Mark as Read')"],
     });
     await waitForNone("span:text('30 new messages Mark as Read')");
+    expect(".o-mail-Thread-content").toHaveRect({ top });
 });
 
 test("remove banner when scrolling to bottom", async () => {
@@ -380,4 +382,55 @@ test("keep banner for messages received while scrolled up", async () => {
         })
     );
     await waitFor(".o-mail-Thread-banner:has(:text('2 new messages')):count(1)");
+});
+
+test.tags("focus required");
+test("banner does not cover the author of a long new message", async () => {
+    const pyEnv = await startServer();
+    const bobPartnerId = pyEnv["res.partner"].create({ name: "Bob" });
+    const bobUserId = pyEnv["res.users"].create({ name: "Bob", partner_id: bobPartnerId });
+    const channelId = pyEnv["discuss.channel"].create({
+        name: "General",
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: bobPartnerId }),
+        ],
+    });
+    for (let i = 0; i < 20; ++i) {
+        pyEnv["mail.message"].create({
+            author_id: serverState.partnerId,
+            body: `message ${i}`,
+            model: "discuss.channel",
+            res_id: channelId,
+        });
+    }
+    onRpc("/discuss/channel/mark_as_read", () => expect.step("mark_as_read"));
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Composer.o-focused:count(1)");
+    await contains(".o-mail-Thread-banner span:text('Mark as Read'):count(1)").click();
+    await expect.waitForSteps(["mark_as_read"]);
+    await waitForNone(".o-mail-Thread-banner");
+    await scroll(".o-mail-Thread", "bottom");
+    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    await waitUntil(() => channel.scrollTop === "bottom");
+    document.activeElement.blur();
+    await waitFor(".o-mail-Thread:not([data-focused])");
+    await withUser(bobUserId, () =>
+        rpc("/mail/message/post", {
+            post_data: {
+                body: "Long message ".repeat(1000),
+                message_type: "comment",
+                subtype_xmlid: "mail.mt_comment",
+            },
+            thread_id: channelId,
+            thread_model: "discuss.channel",
+        })
+    );
+    await waitFor(".o-mail-Thread-banner:has(:text('1 new message')):count(1)");
+    await waitUntil(() => typeof channel.scrollTop === "number");
+    expect(queryRect(".o-mail-Message-author:text('Bob')").top).toBeGreaterThan(
+        queryRect(".o-mail-Thread-banner").bottom - 1
+    );
 });

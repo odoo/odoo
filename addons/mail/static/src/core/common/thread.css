@@ -6,6 +6,10 @@
     &:focus-visible {
         outline: 0;
     }
+
+    &:has(> .o-mail-Thread-floatingBanner > .o-mail-Thread-banner) {
+        scroll-padding-top: 28px;
+    }
 }
 
 .o-mail-Thread-jumpPresent {
@@ -69,9 +73,10 @@
 .o-mail-Thread-banner {
     z-index: calc(var(--o-mail-NavigableList-zIndex) - 1);
     --border-opacity: 0.5;
-    & + & {
-        margin-top: map-get($spacers, 1);
-    }
+}
+
+.o-mail-Thread-floatingBanner {
+    z-index: calc(var(--o-mail-NavigableList-zIndex) - 1);
 }
 
 .o-mail-Thread-bannerHover:hover {
