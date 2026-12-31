@@ -716,7 +716,7 @@ class TestSurveyInternals(common.TestSurveyCommon, MailCase):
         answer = survey._create_answer(user=self.survey_user)
         self.assertFalse(answer.predefined_question_ids)
 
-        _q1, q2 = self.env['survey.question'].create([{
+        q1, q2 = self.env['survey.question'].create([{
             'survey_id': survey.id,
             'title': title,
             'question_type': 'text_box',
@@ -725,6 +725,14 @@ class TestSurveyInternals(common.TestSurveyCommon, MailCase):
         answer.state = 'in_progress'
 
         self.assertTrue(survey._can_go_back(answer, q2))
+
+        # The first page (with a description, so displayed) is preceded by questions
+        page = self.env['survey.question'].create({
+            'survey_id': survey.id, 'title': 'Page', 'sequence': 3, 'is_page': True, 'question_type': False,
+            'description': '<p>Description</p>',
+        })
+        self.assertFalse(survey._can_go_back(answer, q1))
+        self.assertTrue(survey._can_go_back(answer, page))
 
     def test_get_correct_answers(self):
         questions = self._create_one_question_per_type_with_scoring()
