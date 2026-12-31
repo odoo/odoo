@@ -11,7 +11,7 @@ class Website(models.Model):
         domain = super()._get_breadcrumb_checkout_steps_domain(order_sudo)
         if not (
             self.company_id._is_ecpay_enabled()
-            and not order_sudo.partner_id.l10n_tw_edi_require_paper_format
+            and not order_sudo.partner_invoice_id.l10n_tw_edi_require_paper_format
         ):
             domain &= Domain('step_href', '!=', '/shop/l10n_tw_invoicing_info')
         return domain

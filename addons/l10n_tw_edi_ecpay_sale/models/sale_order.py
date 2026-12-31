@@ -55,11 +55,14 @@ class SaleOrder(models.Model):
         help="Make ECPay tab invisible on Sale Order form view for B2B customers or when ECPay is not enabled.",
     )
 
-    @api.depends("l10n_tw_edi_love_code", "l10n_tw_edi_carrier_type", "partner_id")
+    @api.depends("company_id", "partner_invoice_id")
     def _compute_is_print(self):
+        """ECPay always prints the invoices of companies."""
         for order in self:
-            if order.l10n_tw_edi_love_code or (order.partner_id.vat and order.l10n_tw_edi_carrier_type in [1, 2]):
-                order.l10n_tw_edi_is_print = False
+            order.l10n_tw_edi_is_print = (
+                order.partner_invoice_id.commercial_partner_id.is_company
+                and order.company_id._is_ecpay_enabled()
+            )
 
     @api.depends("l10n_tw_edi_is_print", "l10n_tw_edi_carrier_type", "partner_id")
     def _compute_love_code(self):

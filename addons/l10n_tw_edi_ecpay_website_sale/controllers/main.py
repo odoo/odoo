@@ -215,7 +215,6 @@ class WebsiteSaleL10nTW(WebsiteSale):
         address_values, extra_form_data = self._parse_form_data(form_data)
 
         if self.env.website.sudo().company_id.account_fiscal_country_id.code == 'TW' and self.env.website.sudo().company_id._is_ecpay_enabled():
-            order_sudo = request.cart
             if address_values.get('parent_name'):
                 l10n_tw_edi_is_print = True
             else:
@@ -232,5 +231,4 @@ class WebsiteSaleL10nTW(WebsiteSale):
             else:  # B2C customer
                 partner_sudo.l10n_tw_edi_require_paper_format = l10n_tw_edi_is_print
 
-            order_sudo.l10n_tw_edi_is_print = l10n_tw_edi_is_print
         return partner_sudo, res

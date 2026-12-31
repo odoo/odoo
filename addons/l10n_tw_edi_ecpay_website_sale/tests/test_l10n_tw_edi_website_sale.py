@@ -109,6 +109,35 @@ class TestUi(HttpCase):
                 self.env['res.partner'].search([('name', '=', "Unknown TW Company")])
             )
 
+    def test_paper_copy_follows_billing_address(self):
+        customer = self.env['res.partner'].create({'name': "Customer"})
+        paper_address = self.env['res.partner'].create({
+            'name': "Paper Address",
+            'parent_id': customer.id,
+            'type': 'invoice',
+            'l10n_tw_edi_require_paper_format': True,
+        })
+        order = self.env['sale.order'].create({
+            'partner_id': customer.id,
+            'partner_invoice_id': customer.id,
+            'l10n_tw_edi_carrier_type': '1',
+        })
+        order.partner_invoice_id = paper_address
+        self.assertRecordValues(order, [{
+            'l10n_tw_edi_is_print': True,
+            'l10n_tw_edi_carrier_type': False,
+        }])
+
+    def test_open_cart_follows_the_paper_copy_choice_of_the_portal(self):
+        customer = self._create_portal_customer(l10n_tw_edi_require_paper_format=True)
+        order, cart = self.env['sale.order'].create([{
+            'partner_id': customer.id,
+            'website_id': self.env.ref('base.default_website').id,
+        }] * 2)
+        order.action_confirm()  # Portal locks some customer data after a first order
+        self._submit_address(customer, l10n_tw_edi_require_paper_format='0')
+        self.assertFalse(cart.l10n_tw_edi_is_print)
+
     # -------------------------------------------------------------------------
     # Patched methods
     # -------------------------------------------------------------------------
