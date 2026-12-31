@@ -29,7 +29,8 @@ class TestHrHolidaysAccessRightsCommon(TestHrHolidaysCommon):
         cls.hr_dept.manager_id = False
         cls.employee_emp.parent_id = False
 
-        leave_day = date_utils.start_of(date.today() + relativedelta(days=30), 'week')
+        cls.today = date.today()
+        leave_day = date_utils.start_of(cls.today + relativedelta(days=30), 'week')
 
         cls.employee_leave = cls.env['hr.leave'].with_user(cls.user_employee_id).create({
             'name': 'Test',
@@ -100,7 +101,7 @@ class TestAcessRightsStates(TestHrHolidaysAccessRightsCommon):
                 'employee_id': self.employee_emp.id,
                 'holiday_status_id': status.id,
             }
-            leave = self.request_leave(1, date.today() + relativedelta(days=5 + i), 1, values)
+            leave = self.request_leave(1, self.today + relativedelta(days=5 + i), 1, values)
             leave.action_refuse()
             leave.action_reset_confirm()
             leave._force_cancel("Cancel the leave")
@@ -111,7 +112,7 @@ class TestAcessRightsStates(TestHrHolidaysAccessRightsCommon):
                 'employee_id': self.employee_emp.id,
                 'holiday_status_id': status.id,
             }
-            leave = self.request_leave(1, date.today() + relativedelta(days=20 + i), 1, values)
+            leave = self.request_leave(1, self.today + relativedelta(days=20 + i), 1, values)
             with self.assertRaises(UserError):
                 leave.action_reset_confirm()
 
