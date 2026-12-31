@@ -6218,16 +6218,24 @@ class AccountMove(models.Model):
 
     def _update_standard_price(self, reverse=False):
         sign = -1 if reverse else 1
-        for move in self:
-            if move.move_type != 'in_invoice':
-                continue
-            for line in move.invoice_line_ids:
-                if line.display_type != 'product' or not line.product_id.is_storable or line.product_id.cost_method == 'standard':
+        for company, moves in self.grouped('company_id').items():
+            products_to_recompute = set()
+            extra_value_by_product = defaultdict(float)
+            extra_qty_by_product = defaultdict(float)
+            for move in moves:
+                if move.move_type != 'in_invoice':
                     continue
-                qty = line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id)
-                line.product_id.sudo().with_company(move.company_id)._update_standard_price(
-                    extra_value=sign * abs(line.balance), extra_quantity=sign * qty,
-                )
+                for line in move.invoice_line_ids:
+                    if line.display_type != 'product' or not line.product_id.is_storable or line.product_id.cost_method == 'standard':
+                        continue
+                    qty = line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id)
+                    extra_value_by_product[line.product_id] += sign * abs(line.balance)
+                    extra_qty_by_product[line.product_id] += sign * qty
+                    products_to_recompute(line.product_id.id)
+            self.env['product.product'].browse(products_to_recompute).sudo().with_company(company)._update_standard_price(
+                extra_value=extra_value_by_product,
+                extra_quantity=extra_qty_by_product,
+            )
 
     def _post(self, soft=True):
         """Post/Validate the documents.

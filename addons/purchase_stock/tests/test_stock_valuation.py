@@ -85,6 +85,7 @@ class TestPurchaseStockValuation(PurchaseTestCommon):
 
         self.assertEqual(self.product_avco.total_value, 120)
         self.assertEqual(self.product_avco.with_context(to_date="2025-01-01").total_value, 0)
+        # There is no recomputation for the move's value at_date.
         self.assertEqual(self.product_avco.with_context(to_date="2025-01-02").total_value, 120)
         self.assertEqual(self.product_avco.with_context(to_date="2025-01-03").total_value, 120)
 
@@ -111,6 +112,7 @@ class TestPurchaseStockValuation(PurchaseTestCommon):
 
         with freeze_time('2025-01-03'):
             self._receive(purchase_order=po)
+            self.assertEqual(self.product_avco.total_value, 66.67)
 
         with freeze_time('2025-01-05'):
             self._create_bill(purchase_order=po)
