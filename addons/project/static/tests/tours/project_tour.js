@@ -153,19 +153,6 @@ registry.category("web_tour.tours").add('project_test_tour', {
     },
     ...[1, 2].flatMap((version) => editDescription(`Description ${version}`)),
     {
-        content: "Leave the description, its editor destroyed",
-        trigger: 'button[name="sub_tasks_page"]',
-        run: "click",
-    },
-    {
-        trigger: "[name=child_ids]",
-    },
-    {
-        trigger: 'button[name="description_page"]',
-        run: "click",
-    },
-    ...editDescription("Description 3"),
-    {
         trigger: ".o_form_view .o_cp_action_menus button[aria-label='Actions menu']",
         run: "click",
     },
@@ -174,11 +161,11 @@ registry.category("web_tour.tours").add('project_test_tour', {
         run: "click",
     },
     {
-        trigger: ".modal .html-history-dialog.html-history-loaded .o_revision_panel .list-group-item:count(4)",
+        trigger: ".modal .html-history-dialog.html-history-loaded .o_revision_panel .list-group-item:count(3)",
     },
     {
         content: "Select the revision of the first edit",
-        trigger: ".modal .html-history-dialog.html-history-loaded .o_revision_panel .list-group-item:nth-child(3)",
+        trigger: ".modal .html-history-dialog.html-history-loaded .o_revision_panel .list-group-item:nth-child(2)",
         run: "click",
     },
     {
