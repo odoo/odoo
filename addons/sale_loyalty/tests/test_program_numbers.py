@@ -1814,6 +1814,39 @@ class TestSaleCouponProgramNumbers(TestSaleCouponNumbersCommon):
         self.assertEqual(len(order.order_line), 2, 'Promotion should add 1 line')
         self.assertEqual(order.amount_total, 75, '100$ + 15% tax + 10$ tax - 50$(discount) = 75$(total) ')
 
+    def test_custom_formula_tax_not_affected_by_discount(self):
+        if self.env['ir.module.module']._get('account_tax_python').state != 'installed':
+            self.skipTest("account_tax_python is required to use custom formula taxes")
+
+        program = self.env['loyalty.program'].create({
+            'name': "50% discount",
+            'program_type': 'promotion',
+            'trigger': 'auto',
+            'applies_on': 'current',
+            'rule_ids': [Command.create({})],
+            'reward_ids': [Command.create({
+                'reward_type': 'discount',
+                'discount_mode': 'percent',
+                'discount': 50,
+                'discount_applicability': 'order',
+                'required_points': 1,
+            })],
+        })
+        tax_15_percent, tax_10_per_unit = self.env['account.tax'].create([
+            {'name': "15% Tax excl", 'amount_type': 'percent', 'amount': 15},
+            {'name': "10$ per unit", 'amount_type': 'code', 'formula': 'quantity * 10'},
+        ])
+        self.product_A.write({
+            'list_price': 100,
+            'taxes_id': [Command.set((tax_15_percent + tax_10_per_unit).ids)],
+        })
+        order = self.empty_order
+        order.order_line = [Command.create({'product_id': self.product_A.id})]
+
+        self._auto_rewards(order, program)
+
+        self.assertEqual(order.amount_tax, 17.5)  # 100 * 15% + 10 - (50 * 15%)
+
     def test_loyalty_card_tax_total(self):
         loyalty_program = self.env['loyalty.program'].create({
             'name': 'Test loyalty card',
