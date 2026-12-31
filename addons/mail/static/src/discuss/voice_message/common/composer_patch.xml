@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="mail.Composer" t-inherit-mode="extension">
+        <xpath expr="//*[hasclass('o-mail-Composer-inputContainer')]/t[@t-call='mail.Composer.quickActions']" position="before">
+            <VoiceDictation t-if="this.isDictating()" canKeepRecording="this.allowUpload and !this.props.composer().voiceAttachment" draft="this.dictationDraft()" onEnd.bind="this.onDictationEnd" recorder="this.composerRecorder"/>
+            <VoiceRecorder t-elif="this.voiceRecorder.recording" composer="this.props.composer()" state="this.voiceRecorder"/>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mail.VoiceDictation">
+        <div class="o-mail-VoiceDictation d-flex flex-grow-1 min-w-0" t-on-keydown="this.onKeydown">
+            <div class="o-mail-VoiceDictation-tab position-absolute d-flex align-items-center gap-2 px-2 py-1 rounded-top-3 text-bg-primary text-nowrap">
+                <VoiceWaveform recorder="this.props.recorder"/>
+                <button class="btn btn-sm btn-secondary d-flex align-items-center gap-1" t-att-disabled="!this.canSwitchToVoiceMessage()" t-on-click="() => this.close()">
+                    <i class="oi" data-icon="graphic_eq" role="img" aria-hidden="true"/>
+                    Switch to voice message
+                </button>
+            </div>
+            <div class="o-mail-VoiceDictation-text flex-grow-1 overflow-hidden px-1 text-break" t-on-mousedown.prevent="">
+                <t t-out="this.props.draft.before"/> <span class="px-1 rounded-1 bg-primary-subtle">
+                    <t t-out="this.transcript()"/> <span class="text-muted" t-out="this.pendingTranscript()"/>
+                    <span t-if="!this.finishing() and !this.text()" class="text-muted">Listening...</span>
+                    <span class="d-inline-block align-bottom" t-ref="this.transcriptEndRef"/>
+                </span> <t t-out="this.props.draft.after"/>
+            </div>
+            <div class="o-mail-VoiceDictation-actions d-flex align-items-center gap-1">
+                <button class="btn btn-secondary o_btn_circle" t-on-click="this.discard" title="Discard (Esc)" aria-label="Discard (Esc)">
+                    <i class="oi oi-fw" data-icon="close" role="img" aria-hidden="true"/>
+                </button>
+                <button class="btn btn-primary o_btn_circle" t-ref="this.doneRef" t-on-click="this.stop" title="Done (Enter)" aria-label="Done (Enter)">
+                    <i class="oi oi-fw" t-att-class="{ 'oi-spin': this.finishing() }" t-att-data-icon="this.finishing() ? 'autorenew' : 'check'" role="img" aria-hidden="true"/>
+                </button>
+            </div>
+        </div>
+    </t>
+</templates>

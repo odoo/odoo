@@ -37,7 +37,9 @@ import {
 
 import { CHAT_HUB_KEY } from "@mail/core/common/chat_hub_model";
 import { MENU_TABS } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
+import { Mp3Encoder } from "@mail/discuss/voice_message/common/mp3_encoder";
 import { VoicePlayer } from "@mail/discuss/voice_message/common/voice_player";
+import { patchable } from "@mail/discuss/voice_message/common/voice_recorder";
 import { Record } from "@mail/model/record";
 import { click, contains as mailContains, TIMEOUT } from "./mail_test_helpers_contains";
 
@@ -116,6 +118,8 @@ class SilentAudioContext extends AudioContext {
         super({ ...options, sinkId: { type: "none" } });
     }
 }
+
+const ActualSpeechRecognition = window.SpeechRecognition;
 
 before(prepareRegistriesWithCleanup);
 // The records keep the store of the last test in a static
@@ -634,6 +638,9 @@ function preventActualMediaUsage() {
     if (window.AudioContext === AudioContext) {
         // not already mocked by the test, e.g. with `patchVoiceMessageAudio`
         patch(window, { AudioContext: SilentAudioContext });
+    }
+    if (window.SpeechRecognition === ActualSpeechRecognition) {
+        patch(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined });
     }
 }
 
@@ -1283,6 +1290,47 @@ export function patchVoiceMessageAudio() {
     return {
         get audioProcessor() {
             return currentAudioProcessor;
+        },
+    };
+}
+
+export function mockVoiceRecording(options) {
+    const file = new File([new Uint8Array(25000)], "test.mp3", { type: "audio/mp3" });
+    patch(Mp3Encoder.prototype, {
+        encode() {},
+        finish() {
+            return Array(500).map(() => new Int8Array());
+        },
+    });
+    patch(patchable, { makeFile: () => file });
+    patchVoicePlayerFile("/mail/static/src/audio/call-invitation.mp3");
+    return { audio: patchVoiceMessageAudio(), media: mockGetMedia(options) };
+}
+
+export function mockSpeechRecognition() {
+    let session;
+    patch(window, {
+        SpeechRecognition: class {
+            constructor() {
+                session = this;
+            }
+            abort() {}
+            start() {}
+            stop() {}
+        },
+    });
+    const toResults = (transcripts, isFinal) =>
+        transcripts.map((transcript) => Object.assign([{ transcript }], { isFinal }));
+    return {
+        end: () => session.onend(),
+        fail(error) {
+            session.onerror({ error });
+            session.onend();
+        },
+        say(finals, pending = []) {
+            session.onresult({
+                results: [...toResults(finals, true), ...toResults(pending, false)],
+            });
         },
     };
 }

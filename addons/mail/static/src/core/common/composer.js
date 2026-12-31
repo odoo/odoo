@@ -310,7 +310,12 @@ export class Composer extends Component {
             const hasOpenPanel =
                 this.composerActions.panelAction ||
                 this.composerActions.actions.some((action) => action.overlayState.isOpen);
-            if (!hasFocus && !hasOpenPanel && !this.moreAction()?.isActive) {
+            if (
+                !this.isEditorDisabled &&
+                !hasFocus &&
+                !hasOpenPanel &&
+                !this.moreAction()?.isActive
+            ) {
                 this.editor?.shared.mail_composer.cancelSelection();
             }
         });
@@ -496,6 +501,10 @@ export class Composer extends Component {
     /** Whether the content can't be edited at all. */
     get isEditorDisabled() {
         return this.props.disabled;
+    }
+
+    getCoreMainAttClass() {
+        return { "flex-column": this.extended || this.props.composer().message };
     }
 
     get areAllActionsDisabled() {
@@ -882,6 +891,9 @@ export class Composer extends Component {
                     return;
                 }
                 ev.preventDefault(); // to prevent useless return
+                if (ev.repeat) {
+                    return;
+                }
                 if (this.props.composer().message) {
                     this.editMessage();
                 } else {
