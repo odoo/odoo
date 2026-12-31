@@ -7,7 +7,6 @@ import { App, effect, proxy } from "@odoo/owl";
 import { rpcBus } from "@web/core/network/rpc";
 
 export const SUCCESS_SIGNAL = "clickbot test succeeded";
-export const FAILURE_SIGNAL = "clickbot test failed";
 
 export class ClickbotStopError extends Error {}
 
@@ -228,10 +227,9 @@ export class Clickbot {
             }
 
             this._logStatistics();
+            // on failure, the errors were already logged for each menu in error
             if (this.state.errorMenuCount === 0) {
                 console.log(SUCCESS_SIGNAL);
-            } else {
-                this._originalError(FAILURE_SIGNAL);
             }
         } catch (err) {
             this._logStatistics();
@@ -240,7 +238,6 @@ export class Clickbot {
                 console.log(SUCCESS_SIGNAL);
             } else {
                 this._originalError(err);
-                this._originalError(FAILURE_SIGNAL);
             }
         } finally {
             this._cleanup();
