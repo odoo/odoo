@@ -1436,3 +1436,35 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         self.assertEqual(mo.procurement_group_id.stock_move_ids.created_purchase_line_ids.product_qty, 5)
         mo.move_raw_ids.product_uom_qty = 2
         self.assertEqual(mo.procurement_group_id.stock_move_ids.created_purchase_line_ids.product_qty, 2)
+
+    def test_mtso_component_quantity_update(self):
+        """ Updating the demand of a MTSO component should only purchase what is missing in stock. """
+        route_buy = self.warehouse.buy_pull_id.route_id
+        route_mto = self.warehouse.mto_pull_id.route_id
+        route_mto.active = True
+        route_mto.rule_ids.procure_method = 'mts_else_mto'
+        self.component_a.write({
+            'seller_ids': [Command.create({'partner_id': self.partner_a.id})],
+            'route_ids': [Command.set((route_buy | route_mto).ids)],
+        })
+        self.env['stock.quant']._update_available_quantity(self.component_a, self.stock_location, 10)
+        mo = self.env['mrp.production'].create({
+            'product_id': self.component_b.id,
+            'move_raw_ids': [Command.create({
+                'product_id': self.component_a.id,
+                'product_uom_qty': 5,
+            })],
+        })
+        mo.action_confirm()
+        mo.is_locked = False
+
+        # Still below the available stock: nothing to purchase
+        with Form(mo) as mo_form, mo_form.move_raw_ids.edit(0) as move_form:
+            move_form.product_uom_qty = 8
+        self.assertFalse(self.env['purchase.order.line'].search([('product_id', '=', self.component_a.id)]))
+
+        # Over the available stock: only purchase the missing quantity
+        with Form(mo) as mo_form, mo_form.move_raw_ids.edit(0) as move_form:
+            move_form.product_uom_qty = 20
+        purchase_line = self.env['purchase.order.line'].search([('product_id', '=', self.component_a.id)])
+        self.assertEqual(purchase_line.product_qty, 10)
