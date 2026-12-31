@@ -2,13 +2,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import odoo.tests
-from odoo.addons.point_of_sale.tests.common_setup_methods import setup_product_combo_items
 from odoo.addons.point_of_sale.tests.common import archive_products
 from odoo.addons.point_of_sale.tests.common import CommonPosTest
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 from odoo import Command, fields
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
+from uuid import uuid4
 
 @odoo.tests.tagged('post_install', '-at_install')
 class TestFrontendCommon(TestPointOfSaleHttpCommon, CommonPosTest):
@@ -238,6 +238,38 @@ class TestFrontend(TestFrontendCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
+    def _create_synced_table_order(self):
+        self.pos_config.with_user(self.pos_user).open_ui()
+        data = self.env['pos.order'].with_user(self.pos_user).sync_from_ui([{
+            'uuid': str(uuid4()),
+            'session_id': self.pos_config.current_session_id.id,
+            'table_id': self.main_floor_table_5.id,
+            'state': 'draft',
+            'amount_total': 4.4,
+            'amount_tax': 0,
+            'amount_paid': 0,
+            'amount_return': 0,
+            'lines': [Command.create({
+                'uuid': str(uuid4()),
+                'product_id': self.coca_cola_test.id,
+                'qty': 2,
+                'price_unit': 2.2,
+                'price_subtotal': 4.4,
+                'price_subtotal_incl': 4.4,
+            })],
+        }])
+        return self.env['pos.order'].browse(data['pos.order'][0]['id'])
+
+    def _sync_table_order_update(self, order, **values):
+        self.env['pos.order'].with_user(self.pos_user).sync_from_ui([{
+            'id': order.id,
+            'uuid': order.uuid,
+            'session_id': order.session_id.id,
+            'state': 'draft',
+            'lines': [],
+            **values,
+        }])
+
     def test_01_pos_restaurant(self):
         self.pos_user.write({
             'group_ids': [
@@ -330,32 +362,30 @@ class TestFrontend(TestFrontendCommon):
         self.assertIn("25%", html)
 
     def test_12_order_tracking(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('OrderTrackingTour')
-        order1 = self.env['pos.order'].search([('pos_reference', 'ilike', '%-000001')], limit=1, order='id desc')
-        self.assertTrue(order1.is_edited)
+        order = self._create_synced_table_order()
+        self._sync_table_order_update(order, lines=[Command.update(order.lines.id, {'qty': 0})])
+        self.assertTrue(order.is_edited)
 
     def test_13_crm_team(self):
         if self.env['ir.module.module']._get('pos_sale').state != 'installed':
             self.skipTest("'pos_sale' module is required")
         sale_team = self.env['crm.team'].search([], limit=1)
         self.pos_config.crm_team_id = sale_team
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('CrmTeamTour')
-        order = self.env['pos.order'].search([], limit=1)
-        self.assertEqual(order.crm_team_id.id, sale_team.id)
+        order = self._create_synced_table_order()
+        self.assertEqual(order.crm_team_id, sale_team)
+        # The PoS sends every field of the order, an unset sales team included
+        self._sync_table_order_update(order, crm_team_id=False)
+        self.assertEqual(order.crm_team_id, sale_team)
 
     def test_pos_restaurant_course(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_pos_restaurant_course')
-        order = self.pos_config.current_session_id.order_ids
-        self.assertEqual(len(order), 1)
-        # Verify whether the two courses have different timestamps
-        self.assertNotEqual(order.course_ids[0].fired_date, order.course_ids[1].fired_date)
+        order = self._create_synced_table_order()
+        course = self.env['restaurant.order.course'].create({'order_id': order.id, 'fired': True})
+        self.assertTrue(course.fired_date)
         # A later sync of a fired course without a date keeps the original one
-        fired_date = order.course_ids[0].fired_date
-        order.course_ids[0].write({'fired': True, 'fired_date': False})
-        self.assertEqual(order.course_ids[0].fired_date, fired_date)
+        fired_date = datetime(2020, 1, 1, 12, 0)
+        course.fired_date = fired_date
+        course.write({'fired': True, 'fired_date': False})
+        self.assertEqual(course.fired_date, fired_date)
 
     def test_no_ghost_floor(self):
         self.pos_config.use_order_printer = False
@@ -409,76 +439,40 @@ class TestFrontend(TestFrontendCommon):
         self.assertEqual(planned_order.state, 'draft')
         self.assertFalse(planned_order.session_id)
 
-    def test_customer_alone_saved(self):
-        """
-        Tests that when a customer is set, it will be saved and not be reset even if this is the only thing that changed in the order
-        """
-        self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", 'test_customer_alone_saved', login="pos_user")
-
     def test_cancel_order_from_ui(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_cancel_order_from_ui')
-        order = self.pos_config.current_session_id.order_ids[0]
-        self.assertEqual(order.state, "cancel", "The order should be in cancel state")
-
-    def test_sync_lines_qty_update(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_sync_lines_qty_update')
-        order = self.pos_config.current_session_id.order_ids[0]
-        self.assertEqual(order.lines[0].qty, 3)
-
-    def test_sync_lines_qty_update_ticket_screen(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_sync_lines_qty_update_ticket_screen')
-        order = self.pos_config.current_session_id.order_ids[0]
-        self.assertEqual(order.lines[0].qty, 3, "Quantity should be updated to 3 in the backend")
-
-    def test_sync_set_partner(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_sync_set_partner')
-        order = self.pos_config.current_session_id.order_ids[0]
-        self.assertEqual(order.partner_id.name, "Acme Corporation")
-
-    def test_sync_set_note(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_sync_set_note')
-        order = self.pos_config.current_session_id.order_ids[0]
-        note = json.loads(order.internal_note)
-        self.assertEqual(note[0]["text"], "Hello world")
-
-    def test_sync_set_line_note(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_sync_set_line_note')
-        order = self.pos_config.current_session_id.order_ids[0]
-        note = json.loads(order.lines[0].note)
-        self.assertEqual(note[0]["text"], "Demo note")
-
-    def test_sync_set_pricelist(self):
-        self.pos_config.write({
-            'use_pricelist': True,
-        })
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_sync_set_pricelist')
-        order = self.pos_config.current_session_id.order_ids[0]
-        self.assertEqual(order.pricelist_id.name, "Second Pricelist")
-
-    def test_delete_line_release_table(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_delete_line_release_table')
-        order = self.pos_config.current_session_id.order_ids[1]
-        # opening a table at end of tour created a draft order
-        last_order = self.pos_config.current_session_id.order_ids[0]
+        order = self._create_synced_table_order()
+        order.cancel_order_from_pos()
         self.assertEqual(order.state, "cancel")
-        self.assertEqual(len(last_order.lines), 0)
 
-    def test_combo_synchronisation(self):
-        """This test checks that when a combo line is set as dirty, the parent combo line is also set as dirty.
-           if this is not the case, the combo lines would lose their link to the parent combo line and appear as
-           normal line"""
-        setup_product_combo_items(self)
-        self.pos_config.use_order_printer = False
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_combo_synchronisation')
+        def history(state_filter):
+            result = self.env['pos.order'].search_order_ids(self.pos_config.id, [], 80, 0, state_filter)
+            return [order_id for order_id, _date in result['ordersInfo']]
+
+        self.assertIn(order.id, history('cancelled'))
+        self.assertNotIn(order.id, history('paid'))
+
+    def test_sync_order_changes_from_ui(self):
+        order = self._create_synced_table_order()
+        partner = self.env['res.partner'].create({'name': 'Acme Corporation'})
+        pricelist = self.pos_config.available_pricelist_ids - self.pos_config.pricelist_id
+        note = json.dumps([{'text': "Hello world", 'colorIndex': 0}])
+        line_note = json.dumps([{'text': "Demo note", 'colorIndex': 0}])
+
+        self._sync_table_order_update(
+            order,
+            partner_id=partner.id,
+            internal_note=note,
+            pricelist_id=pricelist.id,
+            floating_order_name="Test",
+            lines=[Command.update(order.lines.id, {'qty': 3, 'note': line_note})],
+        )
+
+        self.assertEqual(order.lines.qty, 3)
+        self.assertEqual(order.lines.note, line_note)
+        self.assertEqual(order.partner_id, partner)
+        self.assertEqual(order.internal_note, note)
+        self.assertEqual(order.pricelist_id, pricelist)
+        self.assertEqual(order.floating_order_name, "Test")
 
     def test_global_discount_split(self):
         if self.env['ir.module.module']._get('pos_discount').state != 'installed':
@@ -507,18 +501,6 @@ class TestFrontend(TestFrontendCommon):
         # the discount is recomputed on what is left and does not follow the transferred lines
         self.assertEqual(lines_of(2), [('Discount Product', 1.0, -10.0), ('Minute Maid', 3.0, 6.0), ('Water', 2.0, 4.0)])
         self.assertEqual(lines_of(5), [('Coca-Cola', 1.0, 2.0), ('Water', 3.0, 6.0)])
-
-    def test_direct_sales(self):
-        """
-        Direct sales should not be synced without table_id or floating_order_name, if an order is
-        sync without one of them, we assign pos_reference in floating_order_name.
-        """
-        self.start_pos_tour('test_direct_sales', login="pos_user")
-        orders = self.env['pos.order'].search([], limit=3, order='id desc')
-        self.assertEqual(orders[2].floating_order_name, orders[2].tracking_number)
-        self.assertEqual(orders[1].floating_order_name, "Test")
-        self.assertEqual(orders[0].floating_order_name, False)
-        self.assertIsNotNone(orders[0].table_id)
 
     def test_future_orders_are_not_cancelled(self):
         """

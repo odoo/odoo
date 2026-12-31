@@ -49,15 +49,6 @@ export function clickCourseButton() {
         },
     ];
 }
-export function selectCourseLine(name) {
-    return [
-        {
-            content: `select course ${name}`,
-            trigger: `.order-course-name:contains(${name})`,
-            run: "click",
-        },
-    ];
-}
 export function fireCourseButton() {
     return [
         {
@@ -72,15 +63,6 @@ export function fireCourseButtonHighlighted(courseName) {
         {
             content: "fire course button highlighted",
             trigger: `.actionpad .fire-btn.btn-primary:contains('Fire ${courseName}')`,
-        },
-    ];
-}
-export function payButtonNotHighlighted() {
-    return [
-        {
-            content: "pay button not highlighted",
-            trigger:
-                ".actionpad .pay-order-button:not('.highlight'):not('.btn-primary'):contains('Payment')",
         },
     ];
 }
@@ -106,28 +88,10 @@ export function releaseTable() {
     ];
 }
 
-export function checkCourseAtIndex(index, courseName) {
-    return {
-        content: `Verify that course "${courseName}" exists at index ${index}`,
-        trigger: `.order-course-name:eq(${index}) > span:contains("${courseName}")`,
-    };
-}
-
 export function addCourse() {
     return {
         content: `click Course button`,
         trigger: ProductScreen.controlButtonTrigger("Course"),
         run: "click",
     };
-}
-
-export function transferCourseTo(destCourse) {
-    return [
-        ...ProductScreen.clickControlButton("Transfer course"),
-        {
-            content: `click ${destCourse} from available courses`,
-            trigger: `.modal-body button:contains(${destCourse})`,
-            run: "click",
-        },
-    ];
 }
