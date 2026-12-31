@@ -50,3 +50,30 @@ class TestHrVersion(TransactionCase):
         self.assertEqual(employee.private_state_id, self.state)
         self.assertEqual(employee.private_city, self.city.name)
         self.assertEqual(employee.private_zip, self.city.zipcode)
+
+    def test_city_without_zipcode_keeps_typed_zip(self):
+        city_without_zip = self.city.copy({'name': 'Kiwi suburb', 'zipcode': False})
+        employee = self.env['hr.employee'].create({
+            'name': 'Olive',
+            'private_country_id': self.country.id,
+            'private_city_id': city_without_zip.id,
+            'private_zip': '94105',
+        })
+        self.assertEqual(employee.private_zip, '94105')
+
+        employee.write({'private_city_id': self.city.id})
+        self.assertEqual(employee.private_zip, '88800', "The zip code of the city replaces the typed one")
+
+        employee.write({'private_city_id': city_without_zip.id, 'private_zip': '94107'})
+        self.assertEqual(employee.private_city, 'Kiwi suburb')
+        self.assertEqual(employee.private_zip, '94107')
+
+    def test_onchange_city_without_zipcode_keeps_typed_zip(self):
+        city_without_zip = self.city.copy({'name': 'Kiwi suburb', 'zipcode': False})
+        with Form(self.env['hr.employee']) as employee_form:
+            employee_form.name = 'Olive'
+            employee_form.private_country_id = self.country
+            employee_form.private_zip = '94105'
+            employee_form.private_city_id = city_without_zip
+            self.assertEqual(employee_form.private_zip, '94105')
+        self.assertEqual(employee_form.record.private_zip, '94105')

@@ -25,4 +25,5 @@ class HrVersion(models.Model):
             if record.private_city_id:
                 record.private_state_id = record.private_city_id.state_id
                 record.private_city = record.private_city_id.name
-                record.private_zip = record.private_city_id.zipcode
+                if record.private_city_id.zipcode:
+                    record.private_zip = record.private_city_id.zipcode
