@@ -13,6 +13,7 @@ export const selectionFieldProps = {
     placeholder: t.string().optional(),
     required: t.boolean().optional(),
     domain: t.or([t.array(), t.function()]).optional(),
+    selectionField: t.string().optional(),
 };
 
 export class SelectionField extends Component {
@@ -69,6 +70,9 @@ export class SelectionField extends Component {
             case "many2one":
                 return [...this.specialData.data];
             case "selection":
+                if (this.props.selectionField) {
+                    return this.props.record.data[this.props.selectionField] || [];
+                }
                 return this.props.record.fields[this.props.name].selection.filter(
                     (option) => option[1] !== ""
                 );
@@ -130,14 +134,22 @@ export const selectionField = {
             type: "field",
             availableTypes: ["char"],
         },
+        {
+            label: _t("Options Field"),
+            name: "selection_field",
+            type: "field",
+            availableTypes: ["json"],
+            help: _t("Field holding the list of [value, label] options, instead of the field's own selection."),
+        },
     ],
     supportedTypes: ["many2one", "selection"],
     isEmpty: (record, fieldName) => record.data[fieldName] === false,
-    extractProps({ viewType, placeholder }, dynamicInfo) {
+    extractProps({ viewType, placeholder, options }, dynamicInfo) {
         const props = {
             placeholder,
             required: dynamicInfo.required,
             domain: dynamicInfo.domain,
+            selectionField: options.selection_field,
         };
         if (viewType === "card") {
             props.readonly = dynamicInfo.readonly;
