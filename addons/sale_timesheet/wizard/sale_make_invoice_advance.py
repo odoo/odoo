@@ -21,7 +21,7 @@ class SaleAdvancePaymentInv(models.TransientModel):
     def _compute_invoicing_timesheet_enabled(self):
         for wizard in self:
             wizard.invoicing_timesheet_enabled = bool(
-                wizard.sale_order_ids.order_line.filtered(
+                wizard.sale_order_ids._origin.order_line.filtered(
                     lambda sol: sol.invoice_status == 'to invoice'
                 ).product_id.filtered(
                     lambda p: p._is_delivered_timesheet()
