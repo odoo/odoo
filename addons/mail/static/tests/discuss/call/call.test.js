@@ -3464,7 +3464,7 @@ test("meeting ready banner is hidden in chat but shown in channel", async () => 
 });
 
 test("outdated voice activation setups release the microphone", async () => {
-    patch(AudioWorklet.prototype, { addModule: () => new Promise(() => {}) });
+    patch(window.AudioWorklet.prototype, { addModule: () => new Promise(() => {}) });
     const micClones = [];
     patch(MediaStreamTrack.prototype, {
         clone() {
