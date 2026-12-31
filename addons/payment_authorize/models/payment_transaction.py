@@ -3,7 +3,7 @@
 import pprint
 
 from odoo import api, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.logging import get_payment_logger
@@ -116,6 +116,15 @@ class PaymentTransaction(models.Model):
             tx_status in const.TRANSACTION_STATUS_MAPPING[k] for k in ("authorized", "captured")
         ):
             if tx_status in const.TRANSACTION_STATUS_MAPPING["authorized"]:
+                source_amount = self.source_transaction_id.amount
+                if self.currency_id.compare_amounts(source_amount, -self.amount) != 0:
+                    # Voids can't be partial
+                    err_msg = self.env._(
+                        "This payment can be partially refunded once Authorize.net has settled it"
+                        " (usually within 24 hours). Until then, only a full refund is possible."
+                    )
+                    raise UserError(err_msg)
+
                 # The payment has not been settled on Authorize.net yet. It must be voided rather
                 # than refunded. Since the funds have not moved yet, we don't create a refund tx.
                 res_content = authorize_api.void(self.source_transaction_id.provider_reference)

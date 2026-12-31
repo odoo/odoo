@@ -2,6 +2,7 @@
 
 from unittest.mock import patch
 
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -101,3 +102,16 @@ class TestRefundFlows(AuthorizeCommon):
             refund_tx = source_tx._refund(amount_to_refund=source_tx.amount)
             self._run_processing()
         self.assertEqual(refund_tx.state, "done")
+
+    def test_partial_refund_raises_on_unsettled_tx(self):
+        """Partially refunding a transaction that is not settled yet should raise a UserError."""
+        source_tx = self._create_transaction("direct", state="done")
+        with (
+            patch(
+                "odoo.addons.payment_authorize.models.authorize_request.AuthorizeAPI"
+                ".get_transaction_details",
+                return_value={"transaction": {"transactionStatus": "capturedPendingSettlement"}},
+            ),
+            self.assertRaises(UserError),
+        ):
+            source_tx._refund(amount_to_refund=source_tx.amount - 1)
