@@ -195,6 +195,33 @@ class ProductFeed(models.Model):
         products = self._get_feed_products()
         base_url = self.website_id.get_base_url()
 
+        image_checksums = {}
+        for model, field, records in (
+            ('product.product', 'image_variant_1920', products),
+            ('product.template', 'image_1920', products.product_tmpl_id),
+        ):
+            attachments = self.env['ir.attachment'].search_fetch([
+                ('res_model', '=', model),
+                ('res_field', '=', field),
+                ('res_id', 'in', records.ids),
+            ], ['res_id', 'checksum'])
+            image_checksums[model] = {
+                attachment.res_id: attachment.checksum for attachment in attachments
+            }
+
+        def prepare_image_links(product):
+            image_links = self._prepare_gmc_image_links(product, base_url)
+            checksum = (
+                image_checksums['product.product'].get(product.id)
+                or image_checksums['product.template'].get(product.product_tmpl_id.id)
+            )
+            if image_links['image_link'] and checksum:
+                image_url = url_parse(image_links['image_link'])
+                query = image_url.decode_query()
+                query['unique'] = checksum
+                image_links['image_link'] = image_url._replace(query=url_encode(query)).to_url()
+            return image_links
+
         def format_product_link(url_):
             if self.pricelist_id:
                 parsed_url = url_parse(url_)
@@ -212,7 +239,7 @@ class ProductFeed(models.Model):
                 'description': product.website_meta_description or product.description_sale,
                 'link': format_product_link(product.website_url),
                 **self._prepare_gmc_identifier(product),
-                **self._prepare_gmc_image_links(product, base_url),
+                **prepare_image_links(product),
                 **price_info,
                 **self._prepare_gmc_stock_info(product),
                 **self._prepare_gmc_additional_info(product),
