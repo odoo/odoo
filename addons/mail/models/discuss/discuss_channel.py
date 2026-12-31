@@ -12,7 +12,7 @@ from odoo.addons.base.models.avatar_mixin import get_hsl_from_seed
 from odoo.addons.mail.tools.discuss import Store
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.osv import expression
-from odoo.tools import format_list, get_lang, html_escape
+from odoo.tools import format_list, get_lang, html_escape, SQL
 
 channel_avatar = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530.06 530.06">
 <circle cx="265.03" cy="265.03" r="265.03" fill="#875a7b"/>
@@ -1123,13 +1123,26 @@ class Channel(models.Model):
     def channel_fetched(self):
         """ Broadcast the channel_fetched notification to channel members
         """
-        for channel in self:
-            if not channel.message_ids.ids:
+        # a bit not-modular but helps understanding code
+        channels = self.filtered(lambda c: c.channel_type in {'chat', 'whatsapp'})
+        if not channels:
+            return
+        domain = [
+            ('model', '=', 'discuss.channel'),
+            ('message_type', '!=', 'user_notification'),
+        ]
+        if not self.env.su and not self.env.user._is_internal():
+            domain += self.env['mail.message']._get_search_domain_share()
+        # sudo: mail.message - reading channel_type above already checked access to these channels
+        query = self.env['mail.message'].sudo()._search(domain, order='id desc', limit=1)
+        query.add_where(SQL("%s = channel.id", self.env['mail.message']._field_to_sql(query.table, 'res_id', query)))
+        last_message_ids = dict(self.env.execute_query(SQL(
+            "SELECT channel.id, %s FROM unnest(%s) AS channel(id)", query.subselect(), channels.ids,
+        )))
+        for channel in channels:
+            last_message_id = last_message_ids.get(channel.id)
+            if not last_message_id:
                 continue
-            # a bit not-modular but helps understanding code
-            if channel.channel_type not in {'chat', 'whatsapp'}:
-                continue
-            last_message_id = channel.message_ids.ids[0] # zero is the index of the last message
             member = self.env['discuss.channel.member'].search([('channel_id', '=', channel.id), ('partner_id', '=', self.env.user.partner_id.id)], limit=1)
             if not member:
                 # member not a part of the channel
