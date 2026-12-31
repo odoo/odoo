@@ -300,6 +300,10 @@ class MicrosoftSync(models.AbstractModel):
                 odoo_event = self.env['calendar.event'].browse(e.odoo_id(self.env)).exists().with_context(
                     no_mail_to_attendees=True, mail_create_nolog=True
                 )
+                if e.type == 'exception' and odoo_event.microsoft_id:
+                    # Keep incoming IDs in rec_values for reconstructed events only.
+                    event_values.pop('microsoft_id', None)
+                    event_values.pop('microsoft_recurrence_master_id', None)
                 odoo_event.with_context(dont_notify=True).write(dict(event_values, need_sync_m=False))
                 update_events |= odoo_event
 
@@ -374,6 +378,8 @@ class MicrosoftSync(models.AbstractModel):
 
                 if ms_event_updated_time >= odoo_event_updated_time and old_event_update_condition:
                     vals = dict(odoo_event._microsoft_to_odoo_values(mevent), need_sync_m=False)
+                    if mevent.type == 'exception' and odoo_event.microsoft_id:
+                        vals.pop('microsoft_recurrence_master_id', None)
                     odoo_event.with_context(dont_notify=True)._write_from_microsoft(mevent, vals)
 
                     if odoo_event._name == 'calendar.recurrence':
