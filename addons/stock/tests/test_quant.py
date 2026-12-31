@@ -1561,6 +1561,38 @@ class StockQuantRemovalStrategy(TransactionCase):
         move.picked = True
         move._action_done()
 
+    def test_least_package_strict_gather_uses_quants_cache(self):
+        """ Moving serial numbers stored in a package reads their quants from
+        the cache, as with any other removal strategy, instead of searching
+        them once per serial number. """
+        product = self.env['product.product'].create({
+            'name': 'Serial product', 'is_storable': True, 'tracking': 'serial', 'categ_id': self.product.categ_id.id,
+        })
+        shelf = self.env['stock.location'].create({'name': 'shelf', 'usage': 'internal', 'location_id': self.stock_location.id})
+        package = self.env['stock.quant.package'].create({})
+        lots = self.env['stock.lot'].create([{'name': f'SN{i}', 'product_id': product.id} for i in range(10)])
+        for lot in lots:
+            self.env['stock.quant']._update_available_quantity(product, self.stock_location, 1, lot_id=lot, package_id=package)
+        move = self.env['stock.move'].create({
+            'name': 'Test Least Package',
+            'product_id': product.id,
+            'product_uom_qty': 10,
+            'product_uom': product.uom_id.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': shelf.id,
+        })
+        move._action_confirm()
+        move._action_assign()
+        self.assertEqual(move.move_line_ids.lot_id, lots)
+        move.picked = True
+
+        StockQuant = self.env.registry['stock.quant']
+        with patch.object(StockQuant, 'search', autospec=True, side_effect=StockQuant.search) as search:
+            move._action_done()
+        self.assertEqual(move.state, 'done')
+        self.assertEqual(self.env['stock.quant']._get_available_quantity(product, shelf), 10)
+        self.assertLess(search.call_count, len(lots))
+
     def test_least_package_removal_strategy_priority_to_package(self):
         """
         Tests the least package removal strategy in a use case where only one package needs to be selected.
