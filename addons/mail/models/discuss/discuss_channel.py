@@ -12,7 +12,7 @@ from odoo import _, api, fields, models, tools, Command
 from odoo.addons.base.models.avatar_mixin import get_hsl_from_seed
 from odoo.exceptions import UserError, ValidationError
 from odoo.osv import expression
-from odoo.tools import html_escape, get_lang
+from odoo.tools import html_escape, get_lang, SQL
 from odoo.tools.misc import babel_locale_parse, DEFAULT_SERVER_DATETIME_FORMAT
 
 _logger = logging.getLogger(__name__)
@@ -529,6 +529,7 @@ class Channel(models.Model):
 
         if self.is_chat or self.channel_type == "group":
             already_in_ids = [r['id'] for r in recipients_data]
+            is_hidden_from_share_users = not message._filter_for_share_users()
             recipients_data += [
                 {
                     'active': partner.active,
@@ -544,7 +545,8 @@ class Channel(models.Model):
                 } for partner in self.sudo().channel_member_ids.filtered(
                     lambda member: (
                         not member.mute_until_dt and
-                        member.partner_id.id not in already_in_ids
+                        member.partner_id.id not in already_in_ids and
+                        not (is_hidden_from_share_users and member.partner_id.partner_share)
                     )
                 ).partner_id
             ]
@@ -568,6 +570,8 @@ class Channel(models.Model):
         # link message to channel
         rdata = super()._notify_thread(message, msg_vals=msg_vals, **kwargs)
         message_format = message.message_format()[0]
+        if message._filter_for_share_users() and not message.parent_id._filter_for_share_users():
+            message_format.pop("parentMessage", None)
         if "temporary_id" in self.env.context:
             message_format["temporary_id"] = self.env.context["temporary_id"]
         # Last interest and is_pinned are updated for a channel when posting a message.
@@ -579,7 +583,11 @@ class Channel(models.Model):
                 "Thread": {"id": self.id, "is_pinned": True, "model": "discuss.channel"}
             }),
             (self, "discuss.channel/last_interest_dt_changed", payload),
-            (self, "discuss.channel/new_message", {"id": self.id, "message": message_format}),
+            (
+                message._bus_notification_target(),
+                "discuss.channel/new_message",
+                {"id": self.id, "message": message_format},
+            ),
         ]
         # sudo: bus.bus - sending on safe channel (discuss.channel)
         self.env["bus.bus"].sudo()._sendmany(bus_notifications)
@@ -1223,28 +1231,55 @@ class Channel(models.Model):
             channel['last_message'] = message
         return list(channels_preview.values())
 
+    def _get_visible_attachments_domain(self):
+        """Return the domain that keeps only the attachments of this channel that the current user can
+        read, leaving out those of the messages that the search of messages hides from them."""
+        self.ensure_one()
+        if self.env.user._is_internal():
+            return []
+        hidden_messages_domain = [
+            ("model", "=", "discuss.channel"),
+            ("res_id", "=", self.id),
+            "!",
+            *self.env["mail.message"]._get_search_domain_share(),
+        ]
+        # sudo: mail.message - can search messages of the channel to exclude attachments hidden from the user
+        hidden_messages = self.env["mail.message"].sudo()._search(hidden_messages_domain)
+        self.env.cr.execute(SQL(
+            "SELECT attachment_id FROM message_attachment_rel WHERE message_id IN %s",
+            hidden_messages.subselect(),
+        ))
+        return [("id", "not in", [attachment_id for (attachment_id,) in self.env.cr.fetchall()])]
+
     def _channel_last_message_ids(self):
         """ Return the last message of the given channels."""
         if not self:
             return []
+        domain = [("model", "=", "discuss.channel")]
+        if not self.env.user._is_internal():
+            domain = expression.AND([domain, self.env["mail.message"]._get_search_domain_share()])
         self.env['mail.message'].flush_model()
-        self.env.cr.execute(
+        # sudo: mail.message - can build the search of the messages of the channels to find their last one
+        messages_query = self.env["mail.message"].sudo()._search(domain)
+        self.env.cr.execute(SQL(
             """
                    SELECT ARRAY_AGG(discuss_channel.id),
                           ARRAY_AGG(last_message_id)
                      FROM discuss_channel
         LEFT JOIN LATERAL (
-                              SELECT id
-                                FROM mail_message
-                               WHERE mail_message.model = 'discuss.channel'
+                              SELECT mail_message.id
+                                FROM %(from_clause)s
+                               WHERE %(where_clause)s
                                  AND mail_message.res_id = discuss_channel.id
-                            ORDER BY id DESC
+                            ORDER BY mail_message.id DESC
                                LIMIT 1
                           ) AS t(last_message_id) ON TRUE
                     WHERE discuss_channel.id IN %(ids)s
             """,
-            {"ids": tuple(self.ids)},
-        )
+            from_clause=messages_query.from_clause,
+            where_clause=messages_query.where_clause,
+            ids=tuple(self.ids),
+        ))
         channel_ids, message_ids = self.env.cr.fetchone()
         return [{"id": cid, "message_id": mid} for cid, mid in zip(channel_ids, message_ids) if mid]
 

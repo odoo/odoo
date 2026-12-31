@@ -7,6 +7,7 @@ import odoo
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.osv import expression
+from odoo.tools import SQL
 from ...tools import jwt, discuss
 
 _logger = logging.getLogger(__name__)
@@ -83,7 +84,19 @@ class ChannelMember(models.Model):
         if self.ids:
             self.env['mail.message'].flush_model()
             self.flush_recordset(['channel_id', 'seen_message_id'])
-            self.env.cr.execute("""
+            share_members = self.filtered(lambda member: not member.partner_id or member.partner_id.partner_share)
+            share_condition = SQL()
+            if share_members:
+                share_messages = self.env["mail.message"]._search(expression.AND([
+                    [("model", "=", "discuss.channel"), ("res_id", "in", share_members.channel_id.ids)],
+                    self.env["mail.message"]._get_search_domain_share(),
+                ]))
+                share_condition = SQL(
+                    "AND (discuss_channel_member.id NOT IN %s OR mail_message.id IN %s)",
+                    tuple(share_members.ids),
+                    share_messages.subselect(),
+                )
+            self.env.cr.execute(SQL("""
                      SELECT count(mail_message.id) AS count,
                             discuss_channel_member.id
                        FROM mail_message
@@ -96,8 +109,9 @@ class ChannelMember(models.Model):
                          OR discuss_channel_member.seen_message_id IS NULL
                         )
                         AND discuss_channel_member.id IN %(ids)s
+                        %(share_condition)s
                    GROUP BY discuss_channel_member.id
-            """, {'ids': tuple(self.ids)})
+            """, ids=tuple(self.ids), share_condition=share_condition))
             unread_counter_by_member = {res['id']: res['count'] for res in self.env.cr.dictfetchall()}
             for member in self:
                 member.message_unread_counter = unread_counter_by_member.get(member.id)
@@ -238,7 +252,11 @@ class ChannelMember(models.Model):
             'serverInfo': self._get_rtc_server_info(rtc_session, ice_servers),
         }
         if len(self.channel_id.rtc_session_ids) == 1 and self.channel_id.channel_type in {'chat', 'group'}:
-            self.channel_id.message_post(body=_("%s started a live conference", self.partner_id.name or self.guest_id.name), message_type='notification')
+            self.channel_id.message_post(
+                body=_("%s started a live conference", self.partner_id.name or self.guest_id.name),
+                message_type="notification",
+                subtype_xmlid="mail.mt_comment",
+            )
             invited_members = self._rtc_invite_members()
             if invited_members:
                 res['invitedMembers'] = [('ADD', list(invited_members._discuss_channel_member_format(fields={'id': True, 'channel': {}, 'persona': {'partner': {'id', 'name', 'im_status'}, 'guest': {'id', 'name', 'im_status'}}}).values()))]

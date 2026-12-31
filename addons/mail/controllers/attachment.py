@@ -55,7 +55,7 @@ class AttachmentController(http.Controller):
         vals = {
             "name": ufile.filename,
             "raw": ufile.read(),
-            "res_id": int(thread_id),
+            "res_id": thread.id,
             "res_model": thread_model,
         }
         if is_pending and is_pending != "false":
