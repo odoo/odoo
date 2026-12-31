@@ -171,3 +171,54 @@ registry.category("web_tour.tours").add("pos_restaurant_sync_second_login", {
             Chrome.clickPlanButton(),
         ].flat(),
 });
+
+registry.category("web_tour.tours").add("test_order_changes_and_refund", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            FloorScreen.clickTable("5"),
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            Order.hasServiceFee("0.22"),
+            Chrome.leaveTable(),
+
+            // Change everything on the synced order
+            FloorScreen.clickTable("5"),
+            ProductScreen.addInternalNote("Hello world"),
+            ProductScreen.clickPartnerButton(),
+            ProductScreen.clickCustomer("Acme Corporation"),
+            ProductScreen.clickPriceList("Second Pricelist"),
+            ProductScreen.clickLine("Coca-Cola"),
+            ProductScreen.clickNumpad("3"),
+            Order.hasLine({ productName: "Coca-Cola", quantity: 3 }),
+            ProductScreen.addInternalNote("Demo note"),
+            Order.hasServiceFee("0.66"),
+            Chrome.leaveTable(),
+
+            FloorScreen.clickTable("5"),
+            ProductScreen.totalAmountIs("7.26"),
+            ProductScreen.clickPayButton(false),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.clickValidate(),
+            FeedbackScreen.clickNextOrder(),
+
+            // Refund one product and the service fee
+            FloorScreen.clickTable("4"),
+            ProductScreen.clickRefund(),
+            TicketScreen.selectOrder("001"),
+            ProductScreen.clickNumpad("1"),
+            TicketScreen.toRefundTextContains("1", "Coca-Cola"),
+            {
+                content: "select the service fee line for refund",
+                trigger: '.ticket-screen .orderline:has(.product-name:contains("Service Fee"))',
+                run: "click",
+            },
+            ProductScreen.clickNumpad("1"),
+            TicketScreen.toRefundTextContains("1", "Service Fee"),
+            TicketScreen.confirmRefund(),
+            PaymentScreen.isShown(),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.clickValidate(),
+            FeedbackScreen.isShown(),
+        ].flat(),
+});

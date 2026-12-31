@@ -585,6 +585,48 @@ class TestFrontend(TestFrontendCommon):
         self.assertEqual(table_2.parent_id, table_4)
         self.assertEqual(data['restaurant.table'][0]['parent_id'], table_4.id)
 
+    def test_order_changes_and_refund(self):
+        """
+        The server stores what the PoS sends when a synced order changes, and accepts the
+        refund of a service fee as is, although the refund has no preset.
+        """
+        preset = self.env['pos.preset'].create({
+            'name': 'Percentage',
+            'service_fee': True,
+            'service_fee_type': 'percent',
+            'service_fee_amount': 0.1,
+            'service_fee_based_on': 'pre_discount',
+        })
+        self.main_pos_config.write({
+            'use_presets': True,
+            'use_pricelist': True,
+            'use_order_printer': False,
+            'default_preset_id': preset.id,
+        })
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        self.start_pos_tour('test_order_changes_and_refund', login="pos_admin")
+
+        orders = self.main_pos_config.current_session_id.order_ids
+        refund = orders.filtered('is_refund')
+        order = orders.filtered(lambda o: o.table_id == self.main_floor_table_5)
+        fee_product = preset.service_fee_product_id
+        line = order.lines.filtered(lambda line: line.product_id == self.coca_cola_test)
+
+        self.assertEqual(order.state, 'paid')
+        self.assertEqual(order.partner_id.name, 'Acme Corporation')
+        self.assertEqual(order.pricelist_id.name, 'Second Pricelist')
+        self.assertEqual(json.loads(order.internal_note)[0]['text'], 'Hello world')
+        self.assertEqual(line.qty, 3)
+        self.assertEqual(json.loads(line.note)[0]['text'], 'Demo note')
+        self.assertEqual(order.amount_total, 7.26)
+
+        self.assertEqual(refund.state, 'paid')
+        self.assertEqual(refund.amount_total, -2.86)
+        self.assertEqual(
+            {line.product_id: (line.qty, round(line.price_unit, 2)) for line in refund.lines},
+            {self.coca_cola_test: (-1, 2.2), fee_product: (-1, 0.66)},
+        )
+
     def test_table_duration(self):
         order = self._create_synced_table_order()
         course = self.env['restaurant.order.course'].create({'order_id': order.id, 'fired': True})
