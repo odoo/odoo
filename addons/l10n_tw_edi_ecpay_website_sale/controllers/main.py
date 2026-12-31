@@ -166,12 +166,14 @@ class WebsiteSaleL10nTW(WebsiteSale):
             rendering_values["l10n_tw_edi_require_paper_format"] = partner_sudo.l10n_tw_edi_require_paper_format
         return rendering_values
 
-    def _validate_address_values(self, address_values, partner_sudo, address_type, *args, **kwargs):
+    def _validate_address_values(
+        self, address_values, partner_sudo, address_type, use_delivery_as_billing, *args, **kwargs
+    ):
         invalid_fields, missing_fields, error_messages = super()._validate_address_values(
-            address_values, partner_sudo, address_type, *args, **kwargs
+            address_values, partner_sudo, address_type, use_delivery_as_billing, *args, **kwargs
         )
 
-        if address_type == 'billing' and self.env.website.sudo().company_id.account_fiscal_country_id.code == 'TW' and self.env.website.sudo().company_id._is_ecpay_enabled():
+        if (address_type == 'billing' or use_delivery_as_billing) and self.env.website.sudo().company_id.account_fiscal_country_id.code == 'TW' and self.env.website.sudo().company_id._is_ecpay_enabled():
             phone = address_values.get('phone')
             if phone:
                 formatted_phone = request.env['account.move']._reformat_phone_number(phone)

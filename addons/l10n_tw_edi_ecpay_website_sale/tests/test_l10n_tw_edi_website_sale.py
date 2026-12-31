@@ -97,8 +97,17 @@ class TestUi(HttpCase):
 
     def test_invalid_tax_id_does_not_create_company(self):
         customer = self._create_portal_customer()
-        self._submit_address(customer, parent_name="Unknown TW Company", vat='23638776')
-        self.assertFalse(self.env['res.partner'].search([('name', '=', "Unknown TW Company")]))
+        for address_type, use_delivery_as_billing in (('billing', 'false'), ('delivery', 'true')):
+            self._submit_address(
+                customer,
+                address_type=address_type,
+                use_delivery_as_billing=use_delivery_as_billing,
+                parent_name="Unknown TW Company",
+                vat='23638776',
+            )
+            self.assertFalse(
+                self.env['res.partner'].search([('name', '=', "Unknown TW Company")])
+            )
 
     # -------------------------------------------------------------------------
     # Patched methods
