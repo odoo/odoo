@@ -398,7 +398,7 @@ class SaleOrder(models.Model):
             )
             # To compute the discountable amount we get the subtotal and add
             # non-fixed tax totals. This way fixed taxes will not be discounted
-            taxes = line.tax_ids.filtered(lambda t: t.amount_type != 'fixed')
+            taxes = line.tax_ids.filtered(lambda t: t._can_be_discounted())
             discountable += tax_data['total_excluded'] + sum(
                 tax['amount'] for tax in tax_data['taxes'] if tax['id'] in taxes.ids
             )
@@ -446,8 +446,8 @@ class SaleOrder(models.Model):
                 # non-fixed tax totals. This way fixed taxes will not be discounted
                 # This does not apply to Gift Cards and e-Wallet, where the total
                 # order amount may be paid with the card balance
-                taxes = taxes.filtered(lambda t: t.amount_type != 'fixed')
-                discountable_taxes = discountable_taxes.filtered(lambda t: t.amount_type != 'fixed')
+                taxes = taxes.filtered(lambda t: t._can_be_discounted())
+                discountable_taxes = discountable_taxes.filtered(lambda t: t._can_be_discounted())
             base_line['discount_taxes'] = taxes
             base_line['discountable_taxes'] = discountable_taxes
             base_lines.append(base_line)
@@ -519,7 +519,7 @@ class SaleOrder(models.Model):
         discountable_per_tax = defaultdict(int)
         for line in cheapest_line:
             discountable += line.price_total / line.product_uom_qty
-            taxes = line.tax_ids.filtered(lambda t: t.amount_type != 'fixed')
+            taxes = line.tax_ids.filtered(lambda t: t._can_be_discounted())
             discountable_per_tax[taxes] += line.price_unit * (1 - (line.discount or 0) / 100)
 
         return discountable, discountable_per_tax
@@ -590,23 +590,23 @@ class SaleOrder(models.Model):
                 non_common_lines = discounted_lines - lines_to_discount
                 # Fixed prices are per tax
                 discounted_amounts = defaultdict(int, {
-                    sol.tax_ids.filtered(lambda t: t.amount_type != 'fixed'): abs(sol.price_total)
+                    sol.tax_ids.filtered(lambda t: t._can_be_discounted()): abs(sol.price_total)
                     for sol in lines
                 })
                 for line in itertools.chain(non_common_lines, common_lines):
                     # For gift card and eWallet programs we have no tax but we can consume the amount completely
                     if lines.reward_id.program_id.is_payment_program:
-                        discounted_amount = discounted_amounts[lines.tax_ids.filtered(lambda t: t.amount_type != 'fixed')]
+                        discounted_amount = discounted_amounts[lines.tax_ids.filtered(lambda t: t._can_be_discounted())]
                     else:
-                        discounted_amount = discounted_amounts[line.tax_ids.filtered(lambda t: t.amount_type != 'fixed')]
+                        discounted_amount = discounted_amounts[line.tax_ids.filtered(lambda t: t._can_be_discounted())]
                     if discounted_amount == 0:
                         continue
                     remaining = remaining_amount_per_line[line]
                     consumed = min(remaining, discounted_amount)
                     if lines.reward_id.program_id.is_payment_program:
-                        discounted_amounts[lines.tax_ids.filtered(lambda t: t.amount_type != 'fixed')] -= consumed
+                        discounted_amounts[lines.tax_ids.filtered(lambda t: t._can_be_discounted())] -= consumed
                     else:
-                        discounted_amounts[line.tax_ids.filtered(lambda t: t.amount_type != 'fixed')] -= consumed
+                        discounted_amounts[line.tax_ids.filtered(lambda t: t._can_be_discounted())] -= consumed
                     remaining_amount_per_line[line] -= consumed
 
         discountable = 0
@@ -617,7 +617,7 @@ class SaleOrder(models.Model):
             # line_discountable is the same as in a 'order' discount
             #  but first multiplied by a factor for the taxes to apply
             #  and then multiplied by another factor coming from the discountable
-            taxes = line.tax_ids.filtered(lambda t: t.amount_type != 'fixed')
+            taxes = line.tax_ids.filtered(lambda t: t._can_be_discounted())
             discountable_per_tax[taxes] += line_discountable *\
                 (remaining_amount_per_line[line] / line.price_total)
         return discountable, discountable_per_tax
