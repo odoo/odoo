@@ -302,6 +302,15 @@ class TestMailMessageAccess(MessageAccessCommon):
                 'body': 'Test',
             })
 
+    def test_access_create_portal_note(self):
+        """ Portal users can log a note, whose subtype they cannot read """
+        self.assertTrue(self.user_portal.has_group('base.group_portal'))
+        note = self.env.ref('mail.mt_note')
+        # simulate a new request
+        self.env.invalidate_all()
+        message = self.record_portal.with_user(self.user_portal).message_post(body='Test Note', subtype_id=note.id)
+        self.assertEqual(message.sudo().subtype_id, note)
+
     @mute_logger('odoo.addons.base.models.ir_model', 'odoo.addons.base.models.ir_rule')
     def test_access_create_public(self):
         """ Public can never create messages """
@@ -711,6 +720,27 @@ class TestMailMessageAccess(MessageAccessCommon):
             with self.subTest(test_user=test_user.name, add_domain=add_domain):
                 domain = [('subject', 'like', '_ZTest')] + add_domain
                 self.assertEqual(self.env['mail.message'].with_user(test_user).search(domain), exp_messages)
+
+    def test_search_message_ids(self):
+        """ A condition on 'message_ids' uses the domain of a search on
+        'mail.message' """
+        self.assertTrue(self.user_portal.has_group('base.group_portal'))
+        portal_records = self.record_portal_ro + self.record_portal + self.record_public
+        internal_records = self.record_internal_ro + self.record_internal + self.record_followers + portal_records
+        comment, note = self.env.ref('mail.mt_comment'), self.env.ref('mail.mt_note')
+        for test_user, subtype, exp_records in [
+            (self.user_public, comment, self.record_public),
+            (self.user_public, note, self.env['mail.test.access']),
+            (self.user_portal, comment, portal_records),
+            (self.user_portal, note, self.env['mail.test.access']),
+            (self.user_employee, comment, internal_records),
+            (self.user_employee, note, internal_records),
+        ]:
+            with self.subTest(test_user=test_user.name, subtype=subtype.name):
+                self.assertEqual(
+                    self.env['mail.test.access'].with_user(test_user).search([('message_ids.subtype_id', '=', subtype.id)]),
+                    exp_records,
+                )
 
 
 @tagged('mail_message', 'security', 'post_install', '-at_install')

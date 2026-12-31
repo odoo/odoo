@@ -90,7 +90,7 @@ class MailThread(models.AbstractModel):
         groups='base.group_user')
     message_ids = fields.One2many(
         'mail.message', 'res_id', string='Messages',
-        domain=lambda self: [('message_type', '!=', 'user_notification')], auto_join=True)
+        domain=lambda self: self._get_message_ids_domain(), auto_join=True)
     has_message = fields.Boolean(compute="_compute_has_message", search="_search_has_message", store=False)
     message_needaction = fields.Boolean(
         'Action Needed',
@@ -108,6 +108,13 @@ class MailThread(models.AbstractModel):
         help="Number of messages with delivery error")
     message_attachment_count = fields.Integer('Attachment Count', compute='_compute_message_attachment_count', groups="base.group_user")
     message_main_attachment_id = fields.Many2one(string="Main Attachment", comodel_name='ir.attachment', copy=False)
+
+    def _get_message_ids_domain(self):
+        domain = [('message_type', '!=', 'user_notification')]
+        # auto_join does not call mail.message '_search', which adds this domain
+        if not self.env.su and not self.env['res.users'].has_group('base.group_user'):
+            domain = expression.AND([self.env['mail.message']._get_search_domain_share(), domain])
+        return domain
 
     @api.depends('message_follower_ids')
     def _compute_message_partner_ids(self):

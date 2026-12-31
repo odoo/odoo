@@ -60,8 +60,8 @@ class TestBlogPerformance(UtilPerf):
             blog_tags = blog_tags[:-1]
         self.assertEqual(self._get_url_hot_query('/blog'), 11)
         self.assertEqual(self._get_url_hot_query('/blog', cache=False), 31)
-        self.assertEqual(self._get_url_hot_query(blog_post[0].website_url), 16)
-        self.assertEqual(self._get_url_hot_query(blog_post[0].website_url, cache=False), 18)
+        self.assertEqual(self._get_url_hot_query(blog_post[0].website_url), 17)
+        self.assertEqual(self._get_url_hot_query(blog_post[0].website_url, cache=False), 19)
 
     def test_30_perf_sql_blog_bigger_data_scaling(self):
         BlogPost = self.env['blog.post']
