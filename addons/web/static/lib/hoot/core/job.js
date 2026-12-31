@@ -122,14 +122,32 @@ export class Job {
         applyTags(this, tags);
     }
 
+    /**
+     * Whether this job will be run again after its *current* run, which is not
+     * included in its run count yet.
+     *
+     * @returns {boolean}
+     */
+    hasNextRun() {
+        return this.runCount + 1 < (this.config.multi || 0) || Boolean(this.parent?.hasNextRun());
+    }
+
     minimize() {
         this[S_MINIMIZED] = true;
     }
 
     /**
-     * @returns {boolean}
+     * Whether this job must be run again right after the run that just ended.
+     */
+    shouldRepeat() {
+        return this.runCount < (this.config.multi || 0);
+    }
+
+    /**
+     * Whether this job will be run again after the run that just ended, either on
+     * its own or as part of the next run of one of its parents.
      */
     willRunAgain() {
-        return this.runCount < (this.config.multi || 0) || this.parent?.willRunAgain();
+        return this.shouldRepeat() || Boolean(this.parent?.hasNextRun());
     }
 }

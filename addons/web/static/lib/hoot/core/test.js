@@ -22,6 +22,10 @@ const {
 // Internal
 //-----------------------------------------------------------------------------
 
+/**
+ * Amount of failed runs of a same test for which all details are kept.
+ */
+const MAX_DETAILED_FAILURES = 10;
 const SHARED_LOGS = $freeze({});
 const SHARED_RESULTS = $freeze([]);
 
@@ -47,6 +51,9 @@ export class Test extends Job {
     static FAILED = 2;
     static ABORTED = 3;
 
+    detailedFailures = 0;
+    /** @type {() => MaybePromise<void> | null} */
+    fn = null;
     formatted = false;
     logs = reactive({
         error: 0,
@@ -84,7 +91,15 @@ export class Test extends Job {
         return this.results.at(-1);
     }
 
+    /**
+     * Whether any run of the test has failed (or has been aborted).
+     */
+    get hasFailed() {
+        return this.status === Test.FAILED || this.status === Test.ABORTED;
+    }
+
     cleanup() {
+        this.fn = null;
         this.run = null;
     }
 
@@ -144,15 +159,42 @@ export class Test extends Job {
         this.results = SHARED_RESULTS;
     }
 
+    /**
+     * Releases what is not needed from the last results when they are about to be
+     * superseded by another run, for the memory not to grow with the amount of runs.
+     *
+     * @param {boolean} headless whether results can be discarded altogether, since
+     *  they are not displayed
+     */
+    releaseLastResults(headless) {
+        if (headless) {
+            this.results.length = 0;
+            return;
+        }
+        const { lastResults } = this;
+        if (lastResults.pass || this.detailedFailures >= MAX_DETAILED_FAILURES) {
+            lastResults.minimize();
+        } else {
+            this.detailedFailures++;
+        }
+    }
+
+    /**
+     * Each run has its own `run` function, as it is used to identify the current run
+     * (e.g. to have one mock server per run). It must not refer to the previous one:
+     * everything associated to it would be retained.
+     */
     reset() {
-        this.run = this.run.bind(this);
+        const { fn } = this;
+        this.run = fn ? async () => fn() : null;
     }
 
     /**
      * @param {() => MaybePromise<void>} fn
      */
     setRunFn(fn) {
-        this.run = fn ? async () => fn() : null;
+        this.fn = fn;
+        this.reset();
         if (fn) {
             this.formatted = false;
             this.runFnString = fn.toString();

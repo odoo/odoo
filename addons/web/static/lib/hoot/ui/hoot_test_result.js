@@ -264,7 +264,10 @@ export class HootTestResult extends Component {
                     </t>
                     <div class="hoot-result-detail grid gap-1 rounded overflow-x-auto p-1 mx-2 animate-slide-down">
                         <t t-if="!filteredEvents[index].length">
-                            <em class="text-gray px-2 py-1">No test event to show</em>
+                            <em class="text-gray px-2 py-1">
+                                <t t-if="result.isMinimized">Details of this run were not kept</t>
+                                <t t-else="">No test event to show</t>
+                            </em>
                         </t>
                         <t t-foreach="filteredEvents[index]" t-as="event" t-key="event_index">
                             <t t-set="sType" t-value="getTypeName(event.type)" />

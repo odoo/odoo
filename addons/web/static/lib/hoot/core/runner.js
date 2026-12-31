@@ -963,13 +963,17 @@ export class Runner {
                         logger.logSuite(suite);
 
                         suite.runCount++;
-                        if (suite.willRunAgain()) {
+                        if (suite.shouldRepeat()) {
                             suite.reset();
                             continue;
-                        } else if (this.headless) {
-                            this._erase(suite);
-                        } else {
-                            suite.cleanup();
+                        }
+                        // Suites run again by a parent are reset by that parent
+                        if (!suite.willRunAgain()) {
+                            if (this.headless) {
+                                this._erase(suite);
+                            } else {
+                                suite.cleanup();
+                            }
                         }
                     }
                 } else if (this.headless) {
@@ -1096,7 +1100,7 @@ export class Runner {
                     this.state.failedIds.add(test.id);
                     storageSet(STORAGE.failed, [...this.state.failedIds]);
                 }
-            } else if (this.state.failedIds.has(test.id)) {
+            } else if (!test.hasFailed && this.state.failedIds.has(test.id)) {
                 this.state.failedIds.delete(test.id);
                 storageSet(STORAGE.failed, [...this.state.failedIds]);
             }
@@ -1115,13 +1119,14 @@ export class Runner {
             }
 
             if (test.willRunAgain()) {
+                test.releaseLastResults(this.headless);
                 test.reset();
             } else if (this.headless) {
                 this._erase(test);
             } else {
                 test.cleanup();
             }
-            if (test.runCount < (test.config.multi || 0)) {
+            if (test.shouldRepeat()) {
                 continue;
             }
 
@@ -1451,7 +1456,7 @@ export class Runner {
                 this.suites.delete(job.id);
             }
         } else {
-            if (job.results.every((result) => result.pass)) {
+            if (!job.hasFailed) {
                 this.tests.delete(job.id);
             }
         }
