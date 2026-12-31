@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from lxml import html
+
 from odoo import Command
 from odoo.addons.project.tests.test_access_rights import TestProjectPortalCommon
 from odoo.exceptions import AccessError
+from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
 
@@ -81,3 +84,28 @@ class TestPortalProject(TestProjectPortalCommon):
         self.project_pigs.privacy_visibility = 'employees'
         self.assertFalse(self.project_pigs.access_token, 'The access token should no longer be set since now the project is only available by internal users.')
         self.assertFalse(all(self.project_pigs.tasks.mapped('access_token')), 'The access token should no longer be set in any tasks linked to the project since now the project is only available by internal users.')
+
+
+@tagged('post_install', '-at_install')
+class TestPortalTaskSearch(TestProjectPortalCommon, HttpCase):
+
+    def test_search_in_messages(self):
+        """ The search in messages uses the domain of a search on mail.message """
+        self.assertTrue(self.user_portal.has_group('base.group_portal'))
+        self.user_portal.write({'login': 'chell_portal', 'password': 'chell_portal'})
+        self.project_pigs.privacy_visibility = 'portal'
+        tasks = self.task_3 + self.task_5
+        tasks.message_subscribe(self.user_portal.partner_id.ids)
+        for task, subtype_xmlid in zip(tasks, ('mail.mt_comment', 'mail.mt_note')):
+            task.message_post(body='Okapi', message_type='comment', subtype_xmlid=subtype_xmlid)
+        for user, exp_tasks in [
+            (self.user_portal, self.task_3),
+            (self.user_projectuser, tasks),
+        ]:
+            with self.subTest(user=user.name):
+                self.authenticate(user.login, user.login)
+                page = html.fromstring(self.url_open('/my/tasks?search_in=message&search=Okapi').content)
+                self.assertEqual(
+                    {int(href.split('?')[0].split('/')[-1]) for href in page.xpath("//td/a[starts-with(@href, '/my/tasks/')]/@href")},
+                    set(exp_tasks.ids),
+                )

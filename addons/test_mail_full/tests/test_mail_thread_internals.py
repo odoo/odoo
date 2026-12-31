@@ -3,6 +3,7 @@
 
 from werkzeug.urls import url_parse
 
+from odoo.addons.test_mail.tests.test_mail_message_security import MessageAccessCommon
 from odoo.addons.test_mail_full.tests.common import TestMailFullCommon
 from odoo.addons.test_mail_sms.tests.common import TestSMSRecipients
 from odoo.tests import tagged, users
@@ -84,3 +85,28 @@ class TestMailThreadInternals(TestMailThreadInternalsCommon):
                         portal_customer_group,
                         'Portal Mixin should not add portal customer notification group'
                     )
+
+
+@tagged('mail_message', 'security', 'post_install', '-at_install')
+class TestMailThreadMessageAccess(MessageAccessCommon):
+
+    def test_search_website_message_ids(self):
+        """ A condition on 'website_message_ids' uses the domain of a search on
+        'mail.message' """
+        self.assertTrue(self.user_portal.has_group('base.group_portal'))
+        comment, note = self.env.ref('mail.mt_comment'), self.env.ref('mail.mt_note')
+        self.record_portal.message_post(body='Test Note', message_type='comment', subtype_id=note.id)
+        for test_user, subtype, exp_records in [
+            (self.user_portal, comment, self.record_portal),
+            (self.user_portal, note, self.env['mail.test.access']),
+            (self.user_employee, comment, self.record_portal),
+            (self.user_employee, note, self.record_portal),
+        ]:
+            with self.subTest(test_user=test_user.name, subtype=subtype.name):
+                self.assertEqual(
+                    self.env['mail.test.access'].with_user(test_user).search([
+                        ('id', '=', self.record_portal.id),
+                        ('website_message_ids.subtype_id', '=', subtype.id),
+                    ]),
+                    exp_records,
+                )

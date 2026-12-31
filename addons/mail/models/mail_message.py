@@ -1134,4 +1134,6 @@ class Message(models.Model):
                 self.env[model].browse(res_id).invalidate_recordset(fnames)
 
     def _get_search_domain_share(self):
-        return ['&', '&', ('is_internal', '=', False), ('subtype_id', '!=', False), ('subtype_id.internal', '=', False)]
+        # ids, as the domain is also evaluated on messages whose subtype the user cannot read
+        subtypes = self.env['mail.message.subtype'].search([('internal', '=', False)])
+        return ['&', ('is_internal', '=', False), ('subtype_id', 'in', subtypes.ids)]

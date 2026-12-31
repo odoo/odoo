@@ -338,7 +338,12 @@ class ProjectCustomerPortal(CustomerPortal):
         if search_in in ('customer', 'all'):
             search_domain.append([('partner_id', 'ilike', search)])
         if search_in in ('message', 'all'):
-            search_domain.append([('message_ids.body', 'ilike', search)])
+            Message = request.env['mail.message']
+            message_domain = [('model', '=', 'project.task'), ('body', 'ilike', search)]
+            if not request.env['res.users'].has_group('base.group_user'):
+                message_domain = AND([Message._get_search_domain_share(), message_domain])
+            # sudo: mail.message - can search messages of tasks to filter the tasks of the portal
+            search_domain.append([('message_ids', 'in', Message.sudo()._search(message_domain))])
         if search_in in ('stage', 'all'):
             search_domain.append([('stage_id', 'ilike', search)])
         if search_in in ('project', 'all'):
