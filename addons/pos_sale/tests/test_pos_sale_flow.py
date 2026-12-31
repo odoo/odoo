@@ -7,11 +7,38 @@ from odoo.addons.payment.tests.common import PaymentCommon
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
 from odoo.tests import Form
+from odoo.exceptions import AccessError
 from odoo import fields, Command
 from odoo.tools import format_date
 
 @odoo.tests.tagged('post_install', '-at_install')
 class TestPoSSale(TestPointOfSaleHttpCommon):
+    def test_startup_with_inaccessible_cached_sale_order_lines(self):
+        self.pos_user.groups_id = [Command.set([
+            self.env.ref('point_of_sale.group_pos_user').id,
+            self.env.ref('sales_team.group_sale_salesman').id,
+        ])]
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'user_id': self.env.user.id,
+            'order_line': [Command.create({
+                'product_id': self.product_a.id,
+                'price_unit': 100,
+            })],
+        })
+        sale_order.action_confirm()
+        with self.assertRaises(AccessError):
+            sale_order.order_line.with_user(self.pos_user).read(['name'])
+
+        self.main_pos_config.down_payment_product_id = self.env['product.product'].create({
+            'name': 'Cached Down Payment',
+            'type': 'service',
+            'available_in_pos': True,
+            'taxes_id': [Command.clear()],
+        })
+        self.main_pos_config.open_ui()
+        self.start_pos_tour('PosStartupWithInaccessibleCachedSaleOrderLines', login='accountman')
+
     def test_settle_order_with_kit(self):
         if not self.env["ir.module.module"].search([("name", "=", "mrp"), ("state", "=", "installed")]):
             self.skipTest("mrp module is required for this test")

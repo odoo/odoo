@@ -10,10 +10,9 @@ patch(PaymentScreen.prototype, {
         );
         if (lines.length > 0) {
             const orders = [...new Set(lines.map((e) => e.sale_order_origin_id))];
-            await this.pos.data.read(
-                "sale.order.line",
-                orders.flatMap((o) => o.order_line).map((ol) => ol.id)
-            );
+            await this.pos.data.searchRead("sale.order.line", [
+                ["order_id", "in", orders.map((o) => o.id)],
+            ]);
             this.pos.data.syncDataWithIndexedDB(this.pos.data.records);
         }
         await super.afterOrderValidation();

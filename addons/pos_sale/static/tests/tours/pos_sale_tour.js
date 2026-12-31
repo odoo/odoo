@@ -10,6 +10,9 @@ import * as SelectionPopup from "@point_of_sale/../tests/tours/utils/selection_p
 import * as Order from "@point_of_sale/../tests/tours/utils/generic_components/order_widget_util";
 import * as Utils from "@point_of_sale/../tests/tours/utils/common";
 import { registry } from "@web/core/registry";
+import { rpc } from "@web/core/network/rpc";
+import { session } from "@web/session";
+import { waitUntil } from "@odoo/hoot-dom";
 
 registry.category("web_tour.tours").add("PosSettleOrder", {
     steps: () =>
@@ -759,5 +762,49 @@ registry.category("web_tour.tours").add("test_full_down_payment_so_listed_with_d
                 content: "The sale order is still listed",
                 trigger: ".modal .o_data_row td:contains('Full Down Payment SO')",
             },
+        ].flat(),
+});
+
+registry.category("web_tour.tours").add("PosStartupWithInaccessibleCachedSaleOrderLines", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            PosSale.selectNthOrder(1),
+            SelectionPopup.has("Apply a down payment (fixed amount)", { run: "click" }),
+            Numpad.enterValue("20"),
+            Dialog.confirm("Ok"),
+            ProductScreen.selectedOrderlineHas("Cached Down Payment", "1", "20.00"),
+            {
+                content: "Switch to an Own Documents cashier after the down payment is cached",
+                trigger: ".product-screen",
+                async run() {
+                    let cachedOrders = [];
+                    await waitUntil(() => {
+                        window.posmodel.data.indexedDB.readAll(["sale.order"]).then((data) => {
+                            cachedOrders = data["sale.order"];
+                        });
+                        return cachedOrders.some((order) => order.order_line.length);
+                    });
+                    await fetch("/web/session/logout?redirect=/web/login");
+                    await rpc("/web/session/authenticate", {
+                        db: session.db,
+                        login: "pos_user",
+                        password: "pos_user",
+                    });
+                    window.location.reload();
+                },
+                expectUnloadPage: true,
+            },
+            {
+                trigger: ".screen-login .open-register-btn, .product-screen",
+                run() {
+                    document.querySelector(".screen-login .open-register-btn")?.click();
+                },
+            },
+            ProductScreen.isShown(),
+            Chrome.createFloatingOrder(),
+            ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
+            ProductScreen.selectedOrderlineHas("Whiteboard Pen", "1"),
         ].flat(),
 });
