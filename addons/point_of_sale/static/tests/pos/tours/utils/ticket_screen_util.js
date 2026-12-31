@@ -216,14 +216,6 @@ export function nthRowIsHighlighted(n) {
         },
     ];
 }
-export function nthRowNotContains(n, string, viewMode) {
-    return [
-        {
-            isActive: [viewMode ? "mobile" : "desktop"],
-            trigger: `.ticket-screen .orders tbody .order-row:nth-child(${n}):not(:contains("${string}"))`,
-        },
-    ];
-}
 export function contains(string) {
     return [
         {

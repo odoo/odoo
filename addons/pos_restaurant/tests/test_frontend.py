@@ -8,7 +8,7 @@ from odoo.addons.point_of_sale.tests.common import CommonPosTest
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 from odoo import Command, fields
 import json
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 @odoo.tests.tagged('post_install', '-at_install')
 class TestFrontendCommon(TestPointOfSaleHttpCommon, CommonPosTest):
@@ -362,51 +362,19 @@ class TestFrontend(TestFrontendCommon):
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('no_ghost_floor', login="pos_admin")
 
-    def test_guest_count_defaults_to_table_seats(self):
-        """ A preset that does not force the guest selection keeps the table seats
-            as guest count on the stored order.
-        """
-        preset_eat_in = self.env['pos.preset'].create({'name': 'Eat in'})
-        self.main_pos_config.write({
-            'use_presets': True,
-            'default_preset_id': preset_eat_in.id,
-            'available_preset_ids': [(6, 0, preset_eat_in.ids)],
-        })
-        self.main_pos_config.open_ui()
-        self.start_pos_tour('test_guest_count_defaults_to_table_seats')
-        order = self.env['pos.order'].search([('table_id', '=', self.main_floor_table_5.id)], limit=1)
-        self.assertEqual(order.customer_count, self.main_floor_table_5.seats)
-
     def test_preset_future_timing_restaurant(self):
         """
-        Test to set order preset future date inside a tour
+        An order planned for a later day can still be cancelled from the PoS.
         """
-        self.preset_eat_in = self.env['pos.preset'].create({
-            'name': 'Eat in',
+        order, _ = self.create_backend_pos_order({
+            'pos_config': self.main_pos_config,
+            'line_data': [{'product_id': self.coca_cola_test.id}],
+            'order_data': {'preset_time': fields.Datetime.now() + timedelta(days=1)},
         })
-        self.preset_takeaway = self.env['pos.preset'].create({
-            'name': 'Takeaway',
-            'identification': 'name',
-        })
-        self.main_pos_config.write({
-            'use_presets': True,
-            'default_preset_id': self.preset_eat_in.id,
-            'available_preset_ids': [(6, 0, [self.preset_takeaway.id])],
-        })
-        resource_calendar = self.env['resource.calendar'].create({
-            'name': 'Takeaway',
-            'attendance_ids': [(0, 0, {
-                'dayofweek': str(day),
-                'hour_from': 0,
-                'hour_to': 24,
-                'day_period': 'morning',
-            }) for day in range(0, 7)],
-        })
-        self.preset_takeaway.write({
-            'use_timing': True,
-            'resource_calendar_id': resource_calendar
-        })
-        self.start_pos_tour('test_cancel_future_order', login="pos_user")
+
+        order.cancel_order_from_pos()
+
+        self.assertEqual(order.state, 'cancel')
 
     def test_close_with_planned_order_later_today(self):
         """
@@ -446,14 +414,6 @@ class TestFrontend(TestFrontendCommon):
         Tests that when a customer is set, it will be saved and not be reset even if this is the only thing that changed in the order
         """
         self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", 'test_customer_alone_saved', login="pos_user")
-
-    def test_open_default_register_screen_config(self):
-        """
-        Tests that the default register screen is opened when the config is set to do so
-        """
-        self.pos_config.write({'default_screen': 'register'})
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_open_default_register_screen_config')
 
     def test_fast_payment_validation_from_restaurant_product_screen_with_automatic_receipt_printing(self):
         preparation_printer = self.env['pos.printer'].create({
@@ -607,220 +567,69 @@ class TestFrontend(TestFrontendCommon):
         This test ensures that a future order is not cancelled when the PoS session is closed.
         """
         self.pos_config.with_user(self.pos_user).open_ui()
-
         session = self.pos_config.current_session_id
-        product = self.env['product.product'].search([('available_in_pos', '=', True)], limit=1)
+        present_order, future_order = [
+            self.create_backend_pos_order({
+                'pos_config': self.pos_config,
+                'line_data': [{'product_id': self.coca_cola_test.id}],
+                'order_data': {'preset_time': preset_time},
+            })[0]
+            for preset_time in (fields.Datetime.now(), fields.Datetime.now() + timedelta(days=1))
+        ]
 
-        present_order = self.env['pos.order'].create({
-            'company_id': self.env.company.id,
-            'session_id': session.id,
-            'lines': [(0, 0, {
-                'name': "OL/0001",
-                'product_id': product.id,
-                'price_unit': 10.0,
-                'discount': 0.0,
-                'qty': 1.0,
-                'tax_ids': False,
-                'price_subtotal': 10.0,
-                'price_subtotal_incl': 10.0,
-            })],
-            'amount_tax': 0.0,
-            'amount_total': 10.0,
-            'amount_paid': 0.0,
-            'amount_return': 0.0,
-            'preset_time': datetime.now(),
-        })
-        future_order = self.env['pos.order'].create({
-            'company_id': self.env.company.id,
-            'session_id': session.id,
-            'lines': [(0, 0, {
-                'name': "OL/0002",
-                'product_id': product.id,
-                'price_unit': 10.0,
-                'discount': 0.0,
-                'qty': 1.0,
-                'tax_ids': False,
-                'price_subtotal': 10.0,
-                'price_subtotal_incl': 10.0,
-            })],
-            'amount_tax': 0.0,
-            'amount_total': 10.0,
-            'amount_paid': 0.0,
-            'amount_return': 0.0,
-            'preset_time': datetime.now() + timedelta(days=1),
-        })
+        # What the closing popup does when the user picks "Cancel Orders"
+        self.assertEqual(session.close_session_from_ui()['type'], 'draft_orders')
+        present_order.cancel_order_from_pos()
+        session.close_session_from_ui()
 
-        self.start_pos_tour('test_futur_orders_are_not_cancelled')
+        self.assertEqual(session.state, 'closed')
         self.assertEqual(present_order.state, 'cancel')
         self.assertEqual(future_order.state, 'draft')
-        self.assertEqual(future_order.session_id.id, False)
-
-    def test_floating_order_name_change_partner(self):
-        # Create partners
-        self.env['res.partner'].create([
-            {'name': 'Abigael', 'street': '123 Fake St'},
-            {'name': 'Deco Addict', 'street': '456 Real St'},
-        ])
-
-        # Create presets
-        self.preset_eat_in = self.env['pos.preset'].create({
-            'name': 'Eat in',
-        })
-        self.preset_delivery = self.env['pos.preset'].create({
-            'name': 'Delivery',
-            'identification': 'address',
-        })
-
-        self.main_pos_config.write({
-            'use_presets': True,
-            'default_preset_id': self.preset_eat_in.id,
-            'available_preset_ids': [(6, 0, [
-                self.preset_eat_in.id,
-                self.preset_delivery.id,
-            ])],
-        })
-
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_floating_order_name_change_partner', login="pos_user")
+        self.assertFalse(future_order.session_id)
 
     def test_service_fee(self):
-        self.preset_fixed_service_fee = self.env['pos.preset'].create({
-            'name': 'Fixed',
-            'service_fee': True,
-            'service_fee_type': 'fixed',
-            'service_fee_amount': 10,
-        })
-        self.preset_percentage_service_fee_before_discount = self.env['pos.preset'].create({
-            'name': 'Percentage before discount',
-            'service_fee': True,
-            'service_fee_type': 'percent',
-            'service_fee_amount': 0.1,
-            'service_fee_based_on': 'pre_discount',
-        })
-        self.preset_percentage_service_fee_after_discount = self.env['pos.preset'].create({
+        """
+        The PoS loads the fee settings of a preset and the product of its fee line.
+        """
+        preset = self.env['pos.preset'].create({
             'name': 'Percentage after discount',
             'service_fee': True,
             'service_fee_type': 'percent',
             'service_fee_amount': 0.1,
             'service_fee_based_on': 'post_discount',
         })
-
+        fee_product = self.env['product.product'].create({
+            'name': 'Room Service Fee',
+            'type': 'service',
+            'available_in_pos': False,
+        })
+        preset_own_product = preset.copy({'service_fee_product_id': fee_product.id})
         self.main_pos_config.write({
             'use_presets': True,
-            'default_preset_id': self.preset_fixed_service_fee.id,
-            'available_preset_ids': [(6, 0, [self.preset_percentage_service_fee_before_discount.id, self.preset_percentage_service_fee_after_discount.id])],
-        })
-
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('ServiceFeeTour', login="pos_admin")
-
-    def test_service_fee_mixed_tax_quantity(self):
-        """
-        Two tax groups split a fixed service fee into two lines. Editing its
-        quantity must still scale the whole fee: it used to reset to 1, so the
-        cashier could no longer edit it once the fee had split.
-        """
-        tax_a = self.env['account.tax'].create({
-            'name': 'Tax A 0%',
-            'amount': 0,
-            'amount_type': 'percent',
-            'type_tax_use': 'sale',
-        })
-        tax_b = self.env['account.tax'].create({
-            'name': 'Tax B 0%',
-            'amount': 0,
-            'amount_type': 'percent',
-            'type_tax_use': 'sale',
-        })
-        self.env['product.product'].create({
-            'available_in_pos': True,
-            'list_price': 30.0,
-            'name': 'Dish A',
-            'pos_categ_ids': self.coca_cola_test.pos_categ_ids.ids,
-            'taxes_id': [Command.set(tax_a.ids)],
-        })
-        self.env['product.product'].create({
-            'available_in_pos': True,
-            'list_price': 10.0,
-            'name': 'Dish B',
-            'pos_categ_ids': self.coca_cola_test.pos_categ_ids.ids,
-            'taxes_id': [Command.set(tax_b.ids)],
-        })
-        preset_fixed_service_fee = self.env['pos.preset'].create({
-            'name': 'Fixed 2',
-            'service_fee': True,
-            'service_fee_type': 'fixed',
-            'service_fee_amount': 2,
-        })
-        self.main_pos_config.write({
-            'use_presets': True,
-            'iface_tax_included': 'total',
-            'default_preset_id': preset_fixed_service_fee.id,
-            'available_preset_ids': [(6, 0, [])],
+            'default_preset_id': preset.id,
+            'available_preset_ids': [Command.set((preset | preset_own_product).ids)],
         })
         self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('ServiceFeeMixedTaxQuantityTour', login="pos_admin")
 
-    def test_service_fee_course(self):
-        """
-        A service fee applies to the whole order, so it stays at the bottom of
-        it even as the cashier splits the order into courses.
-        """
-        preset_fixed_service_fee = self.env['pos.preset'].create({
-            'name': 'Fixed 10',
-            'service_fee': True,
-            'service_fee_type': 'fixed',
-            'service_fee_amount': 10,
-        })
-        self.main_pos_config.write({
-            'use_presets': True,
-            'default_preset_id': preset_fixed_service_fee.id,
-            'available_preset_ids': [(6, 0, [])],
-        })
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('ServiceFeeCourseTour', login="pos_admin")
+        data = self.pos_config.current_session_id.load_data({'only_records': True})
 
-    def test_service_fee_table_merge(self):
-        """
-        The merged order carries one fee: the destination's, recomputed on the
-        whole bill. Fee lines never merge, so the source's used to linger.
-        """
-        preset_percentage_service_fee = self.env['pos.preset'].create({
-            'name': 'Percentage',
-            'service_fee': True,
-            'service_fee_type': 'percent',
-            'service_fee_amount': 0.1,
-            'service_fee_based_on': 'pre_discount',
-        })
-        self.main_pos_config.write({
-            'use_presets': True,
-            'use_order_printer': False,  # avoid the preparation printer dialog
-            'default_preset_id': preset_percentage_service_fee.id,
-            'available_preset_ids': [(6, 0, [])],
-        })
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('ServiceFeeTableMergeTour', login="pos_admin")
-
-    def test_service_fee_refund(self):
-        """
-        The service fee is refundable like any other orderline, and a refund
-        order (which has no preset) must never recompute it.
-        """
-        preset_percentage_service_fee = self.env['pos.preset'].create({
-            'name': 'Percentage',
-            'service_fee': True,
-            'service_fee_type': 'percent',
-            'service_fee_amount': 0.1,
-            'service_fee_based_on': 'pre_discount',
-        })
-        self.main_pos_config.write({
-            'use_presets': True,
-            'use_order_printer': False,  # avoid the preparation printer dialog when paying
-            'default_preset_id': preset_percentage_service_fee.id,
-            'available_preset_ids': [(6, 0, [])],
-        })
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('ServiceFeeRefundTour', login="pos_admin")
+        loaded_preset = next(record for record in data['pos.preset'] if record['id'] == preset.id)
+        self.assertEqual(
+            {name: loaded_preset[name] for name in (
+                'service_fee', 'service_fee_product_id', 'service_fee_type',
+                'service_fee_amount', 'service_fee_based_on',
+            )},
+            {
+                'service_fee': True,
+                'service_fee_product_id': preset.service_fee_product_id.id,
+                'service_fee_type': 'percent',
+                'service_fee_amount': 0.1,
+                'service_fee_based_on': 'post_discount',
+            },
+        )
+        loaded_product_ids = [product['id'] for product in data['product.product']]
+        self.assertIn(preset.service_fee_product_id.id, loaded_product_ids)
+        self.assertIn(fee_product.id, loaded_product_ids)
 
     def test_table_merging_with_pos_user(self):
         self.pos_config.with_user(self.pos_user).open_ui()

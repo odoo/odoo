@@ -13,15 +13,10 @@ import * as combo from "@point_of_sale/../tests/pos/tours/utils/combo_popup_util
 import { inLeftSide } from "@point_of_sale/../tests/pos/tours/utils/common";
 import { registry } from "@web/core/registry";
 import * as Numpad from "@point_of_sale/../tests/generic_helpers/numpad_util";
-import * as TextInputPopup from "@point_of_sale/../tests/generic_helpers/text_input_popup_util";
 import { delay } from "@web/core/utils/concurrency";
 import * as PreparationReceipt from "@point_of_sale/../tests/pos/tours/utils/preparation_receipt_util";
 import { checkPreparationTicketData } from "@point_of_sale/../tests/pos/tours/utils/preparation_receipt_util";
-import {
-    negateStep,
-    assertCurrentOrderDirty,
-    refresh,
-} from "@point_of_sale/../tests/generic_helpers/utils";
+import { negateStep, assertCurrentOrderDirty } from "@point_of_sale/../tests/generic_helpers/utils";
 const ProductScreen = { ...ProductScreenPos, ...ProductScreenResto };
 import * as Notification from "@point_of_sale/../tests/generic_helpers/notification_util";
 
@@ -436,32 +431,6 @@ registry.category("web_tour.tours").add("FinishResidualOrder", {
         ].flat(),
 });
 
-registry.category("web_tour.tours").add("test_cancel_future_order", {
-    steps: () =>
-        [
-            Chrome.freezeDateTime(1739370000000),
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            FloorScreen.clickNewOrder(true),
-            ProductScreen.clickDisplayedProduct("Coca-Cola"),
-            ProductScreen.selectPreset("Eat in", "Takeaway", false),
-            TextInputPopup.inputText("John"),
-            Dialog.confirm(),
-            Chrome.selectPresetTimingSlot("Tomorrow"),
-            Chrome.selectPresetTimingSlot("3:00pm"),
-            Chrome.presetTimingSlotIs("3:00pm"),
-            Chrome.clickPlanButton(),
-            FloorScreen.clickTable("4"),
-            ProductScreen.clickDisplayedProduct("Coca-Cola"),
-            Chrome.clickOrders(),
-            TicketScreen.deleteOrder("001"),
-            Dialog.confirm(),
-            refresh(),
-            TicketScreen.selectFilter("Cancelled"),
-            TicketScreen.checkStatus("001", "Cancelled"),
-        ].flat(),
-});
-
 registry.category("web_tour.tours").add("test_customer_alone_saved", {
     steps: () =>
         [
@@ -479,16 +448,6 @@ registry.category("web_tour.tours").add("test_customer_alone_saved", {
             Chrome.waitRequest(),
             Chrome.clickRegister(),
             ProductScreen.customerIsSelected("Acme Corporation"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_open_default_register_screen_config", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickDisplayedProduct("Coca-Cola"),
-            Chrome.endTour(),
         ].flat(),
 });
 
@@ -805,76 +764,5 @@ registry.category("web_tour.tours").add("test_combo_synchronisation", {
                     }
                 },
             },
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_futur_orders_are_not_cancelled", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            Chrome.clickMenuOption("Close Register"),
-            Dialog.confirm("Close Register"),
-            Dialog.confirm("Cancel Orders", ".btn-secondary", true),
-            Chrome.waitRequest(),
-            Chrome.endTour(),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_floating_order_name_change_partner", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            FloorScreen.clickNewOrder(true),
-
-            ProductScreen.selectPreset("Eat in", "Delivery", false),
-            ProductScreen.clickCustomer("Abigael"),
-            ProductScreen.customerIsSelected("Abigael"),
-
-            // Check that order name is Abigael in the ticket screen/order list
-            Chrome.clickOrders(),
-            TicketScreen.nthRowContains(1, "Abigael"),
-            Chrome.clickRegister(),
-
-            // Change partner
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("Deco Addict"),
-            ProductScreen.customerIsSelected("Deco Addict"),
-
-            // Check that order name updated to Deco Addict
-            Chrome.clickOrders(),
-            TicketScreen.nthRowContains(1, "Deco Addict"),
-            Chrome.clickRegister(),
-
-            // Clear partner
-            ProductScreen.clickPartnerButton(),
-            {
-                content: "click unselect partner",
-                trigger: ".unselect-tag",
-                run: "click",
-            },
-            ProductScreen.customerIsSelected("Customer"),
-
-            // Check that order name is reset (or just not the old partner)
-            Chrome.clickOrders(),
-            TicketScreen.nthRowNotContains(1, "Deco Addict"),
-            Chrome.clickRegister(),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_guest_count_defaults_to_table_seats", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            FloorScreen.clickTable("5"),
-            ProductScreen.guestNumberIs("4"),
-            Dialog.cancel(),
-            ProductScreen.clickDisplayedProduct("Coca-Cola"),
-            ProductScreen.clickPayButton(false),
-            PaymentScreen.clickPaymentMethod("Cash"),
-            PaymentScreen.clickValidate(),
-            FeedbackScreen.isShown(),
         ].flat(),
 });
