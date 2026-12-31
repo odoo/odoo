@@ -454,7 +454,6 @@ class L10n_Kr_EdiDocument(models.Model):
         if not error:
             self._update_status(status)
 
-    @api.model
     def _prepare_party_values(self, partner, contact):
         return {
             'MgtNum': '',
@@ -523,17 +522,18 @@ class L10n_Kr_EdiDocument(models.Model):
             'Ho': '',
             'SerialNum': move.name[:27],
             'TaxInvoiceTradeLineItems': {
-                'TaxInvoiceTradeLineItem': self._prepare_line_values(move),
+                'TaxInvoiceTradeLineItem': self._prepare_line_values(),
             },
         }
 
-    @api.model
-    def _prepare_line_values(self, move):
+    def _prepare_line_values(self):
         """ Prepare the trade lines of the e-Tax Invoice.
 
         Amounts and taxes come from the base lines rounded against the invoice's tax journal items, so each line
         carries the tax actually booked, while the unit price comes from the raw amount, which is not rounded.
         """
+        self.ensure_one()
+        move = self.move_id
         AccountTax = self.env['account.tax']
         sign = -1 if move.move_type == 'out_refund' else 1
         base_lines, _tax_lines = move._get_rounded_base_and_tax_lines()
