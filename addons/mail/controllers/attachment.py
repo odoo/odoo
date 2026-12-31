@@ -231,13 +231,20 @@ class AttachmentController(ThreadController):
     def mail_attachement_update_thumbnail(self, attachment_id, thumbnail=None, access_token=None):
         """Updates the thumbnail of an attachment."""
         attachment = request.env["ir.attachment"].browse(int(attachment_id)).exists()
+        # sudo: ir.attachment: access check is done below, sudo necessary for guests
+        attachment_sudo = attachment.sudo()
+        # sudo: mail.message - updating the thumbnail of a file kept on a message does not edit
+        # the message, so it only requires write access on the message, as granted by its document
+        message_sudo = (
+            attachment_sudo.res_model == "mail.message"
+            and request.env["mail.message"].sudo().browse(attachment_sudo.res_id).exists()
+        )
         if not attachment or (
             not attachment.has_access("write")
             and not attachment._has_attachments_ownership([access_token])
+            and not (message_sudo and message_sudo.res_access_write)
         ):
             raise request.not_found()
-        # sudo: ir.attachment: access check is done above, sudo necessary for guests
-        attachment_sudo = attachment.sudo()
         if attachment_sudo.mimetype != "application/pdf" and not attachment_sudo.mimetype.startswith('video/'):
             raise UserError(request.env._("Only PDF and videos files can have thumbnail."))
         if thumbnail:

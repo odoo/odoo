@@ -97,8 +97,9 @@ class MailThread(models.AbstractModel):
         If the current model inherits from mail.thread mixin a message is posted
         on its chatter. User going through this method should have at least
         employee rights as well as rights on the current record because of rating
-        manipulation and chatter post (either employee, either sudo-ed in public
-        controllers after security check granting access).
+        manipulation and chatter post. Updating an existing rating message edits
+        the customer's message, so it requires to be sudo-ed, as done in public
+        controllers after security check granting access.
 
         :param float rate: the rating value to apply (from 0 to 5);
         :param string token: access token to fetch the rating to apply (optional);

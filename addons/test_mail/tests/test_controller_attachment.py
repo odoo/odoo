@@ -144,7 +144,7 @@ class TestAttachmentController(MailControllerAttachmentCommon):
         attachment as well as with an `ownership_token` alone"""
         thread = self.env["mail.test.simple"].create({"name": "Test"})
         attachments = self.env["ir.attachment"].create([
-            {"name": "sample attachment", "res_id": thread.id, "res_model": thread._name},
+            {"name": "sample attachment", "res_id": thread.id, "res_model": thread._name, "mimetype": "application/pdf"},
             {"name": "other attachment", "res_id": thread.id, "res_model": thread._name},
         ])
         messages = [
@@ -170,6 +170,13 @@ class TestAttachmentController(MailControllerAttachmentCommon):
                 self.assertIn(attachment, message.attachment_ids)
                 self.assertNotIn(attachment, thread._get_mail_thread_data_attachments())
                 self.assertNotIn("o-mail-Message-edited", message.body)
+        # the thumbnail of a file kept on the message of someone else follows the write access on its document
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        self.make_jsonrpc_request("/mail/attachment/update_thumbnail", {"attachment_id": attachments[0].id})
+        self.assertTrue(attachments[0].thumbnail)
+        self.authenticate(self.user_portal.login, self.user_portal.login)
+        with self.assertRaises(JsonRpcException):
+            self.make_jsonrpc_request("/mail/attachment/update_thumbnail", {"attachment_id": attachments[0].id})
 
     def test_attachment_delete_not_found_or_access_error(self):
         """Test a 404 notifies the user or guest to remove an attachment they cannot read,
