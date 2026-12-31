@@ -96,8 +96,8 @@ patch(Composer.prototype, {
         const postData = super.postData;
         if (this.env.displayRating && !this.message) {
             postData.rating_value = this.portalState.ratingValue;
+            this.portalState.ratingValue = DEFAULT_STAR_RATING;
         }
-        this.portalState.ratingValue = DEFAULT_STAR_RATING;
         return postData;
     },
 });

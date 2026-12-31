@@ -5,7 +5,7 @@ import { registry } from "@web/core/registry";
 import { rpc } from "@web/core/network/rpc";
 import { session } from "@web/session";
 import { _t } from "@web/core/l10n/translation";
-import { getTemplate } from "@web/core/templates";
+import { clearProcessedTemplates, getTemplate } from "@web/core/templates";
 
 export class PortalChatterService {
     constructor(env, services) {
@@ -65,6 +65,8 @@ export class PortalChatterService {
         }
         chatterEl.appendChild(root);
         this.createShadow(root).then((shadow) => {
+            // The live chat may have cached templates without the extensions of this bundle.
+            clearProcessedTemplates();
             new App(PortalChatter, {
                 env,
                 getTemplate,
