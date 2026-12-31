@@ -137,8 +137,8 @@ class AccountPaymentRegister(models.TransientModel):
             date = wizard.payment_date or fields.Date.context_today(self)
             partner_taxes = self.env['l10n_ar.partner.tax'].search([
                 *self.env['l10n_ar.partner.tax']._check_company_domain(wizard.company_id),
-                '|', ('from_date', '>=', date), ('from_date', '=', False),
-                '|', ('to_date', '<=', date), ('to_date', '=', False),
+                '|', ('from_date', '<=', date), ('from_date', '=', False),
+                '|', ('to_date', '>=', date), ('to_date', '=', False),
                 ('partner_id', '=', wizard.partner_id.commercial_partner_id.id),
                 ('tax_id.l10n_ar_withholding_payment_type', '=', wizard.partner_type),
                 ('tax_id.active', '=', True)
