@@ -545,7 +545,7 @@ def is_html_empty(html_content: str | markupsafe.Markup | Literal[False] | None)
     if not html_content:
         return True
     icon_re = r'<\s*(i|span)\b(\s+[A-Za-z_-][A-Za-z0-9-_]*(\s*=\s*[\'"][^"\']*[\'"])?)*\s*\bclass\s*=\s*["\'][^"\']*\b(fa|fab|fad|far|oi)\b'
-    tag_re = r'<\s*\/?(?:p|div|section|span|br|b|i|font)\b(?:(\s+[A-Za-z_-][A-Za-z0-9-_]*(\s*=\s*[\'"][^"\']*[\'"]))*)(?:\s*>|\s*\/\s*>)'
+    tag_re = r'<\s*\/?(?:body|p|div|section|span|br|b|i|font)\b(?:(\s+[A-Za-z_-][A-Za-z0-9-_]*(\s*=\s*[\'"][^"\']*[\'"]))*)(?:\s*>|\s*\/\s*>)'
     text_content = htmllib.unescape(re.sub(tag_re, '', html_content))
     return not bool(text_content.strip()) and not re.search(icon_re, html_content)
 
