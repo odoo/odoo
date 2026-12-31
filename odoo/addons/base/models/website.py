@@ -32,7 +32,7 @@ class Website(models.CachedModel):
             if not f.groups
         ]
 
-    @api.sharedcache(cache='default')
+    @api.ormcache(cache='default')
     def _cached_data(self):
         # method is overridden to use cache 'default' instead of 'stable'
         # hack: retrieve the original method to skip the ormcache wrapper
