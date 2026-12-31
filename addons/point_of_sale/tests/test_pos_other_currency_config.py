@@ -502,3 +502,52 @@ class TestPoSOtherCurrencyConfig(TestPoSCommon):
             'amount_currency': -1.0,
             'balance': 0.0,
         }])
+
+    def test_cash_rounding_amount_zero(self):
+        ''' If each order's cash rounding cancell each other cash rounding,
+            but the convertion can be an no 0 number, in this case, the
+            session needs to be able to close.
+        '''
+        self.other_currency.rate_ids.unlink()
+        self.env['res.currency.rate'].create({
+            'rate': 5,
+            'currency_id': self.other_currency.id,
+            'name': fields.Date.subtract(fields.Date.today(), days=1),
+        })
+        rounding_method = self.env['account.cash.rounding'].create({
+            'name': 'Round to 0.10',
+            'rounding': 0.1,
+            'rounding_method': 'HALF-UP',
+            'strategy': 'add_invoice_line',
+            'profit_account_id': self.company.default_cash_difference_income_account_id.id,
+            'loss_account_id': self.company.default_cash_difference_expense_account_id.id,
+        })
+        self.config.write({
+            'cash_rounding': True,
+            'rounding_method': rounding_method.id,
+            'only_round_cash_method': False,
+        })
+        product_point_4 = self.create_product('Product 999', self.categ_basic, 1.0)
+        product_point_8 = self.create_product('Product 1002', self.categ_basic, 1.0)
+        self.env['product.pricelist.item'].create([{
+            'pricelist_id': self.config.pricelist_id.id,
+            'product_tmpl_id': product.product_tmpl_id.id,
+            'fixed_price': price,
+        } for product, price in [(product_point_4, 1.04), (product_point_8, 1.08)]])
+        session = self.open_new_session()
+        # Roundings diferences can cancelate each other on the per-order, calculation, but
+        # on the convertion can still have an non-zero value
+        orders = [self.create_ui_order_data([(product_point_8, 1)], payments=[(self.cash_pm2, 1.10)]) for _ in range(2)]
+        # pos currency: amount = 0.04; company currency: amount_converted = 0.0
+        orders.append(self.create_ui_order_data([(product_point_4, 1)], payments=[(self.cash_pm2, 1.00)]))
+        # pos currency: amount += -0.04 -> amount = 0.0; company currency amount_converted = -0.008 -> (half-up) -0.1
+        self.env['pos.order'].sync_from_ui(orders)
+        session.post_closing_cash_details(3.2)
+        session.action_pos_session_closing_control(session._get_balancing_account())
+        self.assertEqual(session.state, 'closed')
+        rounding_line = session.move_id.line_ids.filtered(lambda line: line.name == 'Rounding line')
+        self.assertRecordValues(rounding_line, [{
+            'account_id': rounding_method.loss_account_id.id,
+            'amount_currency': 0.0,
+            'debit': 0.01,
+        }])
