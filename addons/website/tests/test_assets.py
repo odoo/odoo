@@ -262,3 +262,15 @@ class TestWebAssets(odoo.tests.HttpCase):
             [base_url_versioned, website_url_versioned],
             'base asset is expected to be present',
         )
+
+    def test_theme_options_files_hidden_from_custom_scss_files(self):
+        self.authenticate('admin', 'admin')
+        options_url = '/website/static/src/scss/options/'
+        theme_urls = {options_url + 'user_values.scss', options_url + 'colors/user_theme_color_palette.scss'}
+        for url in theme_urls:
+            self.env['web_editor.assets'].make_scss_customization(url, {'test': 'null'})
+        resources = self.make_jsonrpc_request('/web_editor/get_assets_editor_resources', {
+            'key': 'website.homepage',
+            'bundles_restriction': ['web.assets_frontend'],
+        })
+        self.assertFalse(theme_urls & {file['url'] for _bundle, files in resources['scss'] for file in files})

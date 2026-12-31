@@ -330,6 +330,7 @@ class Web_Editor(http.Controller):
         # Compile regex outside of the loop
         # This will used to exclude library scss files from the result
         excluded_url_matcher = re.compile(r"^(.+/lib/.+)|(.+import_bootstrap.+\.scss)$")
+        theme_options_url_matcher = re.compile(r"^.+/scss/options/(user_values|colors/user_\w*color_palette)\.scss$")
 
         # First check the t-call-assets used in the related views
         url_infos = dict()
@@ -360,7 +361,7 @@ class Web_Editor(http.Controller):
                     url_infos[url] = file_data
 
                     if '/user_custom_' in url \
-                            or file_data['customized'] \
+                            or file_data['customized'] and not theme_options_url_matcher.match(url) \
                             or file_type == 'scss' and not only_user_custom_files:
                         files_data.append(url)
 
