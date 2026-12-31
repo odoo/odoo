@@ -15,7 +15,7 @@ import {
 import { onWillStart, onWillUpdateProps } from "@odoo/owl";
 
 import { ListRenderer } from "@web/views/list/list_renderer";
-import { Clickbot, FAILURE_SIGNAL, SUCCESS_SIGNAL } from "@web/webclient/clickbot/clickbot";
+import { Clickbot, SUCCESS_SIGNAL } from "@web/webclient/clickbot/clickbot";
 import { WebClient } from "@web/webclient/webclient";
 
 class Foo extends models.Model {
@@ -426,7 +426,6 @@ test("clickbot show rpc error when an error dialog is detected", async () => {
     expect.errors(1);
     onRpc("has_group", () => true);
     mockDate("2024-04-10T00:00:00.000");
-    const { promise, resolve } = Promise.withResolvers();
     let clickBotStarted = false;
     let id = 1;
 
@@ -435,31 +434,21 @@ test("clickbot show rpc error when an error dialog is detected", async () => {
     });
 
     patchWithCleanup(console, {
-        log: (msg) => {
-            expect.step(msg);
-            if (msg === SUCCESS_SIGNAL) {
-                resolve();
-            }
-        },
+        log: (msg) => expect.step(msg),
         error: (msg) => {
-            if (msg === FAILURE_SIGNAL) {
-                expect.step(msg);
-                resolve();
-            } else {
-                // Replace msg with null id as JSON-RPC ids are not reset between two tests
-                expect.step(
-                    msg
-                        .toString()
-                        .replaceAll(/"id":\d+,/g, `"id":null,`)
-                        // Since the traceback is displayed in the dialog, we change the content of the balises "p.text-info" and "pre"
-                        // containing the traceback / date / url linked to the running environnement
-                        .replace(
-                            /<p\b[^>]*class="d-block small text-info"[^>]*>[\s\S]*?<\/p>/i,
-                            '<p class="d-block small text-info">ERROR INFO</p>'
-                        )
-                        .replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/i, "<pre>TRACEBACK</pre>")
-                );
-            }
+            // Replace msg with null id as JSON-RPC ids are not reset between two tests
+            expect.step(
+                msg
+                    .toString()
+                    .replaceAll(/"id":\d+,/g, `"id":null,`)
+                    // Since the traceback is displayed in the dialog, we change the content of the balises "p.text-info" and "pre"
+                    // containing the traceback / date / url linked to the running environnement
+                    .replace(
+                        /<p\b[^>]*class="d-block small text-info"[^>]*>[\s\S]*?<\/p>/i,
+                        '<p class="d-block small text-info">ERROR INFO</p>'
+                    )
+                    .replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/i, "<pre>TRACEBACK</pre>")
+            );
         },
     });
     onRpc("web_search_read", () => {
@@ -495,8 +484,7 @@ test("clickbot show rpc error when an error dialog is detected", async () => {
     await runAllTimers();
     await animationFrame();
     clickBotStarted = true;
-    new Clickbot(webClient.env, { logger: true }).start();
-    await promise;
+    await new Clickbot(webClient.env, { logger: true }).start();
     await tick();
 
     const expectedRpcData = JSON.stringify({
@@ -614,7 +602,6 @@ A RPC in error was detected, maybe it's related to the error dialog : ${expected
         "Tested 2 form views",
         "Tested 0 modals",
         "Tested 4 filters",
-        FAILURE_SIGNAL,
     ]);
 });
 
