@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
+
 from odoo import Command
 import odoo.tests
 from odoo.tests import Form
@@ -1594,6 +1596,41 @@ class TestPacking(TestPackingCommon):
 
         move_lines_to_pack = (internal_picking_1 | internal_picking_2)._package_move_lines()
         self.assertEqual(len(move_lines_to_pack), 2, "all move lines in pickings should have been selected to pack")
+
+    def test_entire_pack_keeps_reservation(self):
+        """ Creating the package level of a reserved entire package keeps the
+        reservation of its move lines: their destination does not change, so
+        they are not unreserved and reserved again. """
+        product = self.env['product.product'].create({'name': 'Serial product', 'is_storable': True, 'tracking': 'serial'})
+        package = self.env['stock.quant.package'].create({'name': 'Box'})
+        lots = self.env['stock.lot'].create([{'name': f'SN{i}', 'product_id': product.id} for i in range(10)])
+        for lot in lots:
+            self.env['stock.quant']._update_available_quantity(product, self.stock_location, 1, lot_id=lot, package_id=package)
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': self.warehouse.int_type_id.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.shelf1.id,
+            'move_ids': [Command.create({
+                'name': product.name,
+                'product_id': product.id,
+                'product_uom_qty': 10,
+                'product_uom': product.uom_id.id,
+                'location_id': self.stock_location.id,
+                'location_dest_id': self.shelf1.id,
+            })],
+        })
+        picking.action_confirm()
+        picking.with_context(bypass_entire_pack=True).action_assign()
+        self.assertEqual(len(picking.move_line_ids), 10)
+        self.assertFalse(picking.package_level_ids)
+
+        StockQuant = self.env.registry['stock.quant']
+        with patch.object(StockQuant, '_update_reserved_quantity', autospec=True, side_effect=StockQuant._update_reserved_quantity) as update_reserved:
+            picking._check_entire_pack()
+        self.assertEqual(picking.package_level_ids.package_id, package)
+        self.assertEqual(picking.move_line_ids.package_level_id, picking.package_level_ids)
+        self.assertEqual(sum(self.env['stock.quant']._gather(product, self.stock_location).mapped('reserved_quantity')), 10)
+        update_reserved.assert_not_called()
 
     def test_package_selection(self):
         """
