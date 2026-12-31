@@ -13,7 +13,8 @@ from odoo.addons.google_calendar.tests.test_sync_common import TestSyncGoogle, p
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.tests.common import users, warmup
 from odoo.tests import tagged
-from odoo import tools
+from odoo import SUPERUSER_ID, Command, tools
+from odoo.exceptions import UserError
 
 from .test_token_access import TestTokenAccess
 
@@ -28,6 +29,89 @@ class TestSyncOdoo2Google(TestSyncGoogle):
         cls.google_service = GoogleCalendarService(cls.env['google.service'])
         # Make sure this test will work for the next 30 years
         cls.env['ir.config_parameter'].set_param('google_calendar.sync.range_days', 10000)
+
+    def _create_event_only_an_attendee_syncs(self):
+        """ A Google event whose organizer does not sync while an attendee does. """
+        self.attendee_user.res_users_settings_id.sudo().google_calendar_token = 'attendee-token'
+        return self.env['calendar.event'].create({
+            'name': 'Event',
+            'start': datetime(2020, 1, 15, 8, 0),
+            'stop': datetime(2020, 1, 15, 9, 0),
+            'user_id': self.organizer_user.id,
+            'partner_ids': [Command.link(self.organizer_user.partner_id.id), Command.link(self.attendee_user.partner_id.id)],
+            'google_id': 'organizerEventId',
+            'guests_readonly': False,
+            'need_sync': False,
+        })
+
+    @patch_api
+    def test_forbid_update_from_odoo_when_only_an_attendee_syncs(self):
+        """ Only the organizer's account can update the Google event: a user's change would be refused by Google,
+        then overwritten in Odoo by the next sync of the attendee. """
+        event = self._create_event_only_an_attendee_syncs().with_user(self.organizer_user)
+        for user in (self.organizer_user, self.attendee_user):
+            self.assertFalse(event.with_user(user).user_can_edit, user.login)
+
+        with self.assertRaises(UserError) as error:
+            event.write({
+                'start': datetime(2020, 1, 15, 9, 0),
+                'stop': datetime(2020, 1, 15, 10, 0),
+            })
+        self.assertIn(self.organizer_user.name, str(error.exception))
+        with self.assertRaises(UserError):
+            event.write({'alarm_ids': [Command.clear()]})
+        with self.assertRaises(UserError):
+            event.action_archive()
+        with self.assertRaises(UserError):
+            event.unlink()
+        self.assertGoogleAPINotCalled()
+
+        # a cron, a server action or the cancellation of an appointment changes the event as the system:
+        # refusing it would block the whole process
+        event.with_user(SUPERUSER_ID).write({'location': 'Room 1'})
+        self.assertEqual(event.location, 'Room 1')
+
+        event.with_context(dont_notify=True).user_id = False
+        with self.assertRaisesRegex(UserError, 'not an Odoo user'):
+            event.with_user(self.attendee_user).write({'location': 'Room 2'})
+
+    @patch_api
+    def test_organizer_of_synced_event_cannot_be_emptied(self):
+        """
+        Google keeps its organizer when Odoo empties it, and the event could no longer be changed until it
+        changes in Google: a user cannot empty it, the synchronization still can for an organizer outside Odoo.
+        """
+        self.organizer_user.res_users_settings_id.sudo().google_calendar_token = 'organizer-token'
+        event = self._create_event_only_an_attendee_syncs()
+        with self.assertRaises(UserError):
+            event.with_user(self.organizer_user).write({'user_id': False})
+        self.assertEqual(event.user_id, self.organizer_user)
+        event.with_context(dont_notify=True).write({'user_id': False})
+        self.assertFalse(event.user_id)
+
+    @patch.object(GoogleCalendarService, 'insert', side_effect=lambda values, **kwargs: values.update(id='B_1'))
+    def test_insert_event_without_organizer_belongs_to_sender(self, mock_insert):
+        """
+        An event without organizer is created in Google by the user who syncs it, who organizes it there:
+        it becomes their event in Odoo too, and they keep editing it.
+        """
+        self.attendee_user.res_users_settings_id.sudo().google_calendar_token = 'attendee-token'
+        self.env.cr.postcommit.clear()
+        event = self.env['calendar.event'].with_user(self.attendee_user).create({
+            'name': 'Event',
+            'start': datetime(2020, 1, 15, 8, 0),
+            'stop': datetime(2020, 1, 15, 9, 0),
+            'user_id': False,
+            'partner_ids': [Command.link(self.attendee_user.partner_id.id)],
+            'need_sync': False,
+        })
+        event.with_user(self.attendee_user)._sync_odoo2google(self.google_service)
+        self.call_post_commit_hooks()
+        event.invalidate_recordset()
+        mock_insert.assert_called_once()
+        self.assertEqual((event.user_id, event.google_id), (self.attendee_user, 'B_1'))
+        event.with_user(self.attendee_user).write({'location': 'Room 1'})
+        self.assertEqual(event.location, 'Room 1')
 
     @patch_api
     def test_event_creation(self):

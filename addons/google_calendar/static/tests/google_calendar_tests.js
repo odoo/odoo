@@ -1,9 +1,11 @@
 /** @odoo-module **/
 
-import { click, getFixture, patchDate, makeDeferred, nextTick} from "@web/../tests/helpers/utils";
+import { click, getFixture, patchDate, patchWithCleanup, makeDeferred, nextTick} from "@web/../tests/helpers/utils";
 import { makeView, setupViewRegistries } from "@web/../tests/views/helpers";
 import { patchUserWithCleanup } from "@web/../tests/helpers/mock_services";
 import { createWebClient, doAction } from "@web/../tests/webclient/helpers";
+import { changeScale, clickEvent } from "@web/../tests/views/calendar/helpers";
+import { browser } from "@web/core/browser/browser";
 
 let target;
 let serverData;
@@ -225,5 +227,86 @@ QUnit.module('Google Calendar', {
             "/google_calendar/sync_data",
             "/web/dataset/call_kw/calendar.event/search_read"
         ], "Correct RPC calls were made");
+    });
+
+    QUnit.test("popover explains why a Google event cannot be edited", async function (assert) {
+        // The current user (partner 4) attends the three events: only the Google one they cannot
+        // edit gets the message, in place of the Edit button, and they can still answer it.
+        patchUserWithCleanup({ partnerId: 4 });
+        // The calendar waits for a possible double click before opening the popover.
+        patchWithCleanup(browser, { setTimeout: (fn) => fn(), clearTimeout: () => {} });
+        Object.assign(serverData.models["calendar.event"].fields, {
+            google_id: { string: "Google id", type: "char" },
+            user_can_edit: { string: "can edit", type: "boolean" },
+            privacy: { string: "privacy", type: "char" },
+        });
+        const event = { user_id: 4, partner_id: 5, partner_ids: [4, 5], privacy: "public" };
+        serverData.models["calendar.event"].records = [
+            { ...event, id: 1, name: "read only Google", start: "2016-12-12 09:00:00", stop: "2016-12-12 10:00:00", google_id: "G_1", user_can_edit: false },
+            { ...event, id: 2, name: "editable Google", start: "2016-12-13 09:00:00", stop: "2016-12-13 10:00:00", google_id: "G_2", user_can_edit: true },
+            { ...event, id: 3, name: "read only Odoo", start: "2016-12-14 09:00:00", stop: "2016-12-14 10:00:00", google_id: false, user_can_edit: false },
+        ];
+        await makeView({
+            type: "calendar",
+            resModel: "calendar.event",
+            serverData,
+            arch: `
+                <calendar js_class="attendee_calendar" date_start="start" date_stop="stop" mode="week">
+                    <field name="name"/>
+                    <field name="partner_ids" write_model="filter_partner" write_field="partner_id" filter_field="partner_checked"/>
+                    <field name="partner_id"/>
+                    <field name="user_can_edit" invisible="1"/>
+                    <field name="google_id" invisible="1"/>
+                    <field name="privacy" invisible="1"/>
+                </calendar>`,
+            mockRPC(route) {
+                if (route === "/web/dataset/call_kw/res.partner/get_attendee_detail") {
+                    // The current user can answer the two Google events.
+                    return Promise.resolve(
+                        [1, 2].map((eventId) => ({
+                            id: 4,
+                            name: "partner 4",
+                            status: "needsAction",
+                            event_id: eventId,
+                            attendee_id: eventId,
+                            is_alone: false,
+                        }))
+                    );
+                } else if (route === "/web/dataset/call_kw/res.users/has_group") {
+                    return Promise.resolve(true);
+                } else if (route === "/calendar/check_credentials") {
+                    return Promise.resolve({ google_calendar: true });
+                } else if (route === "/web/dataset/call_kw/res.users/check_synchronization_status") {
+                    return Promise.resolve({ google_calendar: "sync_active" });
+                } else if (route === "/web/dataset/call_kw/calendar.event/get_default_duration") {
+                    return 1;
+                } else if (route === "/web/dataset/call_kw/calendar.event/get_state_selections") {
+                    return Promise.resolve([
+                        ["accepted", "Yes"],
+                        ["declined", "No"],
+                        ["tentative", "Maybe"],
+                        ["needsAction", "Needs Action"],
+                    ]);
+                }
+            },
+        });
+        await changeScale(target, "week");
+        for (const [eventId, hasMessage] of [[1, true], [2, false], [3, false]]) {
+            await clickEvent(target, eventId);
+            const popover = target.querySelector(".o_cw_popover");
+            assert.strictEqual(
+                Boolean(popover.querySelector(".o_google_organizer_only")),
+                hasMessage,
+                `message on event ${eventId}`
+            );
+            const editButtons = [...popover.querySelectorAll(".o_cw_popover_edit")].map((button) => button.textContent);
+            assert.deepEqual(editButtons, eventId === 2 ? ["Edit"] : ["View"], `buttons of event ${eventId}`);
+            if (eventId !== 3) {
+                // The attendee still answers a Google event they cannot edit.
+                assert.containsN(popover, ".btn-group button", 3, `answers of event ${eventId}`);
+            }
+            click(popover, ".o_cw_popover_close");
+            await nextTick();
+        }
     });
 });

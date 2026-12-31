@@ -7,7 +7,7 @@ from dateutil.relativedelta import relativedelta
 from uuid import uuid4
 
 from odoo import api, fields, models, tools, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.google_calendar.utils.google_calendar import GoogleCalendarService
 
@@ -96,6 +96,14 @@ class Meeting(models.Model):
         notify_context = self.env.context.get('dont_notify', False)
         if not notify_context and ([self.env.user.id != record.user_id.id for record in self]):
             self._check_modify_event_permission(values)
+        synced_fields = self._get_google_synced_fields() | {'partner_ids', 'start_date', 'stop_date'}
+        if not notify_context and values.keys() & synced_fields:
+            self._check_google_organizer_sync()
+        # Google keeps its organizer, and the event could no longer be changed until it changes in Google.
+        if not notify_context and 'user_id' in values and not values['user_id'] and self.filtered(
+            lambda event: event.google_id and event.user_id,
+        ):
+            raise UserError(_("An event synchronized with Google Calendar must keep an organizer."))
         previous_alarms_per_event = {event.id: event.alarm_ids for event in self} if 'alarm_ids' in values else {}
         res = super(Meeting, self.with_context(dont_notify=notify_context)).write(values)
         if previous_alarms_per_event:
@@ -129,6 +137,52 @@ class Meeting(models.Model):
                 _("The following event can only be updated by the organizer "
                 "according to the event permissions set on Google Calendar.")
             )
+
+    def _is_google_synced_without_organizer(self):
+        """ Whether the organizer of this Google event does not synchronize their calendar (not an Odoo
+        user, not connected, or synchronization stopped) while another attendee does.
+        Always False during a global pause, as nobody synchronizes then.
+        """
+        self.ensure_one()
+        if not self.google_id:
+            return False
+        organizer = self.user_id
+        if organizer and organizer.is_google_calendar_synced():
+            return False
+        return any(user.is_google_calendar_synced() for user in self.partner_ids.user_ids - organizer)
+
+    @api.depends_context('uid')
+    def _compute_user_can_edit(self):
+        super()._compute_user_can_edit()
+        for event in self.filtered('user_can_edit'):
+            if event._is_google_synced_without_organizer():
+                event.user_can_edit = False
+
+    def _check_google_organizer_sync(self):
+        """ Forbid changing in Odoo a Google event whose organizer does not sync while an attendee does.
+        Only the organizer's account can update the Google event, so the change would be refused by Google
+        and the next synchronization of the attendee would restore the Google values in Odoo.
+        Changes made by the system (crons, sudo) are let through: failing them would block the whole process,
+        and the user who could act on the error is not there.
+        """
+        if self.env.su:
+            return
+        for event in self:
+            if not event._is_google_synced_without_organizer():
+                continue
+            if organizer := event.user_id:
+                raise UserError(_(
+                    "%(organizer)s organizes \"%(event)s\" in Google Calendar but does not synchronize their "
+                    "calendar, so this change would not reach Google. Ask %(organizer)s to change the event in "
+                    "Google Calendar.",
+                    organizer=organizer.name,
+                    event=event.name,
+                ))
+            raise UserError(_(
+                "The organizer of \"%(event)s\" is not an Odoo user, so this change would not reach Google. "
+                "Ask the organizer to change the event in Google Calendar.",
+                event=event.name,
+            ))
 
     def _skip_send_mail_status_update(self):
         """If a google calendar is not syncing with the user, don't send a mail."""
