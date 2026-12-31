@@ -83,6 +83,10 @@ function subscribe(target, event, f) {
 }
 
 export const PTT_RELEASE_DURATION = 200;
+/** Time to let the last sound go through, then to listen, when the microphone is reported as muted. */
+export const MIC_MUTED_CHECK_DELAY = 1000;
+/** Normalized volume (about -110 dBFS) under which there is no signal, not even a quiet room. */
+const MIC_SILENCE_VOLUME = 0.001;
 const SW_MESSAGE_TYPE = {
     POST_RTC_LOGS: "POST_RTC_LOGS",
 };
@@ -313,7 +317,14 @@ export class Rtc extends Record {
     isSendingScreen = false;
     /** @type {MediaStreamTrack} */
     micAudioTrack;
+    /** Whether the browser reports the microphone as muted and no sound comes from it. */
     isMicAudioTrackMuted = false;
+    /** @type {ReturnType<setTimeout>} */
+    micMutedCheckTimeout;
+    /** Whether the audio monitor gives the volume of the microphone. */
+    isMicMonitored = false;
+    /** Highest volume of the microphone since the check listens to it. */
+    micMaxVolume = 0;
     /** @type {MediaStreamTrack} */
     screenAudioTrack;
     /** @type {MediaStreamTrack} */
@@ -456,6 +467,8 @@ export class Rtc extends Record {
     micMuteToRestore;
     /** id of the latest microphone request, older ones are discarded */
     micRequestId = 0;
+    /** id of the latest audio monitor request, older ones are discarded */
+    audioMonitorRequestId = 0;
     // cross tab sync
     _broadcastChannel = new browser.BroadcastChannel("call_sync_state");
     _remotelyHostedSessionId;
@@ -1925,6 +1938,7 @@ export class Rtc extends Record {
         this.audioContext = undefined;
         this._p2pRecoveryCount = 0;
         this.micRequestId++;
+        this.audioMonitorRequestId++;
         this.micMuteToRestore = undefined;
         this.closeCallPermissionDialog?.();
         this.updateAndBroadcastDebounce?.cancel();
@@ -1956,6 +1970,7 @@ export class Rtc extends Record {
             isSendingCamera: false,
             isSendingScreen: false,
             isMicAudioTrackMuted: false,
+            isMicMonitored: false,
             isMicrophonePermissionWarningDismissed: false,
             localChannel: undefined,
             localSession: undefined,
@@ -2442,16 +2457,48 @@ export class Rtc extends Record {
             this.isMicAudioTrackMuted = false;
             return;
         }
-        const syncMutedState = () => {
-            this.isMicAudioTrackMuted = this.micAudioTrack.muted;
-        };
-        const disconnectMute = subscribe(this.micAudioTrack, "mute", syncMutedState);
-        const disconnectUnmute = subscribe(this.micAudioTrack, "unmute", syncMutedState);
+        const checkMicMuted = () => this.checkMicMuted();
+        const disconnectMute = subscribe(this.micAudioTrack, "mute", checkMicMuted);
+        const disconnectUnmute = subscribe(this.micAudioTrack, "unmute", checkMicMuted);
         this.disconnectMicAudioTrackListeners = () => {
+            clearTimeout(this.micMutedCheckTimeout);
             disconnectMute();
             disconnectUnmute();
         };
-        syncMutedState();
+        this.checkMicMuted();
+    }
+
+    /**
+     * Some devices are reported as muted while they still record sound, so the
+     * microphone is muted only when no sound comes from it either.
+     */
+    checkMicMuted() {
+        clearTimeout(this.micMutedCheckTimeout);
+        if (!this.micAudioTrack?.muted) {
+            this.isMicAudioTrackMuted = false;
+            return;
+        }
+        if (!this.isMicMonitored) {
+            return; // checked at the first volume, see `onMicVolume`
+        }
+        this.micMutedCheckTimeout = setTimeout(() => {
+            this.micMaxVolume = 0;
+            this.micMutedCheckTimeout = setTimeout(() => {
+                this.isMicAudioTrackMuted = this.micMaxVolume < MIC_SILENCE_VOLUME;
+            }, MIC_MUTED_CHECK_DELAY);
+        }, MIC_MUTED_CHECK_DELAY);
+    }
+
+    /** @param {number} volume volume of the local microphone in [0, 1] */
+    onMicVolume(volume) {
+        this.micMaxVolume = Math.max(this.micMaxVolume, volume);
+        if (volume >= MIC_SILENCE_VOLUME) {
+            this.isMicAudioTrackMuted = false;
+        }
+        if (!this.isMicMonitored) {
+            this.isMicMonitored = true;
+            this.checkMicMuted();
+        }
     }
 
     /**
@@ -2459,23 +2506,40 @@ export class Rtc extends Record {
      * attaches an audio monitor for voice activation if necessary.
      */
     async linkVoiceActivation() {
+        const audioMonitorRequestId = ++this.audioMonitorRequestId;
         this.disconnectAudioMonitor?.();
+        this.isMicMonitored = false;
+        clearTimeout(this.micMutedCheckTimeout);
         if (!this.localSession) {
             return;
         }
-        if (this.store.settings.usePushToTalk || !this.localChannel || !this.micAudioTrack) {
+        const { usePushToTalk } = this.store.settings;
+        if (usePushToTalk || !this.localChannel || !this.micAudioTrack) {
             this.localSession.isTalking = false;
             await this.refreshMicAudioStatus();
+        }
+        if (!this.localChannel || !this.micAudioTrack) {
             return;
         }
         try {
-            this.disconnectAudioMonitor = await monitorAudio(this.micAudioTrack, {
-                onThreshold: async (isAboveThreshold) => {
-                    this.setTalking(isAboveThreshold);
-                },
+            const disconnectAudioMonitor = await monitorAudio(this.micAudioTrack, {
+                onThreshold: usePushToTalk
+                    ? undefined
+                    : async (isAboveThreshold) => {
+                          this.setTalking(isAboveThreshold);
+                      },
+                onTic: (volume) => this.onMicVolume(volume),
                 volumeThreshold: this.store.settings.voiceActivationThreshold,
             });
+            if (audioMonitorRequestId !== this.audioMonitorRequestId) {
+                disconnectAudioMonitor();
+                return;
+            }
+            this.disconnectAudioMonitor = disconnectAudioMonitor;
         } catch {
+            if (usePushToTalk || audioMonitorRequestId !== this.audioMonitorRequestId) {
+                return;
+            }
             /**
              * The browser is probably missing audioContext,
              * in that case, voice activation is not enabled
