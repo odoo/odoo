@@ -1,5 +1,5 @@
 import { Plugin } from "@html_editor/plugin";
-import { cleanTrailingBR, mergeAdjacentTextNodes, unwrapContents } from "@html_editor/utils/dom";
+import { cleanTrailingBR, mergeSurroundingTextNodes, unwrapContents } from "@html_editor/utils/dom";
 import {
     childNodes,
     closestElement,
@@ -965,7 +965,7 @@ export class LinkPlugin extends Plugin {
             if (match) {
                 // Merge adjacent text nodes.
                 const cursor = this.dependencies.selection.preserveSelection();
-                mergeAdjacentTextNodes(selection.anchorNode.parentNode, cursor);
+                mergeSurroundingTextNodes(selection.anchorNode, cursor);
                 cursor.restore();
                 selection = this.dependencies.selection.getEditableSelection();
                 const nodeForSelectionRestore = selection.anchorNode.splitText(

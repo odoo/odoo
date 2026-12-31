@@ -31,7 +31,14 @@ import {
 import { dispatchClean } from "./_helpers/dispatch";
 import { unformat } from "./_helpers/format";
 import { getContent } from "./_helpers/selection";
-import { addStep, deleteBackward, deleteForward, redo, undo } from "./_helpers/user_actions";
+import {
+    addStep,
+    deleteBackward,
+    deleteForward,
+    insertText,
+    redo,
+    undo,
+} from "./_helpers/user_actions";
 import { execCommand } from "./_helpers/userCommands";
 import { wrapInlinesInBlocks } from "@html_editor/utils/dom";
 
@@ -95,6 +102,27 @@ describe("Conflict resolution", () => {
         renderTextualSelection(peerInfos);
         validateContent(peerInfos, "<p>abe[c1}{c1]</p><p>cdf[c2}{c2]</p>");
     });
+
+    // A space after a URL creates a link, and a "`" can create an inline code.
+    for (const [text, char] of [
+        ["https://odoo.com", " "],
+        ["a", "`"],
+    ]) {
+        test(`should keep the text typed after a link when a peer types "${char}" after "${text}"`, async () => {
+            const peerInfos = await setupMultiEditor({
+                peerIds: ["c1", "c2"],
+                contentBefore: `<p>${text}[c1}{c1] <a href="http://test.test/">link</a> bc[c2}{c2]</p>`,
+            });
+            await insertText(peerInfos.c1.editor, char);
+            await insertText(peerInfos.c2.editor, "d");
+            mergePeersSteps(peerInfos);
+            for (const { editor } of Object.values(peerInfos)) {
+                expect(editor.editable.textContent.replaceAll("\ufeff", "")).toBe(
+                    `${text}${char} link bcd`
+                );
+            }
+        });
+    }
 
     test("should 2 peer insertText twice in 2 different paragraph", async () => {
         await testMultiEditor({

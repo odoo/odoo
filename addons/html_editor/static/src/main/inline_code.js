@@ -1,6 +1,6 @@
 import { Plugin } from "@html_editor/plugin";
 import { closestBlock, isBlock } from "@html_editor/utils/blocks";
-import { mergeAdjacentTextNodes, splitTextNode } from "@html_editor/utils/dom";
+import { mergeSurroundingTextNodes, splitTextNode } from "@html_editor/utils/dom";
 import { closestElement, findFurthest, selectElements } from "@html_editor/utils/dom_traversal";
 import { DIRECTIONS } from "@html_editor/utils/position";
 
@@ -58,7 +58,7 @@ export class InlineCodePlugin extends Plugin {
             return;
         }
         const cursor = this.dependencies.selection.preserveSelection();
-        mergeAdjacentTextNodes(selection.anchorNode.parentNode, cursor);
+        mergeSurroundingTextNodes(selection.anchorNode, cursor);
         const textNode = cursor.anchor.node;
         const offset = cursor.anchor.offset;
         cursor.restore();
