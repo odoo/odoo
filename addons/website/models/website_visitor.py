@@ -201,7 +201,7 @@ class WebsiteVisitor(models.Model):
             `inserted` or `updated).
         """
         create_values = {
-            'access_token': access_token,
+            'access_token': str(access_token),
             'lang_id': request.lang.id,
             # Note that it's possible for the GEOIP database to return a country
             # code which is unknown in Odoo
@@ -215,41 +215,59 @@ class WebsiteVisitor(models.Model):
             # used instead as the token.
             'partner_id': None if len(str(access_token)) == 32 else access_token,
         }
-        query = SQL("""
-            INSERT INTO website_visitor (
-                partner_id, access_token, last_connection_datetime, visit_count, lang_id,
-                website_id, timezone, write_uid, create_uid, write_date, create_date, country_id)
-            VALUES (
-                %(partner_id)s, %(access_token)s, now() at time zone 'UTC', 1, %(lang_id)s,
-                %(website_id)s, %(timezone)s, %(create_uid)s, %(write_uid)s,
-                now() at time zone 'UTC', now() at time zone 'UTC', (
-                    SELECT id FROM res_country WHERE code = %(country_code)s
-                )
-            )
-            ON CONFLICT (access_token)
-            DO UPDATE SET
-                last_connection_datetime=excluded.last_connection_datetime,
-                visit_count = CASE WHEN website_visitor.last_connection_datetime < NOW() AT TIME ZONE 'UTC' - INTERVAL '8 hours'
-                                    THEN website_visitor.visit_count + 1
-                                    ELSE website_visitor.visit_count
-                                END
-            RETURNING id, CASE WHEN create_date = now() at time zone 'UTC' THEN 'inserted' ELSE 'updated' END AS upsert
-        """, **create_values)
-
+        track_cte = SQL("")
         if force_track_values:
-            query = SQL("""
-                WITH visitor AS (
-                    %(query)s, %(url)s AS url, %(page_id)s AS page_id
-                ), track AS (
+            track_cte = SQL(
+                """, track AS (
                     INSERT INTO website_track (visitor_id, url, page_id, visit_datetime)
-                    SELECT id, url, page_id::integer, now() at time zone 'UTC' FROM visitor
-                )
-                SELECT id, upsert from visitor;
-                """,
-                query=query,
+                    SELECT id, %(url)s, %(page_id)s::integer, now() at time zone 'UTC' FROM result
+                )""",
                 url=force_track_values['url'],
                 page_id=force_track_values.get('page_id'),
             )
+
+        # Only refresh the visitor's last connection once per minute. Under
+        # concurrent tracking requests this avoids most "could not serialize
+        # access due to concurrent update" errors (and the worker-blocking
+        # retries they cause) on the last_connection_datetime update.
+        query = SQL("""
+            WITH visitor AS (
+                INSERT INTO website_visitor (
+                    partner_id, access_token, last_connection_datetime, visit_count, lang_id,
+                    website_id, timezone, write_uid, create_uid, write_date, create_date, country_id)
+                SELECT
+                    %(partner_id)s, %(access_token)s, now() at time zone 'UTC', 1, %(lang_id)s,
+                    %(website_id)s, %(timezone)s, %(create_uid)s, %(write_uid)s,
+                    now() at time zone 'UTC', now() at time zone 'UTC', (
+                        SELECT id FROM res_country WHERE code = %(country_code)s
+                    )
+                WHERE NOT EXISTS (
+                    SELECT 1
+                      FROM website_visitor
+                     WHERE access_token = %(access_token)s
+                       AND last_connection_datetime >= now() at time zone 'UTC' - INTERVAL '1 minute'
+                )
+                ON CONFLICT (access_token)
+                DO UPDATE SET
+                    last_connection_datetime=excluded.last_connection_datetime,
+                    visit_count = CASE WHEN website_visitor.last_connection_datetime < NOW() AT TIME ZONE 'UTC' - INTERVAL '8 hours'
+                                        THEN website_visitor.visit_count + 1
+                                        ELSE website_visitor.visit_count
+                                    END
+                RETURNING id, CASE WHEN create_date = now() at time zone 'UTC' THEN 'inserted' ELSE 'updated' END AS upsert
+            ), result AS (
+                SELECT id, upsert FROM visitor
+                UNION ALL
+                SELECT id, 'updated' AS upsert
+                  FROM website_visitor
+                 WHERE access_token = %(access_token)s
+                   AND NOT EXISTS (SELECT 1 FROM visitor)
+            )%(track_cte)s
+            SELECT id, upsert FROM result
+            """,
+            track_cte=track_cte,
+            **create_values,
+        )
 
         [result] = self.env.execute_query(query)
         return result
@@ -376,11 +394,13 @@ class WebsiteVisitor(models.Model):
         query += """
             last_connection_datetime = %s
             WHERE id IN (
-                SELECT id FROM website_visitor WHERE id = %s
+                SELECT id FROM website_visitor
+                 WHERE id = %s
+                   AND last_connection_datetime < %s
                 FOR NO KEY UPDATE SKIP LOCKED
             )
         """
-        self.env.cr.execute(query, (date_now, self.id), log_exceptions=False)
+        self.env.cr.execute(query, (date_now, self.id, date_now - timedelta(minutes=1)), log_exceptions=False)
 
     def _get_visitor_timezone(self):
         tz = request.cookies.get('tz') if request else None
