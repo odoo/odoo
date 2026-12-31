@@ -42,26 +42,26 @@ class AccountMove(models.Model):
             withholding_total_amount_currency = 0.0
 
             if move.is_invoice(include_receipts=True):
-                for line in move.line_ids.filtered(lambda l: l.tax_ids):
-                    if not line.tax_ids.flatten_taxes_hierarchy().filtered(lambda t: t.is_withholding_tax):
-                        continue
-                    base_line = AccountTax._prepare_base_line_for_taxes_computation(
+                base_lines = [
+                    AccountTax._prepare_base_line_for_taxes_computation(
                         line,
                         price_unit=line.price_unit,
                         quantity=line.quantity,
                         currency_id=move.currency_id,
                         calculate_withholding_taxes=True,
                     )
-
-                    AccountTax._add_tax_details_in_base_line(base_line, move.company_id)
-                    AccountTax._round_base_lines_tax_details([base_line], move.company_id)
-                    tax_details = base_line.get("tax_details", {})
-                    taxes_data = tax_details.get("taxes_data", [])
-
-                    for tax_data in taxes_data:
-                        tax = tax_data.get("tax")
-                        if tax and tax.is_withholding_tax:
-                            withholding_total_amount_currency += tax_data.get("tax_amount_currency", 0.0)
+                    for line in move.line_ids
+                    if line.tax_ids._has_withholding_tax()
+                ]
+                # Rounded together, like the withholding lines of the payments.
+                AccountTax._add_tax_details_in_base_lines(base_lines, move.company_id)
+                AccountTax._round_base_lines_tax_details(base_lines, move.company_id)
+                withholding_total_amount_currency = sum(
+                    tax_data['tax_amount_currency']
+                    for base_line in base_lines
+                    for tax_data in base_line['tax_details']['taxes_data']
+                    if tax_data['tax'].is_withholding_tax
+                )
 
             move.withholding_total_amount_currency = move.currency_id.round(-withholding_total_amount_currency)
 
@@ -76,11 +76,13 @@ class AccountMove(models.Model):
                         if line.debit else
                         ('matched_debit_ids', 'debit_move_id', 'debit_amount_currency')
                     )
+                    # A line opposite to the invoice, e.g. a refund consolidated in it, reverses the withholding.
+                    sign = 1 if (line.balance > 0) == move.is_inbound() else -1
                     for counterpart_move, partials in line[partial_fname].grouped(lambda p: p[counterpart_line_fname].move_id).items():
                         # The counterpart's withholdings cover all its lines on this account, not only the matched one
                         counterpart_amount = sum(counterpart_move.line_ids.filtered(lambda move_line: move_line.account_id == line.account_id).mapped('amount_currency'))
                         ratio = sum(partials.mapped(amount_fname)) / counterpart_amount if counterpart_amount else 0.0
-                        withholding_deducted_currency += sum(
+                        withholding_deducted_currency += sign * sum(
                             wth_line.currency_id._convert(
                                 from_amount=-wth_line.amount_currency * ratio,
                                 to_currency=move.currency_id,

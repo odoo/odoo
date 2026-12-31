@@ -94,3 +94,11 @@ class AccountTax(models.Model):
         if not base_line.get('calculate_withholding_taxes'):
             base_line['filter_tax_function'] = lambda t: not t.is_withholding_tax
         super()._add_tax_details_in_base_line(base_line, company, rounding_method=rounding_method)
+
+    # ----------------
+    # Business methods
+    # ----------------
+
+    def _has_withholding_tax(self):
+        """ Whether one of the taxes is a withholding tax, applied directly or through a group of taxes. """
+        return any(self.flatten_taxes_hierarchy().mapped('is_withholding_tax'))
