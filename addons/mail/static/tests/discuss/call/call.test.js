@@ -2295,6 +2295,7 @@ test("show warning when blur hardware acceleration is not available", async () =
     await contains(".o-discuss-BlurPerformanceWarning-button", { count: 0 });
 });
 
+<<<<<<< a4834a5a001e19cfd34391bec98c0ce19f9e476c
 test("Adjust view: switching between Tiled and Spotlight changes the meeting grid", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
@@ -2383,6 +2384,35 @@ test("Adjust view: sidebar layout always shows the sidebar, even alone", async (
     await contains(".o-discuss-Call-sidebar");
 });
 
+||||||| a6b4f7ba1e2f5616739fb797dd99fb0e2b0bbdc3
+=======
+test("outdated voice activation setups release the microphone", async () => {
+    patchWithCleanup(window.AudioWorklet.prototype, { addModule: () => new Promise(() => {}) });
+    const micClones = [];
+    patchWithCleanup(MediaStreamTrack.prototype, {
+        clone() {
+            const track = super.clone();
+            micClones.push(track);
+            return track;
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const env = await start();
+    const rtc = env.services["discuss.rtc"];
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await waitUntil(() => micClones.length === 1);
+    rtc.linkVoiceActivation();
+    await waitUntil(() => micClones.length === 2);
+    expect(micClones[0].readyState).toBe("ended");
+    expect(micClones[1].readyState).toBe("live");
+    await click("[title='Disconnect']");
+    await contains(".o-discuss-Call", { count: 0 });
+    expect(micClones[1].readyState).toBe("ended");
+});
+
+>>>>>>> c402865c416cfb130663b260983a6d60e6a92c9a
 test("camera turns on without blur when the blur model fails", async () => {
     patchWithCleanup(navigator.mediaDevices, {
         getUserMedia(constraints) {
