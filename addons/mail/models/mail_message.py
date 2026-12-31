@@ -361,6 +361,7 @@ class MailMessage(models.Model):
             )
 
     @api.depends('model', 'res_id')
+    @api.depends_context("lang", "uid")
     def _compute_record_name(self):
         free = self.filtered(lambda m: not m.model or not m.res_id or m.model not in self.env)
         free.record_name = False
@@ -384,6 +385,7 @@ class MailMessage(models.Model):
             else:
                 message.is_current_user_or_guest_author = False
 
+    @api.depends_context("uid")
     def _compute_needaction(self):
         """ Need action on a mail.message = notified on my channel """
         my_messages = self.env['mail.notification'].sudo().search([
@@ -1304,7 +1306,8 @@ class MailMessage(models.Model):
             or (not m.author_id and not m.author_guest_id)
         )
         # keep "record_name" and "res_id" for iOS app
-        res.extend(["record_name", "res_id"])
+        res.attr("record_name", version=False)
+        res.attr("res_id")
         # sudo - mail.poll: reading poll of accessible message is allowed.
         res.many(
             "started_poll_ids",

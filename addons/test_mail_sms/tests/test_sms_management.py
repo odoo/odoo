@@ -80,6 +80,10 @@ class TestSMSActionsCommon(SMSCommon, TestSMSRecipients):
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class TestSMSActions(TestSMSActionsCommon):
 
+    def test_message_has_sms_error_of_current_user(self):
+        self.assertFalse(self.test_record.with_user(self.user_admin).message_has_sms_error)
+        self.assertTrue(self.test_record.with_user(self.user_employee).message_has_sms_error)
+
     def test_sms_notify_cancel(self):
         with self.assertBus(
             notifications=lambda: self._get_msg_notification_bus_params(self.msg, self.msg.author_id.user_ids)
