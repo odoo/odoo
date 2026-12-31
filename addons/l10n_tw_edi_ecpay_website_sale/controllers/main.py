@@ -229,12 +229,6 @@ class WebsiteSaleL10nTW(WebsiteSale):
                         'l10n_tw_edi_require_paper_format': l10n_tw_edi_is_print,
                     })
                     partner_sudo.parent_id = company_contact
-                else:
-                    partner_sudo.parent_id.write({
-                        'name': address_values.get('parent_name'),
-                        'vat': address_values.get('vat'),
-                        'l10n_tw_edi_require_paper_format': l10n_tw_edi_is_print,
-                    })
             else:  # B2C customer
                 partner_sudo.l10n_tw_edi_require_paper_format = l10n_tw_edi_is_print
 
