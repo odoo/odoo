@@ -24,6 +24,12 @@ class PurchaseOrderLine(models.Model):
             product_id = product_id.with_context(exclude_blanket_orders=True)
         res = super()._prepare_purchase_order_line_from_procurement(
             product_id, product_qty, product_uom, location_dest_id, name, origin, company_id, values, po)
+        if requisition_line:
+            res['name'] = '\n'.join(filter(None, (
+                res['name'],
+                requisition_line.product_description_variants,
+                requisition_line.name,
+            )))
         res['requisition_line_id'] = requisition_line.id
         return res
 
