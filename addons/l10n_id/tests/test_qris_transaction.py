@@ -113,3 +113,15 @@ class TestQrisTransaction(AccountTestInvoicingCommon):
             res = trx._l10n_id_get_qris_qr_statuses()
             self.assertEqual(patched.call_count, 2)
             self.assertEqual(len(res['qr_statuses']), 2)
+
+        # QRIS returns an empty list instead of a dict when it refuses the request, e.g. if the API key is wrong
+        with (
+            patch(
+                'odoo.addons.l10n_id.models.res_bank._l10n_id_make_qris_request',
+                return_value={'status': 'failed, apikey not registered', 'data': []},
+            ),
+            self.assertLogs('odoo.addons.l10n_id.models.qris_transaction', 'WARNING') as log_catcher,
+        ):
+            self.assertFalse(trx._l10n_id_get_qris_qr_statuses()['paid'])
+        self.assertEqual(len(log_catcher.output), 2)
+        self.assertIn('apikey not registered', log_catcher.output[0])
