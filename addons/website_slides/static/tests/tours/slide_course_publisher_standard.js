@@ -215,7 +215,8 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         },
         {
             content: "eLearning: click on tag dropdown",
-            trigger: ':iframe .modal [data-id="0"] button.o_select_menu_toggler',
+            trigger:
+                ':iframe .modal button.o_select_menu_toggler:contains("Select or create a tag")',
             run: "click",
         },
         {
@@ -247,7 +248,8 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         },
         {
             content: "eLearning: click on tag dropdown",
-            trigger: ':iframe .modal [data-id="0"] button.o_select_menu_toggler',
+            trigger:
+                ':iframe .modal button.o_select_menu_toggler:contains("Select or create a tag")',
             run: "click",
         },
         {
@@ -266,7 +268,8 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         },
         {
             content: "eLearning: click on tag group dropdown",
-            trigger: ':iframe [data-id="1"] button.o_select_menu_toggler',
+            trigger:
+                ':iframe .modal button.o_select_menu_toggler:contains("Select or create a tag group")',
             run: "click",
         },
         {
@@ -321,7 +324,7 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         },
         {
             content: "eLearning: click on tags",
-            trigger: ":iframe [data-id='1'] .o_select_menu_toggler",
+            trigger: ":iframe .o_w_slide_upload_tags .o_select_menu_toggler",
             run: "click",
         },
         {
