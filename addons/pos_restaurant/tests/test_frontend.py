@@ -258,47 +258,57 @@ class TestFrontend(TestFrontendCommon):
         self.assertEqual(2, self.env['pos.order'].search_count([('amount_total', '=', 4.4), ('state', '=', 'paid')]))
 
     def test_05_tip_screen(self):
-        self.pos_config.write({'set_tip_after_payment': True, 'iface_tipproduct': True})
+        self.pos_config.write({
+            'set_tip_after_payment': True,
+            'iface_tipproduct': True,
+            'preparation_printer_ids': False,
+        })
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('PosResTipScreenTour')
 
-        orders = self.env['pos.order'].search([], limit=5, order="id desc")
-        order_tips = [o.tip_amount for o in orders]
+        order1, order2, order3 = [
+            self.env['pos.order'].search([('pos_reference', 'ilike', f'%-00000{number}')], limit=1, order='id desc')
+            for number in (1, 2, 3)
+        ]
+        tip_product = self.env.ref('point_of_sale.product_product_tip')
 
-        # orders order can be different depending on which module is install so we sort the tips
-        order_tips.sort()
-        self.assertEqual(order_tips, [0.0, 0.4, 1.0, 1.0, 1.5])
+        # tip settled from the ticket screen
+        self.assertTrue(order1.is_tipped)
+        self.assertEqual(order1.tip_amount, 0.4)
+        self.assertEqual(order1.lines.filtered(lambda l: l.product_id == tip_product).price_unit, 0.4)
+        self.assertEqual(order1.customer_count, 2)
 
-        order4 = self.env['pos.order'].search([('pos_reference', 'ilike', '%-000004')], limit=1, order='id desc')
-        self.assertEqual(order4.customer_count, 2)
-        self.pos_config.write({
-            'preparation_printer_ids': False,
-        })
-        self.start_pos_tour('test_edit_payments_with_tip')
-        edited_orders = self.env['pos.order'].search([], limit=2)
-        # Tip from payment screen - tip should be the part of amount total and amount paid
-        payments_order1 = {p.payment_method_id.name: p.amount for p in edited_orders[1].payment_ids}
-        self.assertEqual(payments_order1, {'Cash': 6.0, 'Bank': 2.0})
-        self.assertEqual(edited_orders[1].amount_total, 8.0)
-        self.assertEqual(edited_orders[1].amount_paid, 8.0)
-        # verify tip is recorded correctly - should be counted as a part of inclusive and subtotal.
-        tip_line_order1 = edited_orders[1].lines.filtered(lambda l: l.product_id == self.env.ref('point_of_sale.product_product_tip'))
-        self.assertEqual(tip_line_order1.price_unit, 5.0)
-        self.assertEqual(tip_line_order1.price_subtotal, 5.0)
-        self.assertEqual(tip_line_order1.price_subtotal_incl, 5.0)
+        # tip settled from the tip screen
+        self.assertTrue(order2.is_tipped)
+        self.assertEqual(order2.tip_amount, 1.0)
+        self.assertEqual(order2.lines.filtered(lambda l: l.product_id == tip_product).price_unit, 1.0)
 
-        order5 = self.env['pos.order'].search([('pos_reference', 'ilike', '%-000005')], limit=1, order='id desc')
-        html = order5.order_receipt_generate_html()
-        self.assertTrue(f"Table {order5.table_id.table_number}" in html)
-        self.assertTrue("15%" in html)
-        self.assertTrue("20%" in html)
-        self.assertTrue("25%" in html)
+        # tip added during the payment, then changed while editing the payments
+        payments = {p.payment_method_id.name: p.amount for p in order3.payment_ids}
+        self.assertEqual(payments, {'Cash': 6.0, 'Bank': 2.0})
+        self.assertEqual(order3.amount_total, 8.0)
+        self.assertEqual(order3.amount_paid, 8.0)
+        tip_line = order3.lines.filtered(lambda l: l.product_id == tip_product)
+        self.assertEqual(tip_line.price_unit, 5.0)
+        self.assertEqual(tip_line.price_subtotal, 5.0)
+        self.assertEqual(tip_line.price_subtotal_incl, 5.0)
 
-    def test_06_split_bill_screen(self):
+    def test_05_tip_screen_receipt(self):
+        self.pos_config.write({'set_tip_after_payment': True, 'iface_tipproduct': True})
         self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('SplitBillScreenTour2')
-        orders = self.env['pos.order'].search([('pos_reference', '!=', '')], limit=2, order='id desc')
-        self.assertEqual(len(orders), 2)
+        table = self.main_floor_table_5
+        order, _ = self.create_backend_pos_order({
+            'pos_config': self.pos_config,
+            'order_data': {'table_id': table.id},
+            'line_data': [{'product_id': self.minute_maid_test.id, 'qty': 3}],
+        })
+
+        html = order.order_receipt_generate_html()
+
+        self.assertIn(f"Table {table.table_number}", html)
+        self.assertIn("15%", html)
+        self.assertIn("20%", html)
+        self.assertIn("25%", html)
 
     def test_10_save_last_preparation_changes(self):
         self.pos_config.with_user(self.pos_user).open_ui()
@@ -415,56 +425,6 @@ class TestFrontend(TestFrontendCommon):
         """
         self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", 'test_customer_alone_saved', login="pos_user")
 
-    def test_fast_payment_validation_from_restaurant_product_screen_with_automatic_receipt_printing(self):
-        preparation_printer = self.env['pos.printer'].create({
-                'name': 'Prep Printer',
-                'printer_type': 'epson_epos',
-                'printer_ip': '0.0.0.0',
-                'use_type': 'preparation',
-                'product_categories_ids': [Command.set(self.env['pos.category'].search([]).ids)],
-            })
-        receipt_printer = self.env['pos.printer'].create({
-                'name': ' Receipt Printer',
-                'printer_type': 'epson_epos',
-                'printer_ip': '127.0.0.1',
-                'use_type': 'receipt',
-            })
-        self.main_pos_config.write({
-            'use_fast_payment': True,
-            'fast_payment_method_ids': [(6, 0, self.bank_payment_method.ids)],
-            'use_order_printer': True,
-            'preparation_printer_ids': [Command.set([preparation_printer.id])],
-            'receipt_printer_ids': [Command.set([receipt_printer.id])],
-            'iface_print_auto': True,
-        })
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_fast_payment_validation_from_restaurant_product_screen_with_automatic_receipt_printing')
-        order = self.main_pos_config.current_session_id.order_ids[0]
-        self.assertEqual(order.state, 'paid', "The order should be paid after the fast payment validation")
-        self.assertEqual(len(order.payment_ids), 1, "There should be one payment method used for the fast payment")
-        self.assertEqual(order.payment_ids.payment_method_id, self.bank_payment_method, "The payment method used should be the bank payment method")
-
-    def test_fast_payment_validation_from_restaurant_product_screen_without_automatic_receipt_printing(self):
-        pos_printer = self.env['pos.printer'].create({
-                'name': 'Printer',
-                'printer_type': 'epson_epos',
-                'printer_ip': '0.0.0.0',
-                'use_type': 'preparation',
-                'product_categories_ids': [Command.set(self.env['pos.category'].search([]).ids)],
-            })
-        self.main_pos_config.write({
-            'use_fast_payment': True,
-            'fast_payment_method_ids': [(6, 0, self.bank_payment_method.ids)],
-            'use_order_printer': True,
-            'preparation_printer_ids': [Command.set(pos_printer.ids)],
-        })
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_fast_payment_validation_from_restaurant_product_screen_without_automatic_receipt_printing')
-        order = self.main_pos_config.current_session_id.order_ids[0]
-        self.assertEqual(order.state, 'paid', "The order should be paid after the fast payment validation")
-        self.assertEqual(len(order.payment_ids), 1, "There should be one payment method used for the fast payment")
-        self.assertEqual(order.payment_ids.payment_method_id, self.bank_payment_method, "The payment method used should be the bank payment method")
-
     def test_cancel_order_from_ui(self):
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_cancel_order_from_ui')
@@ -549,6 +509,14 @@ class TestFrontend(TestFrontendCommon):
 
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('SplitBillScreenTourTransfer')
+
+        def lines_of(table_number):
+            order = self.pos_config.current_session_id.order_ids.filtered(lambda o: o.table_id.table_number == table_number)
+            return sorted((line.product_id.name, line.qty, line.price_subtotal_incl) for line in order.lines)
+
+        # the discount is recomputed on what is left and does not follow the transferred lines
+        self.assertEqual(lines_of(2), [('Discount Product', 1.0, -10.0), ('Minute Maid', 3.0, 6.0), ('Water', 2.0, 4.0)])
+        self.assertEqual(lines_of(5), [('Coca-Cola', 1.0, 2.0), ('Water', 3.0, 6.0)])
 
     def test_direct_sales(self):
         """

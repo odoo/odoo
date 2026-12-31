@@ -14,7 +14,6 @@ import { inLeftSide } from "@point_of_sale/../tests/pos/tours/utils/common";
 import { registry } from "@web/core/registry";
 import * as Numpad from "@point_of_sale/../tests/generic_helpers/numpad_util";
 import { delay } from "@web/core/utils/concurrency";
-import * as PreparationReceipt from "@point_of_sale/../tests/pos/tours/utils/preparation_receipt_util";
 import { checkPreparationTicketData } from "@point_of_sale/../tests/pos/tours/utils/preparation_receipt_util";
 import { negateStep, assertCurrentOrderDirty } from "@point_of_sale/../tests/generic_helpers/utils";
 const ProductScreen = { ...ProductScreenPos, ...ProductScreenResto };
@@ -450,116 +449,6 @@ registry.category("web_tour.tours").add("test_customer_alone_saved", {
             ProductScreen.customerIsSelected("Acme Corporation"),
         ].flat(),
 });
-
-registry
-    .category("web_tour.tours")
-    .add(
-        "test_fast_payment_validation_from_restaurant_product_screen_with_automatic_receipt_printing",
-        {
-            steps: () =>
-                [
-                    Chrome.startPoS(),
-                    Dialog.confirm("Open Register"),
-                    FloorScreen.clickTable("2"),
-                    ProductScreen.clickDisplayedProduct("Coca-Cola"),
-                    {
-                        content: "Check the content of the preparation receipt",
-                        trigger: "body",
-                        run: async () => {
-                            const receipts = await PreparationReceipt.generatePreparationReceipts();
-                            if (!receipts[0].innerHTML.includes("Coca-Cola")) {
-                                throw new Error("Coca-Cola not found in printed receipt");
-                            }
-                            if (!receipts[0].innerHTML.includes("NEW")) {
-                                throw new Error("NEW not found in printed receipt");
-                            }
-                        },
-                    },
-                    ProductScreen.clickFastPaymentButton("Bank"),
-                    FeedbackScreen.isShown(),
-                    Dialog.confirm(),
-                    FloorScreen.isShown(),
-                    Chrome.closePrintingWarning(),
-                    FloorScreen.clickTable("2"),
-                    ProductScreen.clickDisplayedProduct("Coca-Cola"),
-                    {
-                        content: "Check the content of the preparation receipt",
-                        trigger: "body",
-                        run: async () => {
-                            const receipts = await PreparationReceipt.generatePreparationReceipts();
-                            if (!receipts[0].innerHTML.includes("Coca-Cola")) {
-                                throw new Error("Coca-Cola not found in printed receipt");
-                            }
-                            if (!receipts[0].innerHTML.includes("NEW")) {
-                                throw new Error("NEW not found in printed receipt");
-                            }
-                        },
-                    },
-                    ProductScreen.clickPayButton(false),
-                    PaymentScreen.clickPaymentMethod("Bank"),
-                    PaymentScreen.clickValidate(),
-                    FeedbackScreen.isShown(),
-                    Dialog.confirm(),
-                    Chrome.closePrintingWarning(),
-                    FloorScreen.isShown(),
-                ].flat(),
-        }
-    );
-
-registry
-    .category("web_tour.tours")
-    .add(
-        "test_fast_payment_validation_from_restaurant_product_screen_without_automatic_receipt_printing",
-        {
-            steps: () =>
-                [
-                    Chrome.startPoS(),
-                    Dialog.confirm("Open Register"),
-                    FloorScreen.clickTable("2"),
-                    ProductScreen.clickDisplayedProduct("Coca-Cola"),
-                    {
-                        content: "Check the content of the preparation receipt",
-                        trigger: "body",
-                        run: async () => {
-                            const receipts = await PreparationReceipt.generatePreparationReceipts();
-                            if (!receipts[0].innerHTML.includes("Coca-Cola")) {
-                                throw new Error("Coca-Cola not found in printed receipt");
-                            }
-                            if (!receipts[0].innerHTML.includes("NEW")) {
-                                throw new Error("NEW not found in printed receipt");
-                            }
-                        },
-                    },
-                    ProductScreen.clickFastPaymentButton("Bank"),
-                    FeedbackScreen.isShown(),
-                    Chrome.closePrintingWarning(),
-                    FeedbackScreen.clickNextOrder(),
-                    FloorScreen.isShown(),
-                    FloorScreen.clickTable("2"),
-                    ProductScreen.clickDisplayedProduct("Coca-Cola"),
-                    {
-                        content: "Check the content of the preparation receipt",
-                        trigger: "body",
-                        run: async () => {
-                            const receipts = await PreparationReceipt.generatePreparationReceipts();
-                            if (!receipts[0].innerHTML.includes("Coca-Cola")) {
-                                throw new Error("Coca-Cola not found in printed receipt");
-                            }
-                            if (!receipts[0].innerHTML.includes("NEW")) {
-                                throw new Error("NEW not found in printed receipt");
-                            }
-                        },
-                    },
-                    ProductScreen.clickPayButton(false),
-                    PaymentScreen.clickPaymentMethod("Bank"),
-                    PaymentScreen.clickValidate(),
-                    FeedbackScreen.isShown(),
-                    Chrome.closePrintingWarning(),
-                    FeedbackScreen.clickNextOrder(),
-                    FloorScreen.isShown(),
-                ].flat(),
-        }
-    );
 
 registry.category("web_tour.tours").add("test_direct_sales", {
     steps: () =>

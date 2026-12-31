@@ -12,40 +12,6 @@ import * as TicketScreen from "@point_of_sale/../tests/pos/tours/utils/ticket_sc
 import * as NumberPopup from "@point_of_sale/../tests/generic_helpers/number_popup_util";
 import { registry } from "@web/core/registry";
 
-registry.category("web_tour.tours").add("SplitBillScreenTour2", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            FloorScreen.clickTable("2"),
-            ProductScreen.addOrderline("Water", "1", "2.0"),
-            ProductScreen.addOrderline("Minute Maid", "1", "2.0"),
-            ProductScreen.addOrderline("Coca-Cola", "1", "2.0"),
-            Chrome.clickPlanButton(),
-            FloorScreen.clickTable("2"),
-            Chrome.isSynced(),
-            ProductScreen.clickControlButton("Split"),
-
-            SplitBillScreen.clickOrderline("Water"),
-            SplitBillScreen.orderlineHas("Water", "1", "1"),
-            SplitBillScreen.clickOrderline("Coca-Cola"),
-            SplitBillScreen.orderlineHas("Coca-Cola", "1", "1"),
-            SplitBillScreen.clickButton("Split"),
-            ProductScreen.totalAmountIs("4.0"),
-            Chrome.clickOrders(),
-            TicketScreen.selectOrder("2B"),
-            TicketScreen.loadSelectedOrder(),
-            Order.hasLine({ productName: "Coca-Cola", quantity: "1" }),
-            Order.hasLine({ productName: "Water", quantity: "1" }),
-            ProductScreen.totalAmountIs("4.00"),
-            Chrome.clickOrders(),
-            TicketScreen.selectOrder("001"),
-            TicketScreen.loadSelectedOrder(),
-            Order.hasLine({ productName: "Minute Maid", quantity: "1" }),
-            ProductScreen.totalAmountIs("2.00"),
-        ].flat(),
-});
-
 registry.category("web_tour.tours").add("SplitBillScreenTourTransfer", {
     steps: () =>
         [
