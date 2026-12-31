@@ -621,7 +621,7 @@ class MailComposer(models.TransientModel):
         for composer in self:
             if composer.template_id:
                 composer._set_value_from_template('lang')
-            if not composer.template_id:
+            if not composer.template_id.lang:
                 composer.lang = False
 
     # Overrides of mail.render.mixin
