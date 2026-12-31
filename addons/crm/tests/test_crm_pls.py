@@ -5,7 +5,7 @@ from odoo.addons.crm.tests.common import TestCrmCommon
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.fields import Date
 from odoo.tests import Form, tagged, users
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import new_test_user, TransactionCase
 from odoo.tools import mute_logger
 
 
@@ -581,17 +581,145 @@ class TestCrmPls(CrmPlsCommon):
         self.assertEqual(tools.float_compare(leads[0].probability, 0.01, 2), 0)
 
     def test_pls_no_share_stage(self):
-        """ We test here the situation where all stages are team specific, as there is
-            a current limitation (can be seen in _pls_get_won_lost_total_count) regarding
-            the first stage (used to know how many lost and won there is) that requires
-            to have no team assigned to it."""
+        """ We test here the situation where all stages are team specific.
+        The calculated first stage should be derived from the first stage between team-specific and
+        teamless stages. If none are applicable, the first overall stage is used. """
         Lead = self.env['crm.lead']
-        team_id = self.env['crm.team'].create([{'name': 'Team Test'}]).id
-        self.env['crm.stage'].search([('team_ids', '=', False)]).write({'team_ids': [team_id]})
-        lead = Lead.create({'name': 'team', 'team_id': team_id, 'probability': 41.23})
+        self.env['crm.lead'].with_context(active_test=False).search([]).unlink()
+        self.env['crm.lead.scoring.frequency'].search([]).unlink()
+        self.env['crm.stage'].with_context(active_test=False).search([]).unlink()
+
+        team_1, team_2, team_3 = self.env['crm.team'].create([
+            {'name': 'Test CRM Team 1'},
+            {'name': 'Test CRM Team 2'},
+            {'name': 'Test CRM Team 3'},
+        ])
+        stage_1, _, _, _ = self.env['crm.stage'].create([
+            {'name': 'Stage 1', 'sequence': 1, 'team_ids': [team_1.id, team_3.id]},
+            {'name': 'Stage 2', 'sequence': 2, 'team_ids': [team_2.id]},
+            {'name': 'Stage 3', 'sequence': 3, 'team_ids': [team_2.id]},
+            {'name': 'Won', 'sequence': 4, 'team_ids': [team_1.id, team_2.id, team_3.id], 'is_won': True},
+        ])
+
+        # Empty check prior to any leads won/loss
+        lead_0 = self.env['crm.lead'].create({'name': 'Lead 0', 'team_id': False, 'probability': 41.23})
         Lead._cron_update_automated_probabilities()
-        self.assertEqual(tools.float_compare(lead.probability, 41.23, 2), 0)
-        self.assertEqual(tools.float_compare(lead.automated_probability, 0, 2), 0)
+        self.assertEqual(tools.float_compare(lead_0.probability, 41.23, 2), 0)
+        self.assertEqual(tools.float_compare(lead_0.automated_probability, 0, 2), 0)
+
+        lead_1, lead_2, lead_3, lead_4 = self.env['crm.lead'].create([
+            {'name': 'Lead 1', 'team_id': False, 'stage_id': stage_1.id},
+            {'name': 'Lead 2', 'team_id': team_1.id},
+            {'name': 'Lead 3', 'team_id': team_2.id},
+            {'name': 'Lead 4', 'team_id': team_2.id},
+        ])
+        (lead_1 + lead_2 + lead_3).action_set_won()
+        lead_4.action_set_lost()
+
+        lead_5, lead_6, lead_7 = self.env['crm.lead'].create([
+            {'name': 'Lead 5', 'team_id': False, 'stage_id': stage_1.id},
+            {'name': 'Lead 6', 'team_id': team_3.id},
+            {'name': 'Lead 7', 'team_id': team_1.id},
+        ])
+
+        # Expected Probability Calculation:
+
+        # Lead 5 has no team; thus, it uses the sum of each team's frequency
+        # This includes leads that also had no team (Team 1 + Team 2 + No Team)
+        # Remember, 0.1 is added to each team's won/loss count to prevent zeros
+        # Won Total = 1.1 + 1.1 + 1.1 = 3.3
+        # Loss Total = 0.1 + 1.1 + 0.1 = 1.3
+        # Probability = Total Won / (Total Won + Lost) = 3.3 / (3.3 + 1.3)
+        # Probability = (3.3 / 4.6) * 100 ~= 71.74
+        self.assertAlmostEqual(lead_5.probability, 71.74, delta=0.01)
+
+        # Lead 6 with Team 3 should only be affected by Team 3 leads
+        # In the case where the team has no frequency rows, (due to no prior
+        # leads won or lost) it will use the sum. (Same as Lead 5)
+        self.assertAlmostEqual(lead_6.probability, 71.74, delta=0.01)
+
+        # Lead 7 with Team 1 should only be affected by Team 1 leads
+        # Team 1 only has one prior lead (lead 2), which was won.
+        # Won Total = 1.1
+        # Loss Total = 0.1
+        # Probability: (1.1 / 1.2) * 100 ~= 91.67
+        self.assertAlmostEqual(lead_7.probability, 91.67, delta=0.01)
+
+        # Add a new stage for team 2 at the start (sequence 0)
+        self.env['crm.stage'].create({
+            'name': 'Stage 0', 'sequence': 0, 'team_ids': [team_2.id]
+        })
+        probabilities, _ = (lead_5 + lead_6 + lead_7)._pls_get_naive_bayes_probabilities()
+
+        # Lead 5 has no team; it uses the first overall stage. Since this is the new Stage 0,
+        # the result is skipped as the new stage has no row.
+        self.assertNotIn(lead_5.id, probabilities)
+
+        # Lead 6 has team 3; Since team 3 has no prior row, it acts as teamless (same as lead 5),
+        # the result is skipped as the new stage has no row.
+        self.assertNotIn(lead_6.id, probabilities)
+
+        # Lead 7 has team 1; it still uses the same first stage as before, and computes to 91.67 again.
+        self.assertAlmostEqual(probabilities[lead_7.id], 91.67, delta=0.01)
+
+    def test_pls_stage_teams_access(self):
+        """ We test here the situation where a stage has a team set to
+        another company. The user cannot read those teams, so the stage looks
+        teamless to them. This should have no impact on the scoring: the
+        reference stage should always be the same. """
+        Lead = self.env['crm.lead']
+        self.env['crm.lead'].with_context(active_test=False).search([]).unlink()
+        self.env['crm.lead.scoring.frequency'].search([]).unlink()
+        self.env['crm.stage'].with_context(active_test=False).search([]).unlink()
+
+        company_2 = self.env['res.company'].create({'name': 'Test Company 2'})
+        team_1, team_2 = self.env['crm.team'].create([
+            {'name': 'Test CRM Team 1', 'company_id': self.env.company.id},
+            {'name': 'Test CRM Team 2', 'company_id': company_2.id},
+        ])
+        stage_1, _, _ = self.env['crm.stage'].create([
+            {'name': 'Stage 1', 'sequence': 1, 'team_ids': [team_2.id]},
+            {'name': 'Stage 2', 'sequence': 2, 'team_ids': [team_1.id]},
+            {'name': 'Won', 'sequence': 4, 'team_ids': [team_1.id], 'is_won': True},
+        ])
+        user = new_test_user(
+            self.env, login='test_pls_user', groups='sales_team.group_sale_salesman_all_leads',
+            company_id=self.env.company.id, company_ids=[self.env.company.id],
+        )
+
+        # Stage 1 has a team, but the user cannot read it (multi-company rule on
+        # crm.team): to them, Stage 1 is the first teamless stage
+        self.assertTrue(stage_1.team_ids)
+        self.assertFalse(stage_1.with_user(user).team_ids)
+
+        lead_1, lead_2, lead_3, lead_4 = Lead.create([
+            {'name': 'Lead 1', 'team_id': team_1.id},
+            {'name': 'Lead 2', 'team_id': team_1.id},
+            {'name': 'Lead 3', 'team_id': team_1.id, 'stage_id': stage_1.id},
+            {'name': 'Lead 4', 'team_id': team_1.id},
+        ])
+        (lead_1 + lead_2).action_set_won()
+        (lead_3 + lead_4).action_set_lost()
+
+        # Stage created after the leads were won/lost: it has no frequency rows,
+        # so the probability of a lead in it only depends on the reference stage
+        stage_3 = self.env['crm.stage'].create({'name': 'Stage 3', 'sequence': 3, 'team_ids': [team_1.id]})
+        lead_5 = Lead.create({'name': 'Lead 5', 'team_id': team_1.id, 'stage_id': stage_3.id})
+
+        # Expected Probability Calculation:
+
+        # There is no teamless stage, so Team 1's reference is its own first stage, Stage 2
+        # Won Total = 2.1 (Leads 1, 2)
+        # Loss Total = 1.1 (Lead 4 lost in Stage 2)
+        # Probability = (2.1 / 3.2) * 100 ~= 65.63
+        self.assertAlmostEqual(lead_5.probability, 65.63, delta=0.01)
+
+        # Computed by the user, without sudo, Stage 1 would be taken as teamless:
+        # the loop would stop there and Team 1 would fall back on it
+        # Loss Total = 2.1 (Lead 3 lost in Stage 1, Lead 4 lost in Stage 2)
+        # Probability = (2.1 / 4.2) * 100 = 50.00
+        user_probabilities, _ = lead_5.with_user(user)._pls_get_naive_bayes_probabilities()
+        self.assertAlmostEqual(user_probabilities[lead_5.id], 65.63, delta=0.01)
 
     def test_pls_tooltip_data(self):
         """ Assert that the method preparing tooltip data correctly returns (field, couple)
