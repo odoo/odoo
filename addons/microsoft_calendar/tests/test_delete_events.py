@@ -351,8 +351,9 @@ class TestDeleteEvents(TestCommon):
         self.recurrent_events[2:].with_context(dont_notify=True).unlink()
         self.assertTrue(all(not event.exists() for event in self.recurrent_events[2:]), "Recurrent event must be deleted after unlink from Microsoft.")
 
-        # Allow unlinking recurrence when sync is off for the current user.
+        # Allow unlinking recurrence when sync is off for the current user and its attendees.
         self.organizer_user.microsoft_synchronization_stopped = True
+        self.attendee_user.microsoft_synchronization_stopped = True
         self.assertFalse(self.env['calendar.event'].with_user(self.organizer_user)._check_microsoft_sync_status())
         self.recurrent_events[1].with_user(self.organizer_user).unlink()
         self.assertFalse(self.recurrent_events[1].exists(), "Recurrent event must be deleted after unlink with sync off.")

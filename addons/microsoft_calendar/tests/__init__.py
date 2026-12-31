@@ -8,3 +8,4 @@ from . import test_update_events
 from . import test_delete_events
 from . import test_answer_events
 from . import test_reset_account
+from . import test_organizer_ids

@@ -29,8 +29,8 @@ export class AttendeeCalendarCommonPopover extends CalendarCommonPopover {
     }
 
     async onWillStart() {
-        // Show status dropdown if user is in attendees list
-        if (this.isEventEditable) {
+        // Show status dropdown if user is in attendees list, also on an event they cannot edit
+        if (this.isEventEditable || this.displayAttendeeAnswerChoice) {
             const stateSelections = await this.env.services.orm.call(
                 this.props.model.resModel,
                 "get_state_selections"

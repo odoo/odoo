@@ -158,6 +158,56 @@ class Meeting(models.Model):
 
         raise UserError(error_msg)
 
+    def _is_microsoft_synced_without_organizer(self):
+        """ Whether the organizer of this Outlook event does not synchronize their calendar (not an Odoo
+        user, not connected, or synchronization stopped) while another attendee does.
+        Always False during a global pause.
+        """
+        self.ensure_one()
+        if not self.ms_universal_event_id or self.env.user._get_microsoft_sync_status() == "sync_paused":
+            return False
+
+        def syncs(user):
+            # Not _check_microsoft_sync_status: it refreshes an expired token, here from another user's request.
+            return user._microsoft_calendar_authenticated() and not user.sudo().microsoft_synchronization_stopped
+
+        organizer = self._get_organizer()
+        if organizer and syncs(organizer):
+            return False
+        return any(syncs(user) for user in self.partner_ids.user_ids - organizer)
+
+    @api.depends_context('uid')
+    def _compute_user_can_edit(self):
+        super()._compute_user_can_edit()
+        for event in self.filtered('user_can_edit'):
+            if event._is_microsoft_synced_without_organizer():
+                event.user_can_edit = False
+
+    def _check_microsoft_organizer_sync(self):
+        """ Forbid changing in Odoo an Outlook event whose organizer does not sync while an attendee does.
+        Only the organizer's account can update the Outlook event, so the change would not reach Outlook
+        and the next synchronization of the attendee would restore the Outlook values in Odoo.
+        Changes made by the system (crons, sudo) are let through: failing them would block the whole process,
+        and the user who could act on the error is not there.
+        """
+        if self.env.su:
+            return
+        for event in self:
+            if not event._is_microsoft_synced_without_organizer():
+                continue
+            if organizer := event._get_organizer():
+                raise UserError(_(
+                    "%(organizer)s organizes \"%(event)s\" in Outlook but does not synchronize their calendar, "
+                    "so this change would not reach Outlook. Ask %(organizer)s to change the event in Outlook.",
+                    organizer=organizer.name,
+                    event=event.name,
+                ))
+            raise UserError(_(
+                "The organizer of \"%(event)s\" is not an Odoo user, so this change would not reach Outlook. "
+                "Ask the organizer to change the event in Outlook.",
+                event=event.name,
+            ))
+
     def _forbid_recurrence_creation(self):
         """
         Suggest user to update recurrences in Outlook due to the Outlook Calendar spam limitation.
@@ -181,6 +231,15 @@ class Meeting(models.Model):
                     if (organizer := event._get_organizer())
                 ):
                     self._forbid_recurrence_update()
+            # A change of organizer recreates the event in Outlook, see _recreate_event_different_organizer.
+            synced_fields = self._get_microsoft_synced_fields() | {'partner_ids', 'start_date', 'stop_date'}
+            if 'user_id' not in values and values.keys() & synced_fields:
+                self._check_microsoft_organizer_sync()
+            # Outlook keeps its organizer, and the event could no longer be changed until the next synchronization.
+            if 'user_id' in values and not values['user_id'] and self.filtered(
+                lambda event: event.microsoft_id and event.user_id,
+            ):
+                raise UserError(_("An event synchronized with Outlook must keep an organizer."))
 
         # When changing the organizer, check its sync status and verify if the user is listed as attendee.
         # Updates from Microsoft must skip this check since changing the organizer on their side is not possible.
@@ -234,6 +293,8 @@ class Meeting(models.Model):
             recurrence_deletion = any(ev.recurrency and ev.recurrence_id and ev.follow_recurrence for ev in synced_events)
             if not change_from_microsoft and recurrence_deletion:
                 self._forbid_recurrence_update()
+        if not self.env.context.get('dont_notify'):
+            self._check_microsoft_organizer_sync()
         return super().unlink()
 
     def _recreate_event_different_organizer(self, values, sender_user):

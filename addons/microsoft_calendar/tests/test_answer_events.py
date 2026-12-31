@@ -201,7 +201,7 @@ class TestAnswerEvents(TestCommon):
     def test_answer_event_with_external_organizer(self, mock_answer, mock_get_single_event):
         """ Answer an event invitation from an outsider user and check if it was patched on Outlook side. """
         # Simulate an event that came from an external provider: the organizer isn't registered in Odoo.
-        self.simple_event.write({'user_id': False, 'partner_id': False})
+        self.simple_event.with_context(dont_notify=True).write({'user_id': False, 'partner_id': False})
         self.simple_event.attendee_ids.state = 'needsAction'
 
         # Accept the event using the admin account and ensure that answer request is called.

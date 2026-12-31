@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-inherit="calendar.AttendeeCalendarCommonPopover.footer" t-inherit-mode="extension">
+        <xpath expr="//t[@t-elif='isEventViewable']" position="after">
+            <span t-if="isOutlookOrganizerOnly" class="o_microsoft_organizer_only text-muted small align-self-center">Only the organizer can edit this event, from Outlook.</span>
+        </xpath>
+    </t>
+</templates>
