@@ -35,12 +35,13 @@ class RecurrenceRule(models.Model):
                 vals += [{
                     'name': event.name,
                     'google_id': event.google_id,
+                    'user_id': event.user_id.id,
                     'start': event.start,
                     'stop': event.stop,
                     'active': False,
                     'need_sync': True,
                 }]
-                event.with_user(event._get_event_user())._google_delete(google_service, event.google_id)
+                event._google_delete(google_service, event.google_id)
                 event.google_id = False
         self.env['calendar.event'].create(vals)
 

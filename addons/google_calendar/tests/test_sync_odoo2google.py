@@ -4,6 +4,8 @@
 from datetime import datetime, timezone
 from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
+from requests import Response
+from requests.exceptions import HTTPError
 from unittest.mock import patch
 
 from odoo.addons.google_calendar.utils.google_event import GoogleEvent
@@ -654,6 +656,100 @@ class TestSyncOdoo2Google(TestSyncGoogle):
         event_2.action_mass_archive('self_only')
         self.assertFalse(event_2.active)
         self.assertFalse(recurrence.active)
+
+    def test_requests_of_another_user_use_organizer_token(self):
+        """Requests must be sent with the token of the organizer whoever changes the event, and that user must stay
+        the author of the changes in Odoo, even without access to the event. Nothing is sent while the organizer has
+        stopped their synchronization, and a deleted recurrence is removed from Google once they restart it.
+        """
+        colleague = self.attendee_user
+        self.env['res.users.settings']._find_or_create_for_user(self.organizer_user).google_calendar_token = 'token'
+        event_values = {
+            'name': "Event",
+            'start': datetime(2023, 6, 15, 10, 0),
+            'stop': datetime(2023, 6, 15, 11, 0),
+            'user_id': self.organizer_user.id,
+            'need_sync': False,
+        }
+        event, first_occurrence, reassigned_occurrence = self.env['calendar.event'].create([
+            {**event_values, 'google_id': 'event', 'partner_ids': [(6, 0, colleague.partner_id.ids)]},
+            event_values,
+            {**event_values, 'start': datetime(2023, 6, 22, 10, 0), 'stop': datetime(2023, 6, 22, 11, 0), 'user_id': colleague.id},
+        ])
+        recurrence = self.env['calendar.recurrence'].create({
+            'google_id': 'recurrence',
+            'rrule': 'FREQ=WEEKLY;COUNT=2;BYDAY=TH',
+            'base_event_id': first_occurrence.id,
+            'calendar_event_ids': [(6, 0, (first_occurrence + reassigned_occurrence).ids)],
+            'need_sync': False,
+        })
+        event_to_repeat, other_occurrence = self.env['calendar.event'].create([
+            {**event_values, 'google_id': 'event_to_repeat', 'partner_ids': [(6, 0, colleague.partner_id.ids)]},
+            event_values,
+        ])
+        self.env['calendar.recurrence'].create({
+            'google_id': 'other_recurrence',
+            'rrule': 'FREQ=WEEKLY;COUNT=1;BYDAY=TH',
+            'base_event_id': other_occurrence.id,
+            'calendar_event_ids': [(6, 0, other_occurrence.ids)],
+            'need_sync': False,
+        })
+        response = Response()
+        response.status_code = 403
+        response._content = b'{"error": {"message": "Refused"}}'
+
+        with patch.object(User, '_get_google_calendar_token', lambda user: user.login), \
+             patch.object(GoogleCalendarService, 'insert', return_value={}) as insert, \
+             patch.object(GoogleCalendarService, 'patch', side_effect=[None, HTTPError(response=response)]) as update, \
+             patch.object(GoogleCalendarService, 'delete') as delete, \
+             tools.mute_logger('odoo.addons.google_calendar.models.google_sync'):
+            # an appointment is booked by a visitor, who has no access to the event once it is committed
+            booking = self.env['calendar.event'].with_user(self.env.ref('base.public_user')).sudo().create({**event_values, 'need_sync': True})
+            event.attendee_ids.with_user(colleague).do_accept()
+            event.with_user(colleague).write({'name': "Renamed"})
+            reassigned_occurrence.with_user(colleague).action_mass_archive('all_events')
+            self.call_post_commit_hooks()
+        self.env.invalidate_all()
+
+        organizer_token = self.organizer_user.login
+        self.assertEqual([call.kwargs['token'] for call in insert.call_args_list], [organizer_token])
+        self.assertEqual([call.kwargs['token'] for call in update.call_args_list], [organizer_token] * 2)
+        self.assertEqual([(call.args[0], call.kwargs['token']) for call in delete.call_args_list], [('recurrence', organizer_token)])
+        self.assertFalse(booking.need_sync)
+        self.assertEqual(event.write_uid, colleague)
+        self.assertEqual(recurrence.write_uid, colleague)
+        error_note = event.message_ids.filtered(lambda message: 'Refused' in message.body)
+        self.assertEqual(error_note.author_id, colleague.partner_id)
+
+        self.env.cr.postcommit.clear()
+        self.organizer_user.google_synchronization_stopped = True
+        with patch.object(User, '_get_google_calendar_token', lambda user: user.login), \
+             patch.object(GoogleCalendarService, 'insert') as insert, \
+             patch.object(GoogleCalendarService, 'patch') as update, \
+             patch.object(GoogleCalendarService, 'delete') as delete:
+            self.env['calendar.event'].with_user(colleague).create({**event_values, 'need_sync': True})
+            event.with_user(colleague).write({'name': "Renamed again"})
+            event_to_repeat.with_user(colleague).write({
+                'recurrency': True, 'rrule_type_ui': 'weekly', 'thu': True, 'end_type': 'count', 'count': 1,
+            })
+            other_occurrence.with_user(colleague).action_mass_archive('all_events')
+            self.call_post_commit_hooks()
+            insert.assert_not_called()
+            update.assert_not_called()
+            delete.assert_not_called()
+            self.assertTrue(event.need_sync)
+            inactive_copy = self.env['calendar.event'].with_context(active_test=False).search([('google_id', '=', 'event_to_repeat')])
+            self.assertEqual(inactive_copy.user_id, self.organizer_user)
+
+            self.env.cr.postcommit.clear()
+            self.organizer_user.google_synchronization_stopped = False
+            recurrences = self.env['calendar.recurrence'].with_user(self.organizer_user)._get_records_to_sync()
+            recurrences.filtered('google_id')._sync_odoo2google(self.google_service)
+            self.call_post_commit_hooks()
+        self.assertEqual(
+            [(call.args[0], call.kwargs['token']) for call in delete.call_args_list],
+            [('other_recurrence', organizer_token)],
+        )
 
     @patch_api
     def test_create_event_with_sync_config_paused(self):

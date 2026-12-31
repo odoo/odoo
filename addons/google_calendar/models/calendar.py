@@ -305,7 +305,11 @@ class Meeting(models.Model):
         google_service = GoogleCalendarService(self.env['google.service'])
         archive_future_events = recurrence_update_setting == 'future_events' and self == self.recurrence_id.base_event_id
         if recurrence_update_setting == 'all_events' or archive_future_events:
-            self.recurrence_id.with_context(is_recurrence=True)._google_delete(google_service, self.recurrence_id.google_id)
+            recurrence = self.recurrence_id
+            recurrence.with_context(is_recurrence=True)._google_delete(google_service, recurrence.google_id)
+            if recurrence.google_id and recurrence._get_event_user().sudo().google_synchronization_stopped:
+                # Nothing was sent, see after_commit: the next synchronization of the organizer deletes the recurrence.
+                recurrence.write({'active': False, 'need_sync': True})
             # Increase performance handling 'future_events' edge case as it was an 'all_events' update.
             if archive_future_events:
                 recurrence_update_setting = 'all_events'
