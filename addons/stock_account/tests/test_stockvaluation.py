@@ -3586,3 +3586,15 @@ class TestStockValuation(TestStockValuationCommon):
         out_move_with_comp._action_done()
 
         self.assertEqual(out_move_with_comp.value, 8)
+
+    def test_avco_backdate_receipt_before_cost_update(self):
+        """Test that backdating a receipt before a manual cost update must
+        recompute the standard price."""
+        self.product_avco.standard_price = 20
+        receipt = self._make_in_move(self.product_avco, 100, 50, create_picking=True)
+        self.assertEqual(self.product_avco.standard_price, 50)
+        receipt.picking_id.date_done = Datetime.now() - timedelta(days=1)
+        self.assertRecordValues(self.product_avco, [{'standard_price': 20, 'total_value': 2000}])
+        lines = self.env['stock.avco.report'].search(
+            [('product_id', '=', self.product_avco.id)]).sorted('date, id')
+        self.assertEqual(lines[-1].total_value, self.product_avco.total_value)

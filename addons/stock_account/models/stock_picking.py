@@ -10,6 +10,20 @@ class StockPicking(models.Model):
 
     country_code = fields.Char(related="company_id.account_fiscal_country_id.code")
 
+    def write(self, vals):
+        redated_pickings = self.filtered('date_done') if vals.get('date_done') else self.env['stock.picking']
+        res = super().write(vals)
+        moves_to_revalue = redated_pickings.move_ids.filtered(lambda m:
+            (m.is_in or m.is_out)
+            and m.product_id.with_company(m.company_id).cost_method == 'average',
+        )
+        for company, moves in moves_to_revalue.grouped('company_id').items():
+            moves = moves.with_company(company)
+            if lots := moves.move_line_ids.lot_id.filtered('lot_valuated'):
+                lots._update_standard_price()
+            moves.product_id._update_standard_price()
+        return res
+
     @api.constrains("date_done")
     def _check_backdate_allowed(self):
         if self.env['ir.config_parameter'].sudo().get_param('stock_account.skip_lock_date_check'):
