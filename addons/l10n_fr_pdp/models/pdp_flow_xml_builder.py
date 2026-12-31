@@ -157,6 +157,15 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
             }
 
     @api.model
+    def _get_transaction_amount_due(self, transaction):
+        """ Amount to pay for the transaction, after its refunds: the base of the payment ratio. """
+        if transaction.move_type != 'entry':
+            return transaction.amount_total
+        # The amount_total of an entry is the sum of its debits, which includes the refunds.
+        due_lines = transaction.line_ids.filtered(lambda line: line.account_id.account_type in ('asset_receivable', 'liability_payable'))
+        return abs(sum(due_lines.mapped('balance'))) or transaction.amount_total
+
+    @api.model
     def _get_payments_summary(self, transaction, payments):
         tax_summary = self._get_tax_summary(
             transaction.line_ids,
@@ -164,8 +173,9 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 None if transaction._is_downpayment()
                 else lambda line: any(tax.tax_exigibility == 'on_payment' for tax in line.tax_ids)
             ),
+            deduct_credit_notes=transaction.move_type == 'entry',
         )
-        move_amount_total = transaction.amount_total
+        move_amount_total = self._get_transaction_amount_due(transaction)
         summary = {}
         for payment in payments:
             subtotals = []
@@ -521,7 +531,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 continue
 
             summary = summaries[agregation_function(line) if agregation_function else None]
-            sign = -1 if deduct_credit_notes and line.move_id.move_type in ('out_refund', 'in_refund') else 1
+            sign = -1 if deduct_credit_notes and line.is_refund else 1
 
             taxes_res = self._get_line_taxes_result(line)
             tax_items = taxes_res['taxes']
@@ -589,6 +599,8 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
             product=line.product_id,
             partner=line.partner_id,
             is_refund=line.is_refund,
+            # The base of an entry line is already without its included taxes.
+            handle_price_include=line.move_id.move_type != 'entry',
         )
 
     @api.model

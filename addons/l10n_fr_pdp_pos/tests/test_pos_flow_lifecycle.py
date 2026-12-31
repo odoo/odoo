@@ -340,6 +340,67 @@ class TestPdpPosFlowLifecycle(TestPoSCommon):
             'l10n_fr_pdp_status': 'out_of_scope',
         }])
 
+    def _create_included_tax_products(self):
+        included_service_tax = self.pos_service_tax_20.copy({
+            'name': 'POS Service VAT 20% included',
+            'price_include_override': 'tax_included',
+        })
+        visit = self.create_product('Visit', self.categ_basic, 45.0, tax_ids=included_service_tax.ids, sale_account=self.sale_account)
+        workshop = self.create_product('Workshop', self.categ_basic, 100.0, tax_ids=self.pos_service_tax_20.ids, sale_account=self.sale_account)
+        return visit, workshop
+
+    def _get_declared_amounts(self, session):
+        transactions = self._transaction_nodes(session.move_id.l10n_fr_pdp_last_flow_id)
+        payment_flows = self.env['l10n.fr.pdp.reports.flow'].search([
+            ('company_id', '=', self.company.id),
+            ('operation_type', '=', 'sale'),
+            ('report_type', '=', 'payment'),
+        ])
+        return {
+            'base': sum(float(node.findtext('TaxExclusiveAmount')) for node in transactions),
+            'tax': sum(float(node.findtext('TaxTotal')) for node in transactions),
+            'payments': sum(
+                float(subtotal.findtext('Amount'))
+                for flow in payment_flows
+                for subtotal in self._build_flow_xml(flow).findall('./PaymentsReport/Transactions/Payment/SubTotals')
+            ),
+        }
+
+    def test_pos_refund_is_deducted_from_the_transaction_and_the_payments(self):
+        visit, workshop = self._create_included_tax_products()
+        session = self._create_closed_pos_session([
+            self._create_pos_order_data([(visit, 1), (workshop, 1)], payments=[(self.cash_pm1, 165.0)]),
+            self._create_pos_order_data([(visit, -1)], payments=[(self.cash_pm1, -45.0)]),
+        ])
+
+        declared = self._get_declared_amounts(session)
+        self.assertAlmostEqual(declared['base'], 100.0, places=2)
+        self.assertAlmostEqual(declared['tax'], 20.0, places=2)
+        self.assertAlmostEqual(declared['payments'], 120.0, places=2)
+
+    def test_pos_sale_with_included_tax_is_declared_with_its_price(self):
+        visit, _workshop = self._create_included_tax_products()
+        session = self._create_closed_pos_session([
+            self._create_pos_order_data([(visit, 1)], payments=[(self.cash_pm1, 45.0)]),
+        ])
+
+        declared = self._get_declared_amounts(session)
+        self.assertAlmostEqual(declared['base'], 37.5, places=2)
+        self.assertAlmostEqual(declared['tax'], 7.5, places=2)
+        self.assertAlmostEqual(declared['payments'], 45.0, places=2)
+
+    def test_pos_partial_refund_of_a_session_is_declared_net(self):
+        _visit, workshop = self._create_included_tax_products()
+        session = self._create_closed_pos_session([
+            self._create_pos_order_data([(workshop, 2)], payments=[(self.cash_pm1, 240.0)]),
+            self._create_pos_order_data([(workshop, -1)], payments=[(self.cash_pm1, -120.0)]),
+        ])
+
+        declared = self._get_declared_amounts(session)
+        self.assertAlmostEqual(declared['base'], 100.0, places=2)
+        self.assertAlmostEqual(declared['tax'], 20.0, places=2)
+        self.assertAlmostEqual(declared['payments'], 120.0, places=2)
+
     def test_ubl_21_fr_pro_forma_with_error(self):
         """
         Tests that requesting an invoice for a client with ubl_21_fr set but
