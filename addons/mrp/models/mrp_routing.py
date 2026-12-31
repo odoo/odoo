@@ -140,6 +140,10 @@ class MrpRoutingWorkcenter(models.Model):
         if self._has_cycle('blocked_by_operation_ids'):
             raise ValidationError(_("You cannot create cyclic dependency."))
 
+    @api.constrains('bom_id', 'bom_product_template_attribute_value_ids')
+    def _check_bom_apply_on_variants(self):
+        self.bom_id._check_apply_on_variants(lines=self)
+
     @api.model_create_multi
     def create(self, vals_list):
         res = super().create(vals_list)

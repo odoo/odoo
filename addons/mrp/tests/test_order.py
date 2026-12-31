@@ -5321,6 +5321,8 @@ class TestMrpOrder(TestMrpCommon, MailCase):
             'value_ids': [Command.set(self.color_attribute.value_ids[0:2].ids)],
         })]
         product_red, product_blue = self.product_4.product_variant_ids
+        # Apply on Variants requires a BoM for the product template, not a specific variant
+        self.bom_1.product_id = False
         # First BoM line applies only to Blue variant
         self.bom_1.bom_line_ids[0].bom_product_template_attribute_value_ids = self.product_4.attribute_line_ids.product_template_value_ids[1]
         # Case 1: Product variant = red
