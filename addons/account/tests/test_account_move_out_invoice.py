@@ -1412,6 +1412,27 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
             "The rounding line must use the profit / loss account depending on the move's company.",
         )
 
+    def test_out_invoice_cash_rounding_custom_currency_rate(self):
+        """ The cash rounding line must be converted with the rate of the invoice, like the other lines. """
+        move = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2017-01-01',
+            'currency_id': self.other_currency.id,
+            'invoice_currency_rate': 0.1,
+            'invoice_cash_rounding_id': self.cash_rounding_a.id,
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_a.id,
+                'price_unit': 1000.01,
+                'tax_ids': [],
+            })],
+        })
+        self.assertRecordValues(move.line_ids.sorted('display_type'), [
+            {'display_type': 'payment_term', 'amount_currency': 1000.05, 'balance': 10000.5},
+            {'display_type': 'product', 'amount_currency': -1000.01, 'balance': -10000.1},
+            {'display_type': 'rounding', 'amount_currency': -0.04, 'balance': -0.4},
+        ])
+
     def test_out_invoice_line_onchange_cash_rounding_1(self):
         # Required for `invoice_cash_rounding_id` to be visible in the view
         self.env.user.groups_id += self.env.ref('account.group_cash_rounding')
