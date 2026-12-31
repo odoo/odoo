@@ -452,13 +452,14 @@ class StockMove(models.Model):
         avco_in_moves = self.browse(avco_in_move_ids)
         if avco_in_moves:
             # A single query for every avco in-move at once: in average costing any later
-            # out-move is affected by an earlier in-move's value, regardless of whether it
-            # was the one "consuming" it per the (FIFO-order) remaining_qty bookkeeping.
+            # or same-timestamp out-move can be affected when valuation is replayed in
+            # (date, id) order, regardless of whether it was the one "consuming" the
+            # in-move per the (FIFO-order) remaining_qty bookkeeping.
             out_moves = self.env['stock.move'].search_fetch(Domain([
                 ('product_id', 'in', avco_in_moves.product_id.ids),
                 ('company_id', 'in', avco_in_moves.company_id.ids),
                 ('is_out', '=', True),
-                ('date', '>', min(avco_in_moves.mapped('date'))),
+                ('date', '>=', min(avco_in_moves.mapped('date'))),
             ]), ['product_id', 'date', 'move_line_ids'])
             out_moves.move_line_ids.fetch(['lot_id'])
             out_dates_by_product = defaultdict(list)
@@ -472,7 +473,7 @@ class StockMove(models.Model):
                     out_dates = [d for lot in move.move_line_ids.lot_id for d in out_dates_by_lot[lot.id]]
                 else:
                     out_dates = out_dates_by_product[move.product_id.id]
-                if any(d > move.date for d in out_dates):
+                if any(d >= move.date for d in out_dates):
                     moves_already_sold_ids.add(move.id)
 
         moves_already_sold = self.browse(moves_already_sold_ids)
