@@ -47,6 +47,35 @@ class TestGenericSAEdi(TestGenericLocalization):
         self.assertTrue("THIS IS NOT A LEGAL DOCUMENT" in html)
         self.assertTrue("هذا المستند ليس مستنداً قانونياً" in html)
 
+    @patch('odoo.addons.l10n_sa_edi.models.account_journal.AccountJournal._l10n_sa_ready_to_submit_einvoices',
+           new=lambda self: True)
+    def test_ZATCA_invoice_not_mandatory_if_deposit(self):
+        """
+        Tests that the invoice is  not mandatory in POS payment for ZATCA if it's a deposit.
+        """
+
+        self.test_partner = self.env["res.partner"].create({"name": "AAA Partner"})
+        self.start_tour(
+            "/pos/ui?config_id=%d" % self.main_pos_config.id,
+            'ZATCA_invoice_not_mandatory_if_deposit',
+            login="pos_admin"
+        )
+
+    @patch('odoo.addons.l10n_sa_edi.models.account_journal.AccountJournal._l10n_sa_ready_to_submit_einvoices',
+           new=lambda self: True)
+    def test_ZATCA_invoice_mandatory_if_regular_order(self):
+        """
+        Tests that the invoice is mandatory in POS payment for ZATCA.
+        Also is by default checked.
+        """
+
+        self.test_partner = self.env["res.partner"].create({"name": "AAA Partner"})
+        self.start_tour(
+            "/pos/ui?config_id=%d" % self.main_pos_config.id,
+            'ZATCA_invoice_mandatory_if_regular_order',
+            login="pos_admin",
+        )
+
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
 class TestSaEdiPos(TestSaEdiCommon):
@@ -102,50 +131,6 @@ class TestSaEdiPos(TestSaEdiCommon):
         ):
             result = invoice.with_user(accounting_user)._move_has_settle_or_deposit_pos_order()
             self.assertFalse(result)
-
-
-@tagged('post_install_l10n', 'post_install', '-at_install')
-class TestUi(TestGenericSAEdi):
-
-    _test_user_groups = None  # FIXME list needed groups
-
-    def make_payment(self, order, payment_method, amount):
-        """ Make payment for the order using the given payment method.
-        """
-        payment_context = {"active_id": order.id, "active_ids": order.ids}
-        return self.env['pos.make.payment'].with_context(**payment_context).create({
-            'amount': amount,
-            'payment_method_id': payment_method.id,
-        }).check()
-
-    @patch('odoo.addons.l10n_sa_edi.models.account_journal.AccountJournal._l10n_sa_ready_to_submit_einvoices',
-           new=lambda self: True)
-    def test_ZATCA_invoice_not_mandatory_if_deposit(self):
-        """
-        Tests that the invoice is  not mandatory in POS payment for ZATCA if it's a deposit.
-        """
-
-        self.test_partner = self.env["res.partner"].create({"name": "AAA Partner"})
-        self.start_tour(
-            "/pos/ui?config_id=%d" % self.main_pos_config.id,
-            'ZATCA_invoice_not_mandatory_if_deposit',
-            login="pos_admin"
-        )
-
-    @patch('odoo.addons.l10n_sa_edi.models.account_journal.AccountJournal._l10n_sa_ready_to_submit_einvoices',
-           new=lambda self: True)
-    def test_ZATCA_invoice_mandatory_if_regular_order(self):
-        """
-        Tests that the invoice is mandatory in POS payment for ZATCA.
-        Also is by default checked.
-        """
-
-        self.test_partner = self.env["res.partner"].create({"name": "AAA Partner"})
-        self.start_tour(
-            "/pos/ui?config_id=%d" % self.main_pos_config.id,
-            'ZATCA_invoice_mandatory_if_regular_order',
-            login="pos_admin",
-        )
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
