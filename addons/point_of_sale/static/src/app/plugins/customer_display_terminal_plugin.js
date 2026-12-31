@@ -1,6 +1,7 @@
-import { Plugin, signal, usePlugin } from "@odoo/owl";
+import { EventBus, Plugin, signal, usePlugin } from "@odoo/owl";
 import { ORM } from "@web/core/orm_plugin";
 import { rpc } from "@web/core/network/rpc";
+import { Mutex } from "@web/core/utils/concurrency";
 import { formatCurrency } from "@web/core/currency";
 import { getOnNotified, getColorScheme } from "@point_of_sale/utils";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
@@ -30,9 +31,18 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
         // changing `init`'s signature.
         this.context = {};
 
+        // Requests to the display, sent in sequence
+        this.dispatchMutex = new Mutex();
+        this.pendingPayload = null;
+
+        // Actions taken by the customer on a display, triggered by type (e.g. "tip").
+        // Listeners validate the data: it comes from a public page.
+        this.actionBus = new EventBus();
+
         // Fallback communication channel used when the request fails (e.g. network loss).
         // NOTE: Works only between contexts within the same browser (tabs/windows sharing the same origin).
         this.channel = new BroadcastChannel("UPDATE_CUSTOMER_DISPLAY");
+        this.actionChannel = new BroadcastChannel("CUSTOMER_DISPLAY_ACTION");
     }
 
     /**
@@ -48,10 +58,10 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
         this.watching = true;
 
         const { bus, accessToken, identifier } = this.context;
-        getOnNotified(bus, accessToken)(
-            `REGISTER_CUSTOMER_DISPLAY_DEVICE-${identifier}`,
-            (message) => this.trackDevice(message)
-        );
+        const onNotified = getOnNotified(bus, accessToken);
+        onNotified(`REGISTER_CUSTOMER_DISPLAY_DEVICE-${identifier}`, this.trackDevice.bind(this));
+        onNotified(`CUSTOMER_DISPLAY_ACTION-${identifier}`, this._onAction.bind(this));
+        this.actionChannel.onmessage = ({ data }) => this._onAction(data);
         // Displays opened before this terminal started have already announced
         // themselves; ask them to do it again.
         this.ping();
@@ -84,6 +94,10 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
         }
     }
 
+    _onAction({ type, data }) {
+        this.actionBus.trigger(type, data);
+    }
+
     /**
      * Hook to extend the payload sent to the customer display.
      *
@@ -99,12 +113,17 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
 
         const orderData = generator.generateReceiptData();
         const scale = this.context.scale;
+        const tipAmount =
+            order.is_tipped && order.tip_amount
+                ? order.formatAmountInCurrency(order.tip_amount, order.orderCurrency)
+                : "";
 
         return {
             ...orderData,
             qrData: getQrData?.() || null,
             displayScreenSaver: false,
             paymentAmountInCurrency: order.paymentAmountInCurrency,
+            tipAmount,
             amountSettlements: order.remainingDueAmount !== order.totalDue && {
                 label: order.remainingDueLabel,
                 amount: formatCurrency(Math.abs(order.remainingDueAmount), order.orderCurrency.id),
@@ -130,13 +149,28 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
         this.send(order ? this._buildDisplayPayload(order) : { clearData: true });
     }
 
-    async send(payload) {
+    send(payload) {
         // Checked here rather than in `sendOrder` so that every dispatch is
         // covered, including the screen saver and the validation flags which
         // are sent through `send` directly.
         if (!this.hasConnectedDisplay) {
             return;
         }
+        // One request at a time, so an older payload never arrives after a newer one.
+        if (this.pendingPayload) {
+            // Merge into the waiting payload: fast changes make one request.
+            this.pendingPayload = payload.clearData
+                ? payload
+                : { ...this.pendingPayload, ...payload };
+            return this.dispatchPromise;
+        }
+        this.pendingPayload = payload;
+        return (this.dispatchPromise = this.dispatchMutex.exec(() => this._dispatch()));
+    }
+
+    async _dispatch() {
+        const payload = this.pendingPayload;
+        this.pendingPayload = null;
         const payloadStr = JSON.stringify(payload);
         try {
             await this.orm.call("pos.config", "update_customer_display", [
