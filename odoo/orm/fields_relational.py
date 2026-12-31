@@ -1574,8 +1574,13 @@ class Many2many(_RelationalMulti):
         # we check the su flag of the environment of records, because su may be
         # disabled on the comodel
         if not model.env.su:
+            # the compute of a non-stored field writes no relation, so only env.user must be able to read the records
+            if not self.store and all(model.env.is_protected(self, record) for record in records):
+                added_comodel = model.env[self.comodel_name].with_context(**self.context)
+            else:
+                added_comodel = comodel
             try:
-                comodel.browse(
+                added_comodel.browse(
                     co_id
                     for rec_id, new_co_ids in new_relation.items()
                     for co_id in new_co_ids - old_relation[rec_id]

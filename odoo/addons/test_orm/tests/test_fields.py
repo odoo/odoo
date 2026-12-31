@@ -3811,6 +3811,22 @@ class SudoCommands(TransactionCaseWithUserDemo):
                     'group_ids': [Command.delete(my_user.group_ids[0].id)],
                 })
 
+    @users('demo')
+    def test_non_stored_many2many_with_user(self):
+        """The compute of a non-stored many2many field writes no relation, so the user of the transaction does not
+        need access to its records, even when the comodel is flagged `_allow_sudo_commands = False`. An explicit
+        write on the field still needs that access, as the inverse of the field can write a relation.
+        """
+        self.assertFalse(self.env['test_orm.group']._allow_sudo_commands)
+        admin_user = self.env.ref('base.user_admin')
+        group, other_group = self.env['test_orm.group'].sudo().create([{'name': 'group'}, {'name': 'other group'}])
+        user = self.env['test_orm.user'].sudo().create({'name': 'user', 'group_ids': group.ids}).with_user(admin_user)
+        self.assertFalse(group.with_user(self.env.user).has_access('read'))
+        self.assertEqual(user.non_stored_group_ids, group.with_user(admin_user))
+        for command in (Command.link(other_group.id), Command.set(other_group.ids)):
+            with self.assertRaisesRegex(AccessError, "not allowed to access 'test_orm.group'"):
+                user.write({'non_stored_group_ids': [command]})
+
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class TestHtmlField(TransactionCase):
