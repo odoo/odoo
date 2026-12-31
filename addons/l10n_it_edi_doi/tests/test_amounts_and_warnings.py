@@ -557,3 +557,24 @@ class TestItEdiDoiRemaining(TestItEdiDoi):
             self.env['sale.order'].create([invalid_order_vals])
         with self.assertRaises(ValidationError):
             self.env['sale.order'].create([order_without_declaration_vals, invalid_order_vals])
+
+    def test_sale_order_confirmation_keeps_fiscal_position(self):
+        """
+        Confirming an order without declaration keeps the fiscal position chosen on the order.
+        """
+        fiscal_position = self.env['account.fiscal.position'].create({
+            'name': 'Chosen fiscal position',
+            'company_id': self.company.id,
+        })
+        order = self.env['sale.order'].create({
+            'company_id': self.company.id,
+            'partner_id': self.italian_partner_b.id,
+            'pricelist_id': self.pricelist.id,
+            'fiscal_position_id': fiscal_position.id,
+            'order_line': [Command.create({'product_id': self.product_1.id, 'price_unit': 100})],
+        })
+        self.assertFalse(order.l10n_it_edi_doi_id)
+        self.assertEqual(order.fiscal_position_id, fiscal_position)
+
+        order.action_confirm()
+        self.assertEqual(order.fiscal_position_id, fiscal_position)
