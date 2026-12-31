@@ -9,6 +9,11 @@ from .common import TestCommonSaleTimesheet
 @tagged('-at_install', 'post_install')
 class TestProjectPricingType(TestCommonSaleTimesheet):
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.so = cls._create_confirmed_so()
+
     def test_pricing_type(self):
         """ Test the _compute_pricing_type when the user add a sales order item or some employee mappings in the project
 

@@ -19,6 +19,7 @@ class TestSaleService(TestCommonSaleTimesheet):
             'partner_invoice_id': cls.partner_a.id,
             'partner_shipping_id': cls.partner_a.id,
         })
+        cls.so = cls._create_confirmed_so()
 
     def test_sale_service(self):
         """ Test task creation when confirming a sale_order with the corresponding product """

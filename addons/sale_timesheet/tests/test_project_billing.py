@@ -87,6 +87,7 @@ class TestProjectBilling(TestCommonSaleTimesheet):
             'sale_line_id': cls.so1_line_deliver_no_task.id,
             'employee_id': cls.employee_user.id,
         })
+        cls.so = cls._create_confirmed_so()
 
     def test_billing_employee_rate(self):
         """ Check task and subtask creation, and timesheeting in a project billed at 'employee rate'. Then move the task into a 'task rate' project. """
