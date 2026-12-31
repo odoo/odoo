@@ -21,7 +21,7 @@ import {
     serializeDate,
     serializeDateTime,
 } from "@web/core/l10n/dates";
-import { getParsedDataFor } from "@website/js/utils";
+import { escapeFormValue, getParsedDataFor } from "@website/js/utils";
 import { generateHTMLId } from "@web/core/utils/strings";
 
 const { DateTime } = luxon;
@@ -398,6 +398,12 @@ export class Form extends Interaction {
                 inputElement.type !== "file" &&
                 !this.hasOnlyPhonePrefix(inputElement, value)
             ) {
+                // The options of custom "Multiple Checkboxes" fields are
+                // submitted together as a comma-separated string, because
+                // individual options can also contain commas.
+                if (inputElement.closest(".s_website_form_custom[data-type='one2many']")) {
+                    value = escapeFormValue(value);
+                }
                 formFields.push({ name: key, value: value });
             }
         });
@@ -1088,7 +1094,7 @@ export class Form extends Interaction {
                 : this.lastFormData.get(dependencyName);
             return this.compareTo(
                 comparator,
-                currentValueOfDependency,
+                this.hasOnlyPhonePrefix(dependencyEl) ? "" : currentValueOfDependency,
                 visibilityCondition,
                 between
             );
