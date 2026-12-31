@@ -1880,6 +1880,11 @@ header {
         @include o-apply-colors('header-sales_four');
         @include o-apply-colors('header-sales_four-custom');
         @include o-add-gradient('menu-secondary-gradient');
+
+        /* Keep a space between the columns. */
+        .o_grid_header_3_cols {
+            column-gap: map-get($spacers, 3);
+        }
     }
 } @else if o-website-value('header-template') == 'search' {
     .o_grid_header_3_cols:has(.o_header_search_right_col.order-0) .navbar-brand {
