@@ -2,6 +2,7 @@
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools.sql import column_exists, create_column
 from odoo.addons.account.models.company import PEPPOL_MAILING_COUNTRIES
 
 
@@ -27,6 +28,13 @@ class AccountMove(models.Model):
         copy=False,
     )
     peppol_is_sent = fields.Boolean(compute='_compute_peppol_is_sent')
+
+    def _auto_init(self):
+        # Create compute stored field peppol_move_state here to avoid timeout error
+        # on large databases.
+        if not column_exists(self.env.cr, 'account_move', 'peppol_move_state'):
+            create_column(self.env.cr, 'account_move', 'peppol_move_state', 'varchar')
+        return super()._auto_init()
 
     def action_cancel_peppol_documents(self):
         # if the peppol_move_state is processing/done/has been replied to
