@@ -49,7 +49,7 @@ class PosSelfKiosk(http.Controller):
         if access_token:
             config_access_token = True
             pos_config_sudo = request.env["pos.config"].sudo().search([
-                ("id", "=", config_id), ('access_token', '=', access_token)], limit=1)
+                ("id", "=", config_id), ('public_access_token', '=', access_token)], limit=1)
         else:
             config_access_token = False
             pos_config_sudo = request.env["pos.config"].sudo().search([
@@ -75,7 +75,7 @@ class PosSelfKiosk(http.Controller):
                 table_sudo = table_sudo.parent_id
         # In mobile mode, always set config_access_token (needed for notification), even without an active session
         if config_access_token and pos_config.self_ordering_mode in ['kiosk', 'mobile']:
-            config_access_token = pos_config.access_token
+            config_access_token = pos_config.public_access_token
         else:
             config_access_token = ''
 

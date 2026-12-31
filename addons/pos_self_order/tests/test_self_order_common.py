@@ -75,14 +75,14 @@ class TestSelfOrderCommon(SelfOrderCommonTest):
         route = self.pos_config._get_self_order_route()
         self.assertEqual(
             route,
-            f"/pos-self/{self.pos_config.id}?access_token={self.pos_config.access_token}",
+            f"/pos-self/{self.pos_config.id}?access_token={self.pos_config.public_access_token}",
         )
 
         route = self.pos_config._get_self_order_route(table_id=self.pos_table_1.id)
         self.assertEqual(
             route,
             f"/pos-self/{self.pos_config.id}"
-            f"?access_token={self.pos_config.access_token}"
+            f"?access_token={self.pos_config.public_access_token}"
             f"&table_identifier={self.pos_table_1.identifier}",
         )
 
@@ -91,7 +91,7 @@ class TestSelfOrderCommon(SelfOrderCommonTest):
         self.assertEqual(
             route,
             f"/pos-self/{self.pos_config.id}"
-            f"?access_token={self.pos_config.access_token}"
+            f"?access_token={self.pos_config.public_access_token}"
             f"&order_identifier={order.access_token}",
         )
 
@@ -106,14 +106,14 @@ class TestSelfOrderCommon(SelfOrderCommonTest):
         route = self.pos_config._get_self_order_route(table_id=self.pos_table_1.id)
         self.assertEqual(
             route,
-            f"/pos-self/{self.pos_config.id}?access_token={self.pos_config.access_token}",
+            f"/pos-self/{self.pos_config.id}?access_token={self.pos_config.public_access_token}",
         )
 
         order = self._create_order()
         route = self.pos_config._get_self_order_route(order=order)
         self.assertEqual(
             route,
-            f"/pos-self/{self.pos_config.id}?access_token={self.pos_config.access_token}",
+            f"/pos-self/{self.pos_config.id}?access_token={self.pos_config.public_access_token}",
         )
 
     # --- get_dynamic_qr_url ----------------------------------------------------------
@@ -133,7 +133,7 @@ class TestSelfOrderCommon(SelfOrderCommonTest):
         self.assertEqual(
             url,
             self.pos_config.get_base_url() + f"/pos-self/{self.pos_config.id}"
-            f"?access_token={self.pos_config.access_token}"
+            f"?access_token={self.pos_config.public_access_token}"
             f"&order_identifier={order.access_token}",
         )
 
@@ -184,7 +184,7 @@ class TestSelfOrderCommon(SelfOrderCommonTest):
         })
 
         result = self.make_jsonrpc_request('/pos-self-order/get-user-data', {
-            'access_token': self.pos_config.access_token,
+            'access_token': self.pos_config.public_access_token,
             'order_access_tokens': [],
             'table_identifier': 'unknown',
             })

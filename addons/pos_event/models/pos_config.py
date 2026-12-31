@@ -21,5 +21,8 @@ class PosConfig(models.Model):
                 } for slot in event.event_slot_ids]
             })
 
+        self._notify_events_seats(data)
+
+    def _notify_events_seats(self, data):
         for record in self:
             record._notify('UPDATE_AVAILABLE_SEATS', data)

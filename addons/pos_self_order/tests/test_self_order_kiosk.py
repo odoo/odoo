@@ -275,7 +275,7 @@ class TestSelfOrderKiosk(SelfOrderCommonTest):
         self.pos_config.with_user(self.pos_user).open_ui()
         self.pos_config.current_session_id.set_opening_control(0, "")
 
-        with patch.object(self.env.registry["pos.config"], "_notify") as notify:
+        with patch.object(self.env.registry["pos.config"], "_notify_self_order") as notify:
             self.pos_config.write({'has_paper': False})
             notify.assert_not_called()
             self.pos_config.write({'limit_categories': True})

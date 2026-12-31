@@ -111,16 +111,28 @@ class SelfPartnerValidationChecks:
         order = self._process_order()
         self.assertFalse(order.partner_id)
 
-    def test_payment_result_notification_does_not_send_the_partner(self):
+    def test_payment_result_notification_does_not_send_private_data(self):
         order = self._process_order(partner_id=self._validate_partner())
         self.assertTrue(order.partner_id)
-        with patch.object(self.env.registry["pos.config"], "_notify") as notify:
+        order.add_payment({
+            "pos_order_id": order.id,
+            "payment_method_id": self.bank_payment_method.id,
+            "amount": order.amount_total,
+            "cardholder_name": "Private Cardholder",
+            "card_no": "9876",
+        })
+        with patch.object(self.env.registry["pos.config"], "_notify_self_order") as notify:
             order._send_payment_result("Success")
         name, payload = notify.call_args.args
         self.assertEqual(name, "PAYMENT_STATUS")
         notified_order = payload["data"]["pos.order"][0]
         self.assertEqual(notified_order["id"], order.id)
-        self.assertNotIn("partner_id", notified_order)
+        for field in ("partner_id", "email", "mobile", "access_token", "uuid", "ticket_code", "floating_order_name"):
+            self.assertNotIn(field, notified_order)
+        self.assertEqual(set(payload["data"]["pos.payment"][0]), {
+            "id", "uuid", "pos_order_id", "payment_method_id", "amount", "amount_currency",
+            "foreign_currency_id", "is_change", "payment_status",
+        })
 
     # Helpers
     def _rpc(self, url, params):
@@ -139,7 +151,7 @@ class SelfPartnerValidationChecks:
 
     def _validate_partner(self, **overrides):
         params = {
-            "access_token": self.pos_config.access_token,
+            "access_token": self.pos_config.public_access_token,
             "name": "User Self",
             "phone": "+3212345678",
             "email": "user.self@example.com",
@@ -174,7 +186,7 @@ class SelfPartnerValidationChecks:
             order["partner_id"] = partner_id
 
         result = self._rpc(f"/pos-self-order/process-order/{self.SELF_ORDERING_MODE}", {
-            "access_token": self.pos_config.access_token,
+            "access_token": self.pos_config.public_access_token,
             "order": order,
             "table_identifier": None,
         })

@@ -15,7 +15,7 @@ class PosSnooze(models.Model):
             'deleted_ids': deleted_record_ids if deleted_record_ids else [],
             'records':  self._load_pos_self_data_read(updated_records, config) if updated_records else [],
         }
-        config._notify('SNOOZE_CHANGED', payload)
+        config._notify_self_order('SNOOZE_CHANGED', payload)
         # Self order apps decide on loading whether ordering is open, so they must reload.
         snoozes = updated_records or self.browse(deleted_record_ids or [])
         if any(snooze.type == 'self-ordering' for snooze in snoozes):

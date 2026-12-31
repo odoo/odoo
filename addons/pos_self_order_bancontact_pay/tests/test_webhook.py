@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.tests.common import tagged
 
@@ -29,7 +31,7 @@ class TestSelfOrderWebhook(TestWebhook):
         self._create_pending_payment(bancontact_id, config=self.kiosk)
         payload = self._make_payload(bancontact_id, "SUCCEEDED")
 
-        with self.mock_verify_signature(), self._notify_patcher() as mock_notify:
+        with self.mock_verify_signature(), self._notify_self_order_patcher() as mock_notify:
             response = self._post_bancontact_webhook(self.kiosk.id, payload)
             self.assertEqual(response.status_code, 200)
             self._assert_notify_count(mock_notify, "FINALIZE_BANCONTACT_PAY_KIOSK_PAYMENT", 1)
@@ -41,11 +43,14 @@ class TestSelfOrderWebhook(TestWebhook):
             self._create_pending_payment(bancontact_id, config=self.kiosk)
             payload = self._make_payload(bancontact_id, bancontact_status)
 
-            with self.mock_verify_signature(), self._notify_patcher() as mock_notify:
+            with self.mock_verify_signature(), self._notify_self_order_patcher() as mock_notify:
                 response = self._post_bancontact_webhook(self.kiosk.id, payload)
                 self.assertEqual(response.status_code, 200)
                 self._assert_notify_count(mock_notify, "FINALIZE_BANCONTACT_PAY_KIOSK_PAYMENT", 1)
                 self._assert_notify_finalize_kiosk_payment(mock_notify, bancontact_id, bancontact_status)
+
+    def _notify_self_order_patcher(self):
+        return patch.object(self.env.registry["pos.config"], "_notify_self_order")
 
     def _assert_notify_finalize_kiosk_payment(self, mock_notify, bancontact_id, bancontact_status):
         error = None

@@ -198,7 +198,7 @@ class PosPaymentMethod(models.Model):
         # Send a notification to the point of sale channel to indicate that the transaction are finish
         pos_session_sudo = self.env["pos.session"].browse(int(data.get('pos_session_id', False)))
         if pos_session_sudo:
-            pos_session_sudo.config_id._notify('VIVA_COM_LATEST_RESPONSE', {
+            pos_session_sudo.config_id._notify_device_response('VIVA_COM_LATEST_RESPONSE', {
                 'config_id': pos_session_sudo.config_id.id,
                 'session_id': data.get('sessionId'),
                 'success': data.get('success', False),

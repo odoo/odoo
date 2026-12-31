@@ -34,6 +34,6 @@ class PosMollie(http.Controller):
             _logger.warning("Mollie payment '%s' rejected: %s, ignoring", id, e)
             return "OK"
         pos_session_sudo = request.env["pos.session"].sudo().browse(pos_session_id).exists()
-        pos_session_sudo.config_id._notify('MOLLIE_PAYMENT_STATUS', payment)
+        pos_session_sudo.config_id._notify_device_response('MOLLIE_PAYMENT_STATUS', payment)
 
         return "OK"

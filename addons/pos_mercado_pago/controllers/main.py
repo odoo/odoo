@@ -85,7 +85,7 @@ class PosMercadoPagoWebhook(http.Controller):
 
         # Notify the frontend that we received a message from Mercado Pago.
         # All devices of the config get it: only the one paying this order on this terminal must react.
-        pos_session_sudo.config_id._notify('MERCADO_PAGO_LATEST_MESSAGE', {
+        pos_session_sudo.config_id._notify_device_response('MERCADO_PAGO_LATEST_MESSAGE', {
             'config_id': pos_session_sudo.config_id.id,
             'payment_method_id': payment_method_sudo.id,
             'pos_order_uuid': pos_order_uuid,

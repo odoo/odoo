@@ -7,12 +7,51 @@ from unittest.mock import patch
 
 import odoo.tests
 from odoo import Command, fields
+from odoo.tests.common import JsonRpcException
 
 from odoo.addons.pos_self_order.tests.self_order_common_test import SelfOrderCommonTest
 
 
 @odoo.tests.tagged('post_install', '-at_install')
 class TestSelfOrderController(SelfOrderCommonTest):
+    def test_self_order_only_uses_public_access_token(self):
+        self.pos_config.self_ordering_mode = 'mobile'
+        self.pos_config.with_user(self.pos_user).open_ui()
+        private_token, public_token = self.pos_config.access_token, self.pos_config.public_access_token
+        route = self.pos_config._get_self_order_route()
+
+        page = self.url_open(route)
+        data = self.make_request_to_controller(f'/pos-self/data/{self.pos_config.id}', {'access_token': public_token})
+        self.assertIn(public_token, page.text)
+        self.assertNotIn(private_token, page.text + json.dumps(data))
+
+        display_url = f'/pos_customer_display/{self.pos_config.id}/1?access_token={public_token}'
+        self.assertEqual(self.url_open(display_url).status_code, 404)
+        with self.assertRaisesRegex(JsonRpcException, 'Unauthorized'):
+            self.make_jsonrpc_request('/pos_customer_display/register-device', {
+                'config_id': self.pos_config.id, 'identifier': '1', 'access_token': public_token, 'payload': {},
+            })
+        self.assertEqual(self.url_open(route.replace(public_token, private_token)).status_code, 404)
+
+    def test_device_response_is_sent_to_the_waiting_app(self):
+        for mode, token in (
+            ('mobile', self.pos_config.access_token),
+            ('kiosk', self.pos_config.public_access_token),
+        ):
+            self.pos_config.self_ordering_mode = mode
+            with patch.object(self.env.registry['bus.bus'], '_sendone') as sendone:
+                self.pos_config._notify_device_response('TEST_RESPONSE', {})
+            sendone.assert_called_once_with(token, f'{token}-TEST_RESPONSE', {})
+
+    def test_init_public_access_token_is_unique(self):
+        configs = self.pos_config | self.pos_config.copy()
+        configs.public_access_token = False
+        configs.flush_recordset()
+        configs._init_column_public_access_token()
+        configs.invalidate_recordset()
+        self.assertTrue(all(configs.mapped('public_access_token')))
+        self.assertNotEqual(*configs.mapped('public_access_token'))
+
     def test_dynamic_qr_order_authorization(self):
         self.pos_config.write({
             'self_ordering_mode': 'mobile',
@@ -153,7 +192,7 @@ class TestSelfOrderController(SelfOrderCommonTest):
         self.assertEqual(order2.state, 'draft')
 
         params = {
-            'access_token': order1.config_id.access_token,
+            'access_token': order1.config_id.public_access_token,
             'order_access_tokens': [{
                 'access_token': order1.access_token,
                 'state': order1.state,
@@ -328,7 +367,7 @@ class TestSelfOrderController(SelfOrderCommonTest):
         self.assertEqual(len(pos_order.message_follower_ids), 1)
 
         params = {
-            'access_token': pos_order.config_id.access_token,
+            'access_token': pos_order.config_id.public_access_token,
             'order_access_tokens': [{
                 'access_token': pos_order.access_token,
                 'write_date': '1970-01-01 00:00:00'
@@ -355,7 +394,7 @@ class TestSelfOrderController(SelfOrderCommonTest):
             })
 
         params = {
-            'access_token': self.pos_config.access_token,
+            'access_token': self.pos_config.public_access_token,
             'preset_id': self.delivery_preset.id,
             'name': 'Customer',
             'phone': False,
@@ -393,7 +432,7 @@ class TestSelfOrderController(SelfOrderCommonTest):
             })
 
         params = {
-            'access_token': self.pos_config.access_token,
+            'access_token': self.pos_config.public_access_token,
             'preset_id': self.delivery_preset.id,
             'name': 'Customer Far',
             'phone': False,
@@ -692,7 +731,7 @@ class TestSelfOrderController(SelfOrderCommonTest):
 
         # Submit a delivery order without a delivery fee line (cola total ~2.2, above 10.0 threshold)
         order_data = {
-            'access_token': self.pos_config.access_token,
+            'access_token': self.pos_config.public_access_token,
             'table_identifier': self.pos_table_1.identifier,
             'order': {
                 'table_id': self.pos_table_1.id,
@@ -768,7 +807,7 @@ class TestSelfOrderController(SelfOrderCommonTest):
         self.pos_config.current_session_id.set_opening_control(0, "")
         self_route = self.pos_config._get_self_order_route()
         data = self.make_request_to_controller('/pos-self/data/' + str(self.pos_config.id), {
-            'access_token': self.pos_config.access_token,
+            'access_token': self.pos_config.public_access_token,
         })
         loaded_category_ids = [category['id'] for category in data['pos.category']['records']]
         self.assertIn(mool_categ.id, loaded_category_ids, "The category linked to the printer should be loaded")
@@ -815,7 +854,7 @@ class TestSelfOrderController(SelfOrderCommonTest):
         order_payment.with_context(**payment_context).check()
 
         params = {
-            'access_token': self.pos_config.access_token,
+            'access_token': self.pos_config.public_access_token,
             'order_access_tokens': [{
                 'access_token': order.access_token,
             }],

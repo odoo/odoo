@@ -88,7 +88,7 @@ class TestSelfOrderKioskQFPay(TestPointOfSaleHttpCommon, AccountTestInvoicingCom
         def sign_trade(order, order_access_token=None, payment_method_id=payment_method.id):
             # Not logged in, like a kiosk
             return self.make_jsonrpc_request('/pos-self-order/qfpay-sign-trade', {
-                'access_token': self.pos_config.access_token,
+                'access_token': self.pos_config.public_access_token,
                 'order_id': order.id,
                 'order_access_token': order_access_token or order.access_token,
                 'payment_method_id': payment_method_id,

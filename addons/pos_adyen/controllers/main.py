@@ -79,7 +79,7 @@ class PosAdyenController(http.Controller):
             _logger.warning('Received an Adyen notification for an unknown PoS session: %s', pos_session_id)
             return
         adyen_pm_sudo.adyen_latest_response = json.dumps(data)
-        pos_session_sudo.config_id._notify("ADYEN_LATEST_RESPONSE", {
+        pos_session_sudo.config_id._notify_device_response("ADYEN_LATEST_RESPONSE", {
             'payment_method_id': adyen_pm_sudo.id,
         })
         return request.make_json_response('[accepted]') # https://docs.adyen.com/point-of-sale/design-your-integration/choose-your-architecture/cloud/#guarantee

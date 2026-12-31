@@ -133,7 +133,17 @@ export class SelfOrder {
                     if (!localOrder) {
                         return;
                     }
-                    orderData.partner_id = localOrder?.raw.partner_id || false;
+                    for (const field of [
+                        "partner_id",
+                        "email",
+                        "mobile",
+                        "access_token",
+                        "uuid",
+                        "ticket_code",
+                        "floating_order_name",
+                    ]) {
+                        orderData[field] = localOrder.raw[field] || false;
+                    }
                     this.models.connectNewData(data);
                     const order = this.models["pos.order"].find(
                         (o) => o.access_token === data["pos.order"][0].access_token

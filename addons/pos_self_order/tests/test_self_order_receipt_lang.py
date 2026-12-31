@@ -64,7 +64,7 @@ class TestSelfOrderReceiptLang(SelfOrderCommonTest):
         with patch.object(self.env.registry['ir.actions.report'], '_run_image_engine', fake_run_image_engine):
             return self.make_request_to_controller(
                 f'{CHANGE_RECEIPT_ROUTE}/{order.id}',
-                {'access_token': self.pos_config.access_token, 'order_access_token': access_token},
+                {'access_token': self.pos_config.public_access_token, 'order_access_token': access_token},
             )
 
     def test_change_receipt_rendered_in_default_user_lang(self):
@@ -109,7 +109,7 @@ class TestSelfOrderReceiptLang(SelfOrderCommonTest):
     def test_change_receipt_requires_valid_access_token(self):
         order, _receipt_printer, _label_printer = self._setup_change_receipt_order()
 
-        for access_token in (None, 'wrong-token', self.pos_config.access_token):
+        for access_token in (None, 'wrong-token', self.pos_config.public_access_token):
             with self.subTest(access_token=access_token):
                 data = self._request_change_receipt(order, access_token)
                 self.assertIsNone(data)
@@ -141,7 +141,7 @@ class TestSelfOrderReceiptLang(SelfOrderCommonTest):
         with patch.object(self.env.registry['ir.actions.report'], '_run_image_engine', fake_run_image_engine):
             data = self.make_request_to_controller(
                 f'{CHANGE_RECEIPT_ROUTE}/{order.id}',
-                {'access_token': self.pos_config.access_token, 'order_access_token': order.access_token},
+                {'access_token': self.pos_config.public_access_token, 'order_access_token': order.access_token},
             )
 
         self.assertEqual(data['receipts'][str(receipt_printer.id)], [])

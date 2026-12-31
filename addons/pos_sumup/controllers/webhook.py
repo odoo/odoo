@@ -44,4 +44,4 @@ class PosSumupController(http.Controller):
             )
             return
 
-        payment_method_sudo.config_ids._notify("SUMUP_LATEST_RESPONSE", payload)
+        payment_method_sudo.config_ids._notify_device_response("SUMUP_LATEST_RESPONSE", payload)

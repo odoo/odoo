@@ -114,7 +114,7 @@ class TestSelfOrderOnlinePayment(TestUi):
             response = self.url_open(
                 '/pos-self-order/process-order/mobile',
                 json.dumps({'jsonrpc': '2.0', 'params': {
-                    'access_token': pos_config.access_token,
+                    'access_token': pos_config.public_access_token,
                     'table_identifier': None,
                     'order': {
                         'id': None,
