@@ -110,6 +110,40 @@ describe("Conflict resolution", () => {
         validateContent(peerInfos, "<p>abe[c1}{c1]</p><p>cdf[c2}{c2]</p>");
     });
 
+    test("should not take back the text moved by a peer that splits its block", async () => {
+        // The refused removal is expected: do not let its warning fail the test.
+        patchWithCleanup(console, { warn: () => {} });
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: `<p>[c2}hello {c2]world</p>`,
+        });
+        const { c1, c2 } = peerInfos;
+        const textNode = c1.editor.editable.querySelector("p").firstChild;
+        c1.editor.shared.selection.setSelection({ anchorNode: textNode, anchorOffset: 5 });
+        splitBlock(c1.editor);
+        await insertText(c1.editor, "a");
+        // In the history, the commit of c2 comes after the ones of c1.
+        deleteBackward(c2.editor);
+        mergePeersCommits(peerInfos);
+        expect(c2.editor.getContent()).toBe(c1.editor.getContent());
+    });
+    test("should keep the text when 2 peers change the type of the same block", async () => {
+        // The refused removal is expected: do not let its warning fail the test.
+        patchWithCleanup(console, { warn: () => {} });
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: `<p>hello[c1}{c1][c2}{c2]</p>`,
+        });
+        const { c1, c2 } = peerInfos;
+        execCommand(c1.editor, "setTagHeading", { level: 1 });
+        await insertText(c1.editor, "a");
+        // In the history, the commit of c2 comes after the ones of c1.
+        execCommand(c2.editor, "toggleListUL");
+        mergePeersCommits(peerInfos);
+        expect(c1.editor.editable.textContent).toBe("helloa");
+        expect(c2.editor.editable.textContent).toBe("helloa");
+    });
+
     test("should 2 peer insertText twice in 2 different paragraph", async () => {
         await testMultiEditor({
             peerIds: ["c1", "c2"],

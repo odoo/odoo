@@ -247,6 +247,8 @@ export class DomObserverPlugin extends Plugin {
         this.mutationFilteredAttributes = new Set(this.getResource("system_attributes"));
         this.observer = new MutationObserver((mutations) => this.stagePendingMutations(mutations));
         this.ignoreMutationsIds = new Set();
+        /** @type { WeakSet<SerializedMutation<"remove">> } "remove" mutations that had no effect */
+        this.ignoredRemovals = new WeakSet();
         this._cleanups.push(() => {
             this.observer.disconnect();
             this.isObserverConnected = false;
@@ -974,7 +976,11 @@ export class DomObserverPlugin extends Plugin {
                     break;
                 }
                 case EDITOR_MUTATION_TYPES.REMOVE: {
-                    this.applyRemoveMutation(mutation);
+                    if (this.applyRemoveMutation(mutation)) {
+                        this.ignoredRemovals.delete(mutation);
+                    } else {
+                        this.ignoredRemovals.add(mutation);
+                    }
                     break;
                 }
                 case EDITOR_MUTATION_TYPES.ADD: {
@@ -1062,19 +1068,21 @@ export class DomObserverPlugin extends Plugin {
      * Take a serialized "remove" mutation and apply it in the DOM.
      *
      * @param { SerializedMutation<"remove"> } mutation
+     * @returns { boolean } whether the node was removed
      */
     applyRemoveMutation(mutation) {
         const parent = this.dependencies.domReferenceMap.getNodeById(mutation.parentNodeId);
         const toRemove = this.dependencies.domReferenceMap.getNodeById(mutation.nodeId);
         if (!toRemove) {
             console.warn("Mutation could not be applied, node to remove is unknown.", mutation);
-            return;
+            return false;
         }
         if (toRemove.isConnected && toRemove.parentElement !== parent) {
             console.warn("Mutation could not be applied, parent node does not match.", mutation);
-            return;
+            return false;
         }
         toRemove.remove();
+        return true;
     }
 
     /**
@@ -1087,6 +1095,9 @@ export class DomObserverPlugin extends Plugin {
      *        new mutations are generated when applying the mutations
      */
     revertMutations(mutations, { ensureNewMutations = false } = {}) {
+        // A removal that had no effect must not be reverted: this would take the
+        // node from the place where another user has moved it.
+        mutations = mutations.filter((mutation) => !this.ignoredRemovals.has(mutation));
         const reversedMutations = mutations.map((mutation) => {
             switch (mutation.type) {
                 case EDITOR_MUTATION_TYPES.CHARACTER_DATA:
