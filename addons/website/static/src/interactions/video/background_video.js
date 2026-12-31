@@ -1,8 +1,10 @@
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
 
+import { delay } from "@web/core/utils/concurrency";
 import { uniqueId } from "@web/core/utils/functions";
-import { setupAutoplay, triggerAutoplay } from "@website/utils/videos";
+import { setupAutoplay, triggerAutoplay, whenLoaded, whenPlaying } from "@website/utils/videos";
+import { PLATFORMS } from "@website/js/content/generate_video_iframe";
 
 export class BackgroundVideo extends Interaction {
     static selector = ".o_background_video";
@@ -34,6 +36,7 @@ export class BackgroundVideo extends Interaction {
         ".o_bg_video_container": {
             "t-att-class": () => ({
                 "d-none": this.hideVideoContainer,
+                o_bg_video_pending: this.isWaitingForPlayback,
             }),
         },
     };
@@ -152,6 +155,12 @@ export class BackgroundVideo extends Interaction {
 
         this.bgVideoContainer = this.el.querySelector(":scope > .o_bg_video_container");
         this.playerEl = this.bgVideoContainer.querySelector(".o_bg_video_iframe, .o_bg_video_file");
+        const playback =
+            this.el.style.getPropertyValue("--o-bg-video-poster") &&
+            Object.values(PLATFORMS).find((p) => p.isValidVideoUrl(this.videoSrc))?.playback;
+        if (playback) {
+            this.waitForPlayback(playback);
+        }
         this.addListener(
             this.playerEl,
             this.isVideoFile ? "loadeddata" : "load",
@@ -167,6 +176,18 @@ export class BackgroundVideo extends Interaction {
 
         this.adjustPlayer();
         triggerAutoplay(this.playerEl);
+    }
+
+    waitForPlayback(playback) {
+        this.isWaitingForPlayback = true;
+        const controller = new AbortController();
+        this.registerCleanup(() => controller.abort());
+        const isPlaying = whenPlaying(this.playerEl, playback, controller.signal);
+        const fallback = whenLoaded(this.playerEl, controller.signal).then(() => delay(3000));
+        this.waitFor(Promise.race([isPlaying, fallback])).then(() => {
+            controller.abort();
+            this.isWaitingForPlayback = false;
+        });
     }
 }
 
