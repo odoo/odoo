@@ -1,3 +1,5 @@
+/* global posmodel */
+
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
@@ -19,32 +21,45 @@ import { negateStep, assertCurrentOrderDirty } from "@point_of_sale/../tests/gen
 const ProductScreen = { ...ProductScreenPos, ...ProductScreenResto };
 import * as Notification from "@point_of_sale/../tests/generic_helpers/notification_util";
 
+const leaveTable = () => [
+    { trigger: ".pos-leftheader .table-button", run: "click" },
+    {
+        content: "wait for the orders to be saved on the server",
+        trigger: ".floor-map",
+        async run({ waitUntil }) {
+            const isSaved = () => {
+                const { orderToCreate, orderToUpdate } = posmodel.getPendingOrder();
+                return ![...orderToCreate, ...orderToUpdate].some((order) => order.isDirty());
+            };
+            await waitUntil(isSaved, { timeout: 10000 });
+        },
+    },
+];
+
 registry.category("web_tour.tours").add("pos_restaurant_sync", {
     steps: () =>
         [
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
 
-            // Create a floating order. The idea is to have one of the draft orders be a floating order during the tour.
+            // Floating order
             FloorScreen.clickNewOrder(),
-
-            ProductScreen.clickDisplayedProduct("Coca-Cola"),
-            ProductScreen.clickDisplayedProduct("Coca-Cola"),
             ProductScreen.clickDisplayedProduct("Coca-Cola"),
             ProductScreen.setTab("Test"),
-            Chrome.clickPlanButton(),
+            // Saved along with the next sync
+            { trigger: ".pos-leftheader .table-button", run: "click" },
+            FloorScreen.isShown(),
 
-            // Create first order
+            // Order sent in preparation
             FloorScreen.clickTable("5"),
             Chrome.isTabActive("5"),
-            ProductScreen.clickDisplayedProduct("Coca-Cola", true),
-            inLeftSide(Order.hasLine({ productName: "Coca-Cola", run: "dblclick" })),
-            ProductScreen.clickDisplayedProduct("Water", true),
-            ProductScreen.orderlineIsToOrder("Water"),
-            ProductScreen.orderlineIsToOrder("Coca-Cola"),
+            ProductScreen.clickDisplayedProduct("Desk Organizer", false),
+            {
+                ...Dialog.confirm(),
+                content: "validate the variant dialog (with default values)",
+            },
             checkPreparationTicketData([
-                { name: "Coca-Cola", qty: 1 },
-                { name: "Water", qty: 1 },
+                { name: "Desk Organizer", qty: 1, attributes: ["S", "Leather"] },
             ]),
             ProductScreen.clickOrderButton(),
             FloorScreen.table({ name: "5", run: "click", waitForSync: false }),
@@ -54,84 +69,35 @@ registry.category("web_tour.tours").add("pos_restaurant_sync", {
             Chrome.closePrintingWarning(),
             FloorScreen.clickTable("5"),
             ProductScreen.orderlinesHaveNoChange(),
-            ProductScreen.totalAmountIs("4.40"),
+            ProductScreen.totalAmountIs("5.87"),
+            leaveTable(),
 
-            // Create 2nd order (paid)
-            Chrome.clickPlanButton(),
-            FloorScreen.clickTable("2"),
+            // Paid order
+            FloorScreen.clickTable("4"),
             ProductScreen.clickDisplayedProduct("Coca-Cola", true),
             ProductScreen.clickDisplayedProduct("Minute Maid", true),
-            ProductScreen.totalAmountIs("4.40"),
-            checkPreparationTicketData([
-                { name: "Coca-Cola", qty: 1 },
-                { name: "Minute Maid", qty: 1 },
-            ]),
             ProductScreen.clickPayButton(false),
             PaymentScreen.clickPaymentMethod("Cash"),
             PaymentScreen.clickValidate(),
             Chrome.closePrintingWarning(),
             FeedbackScreen.clickNextOrder(),
 
-            // order on another table with a product variant
-            FloorScreen.orderCountSyncedInTableIs("5", "0"),
+            // Draft order with a payment line
             FloorScreen.clickTable("4"),
-            ProductScreen.clickDisplayedProduct("Desk Organizer", false),
-            {
-                ...Dialog.confirm(),
-                content: "validate the variant dialog (with default values)",
-            },
-            ProductScreen.selectedOrderlineHas("Desk Organizer"),
-            checkPreparationTicketData([
-                { name: "Desk Organizer", qty: 1, attributes: ["S", "Leather"] },
-            ]),
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            ProductScreen.clickPayButton(false),
+            PaymentScreen.emptyPaymentlines("2.20"),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.clickBackToProductScreen(),
+            ProductScreen.isShown(),
             ProductScreen.clickOrderButton(),
             Chrome.closePrintingWarning(),
-            FloorScreen.clickTable("4"),
-            ProductScreen.orderlinesHaveNoChange(),
-            checkPreparationTicketData([]),
-            ProductScreen.orderLineHas("Desk Organizer", 1, 5.87),
-            ProductScreen.totalAmountIs("5.87"),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Bank", true, {
-                amount: 5.87,
-            }),
-            PaymentScreen.clickValidate(),
-            FeedbackScreen.clickNextOrder(),
 
-            // After clicking next order, floor screen is shown.
-            // It should have 1 as number of draft synced order.
-            FloorScreen.orderCountSyncedInTableIs("5", "0"),
-            FloorScreen.clickTable("5"),
-            ProductScreen.totalAmountIs("4.40"),
-
-            // Create another draft order and go back to floor
-            Chrome.clickPlanButton(),
+            // Draft order to transfer after the second login
             FloorScreen.clickTable("2"),
             ProductScreen.clickDisplayedProduct("Coca-Cola", true),
             ProductScreen.clickDisplayedProduct("Minute Maid", true),
             Chrome.clickPlanButton(),
-            FloorScreen.orderCountSyncedInTableIs("5", "0"),
-
-            // Delete the first order then go back to floor
-            Chrome.clickOrders(),
-            // The order ref ends with -00002 because it is actually the 2nd order made in the session.
-            // The first order made in the session is a floating order.
-            TicketScreen.deleteOrder("002"),
-            Dialog.confirm(),
-            Chrome.closePrintingWarning(),
-            {
-                content: "wait for order 002 to be actually deleted",
-                trigger: ".ticket-screen:not(:has(.order-row:contains(002)))",
-            },
-            Chrome.isSyncStatusConnected(),
-            TicketScreen.selectOrder("005"),
-            TicketScreen.loadSelectedOrder(),
-            ProductScreen.isShown(),
-            Chrome.clickPlanButton(),
-
-            // There should be 0 synced draft order as we already deleted -00002.
-            FloorScreen.clickTable("5"),
-            ProductScreen.orderIsEmpty(),
         ].flat(),
 });
 
@@ -142,25 +108,52 @@ registry.category("web_tour.tours").add("pos_restaurant_sync", {
 registry.category("web_tour.tours").add("pos_restaurant_sync_second_login", {
     steps: () =>
         [
-            // There is one draft synced order from the previous tour
             Chrome.startPoS(),
-            FloorScreen.clickTable("2"),
-            Chrome.waitRequest(),
-            ProductScreen.isShown(),
-            {
-                trigger: ".pos-leftheader .badge:contains(2)",
-            },
-            ProductScreen.totalAmountIs("4.40"),
+            FloorScreen.orderCountSyncedInTableIs("2", "2"),
 
-            // Test transfering an order
-            ProductScreen.clickControlButton("Transfer"),
-            FloorScreen.orderCountSyncedInTableIs(2, 2),
+            // The preparation changes were saved on the server
+            FloorScreen.clickTable("5"),
+            ProductScreen.orderlinesHaveNoChange(),
+            ProductScreen.orderLineHas("Desk Organizer", 1, 5.87),
+            leaveTable(),
+
+            // The payment line is still there, replace it
             FloorScreen.clickTable("4"),
-            Chrome.waitRequest(),
+            PaymentScreen.isShown(),
+            PaymentScreen.clickBackToProductScreen(),
             ProductScreen.isShown(),
-            {
-                trigger: ".pos-leftheader .badge:contains(4)",
-            },
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            ProductScreen.totalAmountIs("4.40"),
+            ProductScreen.clickPayButton(false),
+            PaymentScreen.clickPaymentlineDelButton("Bank", "2.20"),
+            PaymentScreen.emptyPaymentlines("4.40"),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.clickBackToProductScreen(),
+            ProductScreen.isShown(),
+            ProductScreen.clickOrderButton(),
+            Chrome.closePrintingWarning(),
+
+            // Add a second payment line to the synced one
+            FloorScreen.clickTable("4"),
+            PaymentScreen.isShown(),
+            PaymentScreen.clickBackToProductScreen(),
+            ProductScreen.isShown(),
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            ProductScreen.totalAmountIs("6.60"),
+            ProductScreen.clickPayButton(false),
+            PaymentScreen.remainingIs("2.2"),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.clickBackToProductScreen(),
+            ProductScreen.isShown(),
+            leaveTable(),
+
+            // Transfer an order to another floor and pay it
+            FloorScreen.clickTable("2"),
+            ProductScreen.totalAmountIs("4.40"),
+            ProductScreen.clickControlButton("Transfer"),
+            FloorScreen.orderCountSyncedInTableIs("2", "2"),
+            FloorScreen.clickFloor("Second Floor"),
+            FloorScreen.clickTable("1"),
             Order.hasLine({
                 productName: "Coca-Cola",
                 quantity: 1,
@@ -173,8 +166,7 @@ registry.category("web_tour.tours").add("pos_restaurant_sync_second_login", {
                 withClass: ":eq(1)",
                 price: 2.2,
             }),
-
-            // Test if products still get merged after transfering the order
+            // Products are still merged after transferring the order
             ProductScreen.clickDisplayedProduct("Coca-Cola"),
             ProductScreen.totalAmountIs("6.60"),
             ProductScreen.clickNumpad("1"),
@@ -184,54 +176,21 @@ registry.category("web_tour.tours").add("pos_restaurant_sync_second_login", {
             PaymentScreen.clickValidate(),
             Chrome.closePrintingWarning(),
             FeedbackScreen.clickNextOrder(),
-            // At this point, there are no draft orders.
 
-            FloorScreen.clickTable("2"),
-            ProductScreen.isShown(),
-            {
-                trigger: ".pos-leftheader .badge:contains(2)",
-            },
-            ProductScreen.orderIsEmpty(),
-            ProductScreen.clickControlButton("Transfer"),
-            FloorScreen.orderCountSyncedInTableIs(2, 0),
-            FloorScreen.orderCountSyncedInTableIs(4, 0),
-            FloorScreen.clickTable("4"),
-            Chrome.waitRequest(),
-            ProductScreen.isShown(),
-            {
-                trigger: ".pos-leftheader .badge:contains(4)",
-            },
-            ProductScreen.orderIsEmpty(),
-            ProductScreen.clickDisplayedProduct("Coca-Cola"),
-            ProductScreen.totalAmountIs("2.20"),
-            Chrome.clickPlanButton(),
-            FloorScreen.isShown(),
-            FloorScreen.orderCountSyncedInTableIs("4", "1"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("SaveLastPreparationChangesTour", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            FloorScreen.clickTable("5"),
-            ProductScreen.clickDisplayedProduct("Coca-Cola", true, "1"),
-            ProductScreen.orderlineIsToOrder("Coca-Cola"),
-            ProductScreen.clickOrderButton(),
+            // Delete the order of table 5 (-002) and load the floating one (-001)
+            Chrome.clickOrders(),
+            TicketScreen.deleteOrder("002"),
+            Dialog.confirm(),
             Chrome.closePrintingWarning(),
-            FloorScreen.clickTable("5"),
-            Chrome.waitRequest(),
-            ProductScreen.orderlinesHaveNoChange(),
-            Order.hasLine({
-                productName: "Coca-Cola",
-                quantity: 1,
-                withClass: ":eq(0)",
-            }),
+            {
+                content: "wait for order 002 to be actually deleted",
+                trigger: ".ticket-screen:not(:has(.order-row:contains(002)))",
+            },
+            Chrome.isSyncStatusConnected(),
+            TicketScreen.selectOrder("001"),
+            TicketScreen.loadSelectedOrder(),
+            ProductScreen.orderLineHas("Coca-Cola", 1),
             Chrome.clickPlanButton(),
-            FloorScreen.hasTable("2"),
-            FloorScreen.hasTable("4"),
-            FloorScreen.hasTable("5"),
         ].flat(),
 });
 
@@ -319,114 +278,6 @@ registry.category("web_tour.tours").add("CrmTeamTour", {
             Chrome.clickPlanButton(),
             FloorScreen.clickTable("5"),
             Chrome.clickPlanButton(),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PoSPaymentSyncTour1", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            FloorScreen.clickTable("5"),
-            ProductScreen.clickDisplayedProduct("Coca-Cola"),
-            ProductScreen.totalAmountIs("2.20"),
-            ProductScreen.clickPayButton(false),
-            PaymentScreen.emptyPaymentlines("2.20"),
-            PaymentScreen.clickPaymentMethod("Bank"),
-            PaymentScreen.clickBackToProductScreen(),
-            ProductScreen.isShown(),
-            ProductScreen.clickOrderButton(),
-            Chrome.closePrintingWarning(),
-            FloorScreen.clickTable("5"),
-            ProductScreen.orderlinesHaveNoChange(),
-            Chrome.clickPlanButton(),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PoSPaymentSyncTour2", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            FloorScreen.clickTable("5"),
-            PaymentScreen.isShown(),
-            PaymentScreen.clickBackToProductScreen(),
-            ProductScreen.isShown(),
-            ProductScreen.clickDisplayedProduct("Coca-Cola"),
-            ProductScreen.totalAmountIs("4.40"),
-            ProductScreen.clickPayButton(false),
-            PaymentScreen.clickPaymentlineDelButton("Bank", "2.20"),
-            PaymentScreen.emptyPaymentlines("4.40"),
-            PaymentScreen.clickPaymentMethod("Bank"),
-            PaymentScreen.clickBackToProductScreen(),
-            ProductScreen.isShown(),
-            ProductScreen.clickOrderButton(),
-            Chrome.closePrintingWarning(),
-            FloorScreen.clickTable("5"),
-            ProductScreen.orderlinesHaveNoChange(),
-            Chrome.clickPlanButton(),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PoSPaymentSyncTour3", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            FloorScreen.clickTable("5"),
-            PaymentScreen.isShown(),
-            PaymentScreen.clickBackToProductScreen(),
-            ProductScreen.isShown(),
-            ProductScreen.clickDisplayedProduct("Coca-Cola"),
-            ProductScreen.totalAmountIs("6.60"),
-            ProductScreen.clickPayButton(false),
-            PaymentScreen.remainingIs("2.2"),
-            PaymentScreen.clickPaymentMethod("Bank"),
-            PaymentScreen.clickBackToProductScreen(),
-            ProductScreen.isShown(),
-            ProductScreen.clickOrderButton(),
-            Chrome.closePrintingWarning(),
-            FloorScreen.clickTable("5"),
-            ProductScreen.orderlinesHaveNoChange(),
-            Chrome.clickPlanButton(),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("LeaveResidualOrder", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            FloorScreen.clickTable("5"),
-            ProductScreen.clickDisplayedProduct("Coca-Cola"),
-            ProductScreen.totalAmountIs("2.20"),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Bank"),
-            PaymentScreen.clickValidate(),
-            FeedbackScreen.clickNextOrder(),
-            FloorScreen.clickTable("5"),
-            ProductScreen.clickDisplayedProduct("Coca-Cola"),
-            Chrome.clickPlanButton(),
-            FloorScreen.hasTable("2"),
-            FloorScreen.hasTable("4"),
-            FloorScreen.hasTable("5"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("FinishResidualOrder", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            FloorScreen.orderCountSyncedInTableIs("5", "0"),
-            FloorScreen.clickTable("5"),
-            Order.hasLine({
-                productName: "Coca-Cola",
-                quantity: 1,
-                withClass: ":eq(0)",
-            }),
-            ProductScreen.totalAmountIs("2.20"),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Bank"),
-            PaymentScreen.clickValidate(),
-            FeedbackScreen.clickNextOrder(),
         ].flat(),
 });
 

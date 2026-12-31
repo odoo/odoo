@@ -246,16 +246,35 @@ class TestFrontend(TestFrontendCommon):
         })
 
         self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('pos_restaurant_sync')
+        self.start_pos_tour('pos_restaurant_sync', login="pos_admin")
 
-        self.assertEqual(1, self.env['pos.order'].search_count([('amount_total', '=', 4.4), ('state', '=', 'draft')]))
-        self.assertEqual(1, self.env['pos.order'].search_count([('amount_total', '=', 4.4), ('state', '=', 'paid')]))
+        orders = self.pos_config.current_session_id.order_ids
+
+        def table_orders(table_number, state):
+            return orders.search([
+                ('session_id', '=', self.pos_config.current_session_id.id),
+                ('table_id.table_number', '=', table_number),
+                ('state', '=', state),
+            ])
+
+        self.assertEqual(orders.filtered(lambda o: not o.table_id).floating_order_name, 'Test')
+        sent_order = table_orders(5, 'draft')
+        self.assertEqual(sent_order.prep_order_ids.prep_line_ids.product_id, self.desk_organizer)
+        self.assertEqual(table_orders(4, 'paid').user_id, self.pos_admin)
+        payment_order = table_orders(4, 'draft')
+        self.assertEqual(payment_order.payment_ids.mapped('amount'), [2.2])
+        transferred_order = table_orders(2, 'draft')
+        self.assertEqual(transferred_order.amount_total, 4.4)
+        self.assertEqual(transferred_order.user_id, self.pos_admin)
 
         self.start_pos_tour('pos_restaurant_sync_second_login')
 
-        self.assertEqual(0, self.env['pos.order'].search_count([('amount_total', '=', 4.4), ('state', '=', 'draft')]))
-        self.assertEqual(1, self.env['pos.order'].search_count([('amount_total', '=', 2.2), ('state', '=', 'draft')]))
-        self.assertEqual(2, self.env['pos.order'].search_count([('amount_total', '=', 4.4), ('state', '=', 'paid')]))
+        self.assertEqual(payment_order.state, 'draft')
+        self.assertEqual(sorted(payment_order.payment_ids.mapped('amount')), [2.2, 4.4])
+        self.assertEqual(table_orders(1, 'paid'), transferred_order)
+        self.assertEqual(transferred_order.amount_total, 4.4)
+        self.assertEqual(transferred_order.user_id, self.pos_user)
+        self.assertNotEqual(sent_order.exists().state, 'draft')
 
     def test_05_tip_screen(self):
         self.pos_config.write({
@@ -310,12 +329,6 @@ class TestFrontend(TestFrontendCommon):
         self.assertIn("20%", html)
         self.assertIn("25%", html)
 
-    def test_10_save_last_preparation_changes(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('SaveLastPreparationChangesTour')
-        self.assertTrue(self.pos_config.current_session_id.order_ids.prep_order_ids, "There should be a last order preparation change")
-        self.assertTrue(self.coca_cola_test.id == self.pos_config.current_session_id.order_ids.prep_order_ids.prep_line_ids.product_id.id, "The last order preparation change should contain 'Coca'")
-
     def test_12_order_tracking(self):
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('OrderTrackingTour')
@@ -332,20 +345,6 @@ class TestFrontend(TestFrontendCommon):
         order = self.env['pos.order'].search([], limit=1)
         self.assertEqual(order.crm_team_id.id, sale_team.id)
 
-    def test_14_pos_payment_sync(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        def assert_payment(lines_count, amount):
-            self.assertEqual(len(order.payment_ids), lines_count)
-            self.assertEqual(round(sum(payment.amount for payment in order.payment_ids), 2), amount)
-        self.start_pos_tour('PoSPaymentSyncTour1')
-        order = self.pos_config.current_session_id.order_ids
-        self.assertEqual(len(order), 1)
-        assert_payment(1, 2.2)
-        self.start_pos_tour('PoSPaymentSyncTour2')
-        assert_payment(1, 4.4)
-        self.start_pos_tour('PoSPaymentSyncTour3')
-        assert_payment(2, 6.6)
-
     def test_pos_restaurant_course(self):
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_pos_restaurant_course')
@@ -357,15 +356,6 @@ class TestFrontend(TestFrontendCommon):
         fired_date = order.course_ids[0].fired_date
         order.course_ids[0].write({'fired': True, 'fired_date': False})
         self.assertEqual(order.course_ids[0].fired_date, fired_date)
-
-    def test_user_on_residual_order(self):
-        self.pos_config.write({'preparation_printer_ids': False})
-        self.pos_config.with_user(self.pos_admin).open_ui()
-        self.start_pos_tour('LeaveResidualOrder', login="pos_admin")
-        self.start_pos_tour('FinishResidualOrder', login="pos_user")
-        orders = self.env['pos.order'].search([])
-        self.assertEqual(orders[0].user_id.id, self.pos_user.id, "Pos user not registered on order")
-        self.assertEqual(orders[1].user_id.id, self.pos_admin.id, "Pos admin not registered on order")
 
     def test_no_ghost_floor(self):
         self.pos_config.use_order_printer = False
