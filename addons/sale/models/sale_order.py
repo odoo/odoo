@@ -109,7 +109,7 @@ class SaleOrder(models.Model):
     commitment_date = fields.Datetime(
         string="Promised Delivery",
         copy=False,
-        tracking=4,
+        tracking=True,
         help="This is the delivery date promised to the customer. "
         "If set, the delivery order will be scheduled based on "
         "this date rather than product lead times.",
@@ -228,7 +228,7 @@ class SaleOrder(models.Model):
         required=True,
         precompute=True,
         check_company=True,
-        tracking=2,
+        tracking=True,
         index="btree_not_null",
     )
 
