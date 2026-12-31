@@ -115,6 +115,27 @@ class TestPosMultiCurrencyPayment(TestPosAccounting):
         )
         self.assertTrue(all(line.reconciled for line in receivable_lines))
 
+    def test_foreign_cash_change_with_config_in_other_currency(self):
+        """ 1 config currency = 15 company currency: 20.00 given for 15.00 due is 5.00 of change. """
+        config_currency = self.setup_other_currency('CHF', rates=[('1900-01-01', 1 / 15)])
+        (self.config_sale_journal | self.cash_journal).currency_id = config_currency
+        self.product_6.write({'lst_price': 1, 'taxes_id': False})
+        session = self.open_pos_session()
+        order = self.create_pos_order(
+            payment_method=[[self.cash_pm, {
+                'amount': 1.33,
+                'foreign_currency_id': self.env.company.currency_id.id,
+                'amount_currency': 20,
+            }]],
+            products=[[self.product_6, {}]],
+            extra_data={'state': 'paid', 'amount_total': 1, 'amount_return': -0.33},
+        )
+        self.assertRecordValues(order.payment_ids.filtered('is_change'), [{'amount': -0.33, 'amount_currency': -5}])
+
+        self.close_session()
+        st_line = self.env['account.bank.statement.line'].search([('pos_session_id', '=', session.id)])
+        self.assertRecordValues(st_line, [{'amount': 1, 'amount_currency': 15}])
+
     def test_cash_out_keeps_its_sign(self):
         session = self.open_pos_session()
         session.try_cash_in_out('out', 10, 'test out', False)

@@ -246,12 +246,9 @@ export class GeneratePrinterData {
         const change = Math.abs(this.order.change);
         let change_amount = change ? this.formatCurrency(change) : false;
         if (this.order.payment_ids[0]?.isDifferentCurrency) {
-            amount_return_currency = this.order.amount_return * this.order.orderCurrency.rate;
+            amount_return_currency = change ? this.order.remainingDueAmount : 0;
             change_amount = change
-                ? this.formatCurrency(
-                      change * this.order.orderCurrency.rate,
-                      this.order.orderCurrency
-                  )
+                ? this.formatCurrency(Math.abs(amount_return_currency), this.order.orderCurrency)
                 : false;
         }
         return {

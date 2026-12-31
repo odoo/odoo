@@ -3,10 +3,12 @@ import { definePosModels } from "../data/generate_model_definitions";
 import {
     createOrderWithPrice,
     createPaymentLine,
+    enableCashRounding,
     getFilledOrder,
     setupMultiCurrency,
     setupPosEnv,
 } from "../utils";
+import { normalizeText } from "../receipt_utils";
 
 const { DateTime } = luxon;
 
@@ -345,5 +347,22 @@ describe("setAmount", () => {
         usdLine.setAmount(683.91, usd);
         expect(usdLine.amount).toBe(595);
         expect(usdLine.amount_currency).toBe(683.91);
+    });
+
+    test("rounded change: config currency differs from company currency", async () => {
+        const store = await setupPosEnv();
+        const usd = store.models["res.currency"].get(1);
+        store.config.currency_id = store.models["res.currency"].get(125);
+        enableCashRounding(store, "UP");
+        const cash = store.models["pos.payment.method"].get(1);
+        const order = await createOrderWithPrice(store, 10.02);
+        const line = createPaymentLine(store, order, cash, { foreign_currency_id: usd });
+        line.setAmount(50, usd);
+
+        // 10.02 € is rounded to 10.05 € = $ 11.55
+        expect(order.change).toBe(-33.45);
+        expect(order.remainingDueAmount).toBe(-38.45);
+        const data = store.ticketPrinter.getOrderReceiptData(order);
+        expect(normalizeText(data.extra_data.change_amount)).toBe("$ 38.45");
     });
 });

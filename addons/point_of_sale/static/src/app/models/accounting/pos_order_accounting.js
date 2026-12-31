@@ -48,7 +48,9 @@ export class PosOrderAccounting extends Base {
      * through the POS currency. Positive when an amount is due, negative for change.
      */
     getRemainingDueCurrency(currency) {
-        let remaining = this.totalDue;
+        // totalDue does not include the cash rounding, but the change does. When there is change,
+        // start from the amount really kept.
+        let remaining = this.change ? this.amountPaid + this.change : this.totalDue;
         let amountPaidInCurrency = 0;
         for (const paymentLine of this.payment_ids) {
             if (!paymentLine.isDone() || paymentLine.is_change) {

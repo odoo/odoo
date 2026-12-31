@@ -68,8 +68,7 @@ class PosOrderReceipt(models.AbstractModel):
         order_fields = self.env['pos.order']._load_pos_data_fields(self.config_id)
         config_fields = self.env['pos.config']._load_pos_data_fields(self.config_id)
         order_data = self.read(order_fields, load=False)[0]
-        foreign_currency = self.payment_ids and self.payment_ids[0].foreign_currency_id
-        order_data['amount_return_currency'] = 0 if not foreign_currency else order_data['amount_return'] * foreign_currency.rate
+        order_data['amount_return_currency'] = sum(self.payment_ids.filtered('is_change').mapped('amount_currency'))
         return {
             'order': order_data,
             'config': self.config_id.read(config_fields, load=False)[0],

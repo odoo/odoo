@@ -267,8 +267,12 @@ class PosOrder(models.Model):
                 'is_change': True,
             }
             if foreign_currency := order.payment_ids[0].foreign_currency_id:
+                # amount_return is rounded in the order currency: converting it directly can differ
+                # from the change given to the customer. Deduce it from the amount they handed over.
+                amount_kept = sum(order.payment_ids.mapped('amount')) + pos_order['amount_return']
+                amount_kept_currency = order.currency_id._convert(amount_kept, foreign_currency, order.company_id)
                 return_payment_vals.update({
-                    'amount_currency': return_payment_vals['amount'] * foreign_currency.rate,
+                    'amount_currency': amount_kept_currency - sum(order.payment_ids.mapped('amount_currency')),
                     'foreign_currency_id': foreign_currency.id,
                 })
             order.add_payment(return_payment_vals)
