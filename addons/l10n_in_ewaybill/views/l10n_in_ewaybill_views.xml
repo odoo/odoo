@@ -7,25 +7,25 @@
             <form string="Ewaybill" create="false">
                 <header>
                     <button name="action_generate_ewaybill"
-                            string="Generate e-Waybill"
+                            string="Generate"
                             class="oe_highlight"
                             type="object"
                             invisible="state != 'pending'"
                             data-hotkey="g"/>
                     <button name="action_cancel_ewaybill"
-                            string="Cancel e-Waybill"
+                            string="Cancel"
                             type="object"
                             invisible="state != 'generated'"
                             data-hotkey="c"/>
                     <button name="action_extend_ewaybill"
-                            string="Extend e-Waybill"
+                            string="Extend"
                             type="object"
                             invisible="state not in ('generated', 'extended')"
                             data-hotkey="e"/>
                     <button name="action_reset_to_pending"
                             string="Reset to Pending"
                             type="object"
-                            invisible="state in ('pending', 'generated', 'extended')"
+                            invisible="state != 'cancel'"
                             data-hotkey="r"
                             confirm="Are you sure you want to re-send the e-Waybill?"/>
                     <button name="action_print"
@@ -63,21 +63,23 @@
                 </div>
                 <sheet>
                     <div class="oe_title">
-                        <h1 invisible="not name">
-                            <field name="name" readonly="1"/>
+                        <h1>
+                            <field name="name" readonly="1" placeholder="/" invisible="not name"/>
+                            <!-- The placeholder of a readonly field is not displayed -->
+                            <span class="text-muted" invisible="name">/</span>
                         </h1>
                     </div>
                     <group name="document_details" string="Document Details">
                         <group>
                             <field name="type_id" 
                                    widget="selection"
-                                   readonly="state != 'pending'"
+                                   readonly="state in ('generated', 'extended', 'cancel')"
                                    domain="[('allowed_supply_type', 'in', (supply_type == 'I' and 'in' or 'out', 'both'))]"
                                    required="True"/>
                             <field name="transaction_type"/>
                         </group>
                         <group>
-                            <field name="ewaybill_date" invisible="not ewaybill_date"/>
+                            <field name="ewaybill_date" invisible="not ewaybill_date" readonly="1"/>
                             <field name="document_number"/>
                             <field name="document_date" readonly="1" widget="datetime" options="{'show_time': false}"/>
                         </group>
@@ -87,42 +89,42 @@
                         <group>
                             <field name="partner_bill_from_id"
                                    force_save="1"
-                                   readonly="state == 'pending' and not is_bill_from_editable or state != 'pending'"/>
+                                   readonly="state in ('generated', 'extended', 'cancel') or state == 'pending' and not is_bill_from_editable"/>
                             <field name="partner_bill_to_id"
                                    force_save="1"
-                                   readonly="state == 'pending' and not is_bill_to_editable or state != 'pending'"/>
+                                   readonly="state in ('generated', 'extended', 'cancel') or state == 'pending' and not is_bill_to_editable"/>
                         </group>
                         <group>
                             <field name="partner_ship_from_id"
                                    force_save="1"
-                                   readonly="state == 'pending' and not is_ship_from_editable or state != 'pending'"/>
+                                   readonly="state in ('generated', 'extended', 'cancel') or state == 'pending' and not is_ship_from_editable"/>
                             <field name="partner_ship_to_id"
                                    force_save="1"
-                                   readonly="state == 'pending' and not is_ship_to_editable or state != 'pending'"/>
+                                   readonly="state in ('generated', 'extended', 'cancel') or state == 'pending' and not is_ship_to_editable"/>
                         </group>
                     </group>
                     <group name="transporter" string="Transporter Details">
                         <group>
                             <field name="transporter_id"
-                                   readonly="state != 'pending'"
+                                   readonly="state in ('generated', 'extended', 'cancel')"
                                    required="not mode"/>
                         </group>
                         <group/>
                     </group>
                     <group name="part_b" string="Transportation Details (Part B)">
                         <group>
-                            <field name="mode" readonly="state != 'pending'"/>
+                            <field name="mode" readonly="state in ('generated', 'extended', 'cancel')"/>
                             <field name="vehicle_type"
                                    invisible="mode not in ('1','4')"
                                    required="mode == '1'"
-                                   readonly="state != 'pending'"/>
+                                   readonly="state in ('generated', 'extended', 'cancel')"/>
                             <field name="vehicle_no"
                                    invisible="mode not in ('1','4')"
                                    required="mode == '1' and not transportation_doc_no"
-                                   readonly="state != 'pending'"/>
-                            <label for="distance" readonly="state != 'pending'"/>
+                                   readonly="state in ('generated', 'extended', 'cancel')"/>
+                            <label for="distance" readonly="state in ('generated', 'extended', 'cancel')"/>
                             <div class="o_row" name="distance">
-                                <field name="distance" readonly="state != 'pending'"/>
+                                <field name="distance" readonly="state in ('generated', 'extended', 'cancel')"/>
                                 <span>km</span>
                             </div>
                         </group>
@@ -143,7 +145,7 @@
                                     invisible="mode != '6'"/>
                             <div class="o_row">
                                 <field name="transportation_doc_no"
-                                       readonly="state != 'pending'"
+                                       readonly="state in ('generated', 'extended', 'cancel')"
                                        required="mode in ('2', '3', '4', '6')"
                                        invisible="not mode"/>
                             </div>
@@ -165,7 +167,7 @@
                                     invisible="mode != '6'"/>
                             <div class="o_row">
                                 <field name="transportation_doc_date"
-                                       readonly="state != 'pending'"
+                                       readonly="state in ('generated', 'extended', 'cancel')"
                                        required="mode in ('2', '3', '4', '6')"
                                        invisible="not mode"/>
                             </div>
