@@ -21,6 +21,14 @@ export class ClickableElementOptionPlugin extends Plugin {
             predicate: "a.stretched-link[href], .carousel-item > a.slide-link[href]",
             emptyLinkLegit: true,
         },
+        can_have_block_hover_effect_predicates: (el) => {
+            // Block hover effects rely on pointer events reaching the hovered
+            // element. The link of a clickable element is its first child and
+            // covers the next ones.
+            if (el.closest(":is(.stretched-link, .slide-link) ~ *")) {
+                return false;
+            }
+        },
     };
 
     /**

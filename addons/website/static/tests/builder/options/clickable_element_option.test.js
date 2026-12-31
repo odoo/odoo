@@ -1,8 +1,9 @@
 import { expect, test } from "@odoo/hoot";
-import { queryOne, waitFor } from "@odoo/hoot-dom";
+import { queryAll, queryOne, waitFor } from "@odoo/hoot-dom";
 import { contains } from "@web/../tests/web_test_helpers";
 import {
     defineWebsiteModels,
+    setupWebsiteBuilder,
     setupWebsiteBuilderWithSnippet,
 } from "@website/../tests/builder/website_helpers";
 
@@ -29,4 +30,24 @@ test("make a masonry block clickable", async () => {
         "href",
         "https://www.example.com"
     );
+});
+
+test("block hover effects behind the link of a clickable element do not show", async () => {
+    await setupWebsiteBuilder(
+        `
+        <section>
+            <div class="s_card">
+                <a class="stretched-link" href="#"></a>
+                <div class="o_block_hover o_block_hover_zoom_in o_block_hovered covered">Child</div>
+                <div><div class="o_block_hover o_block_hover_zoom_in o_block_hovered covered">Nested</div></div>
+            </div>
+            <div class="o_block_hover o_block_hover_zoom_in o_block_hovered uncovered">Free</div>
+        </section>
+    `,
+        { loadIframeBundles: true }
+    );
+    expect(":iframe .uncovered").not.toHaveStyle({ transform: "none" });
+    for (const coveredEl of queryAll(":iframe .covered")) {
+        expect(coveredEl).toHaveStyle({ transform: "none" });
+    }
 });

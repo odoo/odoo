@@ -13,13 +13,41 @@ import { EmphasizeAnimatedText } from "./emphasize_animated_text";
 import { handleImagesIfDataset } from "@html_builder/utils/image";
 import { applyFunDependOnSelectorAndExclude } from "@html_builder/plugins/utils";
 
+const blockHoverSlideDirectionClasses = [
+    "o_block_hover_slide_start",
+    "o_block_hover_slide_end",
+    "o_block_hover_slide_down",
+];
+const blockHoverEffectClasses = [
+    "o_block_hover_overlay",
+    "o_block_hover_slide",
+    "o_block_hover_zoom_in",
+    "o_block_hover_zoom_out",
+];
+const blockHoverClasses = [
+    "o_block_hover",
+    ...blockHoverEffectClasses,
+    ...blockHoverSlideDirectionClasses,
+];
+
+function removeBlockHover(el) {
+    el.classList.remove(...blockHoverClasses);
+    el.style.removeProperty("--block-hover__overlay-color");
+    el.style.removeProperty("--block-hover__slide-shift");
+    el.style.removeProperty("--block-hover__zoom-intensity");
+}
+
 /**
  * @typedef {((editingElement: HTMLElement) => Promise<void>)[]} on_hover_animation_mode_cleaned_handlers
  * @typedef {((editingElement: HTMLElement) => Promise<void>)[]} on_hover_animation_mode_applied_handlers
  */
 
 /**
- * @typedef {((el: HTMLElement) => boolean | undefined)[]} can_have_hover_effect_predicates
+ * @typedef {((el: HTMLElement) => boolean | undefined)[]} can_have_block_hover_effect_predicates
+ * @typedef {((
+ *      el: HTMLElement,
+ *      dataset?: Object
+ * ) => boolean | undefined)[]} can_have_image_hover_effect_predicates
  * @typedef {((el: HTMLElement) => Promise<boolean>)[]} hover_effect_allowed_predicates
  */
 
@@ -30,6 +58,7 @@ export class AnimateOptionPlugin extends Plugin {
         "getDirectionsItems",
         "getEffectsItems",
         "hasAnimationEffect",
+        "canHaveBlockHoverEffect",
         "canHaveHoverEffect",
         "canHaveScrollEffect",
     ]);
@@ -58,9 +87,10 @@ export class AnimateOptionPlugin extends Plugin {
             }),
             { predicate: ".o_animated_text", splittable: false },
         ],
-        system_classes: ["o_animating"],
+        system_classes: ["o_animating", "o_block_hovered"],
         builder_actions: {
             SetAnimationModeAction,
+            SetBlockHoverEffectAction,
             SetAnimateIntensityAction,
             SetAnimationEffectAction,
         },
@@ -87,11 +117,15 @@ export class AnimateOptionPlugin extends Plugin {
         return this.dependencies.properties.get(el, "scrollEffect", true);
     }
 
+    canHaveBlockHoverEffect(el) {
+        return this.checkPredicates("can_have_block_hover_effect_predicates", el) ?? true;
+    }
+
     async canHaveHoverEffect(el) {
         const proms = this.getResource("hover_effect_image_dataset_providers").map((p) => p(el));
         const datasets = await Promise.all(proms);
         const dataset = Object.assign({}, ...datasets);
-        return this.checkPredicates("can_have_hover_effect_predicates", el, dataset) ?? false;
+        return this.checkPredicates("can_have_image_hover_effect_predicates", el, dataset) ?? false;
     }
 
     async onWillSaveMediaDialogHandlers(elements, { node }) {
@@ -424,6 +458,13 @@ export class AnimateOptionPlugin extends Plugin {
         for (const el of root.querySelectorAll(".o_animate_preview")) {
             el.classList.remove("o_animate_preview");
         }
+        // Contents covered afterwards by the link of a clickable element can
+        // no longer have a block hover effect, which would never show.
+        for (const el of root.querySelectorAll(".o_block_hover")) {
+            if (!this.canHaveBlockHoverEffect(el)) {
+                removeBlockHover(el);
+            }
+        }
         return root;
     }
     async cleanImageHoverDataset(imgEl) {
@@ -476,6 +517,10 @@ export class SetAnimationModeAction extends BuilderAction {
             // be improved.
             await this.triggerAsync("on_hover_animation_mode_cleaned_handlers", editingElement);
         }
+        // Selecting "On Hover" again keeps the configured effect.
+        if (effectName === "onHoverBlock" && nextAction.value !== "onHoverBlock") {
+            removeBlockHover(editingElement);
+        }
 
         const isNextAnimationFadein = this.animationWithFadein.includes(nextAction.value);
         if (!isNextAnimationFadein) {
@@ -508,6 +553,14 @@ export class SetAnimationModeAction extends BuilderAction {
             // included in translation. This implementation is a hack and could
             // be improved.
             await this.triggerAsync("on_hover_animation_mode_applied_handlers", editingElement);
+        }
+        if (
+            effectName === "onHoverBlock" &&
+            !blockHoverEffectClasses.some((className) =>
+                editingElement.classList.contains(className)
+            )
+        ) {
+            editingElement.classList.add("o_block_hover_overlay");
         }
     }
     /**
@@ -554,6 +607,32 @@ export class SetAnimateIntensityAction extends BuilderAction {
     }
     apply({ editingElement, value }) {
         editingElement.style.setProperty("--wanim-intensity", `${value}`);
+    }
+}
+export class SetBlockHoverEffectAction extends BuilderAction {
+    static id = "setBlockHoverEffect";
+
+    isApplied({ editingElement, value: className }) {
+        return editingElement.classList.contains(className);
+    }
+    clean({ editingElement, value: className, nextAction }) {
+        const nextClassName = nextAction.value;
+        if (className === nextClassName) {
+            return;
+        }
+
+        editingElement.classList.remove(...blockHoverEffectClasses);
+        if (className === "o_block_hover_overlay") {
+            editingElement.style.removeProperty("--block-hover__overlay-color");
+        } else if (className === "o_block_hover_slide") {
+            editingElement.style.removeProperty("--block-hover__slide-shift");
+            editingElement.classList.remove(...blockHoverSlideDirectionClasses);
+        } else if (!["o_block_hover_zoom_in", "o_block_hover_zoom_out"].includes(nextClassName)) {
+            editingElement.style.removeProperty("--block-hover__zoom-intensity");
+        }
+    }
+    apply({ editingElement, value: className }) {
+        editingElement.classList.add(className);
     }
 }
 export class SetAnimationEffectAction extends BuilderAction {
