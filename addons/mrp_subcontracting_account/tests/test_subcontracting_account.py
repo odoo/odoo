@@ -1,4 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from datetime import timedelta
+from freezegun import freeze_time
+
 from odoo import Command, fields
 from odoo.tests import Form, tagged
 from odoo.tools.float_utils import float_round, float_compare
@@ -257,26 +261,29 @@ class TestAccountSubcontractingFlows(TestMrpSubcontractingCommon, TestStockValua
         subcontracting cost will be adjusted based on the difference of the cost.
         """
         (self.comp1 | self.comp2 | self.finished).sudo().categ_id = self.category_standard_auto
-        self.comp1.sudo().standard_price = 10
-        self.comp2.sudo().standard_price = 20
-        self.finished.sudo().standard_price = 40
+        with freeze_time(fields.Datetime.now()) as frozen:
 
-        all_amls_ids = self.env['account.move.line'].search([]).ids
+            self.comp1.sudo().standard_price = 10
+            self.comp2.sudo().standard_price = 20
+            self.finished.sudo().standard_price = 40
 
-        self._make_in_move(self.finished, 1, unit_cost=15,
-                           create_picking=True,
-                           partner_id=self.subcontractor_partner1.id)
+            all_amls_ids = self.env['account.move.line'].search([]).ids
 
-        amls = self.env['account.move.line'].search([('id', 'not in', all_amls_ids)])
-        self.assertRecordValues(amls.sorted("account_id, product_id"), [
-            # Receipt from subcontractor
-            {'account_id': self.account_production.id,    'product_id': self.comp1.id,       'debit': 10.0,  'credit': 0.0},
-            {'account_id': self.account_production.id,    'product_id': self.comp2.id,       'debit': 20.0,  'credit': 0.0},
-            {'account_id': self.account_production.id,    'product_id': self.finished.id,    'debit': 0.0,   'credit': 40.0},
-            {'account_id': self.account_stock_valuation.id,   'product_id': self.comp1.id,       'debit': 0.0,   'credit': 10.0},
-            {'account_id': self.account_stock_valuation.id,   'product_id': self.comp2.id,       'debit': 0.0,   'credit': 20.0},
-            {'account_id': self.account_stock_valuation.id,   'product_id': self.finished.id,    'debit': 40.0,  'credit': 0.0},
-        ])
+            frozen.tick(timedelta(seconds=1))
+            self._make_in_move(self.finished, 1, unit_cost=15,
+                            create_picking=True,
+                            partner_id=self.subcontractor_partner1.id)
+
+            amls = self.env['account.move.line'].search([('id', 'not in', all_amls_ids)])
+            self.assertRecordValues(amls.sorted("account_id, product_id"), [
+                # Receipt from subcontractor
+                {'account_id': self.account_production.id,    'product_id': self.comp1.id,       'debit': 10.0,  'credit': 0.0},
+                {'account_id': self.account_production.id,    'product_id': self.comp2.id,       'debit': 20.0,  'credit': 0.0},
+                {'account_id': self.account_production.id,    'product_id': self.finished.id,    'debit': 0.0,   'credit': 40.0},
+                {'account_id': self.account_stock_valuation.id,   'product_id': self.comp1.id,       'debit': 0.0,   'credit': 10.0},
+                {'account_id': self.account_stock_valuation.id,   'product_id': self.comp2.id,       'debit': 0.0,   'credit': 20.0},
+                {'account_id': self.account_stock_valuation.id,   'product_id': self.finished.id,    'debit': 40.0,  'credit': 0.0},
+            ])
 
     def test_subcontract_without_prod_account(self):
         """
