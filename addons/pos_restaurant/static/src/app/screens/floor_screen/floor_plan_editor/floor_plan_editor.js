@@ -1,5 +1,13 @@
-import { useLayoutEffect } from "@web/owl2/utils";
-import { onMounted, onWillUnmount, useListener, signal, useProps, t, usePlugin } from "@odoo/owl";
+import {
+    onMounted,
+    onPatched,
+    onWillUnmount,
+    useListener,
+    signal,
+    useProps,
+    t,
+    usePlugin,
+} from "@odoo/owl";
 import { EditDecorProperties } from "./edit_decor/edit_decor";
 import { EditTableProperties } from "./edit_table/edit_table";
 import { EditFloorProperties } from "./edit_floor/edit_floor";
@@ -97,8 +105,14 @@ export class FloorPlanEditor extends FloorPlanBase {
             }
         });
 
-        useLayoutEffect(
-            (selectedFloor) => {
+        // Needs the rendered DOM (floor elements, canvas size, action menu), so it runs
+        // after mount/patch. Keep it before useActionMenu, so selectedDOMElement is set
+        // before the action menu uses it.
+        let shownFloor, shownElement, shownElementEditMode;
+        const syncWithStore = (force) => {
+            const selectedFloor = this.floorPlanStore.selectedFloor;
+            if (force || selectedFloor !== shownFloor) {
+                shownFloor = selectedFloor;
                 this.selectedDOMElement = null;
                 this.updateActionMenu();
                 this.ensureBoardFits(false);
@@ -108,29 +122,28 @@ export class FloorPlanEditor extends FloorPlanBase {
                         this.ensureBoardFits(false);
                     }
                 });
-            },
-            () => [this.floorPlanStore.selectedFloor]
-        );
+            }
 
-        useLayoutEffect(
-            (selectedFloorEl) => {
+            const selectedElement = this.floorPlanStore.getSelectedElement();
+            if (force || selectedElement !== shownElement) {
+                shownElement = selectedElement;
                 this.textEditHandler?.endEdit();
-                this.selectedDOMElement = this.getDOMFloorElement(selectedFloorEl?.uuid);
+                this.selectedDOMElement = this.getDOMFloorElement(selectedElement?.uuid);
                 this.updateActionMenu();
                 this.startEditText();
-            },
-            () => [this.floorPlanStore.getSelectedElement()]
-        ); //This use effect need to be declared before the action menu setup, so that selectedDOMElement is set before action menu uses it
+            }
 
-        useLayoutEffect(
-            (isEditMode) => {
+            const elementEditMode = this.floorPlanStore.elementEditMode;
+            if (force || elementEditMode !== shownElementEditMode) {
+                shownElementEditMode = elementEditMode;
                 this.updatedCanvasTranslateX();
-                if (isEditMode) {
+                if (elementEditMode) {
                     this.startEditText();
                 }
-            },
-            () => [this.floorPlanStore.elementEditMode]
-        );
+            }
+        };
+        onMounted(() => syncWithStore(true));
+        onPatched(() => syncWithStore(false));
 
         this.actionMenu = useActionMenu(
             this.actionMenuRef,
