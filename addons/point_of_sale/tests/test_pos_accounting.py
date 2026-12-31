@@ -2545,6 +2545,80 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         untaxed_line = move.line_ids.filtered(lambda line: line.display_type == 'product' and not line.tax_ids)
         self.assertEqual(untaxed_line.balance, 4.99)
 
+    def test_closing_unit_price_below_currency_rounding(self):
+        """ A unit price smaller than the currency rounding (e.g. 0.01 per unit in XOF) is
+        not a free product: its lines must only be aggregated, not also added on their own.
+        """
+        product = self.env['product.product'].create({
+            'name': 'Small Unit Price Product',
+            'list_price': 0.001,
+            'taxes_id': False,
+            'available_in_pos': True,
+        })
+
+        session = self.open_pos_session()
+        for qty, amount in [(650, 0.65), (270, 0.27)]:
+            order = self.create_pos_order(
+                payment_method=[[self.bank_pm, {'amount': amount}]],
+                products=[[product, {'qty': qty, 'price_unit': 0.001}]],
+            )
+            self.assertEqual(order.amount_total, amount)
+        self.close_session()
+
+        move = session.sale_move_ids
+        self.assertEqual(move.state, 'posted')
+        product_lines = move.line_ids.filtered(lambda line: line.display_type == 'product')
+        self.assertRecordValues(product_lines, [{'balance': -0.92}])
+        self.assertEqual(sum(move.line_ids.mapped('debit')), sum(move.line_ids.mapped('credit')))
+
+    def test_closing_free_product_with_fixed_tax_grouped_with_priced_product(self):
+        """ The fixed tax of a free product aggregated with a priced product must be counted once. """
+        priced_product, free_product = self.env['product.product'].create([{
+            'name': name,
+            'list_price': price,
+            'taxes_id': [(6, 0, self.tax_fixed.ids)],
+            'available_in_pos': True,
+        } for name, price in [('Priced Product', 10), ('Free Product', 0)]])
+
+        session = self.open_pos_session()
+        order = self.create_pos_order(
+            payment_method=[[self.cash_pm, {'amount': 12}]],
+            products=[[priced_product, {}], [free_product, {}]],
+        )
+        self.assertEqual(order.amount_total, 12)
+        self.close_session()
+
+        move = session.sale_move_ids
+        self.assertEqual(move.state, 'posted')
+        self.assertEqual(move.amount_total, 12)
+        tax_lines = move.line_ids.filtered(lambda line: line.display_type == 'tax')
+        self.assertEqual(sum(tax_lines.mapped('credit')), 2)
+
+    def test_closing_fully_discounted_product_with_fixed_tax(self):
+        """ A fixed tax does not depend on the discount: it must be booked even when the
+        line is fully discounted and nothing else is aggregated with it.
+        """
+        product = self.env['product.product'].create({
+            'name': 'Fully Discounted Product',
+            'list_price': 10,
+            'taxes_id': [(6, 0, self.tax_fixed.ids)],
+            'available_in_pos': True,
+        })
+
+        session = self.open_pos_session()
+        order = self.create_pos_order(
+            payment_method=[[self.cash_pm, {'amount': 1}]],
+            products=[[product, {'discount': 100}]],
+        )
+        self.assertEqual(order.amount_total, 1)
+        self.close_session()
+
+        move = session.sale_move_ids
+        self.assertEqual(move.state, 'posted')
+        self.assertEqual(move.amount_total, 1)
+        tax_lines = move.line_ids.filtered(lambda line: line.display_type == 'tax')
+        self.assertEqual(sum(tax_lines.mapped('credit')), 1)
+
     def test_closing_default_pos_receivable_not_receivable_type(self):
         """ Some charts (e.g. l10n_tn) set a cash account as default PoS receivable. The
         closing invoice must still put its payment_term lines on a receivable account.

@@ -1326,6 +1326,7 @@ class PosOrder(models.Model):
         def aggregate_function(target_base_line, base_line):
             target_base_line.setdefault('_aggregated_quantity', 0.0)
             target_base_line['_aggregated_quantity'] += base_line['quantity']
+            target_base_line.setdefault('_aggregated_line_ids', []).append(base_line['record'].id)
 
         AccountTax = self.env['account.tax']
         company = self.company_id
@@ -1473,22 +1474,37 @@ class PosOrder(models.Model):
             )
             return self._prepare_account_move_line_data_from_base_line(base_lines)
 
-        # Create zero price line independently, as they will not be aggregated
-        # This can happen with a fixed taxes, the product is free but the
-        # tax will add price on the receipt
-        zero_price_line_data = [line for line in base_lines if line['currency_id'].is_zero(line['price_unit'])]
-        sales_by_order = defaultdict(list)
-        zero_price_lines = []
-
-        for line in zero_price_line_data:
-            sales_by_order[line['record'].order_id].append(line)
-
-        for [order, line] in sales_by_order.items():
-            data = order._prepare_account_move_line_data_from_base_line(line)
-            zero_price_lines.extend(data)
-
         # 2. Aggregate product lines by (revenue account + VAT rate) grouping
         aggregated_per_line = self._aggregate_base_line_and_prepare_account_move_line_data(base_lines)
+
+        # The aggregation drops the groups without amount. In such a group, a
+        # line without amount (free or fully discounted product) can still have
+        # a tax to book, e.g. a fixed tax does not depend on the price nor on
+        # the discount. Those lines are created independently to keep their tax.
+        # The lines of the kept groups are already in an aggregated line, and the
+        # other lines of a dropped group cancel each other: none must be added.
+        aggregated_line_ids = {
+            line_id
+            for data in aggregated_per_line
+            for line_id in data['metadata']['base_line']['_aggregated_line_ids']
+        }
+        zero_price_lines_by_order = defaultdict(list)
+        for line in base_lines:
+            currency = line['currency_id']
+            amount = line['quantity'] * line['price_unit'] * (1 - line['discount'] / 100.0)
+            tax_amounts = [tax_data['tax_amount_currency'] for tax_data in line['tax_details']['taxes_data']]
+            if (
+                line['record'].id not in aggregated_line_ids
+                and currency.is_zero(amount)
+                and not all(currency.is_zero(tax_amount) for tax_amount in tax_amounts)
+            ):
+                zero_price_lines_by_order[line['record'].order_id].append(line)
+
+        zero_price_lines = []
+        for order, lines in zero_price_lines_by_order.items():
+            data = order._prepare_account_move_line_data_from_base_line(lines)
+            zero_price_lines.extend(data)
+
         return aggregated_per_line + zero_price_lines
 
     def _prepare_account_move_line_data_for_payments(self, partner=None):
