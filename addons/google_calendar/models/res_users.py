@@ -14,6 +14,9 @@ from odoo.tools import str2bool
 
 _logger = logging.getLogger(__name__)
 
+# The import runs while a visitor waits for the booking confirmation
+IMPORT_TIMEOUT = 5
+
 class User(models.Model):
     _inherit = 'res.users'
 
@@ -57,6 +60,24 @@ class User(models.Model):
         events, default_reminders, full_sync = results.values()
         # Google -> Odoo
         send_updates = not full_sync
+        synced_events, synced_recurrences = self._sync_google2odoo_events(events, default_reminders)
+
+        # Odoo -> Google
+        recurrences = self.env['calendar.recurrence']._get_records_to_sync(full_sync=full_sync)
+        recurrences -= synced_recurrences
+        recurrences.with_context(send_updates=send_updates)._sync_odoo2google(calendar_service)
+        synced_events |= recurrences.calendar_event_ids - recurrences._get_outliers()
+        synced_events |= synced_recurrences.calendar_event_ids - synced_recurrences._get_outliers()
+        events = self.env['calendar.event']._get_records_to_sync(full_sync=full_sync)
+        (events - synced_events).with_context(send_updates=send_updates)._sync_odoo2google(calendar_service)
+
+        return bool(results) and (bool(events | synced_events) or bool(recurrences | synced_recurrences))
+
+    def _sync_google2odoo_events(self, events, default_reminders):
+        """ Apply in Odoo the Google events of a synchronization.
+
+        :return: the synchronized events and recurrences
+        """
         events.clear_type_ambiguity(self.env)
         recurrences = events.filter(lambda e: e.is_recurrence())
 
@@ -70,17 +91,29 @@ class User(models.Model):
         events_write_dates = {e.id: e.write_date for e in odoo_events}
         synced_recurrences = self.env['calendar.recurrence']._sync_google2odoo(recurrences, recurrences_write_dates)
         synced_events = self.env['calendar.event']._sync_google2odoo(events - recurrences, events_write_dates, default_reminders=default_reminders)
+        return synced_events, synced_recurrences
 
-        # Odoo -> Google
-        recurrences = self.env['calendar.recurrence']._get_records_to_sync(full_sync=full_sync)
-        recurrences -= synced_recurrences
-        recurrences.with_context(send_updates=send_updates)._sync_odoo2google(calendar_service)
-        synced_events |= recurrences.calendar_event_ids - recurrences._get_outliers()
-        synced_events |= synced_recurrences.calendar_event_ids - synced_recurrences._get_outliers()
-        events = self.env['calendar.event']._get_records_to_sync(full_sync=full_sync)
-        (events - synced_events).with_context(send_updates=send_updates)._sync_odoo2google(calendar_service)
-
-        return bool(results) and (bool(events | synced_events) or bool(recurrences | synced_recurrences))
+    def _import_external_calendar_events(self, start, stop):
+        super()._import_external_calendar_events(start, stop)
+        if not self.is_google_calendar_synced():
+            return
+        # Run as the user, like the synchronization cron: Google's "self" attendee and organizer are this user
+        user = self.with_user(self).sudo()
+        calendar_service = GoogleCalendarService(user.env['google.service'])
+        try:
+            # Refreshing a revoked token rolls back and commits the transaction, keep it out of the savepoint
+            with google_calendar_token(user) as token:
+                events, default_reminders = calendar_service.get_events_in_range(start, stop, token=token, timeout=IMPORT_TIMEOUT)
+            with self.env.cr.savepoint():
+                user._sync_google2odoo_events(events, default_reminders)
+        except Exception:  # noqa: BLE001
+            # Whatever fails, the caller goes on with Odoo's events and the cron synchronizes later
+            _logger.warning("Calendar Synchro - could not import the Google events of user %s", self.id, exc_info=True)
+            return
+        # Only the range was imported: when it holds events, Google may hold other changes too,
+        # which the synchronization brings now rather than at its next run
+        if events:
+            self.env.ref('google_calendar.ir_cron_sync_all_cals').sudo()._trigger()
 
     def _sync_single_event(self, calendar_service: GoogleCalendarService, odoo_event, event_id):
         self.ensure_one()

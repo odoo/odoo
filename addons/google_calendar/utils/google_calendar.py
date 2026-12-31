@@ -72,6 +72,32 @@ class GoogleCalendarService():
         return GoogleEvent(events), next_sync_token, default_reminders
 
     @requires_auth_token
+    def get_events_in_range(self, start, stop, token=None, timeout=TIMEOUT):
+        """ Events overlapping [start, stop[, as a full synchronization gets them: a recurrence comes as
+        its master event and its exceptions.
+
+        :param datetime start: naive UTC datetime
+        :param datetime stop: naive UTC datetime
+        :returns: the events and the default reminders of the calendar
+        """
+        url = "/calendar/v3/calendars/primary/events"
+        headers = {'Content-type': 'application/json'}
+        params = {
+            'access_token': token,
+            'timeMin': start.isoformat() + 'Z',  # Z = UTC (RFC3339)
+            'timeMax': stop.isoformat() + 'Z',
+        }
+        _status, data, _time = self.google_service._do_request(url, params, headers, method='GET', timeout=timeout)
+        events = data.get('items', [])
+        next_page_token = data.get('nextPageToken')
+        while next_page_token:
+            params = {'access_token': token, 'pageToken': next_page_token}
+            _status, data, _time = self.google_service._do_request(url, params, headers, method='GET', timeout=timeout)
+            next_page_token = data.get('nextPageToken')
+            events += data.get('items', [])
+        return GoogleEvent(events), data.get('defaultReminders')
+
+    @requires_auth_token
     def insert(self, values, token=None, timeout=TIMEOUT, need_video_call=True):
         send_updates = self.google_service._context.get('send_updates', True)
         url = "/calendar/v3/calendars/primary/events?conferenceDataVersion=%d&sendUpdates=%s" % (1 if need_video_call else 0, "all" if send_updates else "none")

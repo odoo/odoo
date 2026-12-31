@@ -185,3 +185,14 @@ class Users(models.Model):
 
     def check_synchronization_status(self):
         return {}
+
+    def _import_external_calendar_events(self, start, stop):
+        """ Import the events overlapping [start, stop[ of the external calendars synchronized with this
+        user (Google, Outlook), for a check that cannot wait for the synchronization cron, such as a
+        booking. Nothing is sent to the external calendars. Never raises: a calendar that cannot be read
+        is skipped. Overridden by the synchronization modules.
+
+        :param datetime start: naive UTC datetime
+        :param datetime stop: naive UTC datetime
+        """
+        self.ensure_one()
