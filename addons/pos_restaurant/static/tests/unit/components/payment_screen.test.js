@@ -29,6 +29,7 @@ test("Opening the payment screen reads the data from the server", async () => {
     expect(notifications).toEqual([]);
 });
 
+test.tags("desktop");
 test("The payment screen follows the order merged by the server", async () => {
     const store = await setupPosEnv();
     const table = store.models["restaurant.table"].get(2);
@@ -53,6 +54,7 @@ test("The payment screen follows the order merged by the server", async () => {
     expect(notifications).toEqual(["warning"]);
 });
 
+test.tags("desktop");
 test("The payment screen opens for an order without lines", async () => {
     const store = await setupPosEnv();
     const order = store.addNewOrder({ table_id: store.models["restaurant.table"].get(2) });
@@ -65,6 +67,7 @@ test("The payment screen opens for an order without lines", async () => {
     expect(notifications).toEqual([]);
 });
 
+test.tags("desktop");
 test("The payment screen opens when the server data cannot be read", async () => {
     const store = await setupPosEnv();
     const table = store.models["restaurant.table"].get(2);
@@ -80,6 +83,7 @@ test("The payment screen opens when the server data cannot be read", async () =>
     expect(notifications).toEqual(["danger"]);
 });
 
+test.tags("desktop");
 test("The payment screen opens when the server read fails", async () => {
     const store = await setupPosEnv();
     const table = store.models["restaurant.table"].get(2);
@@ -95,6 +99,7 @@ test("The payment screen opens when the server read fails", async () => {
     expect(order.lines).toHaveLength(2);
 });
 
+test.tags("desktop");
 test("The payment screen opens offline", async () => {
     const store = await setupPosEnv();
     const table = store.models["restaurant.table"].get(2);

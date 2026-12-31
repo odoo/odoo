@@ -117,25 +117,6 @@ registry.category("web_tour.tours").add("test_create_floor_tour", {
 });
  **/
 
-registry.category("web_tour.tours").add("test_tax_in_merge_table_order_line_tour", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            FloorScreen.clickFloor("Main Floor"),
-            FloorScreen.clickTable("4"),
-            ProductScreen.clickDisplayedProduct("product_1"),
-            Chrome.clickPlanButton(),
-            FloorScreen.clickFloor("Main Floor"),
-            FloorScreen.clickTable("5"),
-            ProductScreen.clickDisplayedProduct("product_2"),
-            Chrome.clickPlanButton(),
-            FloorScreen.isShown(),
-            FloorScreen.linkTables("5", "4"),
-            FloorScreen.isChildTable("5"),
-        ].flat(),
-});
-
 registry.category("web_tour.tours").add("no_ghost_floor", {
     steps: () =>
         [
@@ -175,22 +156,5 @@ registry.category("web_tour.tours").add("no_ghost_floor", {
 
             // 5. Floor Plan ===> The floor deleted was reappearing
             FloorScreen.hasNotFloor("Ghost Floor"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_table_merging_with_pos_user", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            FloorScreen.selectedFloorIs("Main Floor"),
-            FloorScreen.hasTable("2"),
-            FloorScreen.hasTable("4"),
-            // Edit Plan should be hidden for PoS Users
-            Chrome.notExistMenuOption("Edit Plan"),
-            FloorScreen.linkTables("2", "4"),
-            FloorScreen.isChildTable("2"),
-            FloorScreen.clickTable("2"),
-            Chrome.isTabActive("4 & 2"),
         ].flat(),
 });

@@ -16,6 +16,7 @@ const Utils = { ...PosUiUtils, ...ResUiUtils };
 
 definePosModels();
 
+test.tags("desktop");
 test("addProductToOrder", async () => {
     const store = await setupPosEnv();
     const models = store.models;
@@ -132,6 +133,7 @@ describe("Mobile Pay Button", () => {
     });
 });
 
+test.tags("desktop");
 test("onWillRender replaces a finalized order with a new one that keeps its table and preset", async () => {
     const store = await setupPosEnv();
     const table = store.models["restaurant.table"].get(2);
@@ -183,6 +185,7 @@ test("select existing order when preset requires order name", async () => {
     expect(currentOrder.getName()).toBe("The Other Order");
 });
 
+test.tags("desktop");
 test("reprint button visibility on md size", async () => {
     await resize({ width: 820 });
     const store = await setupAndMountPosApp({ preparation_printer_ids: [1] });
@@ -249,6 +252,7 @@ test("breakCombo with course allocation", async () => {
     expect(order.courses[0].name).toBe("Default Course 2");
 });
 
+test.tags("desktop");
 test("removing a line keeps its course while other lines use it", async () => {
     const store = await setupPosEnv();
     const order = store.addNewOrder();

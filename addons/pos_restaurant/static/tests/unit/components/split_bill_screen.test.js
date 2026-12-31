@@ -7,6 +7,7 @@ import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_mode
 
 definePosModels();
 
+test.tags("desktop");
 test("_getSplitOrderName", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
@@ -21,6 +22,7 @@ test("_getSplitOrderName", async () => {
 });
 
 describe("onClickLine", () => {
+    test.tags("desktop");
     test("increments quantity and price tracker on regular line", async () => {
         const store = await setupPosEnv();
         const order = await getFilledOrder(store);
@@ -37,6 +39,7 @@ describe("onClickLine", () => {
         expect(screen.qtyTracker[line.uuid]).toBe(2);
     });
 
+    test.tags("desktop");
     test("handles combo line and its child lines", async () => {
         const store = await setupPosEnv();
         const order = store.addNewOrder();
@@ -91,6 +94,7 @@ describe("onClickLine", () => {
     });
 });
 
+test.tags("desktop");
 test("_getOrderName", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);

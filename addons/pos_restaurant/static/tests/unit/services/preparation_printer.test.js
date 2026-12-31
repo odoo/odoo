@@ -1,4 +1,4 @@
-import { expect, test, waitUntil } from "@odoo/hoot";
+import { expect, test, waitUntil, describe } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-dom";
 import { advanceTime } from "@odoo/hoot-mock";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
@@ -11,6 +11,8 @@ import { patch } from "@web/core/utils/patch";
 import * as PosUiUtils from "@point_of_sale/../tests/unit/ui_utils";
 import * as ResUiUtils from "@pos_restaurant/../tests/unit/ui_utils";
 const Utils = { ...PosUiUtils, ...ResUiUtils };
+
+describe.current.tags("desktop");
 
 definePosModels();
 

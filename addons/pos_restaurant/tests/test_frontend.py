@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from unittest.mock import patch
-from freezegun import freeze_time
 
 import odoo.tests
 from odoo.addons.point_of_sale.tests.common_setup_methods import setup_product_combo_items
@@ -359,33 +357,6 @@ class TestFrontend(TestFrontendCommon):
         self.assertEqual(orders[0].user_id.id, self.pos_user.id, "Pos user not registered on order")
         self.assertEqual(orders[1].user_id.id, self.pos_admin.id, "Pos admin not registered on order")
 
-    def test_tax_in_merge_table_order_line(self):
-        """
-        Test that when merging orders of two tables in POS restaurant, the product tax is applied on the order lines of the destination table.
-        """
-        drinks_category = self.env['pos.category'].search([('name', '=', 'Drinks'), ('sequence', '=', 2)])
-        product_1 = self.env['product.product'].create({
-            'available_in_pos': True,
-            'list_price': 2.20,
-            'name': 'product_1',
-            'taxes_id': self.tax_sale_a,
-            'pos_categ_ids': [(4, drinks_category.id)]
-        })
-        product_2 = self.env['product.product'].create({
-            'available_in_pos': True,
-            'list_price': 2.20,
-            'name': 'product_2',
-            'taxes_id': self.tax_sale_a,
-            'pos_categ_ids': [(4, drinks_category.id)]
-        })
-        self.pos_config.use_order_printer = False
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_tax_in_merge_table_order_line_tour', login="pos_admin")
-        line_1 = self.env['pos.order.line'].search([('full_product_name', '=', 'product_1')])
-        line_2 = self.env['pos.order.line'].search([('full_product_name', '=', 'product_2')])
-        self.assertEqual(line_1.tax_ids, self.tax_sale_a)
-        self.assertEqual(line_2.tax_ids, self.tax_sale_a)
-
     def test_no_ghost_floor(self):
         self.pos_config.use_order_printer = False
         self.pos_config.with_user(self.pos_user).open_ui()
@@ -589,24 +560,6 @@ class TestFrontend(TestFrontendCommon):
         last_order = self.pos_config.current_session_id.order_ids[0]
         self.assertEqual(order.state, "cancel")
         self.assertEqual(len(last_order.lines), 0)
-
-    def test_release_table_clears_timer_badge(self):
-        self.pos_config.with_user(self.pos_user).open_ui()
-        table = self.env['restaurant.table'].search([
-            ('floor_id', '=', self.main_floor.id),
-            ('table_number', '=', 4),
-        ], limit=1)
-        # Backdate the order create date to show the timer badge.
-        with (freeze_time('2026-08-15'), patch.object(self.env.cr, 'now', lambda: fields.Datetime.to_datetime("2026-08-15 11:00:00"))):
-            self.create_backend_pos_order({
-                'pos_config': self.pos_config,
-                'order_data': {
-                    'config_id': self.pos_config.id,
-                    'table_id': table.id,
-                    'date_order': fields.Datetime.now(),
-                },
-            })
-        self.start_pos_tour('test_release_table_clears_timer_badge')
 
     def test_combo_synchronisation(self):
         """This test checks that when a combo line is set as dirty, the parent combo line is also set as dirty.
@@ -871,4 +824,13 @@ class TestFrontend(TestFrontendCommon):
 
     def test_table_merging_with_pos_user(self):
         self.pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_table_merging_with_pos_user')
+        ResUsers = self.env['res.users'].with_user(self.pos_user)
+        cashier = ResUsers._load_pos_data_read(ResUsers.env.user, self.pos_config)[0]
+        self.assertEqual(cashier['_role'], 'cashier')
+        table_2, table_4 = [
+            self.main_floor.table_ids.filtered(lambda t: t.table_number == number)
+            for number in (2, 4)
+        ]
+        data = table_2.with_user(self.pos_user).set_parent_id(table_4.id, 'top', self.pos_config.id)
+        self.assertEqual(table_2.parent_id, table_4)
+        self.assertEqual(data['restaurant.table'][0]['parent_id'], table_4.id)

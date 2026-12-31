@@ -10,6 +10,8 @@ import { patch } from "@web/core/utils/patch";
 
 const { DateTime } = luxon;
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 describe("restaurant pos_store.js", () => {
