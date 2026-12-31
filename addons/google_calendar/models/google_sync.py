@@ -2,6 +2,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import logging
+import random
+import time
 from contextlib import contextmanager
 from functools import wraps
 from requests import HTTPError
@@ -13,6 +15,7 @@ from odoo import api, fields, models, _
 from odoo.modules.registry import Registry
 from odoo.tools import ormcache_context, email_normalize
 from odoo.osv import expression
+from odoo.service.model import MAX_TRIES_ON_CONCURRENCY_FAILURE, PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from odoo.sql_db import BaseCursor
 
 from odoo.addons.google_calendar.utils.google_event import GoogleEvent
@@ -44,6 +47,8 @@ def after_commit(func):
                 env = api.Environment(cr, uid, context)
                 try:
                     func(self.with_env(env), *args, **kwargs)
+                except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
+                    raise
                 except Exception as e:
                     _logger.warning("Could not sync record now: %s" % self)
                     _logger.exception(e)
@@ -213,6 +218,11 @@ class GoogleSync(models.AbstractModel):
                 vals = dict(self._odoo_values(gevent, default_reminders), need_sync=False)
                 odoo_record.with_context(dont_notify=True, no_mail_to_attendees=True)._write_from_google(gevent, vals)
                 synced_records |= odoo_record
+            elif not odoo_record.google_id:
+                # Found through the Odoo id stored in Google, after the Google id
+                # failed to be saved: link it. The write sends the Odoo changes.
+                odoo_record.with_context(dont_notify=True).google_id = gevent.id
+                synced_records |= odoo_record
 
         return synced_records
 
@@ -274,7 +284,7 @@ class GoogleSync(models.AbstractModel):
                 google_service.delete(google_id, token=token, timeout=timeout)
                 # When the record has been deleted on our side, we need to delete it on google but we don't want
                 # to raise an error because the record don't exists anymore.
-                self.exists().with_context(dont_notify=True).need_sync = False
+                self._write_google_sync_result({'need_sync': False})
 
     @after_commit
     def _google_patch(self, google_service: GoogleCalendarService, google_id, values, timeout=TIMEOUT):
@@ -288,7 +298,24 @@ class GoogleSync(models.AbstractModel):
                     if e.response.status_code in (400, 403):
                         self._google_error_handling(e)
                 if values:
-                    self.exists().with_context(dont_notify=True).need_sync = False
+                    self._write_google_sync_result({'need_sync': False})
+
+    def _write_google_sync_result(self, vals):
+        """ Write and commit the result of a request already sent to Google.
+
+        The request can't be sent again, so a concurrency error only retries
+        this write, in a new transaction.
+        """
+        for tryno in range(1, MAX_TRIES_ON_CONCURRENCY_FAILURE + 1):
+            try:
+                self.exists().with_context(dont_notify=True).write(vals)
+                self.env.cr.commit()
+                return
+            except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
+                self.env.cr.rollback()
+                if tryno == MAX_TRIES_ON_CONCURRENCY_FAILURE:
+                    raise
+                time.sleep(random.uniform(0.0, 2 ** tryno))
 
     def _get_post_sync_values(self, request_values, google_values):
         """ Return the values to be written in the event right after its insertion in Google side. """
@@ -315,7 +342,7 @@ class GoogleSync(models.AbstractModel):
                     send_updates = self._context.get('send_updates', True) and not self._is_event_over()
                     google_service.google_service = google_service.google_service.with_context(send_updates=send_updates)
                     google_values = google_service.insert(values, token=token, timeout=timeout, need_video_call=self._need_video_call())
-                    self.with_context(dont_notify=True).write(self._get_post_sync_values(values, google_values))
+                    self._write_google_sync_result(self._get_post_sync_values(values, google_values))
                 except HTTPError as e:
                     if e.response.status_code in (400, 403):
                         self._google_error_handling(e)

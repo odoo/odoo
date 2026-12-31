@@ -4,6 +4,7 @@
 from datetime import datetime, timezone
 from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
+from psycopg2.errors import SerializationFailure
 from unittest.mock import patch
 
 from odoo.addons.google_calendar.utils.google_event import GoogleEvent
@@ -11,6 +12,7 @@ from odoo.addons.google_calendar.utils.google_calendar import GoogleCalendarServ
 from odoo.addons.google_calendar.models.res_users import User
 from odoo.addons.google_calendar.tests.test_sync_common import TestSyncGoogle, patch_api
 from odoo.addons.mail.tests.common import MailCommon
+from odoo.sql_db import TestCursor
 from odoo.tests.common import users, warmup
 from odoo.tests import tagged
 from odoo import tools
@@ -1022,6 +1024,46 @@ class TestSyncOdoo2Google(TestSyncGoogle):
                 self.call_post_commit_hooks()
             self.assertFalse(future_event._is_event_over(), "Future event should not be considered over")
             self.assertGoogleEventSendUpdates('all')
+
+    def test_google_insert_retries_sync_result_write_on_concurrency_error(self):
+        """Test that the Odoo write following a Google insertion is retried on a concurrency error, without inserting
+        again, and that the error is raised once retries are exhausted."""
+        self.env.cr.postcommit.clear()
+        event = self.env['calendar.event'].create({
+            'name': "Event",
+            'start': datetime(2023, 1, 20, 8, 0),
+            'stop': datetime(2023, 1, 20, 9, 0),
+            'need_sync': False,
+        })
+        event.need_sync = True
+        event.flush_recordset()
+        commit = TestCursor.commit
+        commit_calls = []
+
+        def commit_failing_once(cr):
+            commit_calls.append(cr)
+            if len(commit_calls) == 1:
+                raise SerializationFailure
+            return commit(cr)
+
+        event._google_insert(self.google_service, {'id': 'google_id', 'summary': "Event"})
+        with patch.object(GoogleCalendarService, 'insert', return_value={}) as google_insert, \
+             patch.object(TestCursor, 'commit', commit_failing_once), \
+             patch('odoo.addons.google_calendar.models.google_sync.time.sleep'):
+            self.call_post_commit_hooks()
+        event.invalidate_recordset()
+        google_insert.assert_called_once()
+        self.assertEqual(event.google_id, 'google_id')
+        self.assertFalse(event.need_sync)
+
+        self.env.cr.postcommit.clear()
+        event._google_insert(self.google_service, {'id': 'other_google_id', 'summary': "Event"})
+        with patch.object(GoogleCalendarService, 'insert', return_value={}) as google_insert, \
+             patch.object(TestCursor, 'commit', side_effect=SerializationFailure), \
+             patch('odoo.addons.google_calendar.models.google_sync.time.sleep'), \
+             self.assertRaises(SerializationFailure):
+            self.call_post_commit_hooks()
+        google_insert.assert_called_once()
 
     def test_recurrence_over_send_updates(self):
         """Test that recurrences that are over don't send updates to attendees."""
