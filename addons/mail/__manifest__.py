@@ -316,6 +316,24 @@ For more specific needs, you may also assign custom-defined actions
             # rules that only the light theme needs
             ('remove', 'mail/static/src/**/*.light.css'),
         ],
+        # Only the css of these bundles is loaded.
+        'mail.assets_pip': [
+            ('include', 'mail.assets_public'),
+            ('remove', 'mail/static/src/**/public/**/*'),
+        ],
+        'mail.assets_pip_dark': [
+            ('include', 'mail.assets_public_dark'),
+            ('remove', 'mail/static/src/**/public/**/*'),
+        ],
+        'mail.assets_pip_web': [
+            ('include', 'mail.assets_pip'),
+            'mail/static/src/core/web/**/*.css',
+            ('remove', 'mail/static/src/core/web/**/*.dark.css'),
+        ],
+        'mail.assets_pip_web_dark': [
+            ('include', 'mail.assets_pip_dark'),
+            'mail/static/src/core/web/**/*.css',
+        ],
         'mail.assets_markdown': [
             'mail/static/src/markdown_assets/mail_markdown_assets.css',
         ],

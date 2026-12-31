@@ -699,20 +699,7 @@ export function mockPipWindow() {
         removeEventListener: (...args) => popoutIframe.contentWindow?.removeEventListener(...args),
         closed: false,
         get document() {
-            const doc = popoutIframe.contentDocument;
-            if (!doc) {
-                return undefined;
-            }
-            const originalWrite = doc.write;
-            doc.write = (content) => {
-                // This avoids duplicating the test script in the popoutWindow.
-                const sanitizedContent = content.replace(
-                    /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
-                    ""
-                );
-                originalWrite.call(doc, sanitizedContent);
-            };
-            return doc;
+            return popoutIframe.contentDocument ?? undefined;
         },
         close() {
             popoutWindow.closed = true;
