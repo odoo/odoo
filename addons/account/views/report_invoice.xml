@@ -338,7 +338,7 @@
                                                     </div>
                                                 </td>
                                                 <td name="td_price_unit_grouped"
-                                                    t-if="hide_details or grouped_line['display_type'] not in ('line_section', 'line_subsection')"
+                                                    t-if="hide_details or grouped_line['display_type'] not in ('line_section', 'line_subsection', 'line_note')"
                                                     colspan="1"
                                                     t-attf-class="text-end {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}">
                                                     <span t-if="not hide_prices" t-out="grouped_line['price_subtotal']" t-options="{'widget': 'float', 'decimal_precision': 'Product Price'}" class="text-nowrap">9.00</span>
