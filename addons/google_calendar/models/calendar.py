@@ -4,12 +4,15 @@
 import pytz
 from dateutil.parser import parse
 from dateutil.relativedelta import relativedelta
+import re
 from uuid import uuid4
 
 from odoo import api, fields, models, tools, _
 from odoo.exceptions import ValidationError
+from odoo.tools import SQL
 
 from odoo.addons.google_calendar.utils.google_calendar import GoogleCalendarService
+
 
 class Meeting(models.Model):
     _name = 'calendar.event'
@@ -97,6 +100,8 @@ class Meeting(models.Model):
         if not notify_context and ([self.env.user.id != record.user_id.id for record in self]):
             self._check_modify_event_permission(values)
         previous_alarms_per_event = {event.id: event.alarm_ids for event in self} if 'alarm_ids' in values else {}
+        if 'google_id' not in values:
+            self._update_recurrence_legacy_google_ids()
         res = super(Meeting, self.with_context(dont_notify=notify_context)).write(values)
         if previous_alarms_per_event:
             # Only check events whose alarms actually changed (Google -> Odoo sync only logs on Google alarms update).
@@ -105,6 +110,35 @@ class Meeting(models.Model):
         if recurrence_update_setting in ('all_events',) and len(self) == 1 and values.keys() & self._get_google_synced_fields():
             self.recurrence_id.need_sync = True
         return res
+
+    def _update_recurrence_legacy_google_ids(self):
+        """ Compatibility for data stored before the fix of split recurrences: their
+        instances used to be stored as ID_RANGE_TIMESTAMP, an id unknown to Google, so
+        requests sent to it fail. Store the id Google uses: ID_TIMESTAMP.
+        The stored value is updated directly to not trigger a request to Google from write().
+        TODO master: remove, with an upgrade script that rewrites these ids.
+        """
+        self.flush_recordset(['google_id'])
+        google_id_by_event = {}
+        for event in self:
+            if match := event.google_id and re.fullmatch(r'([a-v0-9]+)_R\d{8}(?:T\d{6}Z?)?_(\d{8}(?:T\d{6}Z)?)', event.google_id):
+                google_id_by_event[event] = '%s_%s' % match.groups()
+        if google_id_by_event:
+            self.env.cr.execute(SQL(
+                """
+                UPDATE calendar_event
+                   SET google_id = new_ids.google_id
+                  FROM (VALUES %s) AS new_ids(id, google_id)
+                 WHERE calendar_event.id = new_ids.id
+                """,
+                SQL(', ').join(SQL('(%s, %s)', event.id, google_id) for event, google_id in google_id_by_event.items()),
+            ))
+            self.browse([event.id for event in google_id_by_event]).invalidate_recordset(['google_id'])
+            self.env.registry.clear_cache()  # _event_ids_from_google_ids
+
+    def _sync_odoo2google(self, google_service: GoogleCalendarService):
+        self._update_recurrence_legacy_google_ids()
+        return super()._sync_odoo2google(google_service)
 
     def _check_alarm_ids_sync_limit(self):
         """ Google Calendar only accepts up to 5 reminders per event.
