@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
+
 from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
 
@@ -76,6 +78,44 @@ class StockMove(TransactionCase):
     def gather_relevant(self, product_id, location_id, lot_id=None, package_id=None, owner_id=None, strict=False):
         quants = self.env['stock.quant']._gather(product_id, location_id, lot_id=lot_id, package_id=package_id, owner_id=owner_id, strict=strict)
         return quants.filtered(lambda q: not (q.quantity == 0 and q.reserved_quantity == 0))
+
+    def test_chained_reservation_uses_quants_cache(self):
+        """ Reserving a move chained to a done move reads the quants brought
+        by that move from the cache instead of searching them once per serial. """
+        lots = self.env['stock.lot'].create([{'name': f'SN{i}', 'product_id': self.product_serial.id} for i in range(10)])
+        for lot in lots:
+            self.env['stock.quant']._update_available_quantity(self.product_serial, self.stock_location, 1, lot_id=lot)
+        move_transit = self.env['stock.move'].create({
+            'name': 'transit to customer',
+            'product_id': self.product_serial.id,
+            'product_uom_qty': 10,
+            'product_uom': self.uom_unit.id,
+            'location_id': self.transit_location.id,
+            'location_dest_id': self.customer_location.id,
+            'procure_method': 'make_to_order',
+        })
+        move_stock = self.env['stock.move'].create({
+            'name': 'stock to transit',
+            'product_id': self.product_serial.id,
+            'product_uom_qty': 10,
+            'product_uom': self.uom_unit.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.transit_location.id,
+            'move_dest_ids': [Command.link(move_transit.id)],
+        })
+        (move_stock | move_transit)._action_confirm()
+        move_stock._action_assign()
+        move_stock.picked = True
+        move_stock._action_done()
+        move_transit._do_unreserve()
+
+        StockQuant = self.env.registry['stock.quant']
+        with patch.object(StockQuant, 'search', autospec=True, side_effect=StockQuant.search) as search:
+            move_transit._action_assign()
+        self.assertEqual(move_transit.state, 'assigned')
+        self.assertEqual(move_transit.move_line_ids.lot_id, lots)
+        self.assertEqual(sum(self.env['stock.quant']._gather(self.product_serial, self.transit_location).mapped('reserved_quantity')), 10)
+        self.assertLess(search.call_count, len(lots))
 
     def test_in_1(self):
         """ Receive products from a supplier. Check that a move line is created and that the
