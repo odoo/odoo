@@ -63,6 +63,7 @@ export class SearchBar extends Component {
         // derived state
         this.items = useState([]);
         this.subItems = {};
+        this.pastedValues = [];
 
         this.searchBarDropdownState = useDropdownState();
 
@@ -145,7 +146,14 @@ export class SearchBar extends Component {
         }
 
         for (const searchItem of this.searchItemsFields) {
-            this.items.push(...this.getItems(searchItem, trimmedQuery));
+            if (this.pastedValues.length) {
+                const item = this.getPastedValuesItem(searchItem);
+                if (item) {
+                    this.items.push(item);
+                }
+            } else {
+                this.items.push(...this.getItems(searchItem, trimmedQuery));
+            }
         }
 
         this.items.push({
@@ -267,6 +275,35 @@ export class SearchBar extends Component {
         }
 
         return items;
+    }
+
+    /**
+     * @param {Object} searchItem
+     * @returns {Object|null}
+     */
+    getPastedValuesItem(searchItem) {
+        if (["selection", "boolean", "properties"].includes(this.getFieldType(searchItem))) {
+            return null;
+        }
+        const autocompleteValues = [];
+        for (const pastedValue of this.pastedValues) {
+            const [item] = this.getItems(searchItem, pastedValue);
+            if (!item) {
+                return null;
+            }
+            const { operator, value } = item;
+            autocompleteValues.push(
+                this.getAutoCompleteValue({ label: pastedValue, operator, value })
+            );
+        }
+        return {
+            id: nextItemId++,
+            searchItemDescription: searchItem.description,
+            preposition: this.getPreposition(searchItem),
+            searchItemId: searchItem.id,
+            label: _t("%s values", this.pastedValues.length),
+            autocompleteValues,
+        };
     }
 
     getPreposition(searchItem) {
@@ -396,11 +433,28 @@ export class SearchBar extends Component {
     }
 
     resetState(options = { focus: true }) {
+        this.pastedValues = [];
         this.state.subItemsLimits = {};
         this.computeState({ expanded: [], focusedIndex: 0, query: "", subItems: [] });
         if (options.focus) {
             this.inputRef.el.focus();
         }
+    }
+
+    /**
+     * @param {Object} autocompleteValue
+     * @returns {Object}
+     */
+    getAutoCompleteValue({ label, operator, value }) {
+        if (value && value[0] === '"' && value[value.length - 1] === '"') {
+            return {
+                label: label.slice(1, -1),
+                operator: "=",
+                value: value.slice(1, -1),
+                enforceEqual: true,
+            };
+        }
+        return { label, operator, value };
     }
 
     /**
@@ -420,16 +474,16 @@ export class SearchBar extends Component {
             return;
         }
 
-        if (!item.unselectable) {
-            const { searchItemId, label, operator, value } = item;
-            const autoCompleteValues = { label, operator, value };
-            if (value && value[0] === '"' && value[value.length - 1] === '"') {
-                autoCompleteValues.value = value.slice(1, -1);
-                autoCompleteValues.label = label.slice(1, -1);
-                autoCompleteValues.operator = "=";
-                autoCompleteValues.enforceEqual = true;
-            }
-            this.env.searchModel.addAutoCompletionValues(searchItemId, autoCompleteValues);
+        if (item.autocompleteValues) {
+            this.env.searchModel.addMultipleAutoCompletionValues(
+                item.searchItemId,
+                item.autocompleteValues
+            );
+        } else if (!item.unselectable) {
+            this.env.searchModel.addAutoCompletionValues(
+                item.searchItemId,
+                this.getAutoCompleteValue(item)
+            );
         }
 
         if (item.loadMore) {
@@ -644,6 +698,7 @@ export class SearchBar extends Component {
      * @param {InputEvent} ev
      */
     onSearchInput(ev) {
+        this.pastedValues = [];
         if (!hasTouch()) {
             this.searchBarDropdownState.close();
         }
@@ -653,6 +708,35 @@ export class SearchBar extends Component {
         } else if (this.items.length) {
             this.resetState();
         }
+    }
+
+    /**
+     * @param {ClipboardEvent} ev
+     */
+    onSearchPaste(ev) {
+        const text = ev.clipboardData.getData("text/plain");
+        const values = [
+            ...new Set(
+                text
+                    .split(/\r?\n/)
+                    .map((value) => value.trim())
+                    .filter(Boolean)
+            ),
+        ];
+        if (values.length < 2) {
+            return;
+        }
+        ev.preventDefault();
+        if (!hasTouch()) {
+            this.searchBarDropdownState.close();
+        }
+        this.pastedValues = values;
+        this.computeState({
+            query: values.join(" "),
+            expanded: [],
+            focusedIndex: 0,
+            subItems: [],
+        });
     }
 
     onClickSearchIcon() {
