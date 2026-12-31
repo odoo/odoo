@@ -69,6 +69,7 @@ class CustomerPortal(sale_portal.CustomerPortal):
                 product_id=line.product_id.id,
                 product_template_id=line.product_id.product_tmpl_id.id,
                 quantity=line.product_uom_qty,
+                uom_id=line.product_uom_id.id,
                 product_custom_attribute_values=[{
                     'custom_product_template_attribute_value_id': pcav.custom_product_template_attribute_value_id.id,
                     'custom_value': pcav.custom_value,
