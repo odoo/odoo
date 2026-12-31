@@ -947,6 +947,14 @@ Please change the quantity done or the rounding precision of your unit of measur
         self.move_line_ids = move_lines_commands
         return True
 
+    def _get_lot_vals_from_move_line_vals(self, product_id, vals):
+        """ Returns the values of a lot to create during serial/lot import.
+        """
+        return {
+            'product_id': product_id,
+            'name': vals['lot_name'],
+        }
+
     def _create_lot_ids_from_move_line_vals(self, vals_list, product_id, company_id=False):
         """ This method will search or create the lot_id from the lot_name and set it in the vals_list
         """
@@ -958,9 +966,13 @@ Please change the quantity done or the rounding precision of your unit of measur
         ])
 
         lot_names -= set(lot_ids.mapped('name'))  # lot_names not found to create
+        vals_by_lot_name = {}
+        for vals in vals_list:
+            if vals.get('lot_name') in lot_names:
+                vals_by_lot_name.setdefault(vals['lot_name'], vals)
         lots_to_create_vals = [
-            {'product_id': product_id, 'name': lot_name}
-            for lot_name in lot_names
+            self._get_lot_vals_from_move_line_vals(product_id, vals)
+            for vals in vals_by_lot_name.values()
         ]
         lot_ids |= self.env['stock.lot'].create(lots_to_create_vals)
 

@@ -33,6 +33,13 @@ class StockMove(models.Model):
                     vals['expiration_date'] = vals.get('expiration_date') or default_expiration_date
         return vals_list
 
+    def _get_lot_vals_from_move_line_vals(self, product_id, vals):
+        """Override to create the lot with the given `expiration_date`."""
+        lot_vals = super()._get_lot_vals_from_move_line_vals(product_id, vals)
+        if vals.get('expiration_date'):
+            lot_vals['expiration_date'] = vals['expiration_date']
+        return lot_vals
+
     def _generate_serial_move_line_commands(self, field_data, location_dest_id=False, origin_move_line=None):
         """Override to add a default `expiration_date` into the move lines values."""
         move_lines_commands = super()._generate_serial_move_line_commands(field_data, location_dest_id, origin_move_line)
