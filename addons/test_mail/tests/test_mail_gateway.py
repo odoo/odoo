@@ -26,6 +26,19 @@ from odoo.tools.mail import email_normalize, email_split_and_format, formataddr
 @tagged('mail_gateway')
 class TestEmailParsing(MailCommon):
 
+    def test_message_parse_alternative_prefers_html(self):
+        for html, shows_html in (
+            ('<p>Html version.</p>', True),
+            ('   ', False),
+        ):
+            with self.subTest(html=html):
+                mail = self.format(test_mail_data.MAIL_MULTIPART_ALTERNATIVE_HTML_PLAIN, html=html)
+
+                res = self.env['mail.thread'].message_parse(self.from_string(mail))
+
+                self.assertEqual('Html version' in res['body'], shows_html)
+                self.assertEqual('Plain version' in res['body'], not shows_html)
+
     def test_message_parse_and_replace_bad_content_type(self):
         """Incoming emails with unsupported attachment Content-Types should not crash parsing."""
         for content_type in ('binary/octet-stream', '*/*', 'bin/plain', 'drawing/x-dwf'):
@@ -88,6 +101,17 @@ class TestEmailParsing(MailCommon):
         res = self.env['mail.thread'].message_parse(self.from_string(test_mail_data.MAIL_MULTIPART_WEIRD_FILENAME))
         self.assertEqual(res['attachments'][0][0], '62_@;,][)=.(ÇÀÉ.txt')
 
+    def test_message_parse_attached_multipart(self):
+        """Files are found even if the multipart around them is marked as an attachment."""
+        mail = self.format(
+            test_mail_data.MAIL_MULTIPART_MIXED_PART_TEMPLATE,
+            part=test_mail_data.MAIL_PART_ATTACHED_MULTIPART)
+
+        res = self.env['mail.thread'].message_parse(self.from_string(mail))
+
+        self.assertIn('Outer text', res['body'])
+        self.assertEqual([attachment.fname for attachment in res['attachments']], ['invoice.pdf'])
+
     def test_message_parse_attachment_pdf_nonstandard_mime(self):
         # This test checks if aliasing content-type (mime type) of "pdf" with "application/pdf" works correctly. (i.e. Treat "pdf" as "application/pdf")
 
@@ -136,6 +160,22 @@ class TestEmailParsing(MailCommon):
                 self.assertEqual(log_catcher.output, [
                     Like(f"...Message {message_id!r} containing an unexpected Content-Type '{mime_type}', assuming 'application/octet-stream'..."),
                 ])
+
+    def test_message_parse_bounce_stops_after_failure_body(self):
+        for template, first_body in (
+            (test_mail_data.MAIL_MULTIPART_MIXED_PART_TEMPLATE, '<pre>Outer text.'),
+            (test_mail_data.MAIL_TEMPLATE, '<pre>Please call me'),
+        ):
+            with self.subTest(first_body=first_body):
+                mail = self.format(
+                    template,
+                    email_from='MAILER-DAEMON@example.com',
+                    part=test_mail_data.MAIL_PART_EMBEDDED_EMAIL)
+
+                res = self.env['mail.thread'].message_parse(self.from_string(mail))
+
+                self.assertIn(first_body, res['body'])
+                self.assertFalse(res['attachments'])
 
     def test_message_parse_bugs(self):
         """ Various corner cases or message parsing """
@@ -191,6 +231,19 @@ class TestEmailParsing(MailCommon):
         self.assertEqual(msg['bounced_partner'], partner, "A partner with this email should exist")
         self.assertEqual(msg['bounced_msg_ids'][0], message.message_id, "The sender message-id should correctly parsed")
         self.assertEqual(msg['bounced_message'], message, "An existing message with this message_id should exist")
+
+    def test_message_parse_mixed_signature(self):
+        """Only the signature is hidden, not the text that comes after it."""
+        mail = self.format(
+            test_mail_data.MAIL_MULTIPART_MIXED_PART_TEMPLATE,
+            part='Content-Type: text/html\n\n<div>-- <br>Bob</div>\n'
+                 '--mixed\nContent-Type: text/html\n\n<p>Text after.</p>')
+
+        res = self.env['mail.thread'].message_parse(self.from_string(mail))
+        message = self.env['mail.message'].create({'body': res['body']})
+
+        self.assertIn('<div data-o-mail-quote="1">-- <br', message.body)
+        self.assertIn('<p>Text after.</p>', message.body)
 
     def test_message_parse_plaintext(self):
         """ Incoming email in plaintext should be stored as html """

@@ -1468,3 +1468,75 @@ JVBERi0xLjEKJcKlwrHDqwoKMSAwIG9iagogIDw8IC9UeXBlIC9DYXRhbG9nCiAgICAgL1BhZ2VzIDIg
 
 ------=_Part_4200734_24778174.1344608186754--
 """
+
+# multipart/mixed
+# ├── text/plain
+# └── {part}
+MAIL_MULTIPART_MIXED_PART_TEMPLATE = """\
+From: {email_from}
+To: {to}
+Message-ID: {msg_id}
+Content-Type: multipart/mixed; boundary="mixed"
+
+--mixed
+Content-Type: text/plain
+
+Outer text.
+--mixed
+{part}
+--mixed--"""
+
+# multipart/mixed (attachment)
+# └── application/pdf (attachment)
+MAIL_PART_ATTACHED_MULTIPART = """\
+Content-Type: multipart/mixed; boundary="inner"
+Content-Disposition: attachment
+
+--inner
+Content-Type: application/pdf
+Content-Disposition: attachment; filename="invoice.pdf"
+
+%PDF-1.1
+--inner--"""
+
+# message/rfc822 (attachment)
+# └── multipart/mixed
+#     ├── text/plain
+#     └── application/pdf (attachment)
+MAIL_PART_EMBEDDED_EMAIL = """\
+Content-Type: message/rfc822
+Content-Disposition: attachment; filename="forwarded.eml"
+
+From: vendor@test.example.com
+Subject: Your invoice
+Content-Type: multipart/mixed; boundary="inner"
+
+--inner
+Content-Type: text/plain
+
+Inner text.
+--inner
+Content-Type: application/pdf
+Content-Disposition: attachment; filename="invoice.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjEK
+--inner--"""
+
+# multipart/alternative
+# ├── text/html
+# └── text/plain
+MAIL_MULTIPART_ALTERNATIVE_HTML_PLAIN = """\
+From: {email_from}
+To: {to}
+Content-Type: multipart/alternative; boundary="alternative"
+
+--alternative
+Content-Type: text/html
+
+{html}
+--alternative
+Content-Type: text/plain
+
+Plain version.
+--alternative--"""
