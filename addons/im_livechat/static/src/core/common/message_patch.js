@@ -14,6 +14,16 @@ patch(Message.prototype, {
         this.url = url;
     },
 
+    showChatbotAnswers() {
+        const chatbotStep = this.props.message.chatbotStep;
+        const channel = this.props.message.channel_id;
+        return (
+            chatbotStep?.answer_ids.length > 0 &&
+            channel?.selfMemberType === "visitor" &&
+            !(chatbotStep.selectedAnswerEver || channel.chatbot?.completed)
+        );
+    },
+
     /**
      * @param {import("@im_livechat/core/common/chatbot_step_model").StepAnswer} answer
      */
@@ -27,6 +37,9 @@ patch(Message.prototype, {
 
     /** Direction of the language of the translation, as "auto" misses a translation Owl renders. */
     livechatTranslationDir() {
+        if (this.message.channel_id?.selfMemberType !== "visitor") {
+            return undefined;
+        }
         const lang = this.message.thread?.translationTargetLang();
         const locale = lang && new Intl.Locale(lang);
         // textInfo for browsers without getTextInfo(), to remove when they all have it

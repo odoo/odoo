@@ -350,6 +350,7 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
             [
                 {
                     "channel_id": channel_info["id"],
+                    "livechat_lang_codes": [],
                     "livechat_member_type": "agent",
                     "partner_id": operator.partner_id.id,
                     "id": channel_info["livechat_channel_member_history_ids"][0],

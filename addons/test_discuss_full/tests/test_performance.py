@@ -107,7 +107,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #   1: search discuss_channel (last message of each channel, add_channels_last_message)
     #   1: search mail_message (_compute_message_needaction)
     #   1: search discuss_channel (add_channels_last_needaction)
-    #   35: channel _to_store_defaults:
+    #   36: channel _to_store_defaults:
     #       - read group member (_compute_invited_member_ids)
     #       - search discuss_channel_rtc_session
     #       - fetch discuss_channel_rtc_session
@@ -146,6 +146,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #         [enterprise] fetch discuss_channel (sudo fields, ai_agent_id)
     #         [enterprise] search ai_session
     #       - fetch im_livechat_channel_member_history (requested_by_operator)
+    #       - search res_lang_res_users_settings_rel (livechat_lang_codes of the agents)
     #       - fetch livechat_expertise_ids
     #         [enterprise] search im_livechat_channel_im_user (livechat_channel_has_agents)
     #       - _compute_message_unread
@@ -176,7 +177,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_fetch mail_call_artifact (_compute_recording_media)
     #       - search mail_message_schedule (last message of the needaction message)
     #       - search discuss_channel (linkedSubChannel of the needaction message)
-    _query_count_messaging_menu_channels = 81
+    _query_count_messaging_menu_channels = 82
     # Queries for _query_count_init_messaging_with_chat_hub (in order):
     #   2: _search_is_member (for current user, first occurrence)
     #       - fetch res_users
@@ -521,7 +522,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
         # create groups
         self.channel_group_1 = Channel._create_group(self.users[0] + self.users[12])
         # create livechats
-        self.im_livechat_channel = self.env['im_livechat.channel'].sudo().create({'name': 'support', 'user_ids': [Command.link(self.users[0].id)]})
+        self.im_livechat_channel = self.env['im_livechat.channel'].sudo().create({'name': 'support', "review_link": "https://www.odoo.com", 'user_ids': [Command.link(self.users[0].id)]})
         self.env['mail.presence']._update_presence(self.users[0])
         self.authenticate('test1', self.password)
         self.channel_livechat_1 = Channel.browse(
@@ -950,6 +951,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 },
             ],
             "Store": {
+                "can_download_transcript": True,
                 "channel_types_with_seen_infos": sorted(["chat", "group", "livechat"]),
                 "action_discuss_id": xmlid_to_res_id("mail.action_discuss"),
                 "emailActivityTypeId": xmlid_to_res_id("mail.mail_activity_data_email"),
@@ -1755,6 +1757,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "livechat_channel_member_history_ids": self.channel_livechat_1.livechat_channel_member_history_ids.ids,
                 "livechat_note": False,
                 "livechat_outcome": "no_answer",
+                "livechat_rating": False,
                 "livechat_status": "in_progress",
                 "livechat_visitor_id": False,
                 "livechat_expertise_ids": [],
@@ -1792,6 +1795,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "livechat_channel_member_history_ids": self.channel_livechat_2.livechat_channel_member_history_ids.ids,
                 "livechat_note": False,
                 "livechat_outcome": "no_answer",
+                "livechat_rating": False,
                 "livechat_status": "in_progress",
                 "livechat_visitor_id": False,
                 "livechat_expertise_ids": [],
@@ -2214,7 +2218,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
         return {}
 
     def _expected_result_for_livechat_channel(self):
-        return {"id": self.im_livechat_channel.id, "name": "support"}
+        return {"id": self.im_livechat_channel.id, "name": "support", "review_link": "https://www.odoo.com"}
 
     def _expected_result_for_livechat_member_history(self, channel):
         member_0 = channel.with_user(self.users[0]).self_member_id
@@ -2226,6 +2230,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 {
                     "channel_id": channel.id,
                     "id": histories.filtered(lambda h: h.livechat_member_type == "agent").id,
+                    "livechat_lang_codes": [],
                     "livechat_member_type": "agent",
                     "partner_id": self.users[0].partner_id.id,
                     "member_id": member_0.id,
@@ -2243,6 +2248,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 {
                     "channel_id": channel.id,
                     "id": histories.filtered(lambda h: h.livechat_member_type == "agent").id,
+                    "livechat_lang_codes": [],
                     "livechat_member_type": "agent",
                     "partner_id": self.users[0].partner_id.id,
                     "member_id": member_0.id,

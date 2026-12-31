@@ -37,11 +37,9 @@ export class LivechatChannelMemberHistory extends models.ServerModel {
     _store_member_history_fields(res) {
         res.attr("channel_id");
         res.one("guest_id", ["name"], { predicate: (r) => !r.partner_id });
-        if (!res.is_for_internal_users()) {
-            res.attr("livechat_lang_codes", (r) => this._get_livechat_lang_codes(r), {
-                predicate: (r) => r.livechat_member_type === "agent",
-            });
-        }
+        res.attr("livechat_lang_codes", (r) => this._get_livechat_lang_codes(r), {
+            predicate: (r) => r.livechat_member_type === "agent",
+        });
         res.attr("livechat_member_type");
         res.attr("member_id");
         // sudo: res.partner - reading partner of an accessible channel member history is acceptable
