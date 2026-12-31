@@ -720,7 +720,7 @@
         </function>
 
         <function model="stock.picking.type" name="write">
-            <value model="stock.picking.type" eval="obj().env['stock.picking.type'].search([('code', '=', 'mrp_operation')]).ids"/>
+            <value model="stock.picking.type" eval="obj().env.ref('stock.warehouse0').manu_type_id.ids"/>
             <value eval="{'use_create_components_lots': True}"/>
         </function>
 
