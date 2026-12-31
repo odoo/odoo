@@ -169,6 +169,64 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_BR_CO_10_line_extension_amount_sum_lines')
 
+    def test_invoice_BR_CO_10_line_extension_amount_sum_lines_with_discount(self):
+        """ Same as BR_CO_10 test but with a per-line discount, which routes through
+        the AllowanceCharge/discount node and exposed a rounding mismatch between
+        LineExtensionAmount and the reconciled gross_total_excluded/discount_amount. """
+        tax_21 = self.percent_tax(21.0)
+        product = self._create_product(lst_price=0.4567, taxes_id=tax_21)
+        invoice = self._create_invoice(
+            partner_id=self.partner_be,
+            invoice_line_ids=[
+                self._prepare_invoice_line(product_id=product, discount=20.0)
+                for _ in range(6)
+            ] + [self._prepare_invoice_line(product_id=product, price_unit=1000.45, discount=20.0)],
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_BR_CO_10_line_extension_amount_sum_lines_with_discount')
+
+    def test_invoice_BR_E_08_taxable_amount_per_category_with_exempt_lines(self):
+        """ A rounding gap on a discounted 21% line must not be filled with cents borrowed from an
+        unrelated exempt (0%) category: that would break BR-E-08's per-category TaxableAmount == sum
+        of that category's own line amounts. """
+        tax_21 = self.percent_tax(21.0)
+        tax_0 = self.percent_tax(0.0)
+        product_exempt = self._create_product(lst_price=1.004, taxes_id=tax_0)
+        product_disc = self._create_product(lst_price=10.0, taxes_id=tax_21)
+        invoice = self._create_invoice(
+            partner_id=self.partner_be,
+            invoice_line_ids=[
+                self._prepare_invoice_line(product_id=product_exempt)
+                for _ in range(20)
+            ] + [self._prepare_invoice_line(product_id=product_disc, discount=10.0)],
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_BR_E_08_taxable_amount_per_category_with_exempt_lines')
+
+    def test_invoice_taxable_amount_per_rate_matches_invoice_with_discount(self):
+        """ The rounding correction a discounted line absorbs into its LineExtensionAmount must stay within
+        its own tax category: a 6% line must not be corrected using a 21% category's rounding gap. """
+        tax_21 = self.percent_tax(21.0)
+        tax_6 = self.percent_tax(6.0)
+        product_21 = self._create_product(lst_price=12.12, taxes_id=tax_21)
+        product_6 = self._create_product(lst_price=10.0, taxes_id=tax_6)
+        invoice = self._create_invoice(
+            partner_id=self.partner_be,
+            invoice_line_ids=[
+                self._prepare_invoice_line(product_id=product_21, quantity=12.12),
+                self._prepare_invoice_line(product_id=product_21, quantity=12.12),
+                self._prepare_invoice_line(product_id=product_6, discount=10.0),
+            ],
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_taxable_amount_per_rate_matches_invoice_with_discount')
+
     def test_invoice_PEPPOL_EN16931_R120_line_extension_amount_huge_number_of_decimals(self):
         """ [PEPPOL-EN16931-R120]-Invoice line net amount MUST equal (Invoiced quantity * (Item net price/item price base quantity)
         + Sum of invoice line charge amount - sum of invoice line allowance amount
