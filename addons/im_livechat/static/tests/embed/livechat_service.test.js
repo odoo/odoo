@@ -6,6 +6,7 @@ import { expirableStorage } from "@im_livechat/core/common/expirable_storage";
 import {
     click,
     contains,
+    inputFiles,
     insertText,
     listenStoreFetch,
     onRpcBefore,
@@ -17,7 +18,7 @@ import {
     userContext,
     waitStoreFetch,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, expect, test } from "@odoo/hoot";
+import { describe, expect, getFixture, test } from "@odoo/hoot";
 import { Deferred } from "@odoo/hoot-dom";
 import {
     asyncStep,
@@ -201,6 +202,104 @@ test("Only create one channel when posting multiple messages", async () => {
         "/mail/message/post - 2",
         "/mail/message/post - 3",
     ]);
+});
+
+test("Text being typed is kept when attaching a file to a new conversation", async () => {
+    await loadDefaultEmbedConfig();
+    await start({ authenticateAs: false });
+    await click(".o-livechat-LivechatButton");
+    await insertText(".o-mail-Composer-input", "Here is a picture");
+    await inputFiles(".o-mail-Composer .o_input_file", [
+        new File(["hello, world"], "text.txt", { type: "text/plain" }),
+    ]);
+    await contains(".o-mail-Thread:not([data-transient])");
+    await contains(".o-mail-AttachmentContainer:contains(text.txt)");
+    await contains(".o-mail-Composer-input", { value: "Here is a picture" });
+});
+
+test.tags("focus required");
+test("Visitor can keep typing or use the page while the first message is sent", async () => {
+    const getSessionDeferred = new Deferred();
+    const postDeferred = new Deferred();
+    await loadDefaultEmbedConfig();
+    onRpc("/im_livechat/get_session", async (req) => {
+        const { params } = await req.json();
+        if (params.persisted) {
+            expect.step("persist");
+            await getSessionDeferred;
+        }
+    });
+    onRpc("/mail/message/post", () => postDeferred);
+    await start({ authenticateAs: false });
+    const input = document.createElement("input");
+    getFixture().append(input);
+    await click(".o-livechat-LivechatButton");
+    await insertText(".o-mail-Composer-input", "Hello!");
+    await click(".o-sendMessageActive");
+    await contains(".o-mail-Composer-input", { value: "" });
+    await insertText(".o-mail-Composer-input", "Where is my order?");
+    input.focus();
+    getSessionDeferred.resolve();
+    await contains(".o-mail-Thread:not([data-transient]) .o-mail-Message", { text: "Hello!" });
+    await contains(".o-mail-Composer-input", { value: "Where is my order?" });
+    expect(input).toBeFocused();
+    await click(".o-sendMessageActive");
+    postDeferred.resolve();
+    await contains(".o-mail-Message", { text: "Where is my order?" });
+    await contains(".o-mail-ChatWindow");
+    await expect.waitForSteps(["persist"]);
+});
+
+test("Only create one channel when posting while the first line of a multi-line step is sent", async () => {
+    const pyEnv = await startServer();
+    const postDeferred = new Deferred();
+    const livechatChannelId = await loadDefaultEmbedConfig();
+    const scriptId = pyEnv["chatbot.script"].create({
+        operator_partner_id: serverState.odoobotId,
+        title: "Bot",
+    });
+    pyEnv["chatbot.script.step"].create([
+        {
+            chatbot_script_id: scriptId,
+            message: "Tell us what you need.",
+            sequence: 1,
+            step_type: "free_input_multi",
+        },
+        {
+            chatbot_script_id: scriptId,
+            message: "Thanks for the details!",
+            sequence: 2,
+            step_type: "text",
+        },
+    ]);
+    pyEnv["im_livechat.channel.rule"].create({
+        channel_id: livechatChannelId,
+        chatbot_script_id: scriptId,
+    });
+    onRpc("/im_livechat/get_session", async (req) => {
+        const { params } = await req.json();
+        if (params.persisted) {
+            expect.step("persist");
+        }
+    });
+    onRpc("/mail/message/post", () => {
+        expect.step("/mail/message/post");
+        return postDeferred;
+    });
+    await start({ authenticateAs: false });
+    await click(".o-livechat-LivechatButton");
+    await contains(".o-mail-Message", { text: "Tell us what you need." });
+    await insertText(".o-mail-Composer-input", "Line 1");
+    await click(".o-sendMessageActive");
+    await contains(".o-mail-Composer-input", { value: "" });
+    await expect.waitForSteps(["persist", "/mail/message/post"]);
+    await insertText(".o-mail-Composer-input", "Line 2");
+    await click(".o-sendMessageActive");
+    await contains(".o-mail-Message", { text: "Line 2" });
+    postDeferred.resolve();
+    await contains(".o-mail-Thread:not([data-transient]) .o-mail-Message", { text: "Line 1" });
+    await contains(".o-mail-Thread:not([data-transient]) .o-mail-Message", { text: "Line 2" });
+    await expect.waitForSteps(["/mail/message/post"]);
 });
 
 test("Only create one channel when posting multiple lines on chat bot multi-line step", async () => {
