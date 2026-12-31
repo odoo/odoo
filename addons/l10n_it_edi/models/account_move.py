@@ -763,7 +763,8 @@ class AccountMove(models.Model):
             else:
                 base_lines.append(base_line)
 
-        cash_rounding_tax_exempt = self._l10n_it_edi_search_tax_for_import(self.company_id, 0.0, l10n_it_exempt_reason='N2.2')
+        cash_rounding_tax_exempt = self._l10n_it_edi_search_tax_for_import(
+            self.company_id, 0.0, [('type_tax_use', '=', 'sale')], l10n_it_exempt_reason='N2.2')
         for aml in self.line_ids.filtered(lambda x: x.display_type == 'rounding'):
             base_line = self._prepare_cash_rounding_base_line_for_taxes_computation(aml)
             if cash_rounding_tax_exempt:
@@ -1472,14 +1473,97 @@ class AccountMove(models.Model):
                 return partner
         return self.env['res.partner']
 
-    def _l10n_it_edi_search_tax_for_import(self, company, percentage, extra_domain=None, l10n_it_exempt_reason=None):
+    def _l10n_it_edi_search_tax_for_import(self, company, percentage, extra_domain=None, l10n_it_exempt_reason=None,
+                                           account=None, description=None, message_to_log=None, allow_archived=False):
         """ Returns the VAT, Withholding or Pension Fund tax that suits the conditions given
-            and matches the percentage found in the XML for the company. """
+            and matches the percentage found in the XML for the company.
 
+            Active taxes are searched first. If none matches and `allow_archived` is set, the taxes
+            archived by default by the chart template are searched, and the chosen one is activated.
+            When several taxes match, the default tax of `account` wins, then the tax the vendor
+            used on the most similar `description`, then the first one.
+        """
+        taxes = self._l10n_it_edi_get_tax_candidates(company, percentage, extra_domain, l10n_it_exempt_reason)
+        if not taxes and allow_archived:
+            taxes = self._l10n_it_edi_get_tax_candidates(
+                company, percentage, extra_domain, l10n_it_exempt_reason, archived_by_default=True)
+
+        tax = taxes[:1]
+        if len(taxes) > 1:
+            default_taxes = account and taxes & account.with_context(active_test=False).tax_ids
+            if default_taxes:
+                tax = default_taxes[:1]
+            elif predicted_tax := self._l10n_it_edi_get_tax_from_history(taxes, description):
+                tax = predicted_tax
+
+        if tax and not tax.active:
+            tax.active = True
+            if message_to_log is not None:
+                message_to_log.append(_("Tax %s was archived, it has been activated and applied.", tax.name))
+        return tax
+
+    def _l10n_it_edi_get_tax_from_history(self, taxes, description):
+        """ Returns the tax among `taxes` that the vendor used on the most similar `description`.
+
+            The product lines carrying one of the candidates, on the vendor's last 100 posted
+            documents of the same type that have such a line, are compared to `description`: the
+            line sharing the most words (with its label and product) wins, then the most recent one.
+            Filtering on the candidates before limiting keeps older history reachable. This way,
+            without any similar line, the most recent line carrying a candidate still wins.
+            The past lines carry the taxes after the fiscal position mapping, so a candidate
+            also matches through the taxes the bill's fiscal position maps it to.
+        """
+        AccountTax = self.env['account.tax']
+        if not description or not self.partner_id:
+            return AccountTax
+
+        history_taxes = taxes | self.fiscal_position_id.map_tax(taxes)
+        # A branch bill can be recorded in a journal of the parent company: the history
+        # is the one of the journal's company.
+        company = self.journal_id.company_id or self.company_id
+        past_moves = self.search([
+            ('company_id', '=', company.id),
+            ('partner_id', '=', self.partner_id.id),
+            ('move_type', '=', self.move_type),
+            ('state', '=', 'posted'),
+            ('invoice_date', '!=', False),
+            ('invoice_line_ids.tax_ids', 'in', history_taxes.ids),
+        ], order='invoice_date desc, id desc', limit=100)
+        past_lines = past_moves.invoice_line_ids.filtered(
+            lambda line: line.display_type == 'product' and line.tax_ids & history_taxes)
+        if not past_lines:
+            return AccountTax
+
+        def get_words(*texts):
+            text = unicodedata.normalize('NFKD', ' '.join(filter(None, texts)).lower())
+            text = ''.join(char for char in text if not unicodedata.combining(char))
+            return set(re.findall(r'\w+', text))
+
+        description_words = get_words(description)
+
+        def get_sort_key(line):
+            shared_words = len(description_words & get_words(line.name, line.product_id.name))
+            return (shared_words, line.move_id.invoice_date, line.move_id.id, line.id)
+
+        best_line = max(past_lines, key=get_sort_key)
+        for tax in taxes:
+            if (tax | self.fiscal_position_id.map_tax(tax)) & best_line.tax_ids:
+                return tax
+
+        return AccountTax
+
+    def _l10n_it_edi_get_tax_candidates(self, company, percentage, extra_domain=None, l10n_it_exempt_reason=None,
+                                        archived_by_default=False):
+        """ Returns all the taxes matching the XML information, in priority order. """
         domain = [
             *self.env['account.tax']._check_company_domain(company),
             ('amount_type', '=', 'percent'),
         ] + (extra_domain or [])
+
+        AccountTax = self.env['account.tax']
+        if archived_by_default:
+            AccountTax = AccountTax.with_context(active_test=False)
+            domain += [('id', 'in', self._l10n_it_edi_get_archived_by_default_taxes(company).ids)]
 
         # We suppose we're importing a file that comes in as a customer invoice where the sale tax will be 0%.
         # To retrieve the correct purchase tax, we examine the sale tax's l10n_it_exempt_reason.
@@ -1495,15 +1579,40 @@ class AccountMove(models.Model):
         if not reversed_tax_tag:
             # Normal VAT taxes have a known percentage and generally have all positive repartition lines
             domain += [('amount', '=', percentage), ('l10n_it_exempt_reason', '=', l10n_it_exempt_reason)]
-            taxes = self.env['account.tax'].search(domain).filtered(
+            return AccountTax.search(domain).filtered(
                 lambda tax: all(rep_line.factor_percent >= 0 for rep_line in tax.invoice_repartition_line_ids))
-        else:
-            # In case of reverse charge, the purchase tax has a negative repartition line.
-            domain += [('invoice_repartition_line_ids.tag_ids.name', '=', reversed_tax_tag.lower())]
-            taxes = self.env['account.tax'].search(domain, order="amount desc").filtered(
-                lambda tax: any(rep_line.factor_percent < 0 for rep_line in tax.invoice_repartition_line_ids))
 
-        return taxes[0] if taxes else taxes
+        # In case of reverse charge, the purchase tax has a negative repartition line.
+        domain += [('invoice_repartition_line_ids.tag_ids.name', '=', reversed_tax_tag.lower())]
+        return AccountTax.search(domain, order="amount desc").filtered(
+            lambda tax: any(rep_line.factor_percent < 0 for rep_line in tax.invoice_repartition_line_ids))
+
+    def _l10n_it_edi_get_archived_by_default_taxes(self, company):
+        """ Taxes of the company that are archived, are archived in the chart template and
+            were never used on a journal item. A tax archived by the user is not returned.
+        """
+        AccountTax = self.env['account.tax'].with_context(active_test=False)
+
+        chart_template = company.chart_template or company.root_id.chart_template
+        tax_ids = []
+
+        if chart_template == 'it':
+            ChartTemplate = self.env['account.chart.template'].with_company(company)
+            template_taxes = ChartTemplate._get_chart_template_model_data(chart_template, 'account.tax')
+
+            for xml_id, values in template_taxes.items():
+                if values.get('active') is False and (tax := ChartTemplate.ref(xml_id, raise_if_not_found=False)):
+                    tax_ids.append(tax.id)
+
+        taxes = AccountTax.browse(tax_ids).exists().filtered(lambda tax: not tax.active)
+        if not taxes:
+            return taxes
+
+        used_taxes = AccountTax.search([
+            ('id', 'in', taxes.ids),
+            ('account_move_line_ids', '!=', False),
+        ])
+        return taxes - used_taxes
 
     def _l10n_it_edi_get_extra_info(self, company, document_type, body_tree, incoming=True):
         """ This function is meant to collect other information that has to be inserted on the invoice lines by submodules.
@@ -1548,10 +1657,14 @@ class AccountMove(models.Model):
                     *type_tax_use_domain
                 ],
                 _("ENASARCO tax (type %(wtype)s) has wrong reason %(reason)s",
-                  wtype=withholding_type, reason=withholding_reason))
+                  wtype=withholding_type, reason=withholding_reason)
+                if withholding_type == 'RT04' else
+                _("Withholding tax found with a different reason"))
             ]):
                 if withholding_tax := self._l10n_it_edi_search_tax_for_import(
                     company, withholding_percentage, extra_domain,
+                    message_to_log=message_to_log,
+                    allow_archived=True,
                 ):
                     withholding_taxes.append(withholding_tax)
                     break
@@ -1577,7 +1690,8 @@ class AccountMove(models.Model):
                 company,
                 tax_factor_percent,
                 ([('l10n_it_pension_fund_type', '=', pension_fund_type)]
-                 + type_tax_use_domain))
+                 + type_tax_use_domain),
+                message_to_log=message_to_log, allow_archived=True)
             if pension_fund_tax:
                 key = (vat_tax_factor_percent, pension_fund_natura)
                 pension_fund_taxes.setdefault(key, self.env['account.tax'])
@@ -1842,7 +1956,7 @@ class AccountMove(models.Model):
                     }
                     existing_ibans = {
                         bank['sanitized_account_number']
-                        for bank in self.env['res.partner.bank'].sudo().with_context(active_test=False).search_read([
+                        for bank in self.env['res.partner.bank'].with_context(active_test=False).search_read([
                             ('sanitized_account_number', 'in', list(ibans)),
                             ('partner_id', 'in', self.env['res.company']._cached_data()['partner_id']),
                         ], ['sanitized_account_number'])
@@ -1912,7 +2026,8 @@ class AccountMove(models.Model):
                 enasarco_percentage = -self.currency_id.round(enasarco_amount / base_amount * 100) if base_amount else 0.0
                 type_tax_use_domain = [('type_tax_use', '=', 'purchase' if self.is_outbound(include_receipts=True) else 'sale')]
                 domain = [('l10n_it_pension_fund_type', '=', 'TC07')] + type_tax_use_domain
-                if enasarco_tax := self._l10n_it_edi_search_tax_for_import(self.company_id, enasarco_percentage, domain):
+                if enasarco_tax := self._l10n_it_edi_search_tax_for_import(
+                        self.company_id, enasarco_percentage, domain, message_to_log=message_to_log, allow_archived=True):
                     to_remove_index = int(get_float(parent_element, './NumeroLinea')) - 1
                     self.invoice_line_ids[to_remove_index].unlink()
                     self.invoice_line_ids.tax_ids |= enasarco_tax
@@ -2019,7 +2134,8 @@ class AccountMove(models.Model):
         # Taxes
         percentage = None
         if not extra_info['simplified']:
-            percentage = get_float(element, './/AliquotaIVA')
+            # A line without any rate gets its taxes from the prediction, see below.
+            percentage = get_float(element, './/AliquotaIVA') if element.xpath('.//AliquotaIVA') else None
             move_line.price_unit = get_float(element, './/PrezzoUnitario')
 
             # This tax is supposed to be 23% but applied to only a portion (50% or 20%) of the base amount
@@ -2047,22 +2163,33 @@ class AccountMove(models.Model):
         move_line.tax_ids = [Command.clear()]
         if percentage is not None:
             l10n_it_exempt_reason = get_text(element, './/Natura').upper() or False
-            extra_domain = type_tax_use_domain
+            # Withholding and pension fund taxes are never candidates for the line VAT.
+            extra_domain = type_tax_use_domain + [
+                ('l10n_it_withholding_type', '=', False),
+                ('l10n_it_pension_fund_type', '=', False),
+            ]
             if move_line.product_id:
-                extra_domain = list(extra_domain)
                 tax_scope = 'service' if move_line.product_id.type == 'service' else 'consu'
                 extra_domain += [('tax_scope', 'in', [tax_scope, False])]
-            if tax := self._l10n_it_edi_search_tax_for_import(company, percentage, extra_domain, l10n_it_exempt_reason=l10n_it_exempt_reason):
+            if tax := self._l10n_it_edi_search_tax_for_import(
+                company, percentage, extra_domain,
+                l10n_it_exempt_reason=l10n_it_exempt_reason,
+                account=move_line.account_id,
+                description=description,
+                message_to_log=message_to_log,
+                allow_archived=True,
+            ):
                 move_line.tax_ids |= self.fiscal_position_id.map_tax(tax)
             else:
                 message = Markup("<br/>").join((
-                    _("Tax not found for line with description '%s'", move_line.name),
+                    _("Tax not found for line with description '%s', please check it manually.", move_line.name),
                     self._compose_info_message(element, '.')
                 ))
                 message_to_log.append(message)
 
-        # If no taxes were found, try to find taxes that may be fitting
-        if predict_enabled and not move_line.tax_ids:
+        # Without any rate in the XML, try to find taxes that may be fitting.
+        # With a known rate, a tax with another rate must never be applied.
+        if predict_enabled and percentage is None:
             fitting_taxes = predicted_values.get('tax_ids')
             if fitting_taxes:
                 move_line.tax_ids = [Command.set(fitting_taxes.ids)]
@@ -2127,7 +2254,8 @@ class AccountMove(models.Model):
                 enasarco_tax = self._l10n_it_edi_search_tax_for_import(
                     company,
                     enasarco_percentage,
-                    [('l10n_it_pension_fund_type', '=', 'TC07')] + type_tax_use_domain)
+                    [('l10n_it_pension_fund_type', '=', 'TC07')] + type_tax_use_domain,
+                    message_to_log=message_to_log, allow_archived=True)
                 if enasarco_tax:
                     move_line.tax_ids |= enasarco_tax
                 else:

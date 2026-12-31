@@ -1193,3 +1193,177 @@ class TestItEdiImport(TestItEdi, TestAccountEdiProxyUser):
         ):
             invoice = self._assert_import_invoice('IT01234567890_FPR01.xml', [{'move_type': 'in_invoice'}])
             self.assertEqual(invoice.message_main_attachment_id.mimetype, 'application/pdf')
+
+    # -----------------------------
+    # Tax selection on import
+    # -----------------------------
+
+    def _tax_selection_ref(self, xmlid):
+        return self.env['account.chart.template'].with_company(self.company).with_context(active_test=False).ref(xmlid)
+
+    def _import_tax_selection_bill(self, lines):
+        """ Import a bill with the given lines: [(description, rate, natura or None)]. """
+        details = ''.join(f"""
+            <DettaglioLinee>
+                <NumeroLinea>{i}</NumeroLinea>
+                <Descrizione>{description}</Descrizione>
+                <Quantita>1.00</Quantita>
+                <PrezzoUnitario>100.00</PrezzoUnitario>
+                <PrezzoTotale>100.00</PrezzoTotale>
+                <AliquotaIVA>{rate:.2f}</AliquotaIVA>
+                {f'<Natura>{natura}</Natura>' if natura else ''}
+            </DettaglioLinee>""" for i, (description, rate, natura) in enumerate(lines, start=1))
+        xml = f"""
+            <xpath expr="//FatturaElettronicaBody/DatiBeniServizi" position="replace">
+                <DatiBeniServizi>{details}</DatiBeniServizi>
+            </xpath>
+            <xpath expr="//DatiGeneraliDocumento/Numero" position="replace">
+                <Numero>{uuid.uuid4().hex[:10]}</Numero>
+            </xpath>
+        """
+        return self._assert_import_invoice('IT01234567890_FPR01.xml', [{'move_type': 'in_invoice'}], xml)
+
+    def _tax_selection_notes(self, bill):
+        return ' '.join(bill.message_ids.mapped('body'))
+
+    # ------------------------------------------------------------------
+    # Candidates among active taxes
+    # ------------------------------------------------------------------
+
+    def test_account_default_tax_wins(self):
+        """ Among several candidates, the default tax of the line account wins. """
+        second_22 = self.env['account.tax'].with_company(self.company).create({
+            'name': '22% second', 'amount': 22.0, 'type_tax_use': 'purchase', 'sequence': 999,
+        })
+        bill = self._import_tax_selection_bill([("Cancelleria", 22.0, None)])
+        account = bill.invoice_line_ids.account_id
+        account.tax_ids = second_22
+        bill = self._import_tax_selection_bill([("Cancelleria", 22.0, None)])
+        self.assertEqual(bill.invoice_line_ids.tax_ids, second_22)
+
+    def test_vendor_history_wins(self):
+        """ Among several candidates, the tax used for the vendor on a similar description wins. """
+        second_22 = self.env['account.tax'].with_company(self.company).create({
+            'name': '22% second', 'amount': 22.0, 'type_tax_use': 'purchase', 'sequence': 999,
+        })
+        first = self._import_tax_selection_bill([("Consulenza informatica mensile", 22.0, None)])
+        self.assertNotEqual(first.invoice_line_ids.tax_ids, second_22, "No history yet: first candidate")
+        first.invoice_line_ids.tax_ids = second_22
+        first.action_post()
+
+        bill = self._import_tax_selection_bill([
+            ("Consulenza informatica mensile", 22.0, None),
+            ("Cancelleria", 22.0, None),
+        ])
+        consulting, stationery = bill.invoice_line_ids.sorted('sequence')
+        self.assertEqual(consulting.tax_ids, second_22)
+        # Without a similar description, the most recent vendor line carrying a candidate wins.
+        self.assertEqual(stationery.tax_ids, second_22)
+
+        # Without any vendor history on the candidates: the first one, as today.
+        first.button_draft()
+        first.unlink()
+        bill = self._import_tax_selection_bill([("Consulenza informatica mensile", 22.0, None)])
+        self.assertNotEqual(bill.invoice_line_ids.tax_ids, second_22)
+
+    def test_vendor_history_older_than_last_bills(self):
+        """ A candidate used on an old bill is still found after many newer bills of
+            the vendor that carry none of the candidates. """
+        second_22 = self.env['account.tax'].with_company(self.company).create({
+            'name': '22% second', 'amount': 22.0, 'type_tax_use': 'purchase', 'sequence': 999,
+        })
+        other_rate = self.env['account.tax'].with_company(self.company).create({
+            'name': '10% other', 'amount': 10.0, 'type_tax_use': 'purchase',
+        })
+        old = self._import_tax_selection_bill([("Consulenza informatica mensile", 22.0, None)])
+        old.invoice_line_ids.tax_ids = second_22
+        old.invoice_date = '2020-01-01'
+        old.action_post()
+
+        newer = self.env['account.move'].with_company(self.company).create([{
+            'move_type': 'in_invoice',
+            'partner_id': old.partner_id.id,
+            'journal_id': old.journal_id.id,
+            'invoice_date': '2021-01-01',
+            'invoice_line_ids': [Command.create({
+                'name': "Consulenza informatica mensile",
+                'price_unit': 100.0,
+                'tax_ids': [Command.set(other_rate.ids)],
+            })],
+        } for _i in range(101)])
+        newer.action_post()
+
+        bill = self._import_tax_selection_bill([("Consulenza informatica mensile", 22.0, None)])
+        self.assertEqual(bill.invoice_line_ids.tax_ids, second_22)
+
+    def test_vendor_history_through_fiscal_position(self):
+        """ The vendor's past lines carry the taxes after the fiscal position mapping:
+            the candidate mapped to the tax found in the history wins. """
+        second_22 = self.env['account.tax'].with_company(self.company).create({
+            'name': '22% second', 'amount': 22.0, 'type_tax_use': 'purchase', 'sequence': 999,
+        })
+        fiscal_position = self.env['account.fiscal.position'].with_company(self.company).create({
+            'name': 'Remap second 22%',
+        })
+        # Another rate, so it can only land on the line through the mapping.
+        mapped_tax = self.env['account.tax'].with_company(self.company).create({
+            'name': '10% mapped', 'amount': 10.0, 'type_tax_use': 'purchase',
+            'fiscal_position_ids': [Command.set(fiscal_position.ids)],
+            'original_tax_ids': [Command.set(second_22.ids)],
+        })
+        first = self._import_tax_selection_bill([("Noleggio stampante", 22.0, None)])
+        first.partner_id.with_company(self.company).property_account_position_id = fiscal_position
+        first.fiscal_position_id = fiscal_position
+        first.invoice_line_ids.tax_ids = mapped_tax
+        first.action_post()
+
+        bill = self._import_tax_selection_bill([("Noleggio stampante", 22.0, None)])
+        self.assertEqual(bill.fiscal_position_id, fiscal_position)
+        self.assertEqual(bill.invoice_line_ids.tax_ids, mapped_tax)
+
+    # ------------------------------------------------------------------
+    # Never a tax of another rate / kind
+    # ------------------------------------------------------------------
+
+    def test_no_candidate_no_other_rate(self):
+        """ A 0% line without any matching tax stays without tax, even if the
+            history says 22% for that description. """
+        first = self._import_tax_selection_bill([("Merce esportata", 22.0, None)])
+        first.action_post()
+        # N3.3 has no tax at all in the chart.
+        bill = self._import_tax_selection_bill([("Merce esportata", 0.0, 'N3.3')])
+        self.assertFalse(bill.invoice_line_ids.tax_ids)
+        self.assertIn("please check it manually", self._tax_selection_notes(bill))
+
+    def test_pension_fund_never_line_vat(self):
+        """ A 4% book purchase never receives '4% INPS'. """
+        inps = self._tax_selection_ref('4ainps')
+        bill = self._import_tax_selection_bill([("Libro", 4.0, None)])
+        line_tax = bill.invoice_line_ids.tax_ids
+        self.assertNotIn(inps, line_tax)
+        self.assertEqual(line_tax.amount, 4.0)
+        self.assertFalse(line_tax.l10n_it_pension_fund_type or line_tax.l10n_it_withholding_type)
+
+    # ------------------------------------------------------------------
+    # Archived taxes
+    # ------------------------------------------------------------------
+
+    def test_archived_by_default_activated(self):
+        tax = self._tax_selection_ref('00a_n31')
+        self.assertFalse(tax.active)
+        bill = self._import_tax_selection_bill([("Merce", 0.0, 'N3.1')])
+        self.assertEqual(bill.invoice_line_ids.tax_ids, tax)
+        self.assertTrue(tax.active)
+        self.assertIn(f"Tax {tax.name} was archived, it has been activated and applied.", self._tax_selection_notes(bill))
+
+    def test_used_archived_tax_never_activated(self):
+        """ A tax archived by default, then used and archived again, is never activated. """
+        tax = self._tax_selection_ref('00a_n31')
+        tax.active = True
+        used = self._import_tax_selection_bill([("Merce", 0.0, 'N3.1')])
+        self.assertEqual(used.invoice_line_ids.tax_ids, tax)
+        used.action_post()
+        tax.active = False
+        bill = self._import_tax_selection_bill([("Merce", 0.0, 'N3.1')])
+        self.assertFalse(bill.invoice_line_ids.tax_ids)
+        self.assertFalse(tax.active)
