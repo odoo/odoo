@@ -67,6 +67,27 @@ class TestIrWebsocket(WebsocketCase):
         with freeze_time(ten_minutes_later), self.assertBus([]):
             self.env["mail.presence"]._update_presence(bob)
 
+    def test_only_internal_users_receive_internal_presence_notifications(self):
+        bob = new_test_user(self.env, login="bob_user", groups="base.group_user")
+        for login, group, token, first_received in (
+            ("alice_user", "base.group_user", "", "presence_internal"),
+            ("portal_user", "base.group_portal", f"-{bob._get_im_status_access_token()}", "presence"),
+        ):
+            with self.subTest(login=login):
+                new_test_user(self.env, login=login, groups=group)
+                session = self.authenticate(login, login)
+                websocket = self.websocket_connect(cookie=f"session_id={session.sid};")
+                self.subscribe(
+                    websocket,
+                    [f"odoo-presence-res.users_{bob.id}{token}"],
+                    self.env["bus.bus"]._bus_last_id(),
+                )
+                for subchannel in ("presence_internal", "presence"):
+                    bob._bus_send(subchannel, None, subchannel=subchannel)
+                    self.trigger_notification_dispatching()
+                notifications = json.loads(websocket.recv())
+                self.assertEqual(notifications[0]["message"]["type"], first_received)
+
     def test_subscribe_discuss_category_without_token(self):
         new_test_user(self.env, login="bob_user", groups="base.group_user")
         session = self.authenticate("bob_user", "bob_user")

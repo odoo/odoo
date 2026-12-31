@@ -44,6 +44,7 @@ class HrEmployee(models.Model):
                                        groups="hr.group_hr_user")
     show_leaves = fields.Boolean('Able to see Remaining Time Off', compute='_compute_show_leaves')
     is_absent = fields.Boolean('Absent Today', compute='_compute_leave_status', search='_search_absent_employee')
+    is_on_public_holiday = fields.Boolean(compute='_compute_leave_status')
     allocation_display = fields.Char(compute='_compute_allocation_remaining_display')
     allocation_remaining_display = fields.Char(compute='_compute_allocation_remaining_display')
     hr_icon_display = fields.Selection(selection_add=[
@@ -241,6 +242,7 @@ class HrEmployee(models.Model):
         }
 
         employees_not_on_leave = self - holidays.employee_id
+        public_holiday_employee_ids = set()
         if employees_not_on_leave:
             # sudo: resource.calendar.leaves - accessing public holidays is allowed for all users
             leave_end_by_company_and_calendar = {
@@ -266,6 +268,7 @@ class HrEmployee(models.Model):
                         if key in leave_end_by_company_and_calendar
                     ]
                     if leave_ends:
+                        public_holiday_employee_ids.add(employee.id)
                         leave_end_by_employee_id[employee.id] = max(leave_ends)
 
         employees_not_on_leave.update({
@@ -287,6 +290,9 @@ class HrEmployee(models.Model):
             employee.leave_date_from = min(emp_holidays.mapped('date_from')).date()
             employee.current_leave_state = emp_holidays[0].state
             employee.is_absent = True
+
+        for employee in self:
+            employee.is_on_public_holiday = employee.id in public_holiday_employee_ids
 
     def _compute_show_leaves(self):
         show_leaves = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
@@ -818,6 +824,8 @@ class HrEmployee(models.Model):
     def _store_im_status_fields(self, res: Store.FieldList):
         super()._store_im_status_fields(res)
         res.attr("leave_date_to", version=False)
+        res.attr("is_absent", version=False)
+        res.attr("is_on_public_holiday", version=False)
 
     def _get_hours_for_date(self, target_date, day_period=None, count_non_working_days=False):
         """Return the local hours a working day of the employee starts and ends at.

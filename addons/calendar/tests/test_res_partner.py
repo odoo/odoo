@@ -1,7 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import datetime, timedelta
+
+from odoo.exceptions import AccessError
 from odoo.tests.common import new_test_user, tagged, TransactionCase
 from odoo.addons.mail.tests.common import mail_new_test_user
+from odoo.addons.mail.tools.discuss import Store
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -117,3 +121,56 @@ class TestResPartner(TransactionCase):
         self.env.invalidate_all()
         c1_partner_seen_from_c2 = company1_user.partner_id.with_user(allcompany_user).with_company(company2)
         self.assertEqual(c1_partner_seen_from_c2.meeting_count, 1, "Should compute meeting count without access error as partner is accessible in all companies")
+
+    def test_portal_user_only_gets_own_is_in_meeting(self):
+        portal_user, colleague = (
+            mail_new_test_user(self.env, login=login, groups="base.group_portal") for login in ("portal", "colleague")
+        )
+        partners = (portal_user | colleague).partner_id
+        partners.parent_id = self.env["res.partner"].create({"name": "Customer", "is_company": True})
+        now = datetime.now()
+        event = self.env["calendar.event"].create(
+            {
+                "name": "Ongoing",
+                "start": now - timedelta(hours=1),
+                "stop": now + timedelta(hours=1),
+                "partner_ids": partners.ids,
+            }
+        )
+        event.attendee_ids.state = "accepted"
+        self.env.invalidate_all()
+        self.assertTrue(colleague.partner_id.is_in_meeting)
+        with self.assertRaises(AccessError):
+            colleague.partner_id.with_user(portal_user).read(["is_in_meeting"])
+        data = Store().add(portal_user.with_user(portal_user), "_store_init_fields").as_dict()
+        self.assertEqual([values["is_in_meeting"] for values in data["res.users"]], [True])
+
+    def test_im_status_with_events_on_extreme_dates(self):
+        user, other_user = (
+            mail_new_test_user(self.env, login=login, groups="base.group_user", tz="Asia/Tokyo")
+            for login in ("user", "other_user")
+        )
+        self.env["calendar.event"].with_user(user).create(
+            [
+                {
+                    "name": "Always",
+                    "allday": True,
+                    "start": "0001-01-01 08:00:00",
+                    "stop": "9999-12-31 18:00:00",
+                    "start_date": "0001-01-01",
+                    "stop_date": "9999-12-31",
+                    "partner_ids": user.partner_id.ids,
+                },
+                {
+                    "name": "Last second",
+                    "start": "9999-12-31 23:59:59",
+                    "stop": "9999-12-31 23:59:59",
+                    "partner_ids": user.partner_id.ids,
+                },
+            ]
+        )
+        for tz in ("Asia/Tokyo", "America/Los_Angeles"):
+            user.tz = tz
+            data = Store().add(user.partner_id.with_user(other_user), "_store_partner_fields").as_dict()
+            self.assertEqual([values["is_in_meeting"] for values in data["res.users"]], [True])
+            self.env["res.users"]._cron_send_im_status_changes()

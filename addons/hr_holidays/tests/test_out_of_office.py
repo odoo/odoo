@@ -135,6 +135,7 @@ class TestOutOfOffice(TestHrHolidaysCommon):
         employee = self.employee_hruser
         employee.invalidate_recordset(["leave_date_to"])
         self.assertTrue(employee.leave_date_to, "correspondent should be back on office after the public holiday")
+        self.assertTrue(employee.is_on_public_holiday)
         user = employee.user_id
         user.invalidate_recordset(["leave_date_to"])
         self.assertTrue(user.leave_date_to, "correspondent should be back on office after the public holiday")

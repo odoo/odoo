@@ -17,6 +17,7 @@ class HrEmployeePublic(models.Model):
     leave_date_to = fields.Date('To Date', compute='_compute_leave_status')
     show_leaves = fields.Boolean('Able to see Remaining Time Off', compute='_compute_show_leaves')
     is_absent = fields.Boolean('Absent Today', compute='_compute_leave_status', search='_search_absent_employee')
+    is_on_public_holiday = fields.Boolean(compute='_compute_leave_status')
     allocation_display = fields.Char(compute='_compute_allocation_display')
     allocation_remaining_display = fields.Char(related='employee_id.allocation_remaining_display')
 
@@ -27,7 +28,7 @@ class HrEmployeePublic(models.Model):
         self._compute_from_employee('leave_manager_id')
 
     def _compute_leave_status(self):
-        self._compute_from_employee(['leave_date_to', 'is_absent'])
+        self._compute_from_employee(['leave_date_to', 'is_absent', 'is_on_public_holiday'])
 
     def _search_absent_employee(self, operator, value):
         if operator != 'in':

@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from datetime import datetime, date, UTC
 
+from freezegun import freeze_time
+
 from odoo.tests.common import tagged, TransactionCase
 
 
@@ -125,3 +127,11 @@ class TestFlexibleResourceCalendar(TransactionCase):
             (2025, 31): 40.0,
             (2025, 32): 40.0,
         })
+
+    @freeze_time('2025-07-29 10:00:00')
+    def test_flexible_employees_are_not_off_hours(self):
+        employees = self.env['hr.employee'].create([
+            {'name': calendar.name, 'tz': 'UTC', 'resource_calendar_id': calendar.id}
+            for calendar in (self.flex_calendar, self.fully_flex_calendar)
+        ])
+        self.assertEqual(employees.mapped('is_off_hours'), [False, False])
