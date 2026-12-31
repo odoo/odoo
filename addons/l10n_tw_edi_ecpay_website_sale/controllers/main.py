@@ -228,7 +228,7 @@ class WebsiteSaleL10nTW(WebsiteSale):
                         'l10n_tw_edi_require_paper_format': l10n_tw_edi_is_print,
                     })
                     partner_sudo.parent_id = company_contact
-            else:  # B2C customer
+            elif 'l10n_tw_edi_require_paper_format' in extra_form_data:  # B2C customer
                 partner_sudo.l10n_tw_edi_require_paper_format = l10n_tw_edi_is_print
 
         return partner_sudo, res
