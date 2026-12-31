@@ -562,6 +562,9 @@ class MailTemplate(models.Model):
                     field, template_res_ids
                 )
                 for res_id, field_value in generated_field_values.items():
+                    if field == "subject" and field_value:
+                        # replace new lines by spaces to conform to email headers requirements
+                        field_value = ' '.join(field_value.splitlines())
                     render_results.setdefault(res_id, {})[field] = field_value
 
             # render recipients
