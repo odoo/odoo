@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
 @tagged('post_install', '-at_install')
@@ -62,6 +62,18 @@ class TestFleetVehicleLogServices(AccountTestInvoicingCommon):
 
         # check if the log service's amount is equal to the new price
         self.assertEqual(self.car_1.log_services[0].amount, self.service_line.price_unit)
+
+    def test_service_bill_post_by_accountant_with_read_access_to_fleet(self):
+        """An accountant who can only read the fleet services can post a bill with a vehicle."""
+        accountant = new_test_user(
+            self.env, login='fleet_accountant',
+            groups='account.group_account_invoice,fleet.fleet_group_user',
+        )
+        self.bill.with_user(accountant).action_post()
+
+        service = self.car_1.log_services
+        self.assertEqual(service.account_move_line_id, self.service_line, "Posting the bill should create a service linked to its line")
+        self.assertEqual(service.amount, self.service_line.debit, "The cost of the service should be the amount of the bill line")
 
     def test_service_bill_deletion(self):
         service_line_2 = self.env['account.move.line'].create({
