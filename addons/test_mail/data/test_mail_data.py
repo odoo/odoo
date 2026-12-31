@@ -1523,6 +1523,62 @@ Content-Transfer-Encoding: base64
 JVBERi0xLjEK
 --inner--"""
 
+# multipart/encrypted (PGP protocol)
+# ├── application/pgp-encrypted
+# └── text/plain
+MAIL_PART_ENCRYPTED = """\
+Content-Type: multipart/encrypted; protocol="application/pgp-encrypted";
+ boundary="encrypted"
+
+--encrypted
+Content-Type: application/pgp-encrypted
+
+Version: 1
+--encrypted
+Content-Type: text/plain
+
+Inner text.
+--encrypted--"""
+
+# multipart/alternative
+# ├── text/plain
+# └── multipart/related
+#     ├── text/html
+#     ├── image/gif (Content-ID, filename)
+#     ├── text/html (Content-ID)
+#     └── text/plain
+MAIL_PART_ALTERNATIVE_RELATED = """\
+Content-Type: multipart/alternative; boundary="alternative"
+
+--alternative
+Content-Type: text/plain
+
+Plain fallback.
+--alternative
+Content-Type: multipart/related; boundary="related"
+
+--related
+Content-Type: text/html
+
+<p>Rich body <img src="cid:logo@x"></p>
+--related
+Content-Type: image/gif; name="logo.gif"
+Content-ID: <logo@x>
+Content-Transfer-Encoding: base64
+
+R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7
+--related
+Content-Type: text/html
+Content-ID: <frame@x>
+
+<p>Embedded frame.</p>
+--related
+Content-Type: text/plain
+
+Related note.
+--related--
+--alternative--"""
+
 # multipart/alternative
 # ├── text/html
 # └── text/plain
@@ -1540,3 +1596,53 @@ Content-Type: text/plain
 
 Plain version.
 --alternative--"""
+
+# multipart/related (start: {start})
+# ├── image/png (Content-ID, filename)
+# └── text/html (Content-ID, {disposition})
+MAIL_MULTIPART_RELATED_ROOT = """\
+From: {email_from}
+To: {to}
+Content-Type: multipart/related; boundary="related"; start="{start}"
+
+--related
+Content-Type: image/png; name="image.png"
+Content-ID: <image@x>
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgo=
+--related
+Content-Type: text/html
+Content-ID: <body@x>
+Content-Disposition: {disposition}
+
+<p>Related root body.</p>
+--related--"""
+
+# multipart/digest
+# ├── message (no Content-Type)
+# └── message (no Content-Type)
+MAIL_MULTIPART_DIGEST = """\
+From: {email_from}
+To: {to}
+Content-Type: multipart/digest; boundary="digest"
+
+--digest
+
+Subject: First bundled
+
+First inner digest body.
+--digest
+
+Subject: Second bundled
+
+Second inner digest body.
+--digest--"""
+
+MAIL_TOP_LEVEL_TEXT = """\
+From: {email_from}
+To: {to}
+Content-Type: {content_type}
+Content-Disposition: {disposition}; filename="note.txt"
+
+Root body text."""

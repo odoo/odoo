@@ -30,6 +30,7 @@ class TestEmailParsing(MailCommon):
         for html, shows_html in (
             ('<p>Html version.</p>', True),
             ('   ', False),
+            ('<html><body><br></body></html>', False),
         ):
             with self.subTest(html=html):
                 mail = self.format(test_mail_data.MAIL_MULTIPART_ALTERNATIVE_HTML_PLAIN, html=html)
@@ -38,24 +39,6 @@ class TestEmailParsing(MailCommon):
 
                 self.assertEqual('Html version' in res['body'], shows_html)
                 self.assertEqual('Plain version' in res['body'], not shows_html)
-
-    def test_message_parse_and_replace_bad_content_type(self):
-        """Incoming emails with unsupported attachment Content-Types should not crash parsing."""
-        for content_type in ('binary/octet-stream', '*/*', 'bin/plain', 'drawing/x-dwf'):
-            with self.subTest(content_type=content_type):
-                received_mail = self.format(test_mail_data.MAIL_PDF_MIME_TEMPLATE, pdf_mime=content_type)
-                self.assertIn(f"Content-Type: {content_type}", received_mail, f"{content_type} content-type not found")
-                with self.assertLogs("odoo.addons.mail.models.mail_thread", level="WARNING") as capture:
-                    extracted_mail = self.env['mail.thread'].message_parse(self.from_string(received_mail))
-
-                self.assertEqual(len(extracted_mail['attachments']), 1)
-                attachment = extracted_mail['attachments'][0]
-                message_id = extracted_mail['message_id']
-                self.assertEqual(attachment.fname, 'scan_soraya.lernout_1691652648.pdf')
-                self.assertEqual(attachment.content, test_mail_data.PDF_PARSED)
-                self.assertEqual(capture.output, [
-                    Like(f"...Message {message_id!r} containing an unexpected Content-Type '{content_type}', assuming 'application/octet-stream'..."),
-                ])
 
     def test_message_parse_body(self):
         # test pure plaintext
@@ -122,7 +105,7 @@ class TestEmailParsing(MailCommon):
 
         # Parsing the same email, but with content-type set to "pdf"
         mail_with_aliased_mime = self.format(test_mail_data.MAIL_PDF_MIME_TEMPLATE, pdf_mime="pdf")
-        with self.assertLogs('odoo.addons.mail.models.mail_thread') as log_catcher:
+        with self.assertLogs('odoo.addons.mail.tools.mime') as log_catcher:
             res_alias = self.env['mail.thread'].message_parse(self.from_string(mail_with_aliased_mime))
         message_id = res_alias['message_id']
         self.assertEqual(log_catcher.output, [
@@ -130,8 +113,8 @@ class TestEmailParsing(MailCommon):
                 ])
         self.assertEqual(res_alias['attachments'][0].content, test_mail_data.PDF_PARSED, "Attachment with aliased Content-Type: pdf must parse without error")
 
-    def test_message_parse_attachment_no_slash_mime(self):
-        """Content-Type with no '/' (e.g. 'base64') must not corrupt binary attachments.
+    def test_message_parse_attachment_malformed_mime(self):
+        """Content-Type without exactly one '/' (e.g. 'base64') must not corrupt binary attachments.
 
         Some mailers send attachments with a bare token as Content-Type instead of a
         proper 'type/subtype' pair:
@@ -144,11 +127,11 @@ class TestEmailParsing(MailCommon):
         replace invalid byte sequences with U+FFFD — corrupting the file.  The parser
         must detect this before the text/plain branch runs and treat the part as binary.
         """
-        for mime_type in ('base64', 'octet', 'data'):
+        for mime_type in ('base64', 'octet', 'data', 'application/pdf/x'):
             with self.subTest(mime_type=mime_type):
                 received_mail = self.from_string(self.format(
                     test_mail_data.MAIL_PDF_MIME_TEMPLATE, pdf_mime=mime_type))
-                with self.assertLogs('odoo.addons.mail.models.mail_thread') as log_catcher:
+                with self.assertLogs('odoo.addons.mail.tools.mime') as log_catcher:
                     res = self.env['mail.thread'].message_parse(received_mail)
 
                 [attachment] = res['attachments']
@@ -184,16 +167,33 @@ class TestEmailParsing(MailCommon):
 
         # message with empty body (including only void characters)
         res = self.env['mail.thread'].message_parse(self.from_string(test_mail_data.MAIL_NO_BODY))
-        self.assertEqual(res['body'], '\n \n', 'Gateway should not crash with void content')
+        self.assertFalse(res['body'].strip())
+
+    def test_message_parse_digest_keeps_messages_whole(self):
+        mail = self.format(test_mail_data.MAIL_MULTIPART_DIGEST)
+
+        res = self.env['mail.thread'].message_parse(self.from_string(mail))
+
+        self.assertFalse(res['body'].strip())
+        first, second = res['attachments']
+        self.assertIn('First inner digest body', first.content.as_string())
+        self.assertIn('Second inner digest body', second.content.as_string())
 
     def test_message_parse_eml(self):
-        # Test that the parsing of mail with embedded emails as eml(msg) which generates empty attachments, can be processed.
         mail = self.format(test_mail_data.MAIL_EML_ATTACHMENT, email_from='"Sylvie Lelitre" <test.sylvie.lelitre@agrolait.com>', to=f'generic@{self.alias_domain}',
                            msg_id='<cb7eaf62-58dc-2017-148c-305d0c78892f@odoo.com>',
                            references='<f3b9f8f8-28fa-2543-cab2-7aa68f679ebb@odoo.com>',
                            subject='Re: test attac',
                            )
-        self.env['mail.thread'].message_parse(self.from_string(mail))
+
+        res = self.env['mail.thread'].message_parse(self.from_string(mail))
+
+        [attachment] = res['attachments']
+        self.assertEqual(attachment.fname, 'original_msg.eml')
+        self.assertIn('princesse au petit pois', attachment.content.as_string())
+
+        self.assertIn('On 14/03/18 14:20', res['body'])
+        self.assertNotIn('princesse au petit pois', res['body'])
 
     def test_message_parse_eml_bounce_headers(self):
         # Test Text/RFC822-Headers MIME content-type
@@ -232,6 +232,23 @@ class TestEmailParsing(MailCommon):
         self.assertEqual(msg['bounced_msg_ids'][0], message.message_id, "The sender message-id should correctly parsed")
         self.assertEqual(msg['bounced_message'], message, "An existing message with this message_id should exist")
 
+    def test_message_parse_keeps_embedded_and_encrypted_whole(self):
+        for fname, part in (
+            ('forwarded.eml', test_mail_data.MAIL_PART_EMBEDDED_EMAIL),
+            ('attachment', test_mail_data.MAIL_PART_ENCRYPTED),
+        ):
+            with self.subTest(fname=fname):
+                mail = self.format(test_mail_data.MAIL_MULTIPART_MIXED_PART_TEMPLATE, part=part)
+
+                res = self.env['mail.thread'].message_parse(self.from_string(mail))
+
+                self.assertIn('Outer text', res['body'])
+                self.assertNotIn('Inner text', res['body'])
+
+                [attachment] = res['attachments']
+                self.assertEqual(attachment.fname, fname)
+                self.assertIn(b'Inner text', bytes(attachment.content))
+
     def test_message_parse_mixed_signature(self):
         """Only the signature is hidden, not the text that comes after it."""
         mail = self.format(
@@ -245,11 +262,99 @@ class TestEmailParsing(MailCommon):
         self.assertIn('<div data-o-mail-quote="1">-- <br', message.body)
         self.assertIn('<p>Text after.</p>', message.body)
 
+    def test_message_parse_nested_mime_tree(self):
+        mail = self.format(
+            test_mail_data.MAIL_MULTIPART_MIXED_PART_TEMPLATE,
+            part=test_mail_data.MAIL_PART_ALTERNATIVE_RELATED
+            + '\n--mixed\nContent-Type: text/plain\n\nText after.')
+
+        res = self.env['mail.thread'].message_parse(self.from_string(mail))
+
+        self.assertRegex(res['body'], r'(?s)Outer text.*Rich body.*Related note.*Text after')
+        self.assertNotIn('Plain fallback', res['body'])
+
+        # in a multipart/related, a part with a Content-ID is a file, even if it is text
+        self.assertNotIn('Embedded frame', res['body'])
+        self.assertEqual(
+            [(attachment.fname, attachment.info.get('cid')) for attachment in res['attachments']],
+            [('logo.gif', 'logo@x'), ('attachment', 'frame@x')])
+
     def test_message_parse_plaintext(self):
         """ Incoming email in plaintext should be stored as html """
         mail = self.format(test_mail_data.MAIL_TEMPLATE_PLAINTEXT, email_from='"Sylvie Lelitre" <test.sylvie.lelitre@agrolait.com>', to=f'generic@{self.alias_domain}')
         res = self.env['mail.thread'].message_parse(self.from_string(mail))
         self.assertIn('<pre>\nPlease call me as soon as possible this afternoon!\n\n--\nSylvie\n</pre>', res['body'])
+
+    def test_message_parse_related_root(self):
+        """The main part of a multipart/related is the body, even if it has a filename.
+        If it is marked as an attachment, it is a file. If it has no body, the other
+        parts are used.
+        """
+        for start, disposition, has_body, fnames in (
+            ('<body@x>', 'inline; filename="body.html"', True, ['image.png']),
+            ('<body@x>', 'attachment; filename="body.html"', False, ['image.png', 'body.html']),
+            ('<image@x>', 'inline', True, ['image.png']),
+        ):
+            with self.subTest(start=start, disposition=disposition):
+                mail = self.format(
+                    test_mail_data.MAIL_MULTIPART_RELATED_ROOT, start=start, disposition=disposition)
+
+                res = self.env['mail.thread'].message_parse(self.from_string(mail))
+
+                self.assertEqual('Related root body' in res['body'], has_body)
+                self.assertEqual([attachment.fname for attachment in res['attachments']], fnames)
+
+    def test_message_parse_top_level_text(self):
+        """An email that is only text is shown, unless it is marked as an attachment."""
+        for content_type, disposition, body, fnames in (
+            ('text/plain', 'inline', '<pre>Root body text.</pre>', []),
+            ('text/plain', 'attachment', '', ['note.txt']),
+            ('text', 'inline', '<pre>Root body text.</pre>', []),
+            ('text/markdown', 'inline', '<pre>Root body text.</pre>', []),
+            ('text/html charset=utf-8', 'inline', '<p>Root body text.</p>', []),
+        ):
+            with self.subTest(content_type=content_type, disposition=disposition):
+                mail = self.format(
+                    test_mail_data.MAIL_TOP_LEVEL_TEXT, content_type=content_type, disposition=disposition)
+
+                res = self.env['mail.thread'].message_parse(self.from_string(mail))
+
+                self.assertEqual(res['body'].strip(), body)
+                self.assertEqual([attachment.fname for attachment in res['attachments']], fnames)
+
+    @mute_logger('odoo.addons.mail.tools.mime')
+    def test_message_parse_unknown_charset(self):
+        """Text is read as UTF-8 if its charset is missing or unknown."""
+        for content_type in (
+            'text/plain',
+            'text/plain; charset=""',
+            'text/plain; charset=base64',
+            'text/plain; charset=unknown-8bit',
+        ):
+            with self.subTest(content_type=content_type):
+                mail = self.format(
+                    test_mail_data.MAIL_MULTIPART_MIXED_PART_TEMPLATE,
+                    part=f'Content-Type: {content_type}\nContent-Transfer-Encoding: base64\n\nQ2Fmw6k=')
+
+                res = self.env['mail.thread'].message_parse(self.from_string(mail))
+
+                self.assertIn('Café', res['body'])
+
+    def test_message_parse_unknown_content_type(self):
+        for content_type, (disposition, fname) in itertools.product(
+            ('binary/octet-stream', '*/*', 'bin/plain', 'drawing/x-dwf', 'font/woff'),
+            (('attachment; filename="scan.pdf"', 'scan.pdf'), ('inline', 'attachment')),
+        ):
+            with self.subTest(content_type=content_type, disposition=disposition):
+                mail = self.format(
+                    test_mail_data.MAIL_MULTIPART_MIXED_PART_TEMPLATE,
+                    part=f'Content-Type: {content_type}\nContent-Disposition: {disposition}\n'
+                         'Content-Transfer-Encoding: base64\n\nJVBERi0xLjEK')
+
+                res = self.env['mail.thread'].message_parse(self.from_string(mail))
+
+                [attachment] = res['attachments']
+                self.assertEqual((attachment.fname, attachment.content), (fname, b'%PDF-1.1\n'))
 
     def test_message_parse_without_content_type(self):
         received_mail = self.from_string(
@@ -259,7 +364,7 @@ class TestEmailParsing(MailCommon):
                 to=f'generic@{self.alias_domain}',
             ),
         )
-        with self.assertLogs("odoo.addons.mail.models.mail_thread", level="WARNING") as log_catcher:
+        with self.assertLogs("odoo.addons.mail.tools.mime", level="WARNING") as log_catcher:
             res = self.env['mail.thread'].message_parse(received_mail)
 
         [attachment] = res['attachments']
