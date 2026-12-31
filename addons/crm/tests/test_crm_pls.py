@@ -561,6 +561,32 @@ class TestCRMPLS(TransactionCase):
         self.assertEqual(Date.to_string(res_config_new.predictive_lead_scoring_start_date),
             str_date_8_days_ago, "If config param is not a valid date, date in settings should be set to 8 days before today")
 
+    def test_pls_no_won_lost_ratio(self):
+        """ Without any won or lost lead, the won / lost ratio is unknown and
+        no probability can be computed. This must hold for every lead of a
+        batch, not only for the first one: the next ones must not get a
+        probability computed from a default ratio. """
+        Lead = self.env['crm.lead']
+        self.env['ir.config_parameter'].sudo().set_param("crm.pls_start_date", "2000-01-01")
+        self.env['ir.config_parameter'].sudo().set_param("crm.pls_fields", "country_id")
+        country_id = self.env['res.country'].search([], limit=1).id
+
+        leads = Lead.create([
+            {'name': 'Pending %s' % idx, 'team_id': self.pls_team.id, 'country_id': country_id}
+            for idx in range(3)
+        ])
+        for lead in leads:
+            with self.subTest(lead=lead.name):
+                self.assertEqual(tools.float_compare(lead.automated_probability, 0, 2), 0)
+                self.assertEqual(tools.float_compare(lead.probability, 0, 2), 0)
+        self.assertFalse(leads._pls_get_naive_bayes_probabilities())
+
+        Lead._cron_update_automated_probabilities()
+        for lead in leads:
+            with self.subTest(lead=lead.name):
+                self.assertEqual(tools.float_compare(lead.automated_probability, 0, 2), 0)
+                self.assertEqual(tools.float_compare(lead.probability, 0, 2), 0)
+
     def test_pls_no_share_stage(self):
         """ We test here the situation where all stages are team specific, as there is
             a current limitation (can be seen in _pls_get_won_lost_total_count) regarding
