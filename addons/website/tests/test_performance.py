@@ -178,15 +178,15 @@ class TestWebsitePerformance(UtilPerf):
             'website_page': 2,
             # 1. `_serve_page` search page matching URL..
             # 2. ..then reads it (`is_visible`)
-            'website': 1,
+            'website': 2,
             'ir_ui_view': 1,
             # Check if `view.track` to track visitor or not
         }
-        self._check_url_hot_query(self.page.url, 6, select_tables_perf)
-        self.assertEqual(self._get_url_hot_query(self.page.url, cache=False), 10)
+        self._check_url_hot_query(self.page.url, 7, select_tables_perf)
+        self.assertEqual(self._get_url_hot_query(self.page.url, cache=False), 11)
         self.menu.unlink()  # page being or not in menu shouldn't add queries
-        self._check_url_hot_query(self.page.url, 6, select_tables_perf)
-        self.assertEqual(self._get_url_hot_query(self.page.url, cache=False), 10)
+        self._check_url_hot_query(self.page.url, 7, select_tables_perf)
+        self.assertEqual(self._get_url_hot_query(self.page.url, cache=False), 11)
 
     def test_15_perf_sql_queries_page(self):
         # standard tracked website.page
@@ -197,7 +197,7 @@ class TestWebsitePerformance(UtilPerf):
             'website_page': 2,
             # 1. `_serve_page` search page matching URL..
             # 2. ..then reads it (`is_visible`)
-            'website': 1,
+            'website': 2,
             'ir_ui_view': 1,
             # Check if `view.track` to track visitor or not
         }
@@ -206,12 +206,12 @@ class TestWebsitePerformance(UtilPerf):
             # Visitor upsert
         }
         self.page.track = True
-        self._check_url_hot_query(self.page.url, 7, select_tables_perf, insert_tables_perf)
-        self.assertEqual(self._get_url_hot_query(self.page.url, cache=False), 11)
+        self._check_url_hot_query(self.page.url, 8, select_tables_perf, insert_tables_perf)
+        self.assertEqual(self._get_url_hot_query(self.page.url, cache=False), 12)
 
         self.menu.unlink()  # page being or not in menu shouldn't add queries
-        self._check_url_hot_query(self.page.url, 7, select_tables_perf, insert_tables_perf)
-        self.assertEqual(self._get_url_hot_query(self.page.url, cache=False), 11)
+        self._check_url_hot_query(self.page.url, 8, select_tables_perf, insert_tables_perf)
+        self.assertEqual(self._get_url_hot_query(self.page.url, cache=False), 12)
 
     def test_20_perf_sql_queries_homepage(self):
         # homepage "/" has its own controller
@@ -222,7 +222,7 @@ class TestWebsitePerformance(UtilPerf):
             'website_page': 2,
             # 1. the menu prefetching is also prefetching all menu's pages
             # 2. find page matching the `/` url
-            'website': 1,
+            'website': 2,
             'ir_ui_view': 1,
             # Check if `view.track` to track visitor or not
         }
@@ -230,8 +230,8 @@ class TestWebsitePerformance(UtilPerf):
             'website_visitor': 1,
             # Visitor upsert
         }
-        self._check_url_hot_query('/', 7, select_tables_perf, insert_tables_perf)
-        self.assertEqual(self._get_url_hot_query('/', cache=False), 9)
+        self._check_url_hot_query('/', 8, select_tables_perf, insert_tables_perf)
+        self.assertEqual(self._get_url_hot_query('/', cache=False), 10)
 
     def test_30_perf_sql_queries_page_no_layout(self):
         # untrack website.page with no call to layout templates
@@ -272,12 +272,12 @@ class TestWebsitePerformance(UtilPerf):
             'website_page': 2,
             # 1. `_serve_page` search page matching URL..
             # 2. ..then reads it (`is_visible`)
-            'website': 1,
+            'website': 2,
             'ir_ui_view': 1,
             # Check if `view.track` to track visitor or not
         }
-        self._check_url_hot_query(self.page.url, 6, select_tables_perf)
-        self.assertEqual(self._get_url_hot_query(self.page.url, cache=False), 10)
+        self._check_url_hot_query(self.page.url, 7, select_tables_perf)
+        self.assertEqual(self._get_url_hot_query(self.page.url, cache=False), 11)
 
 
 @tagged('-at_install', 'post_install')

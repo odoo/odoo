@@ -33,6 +33,7 @@ from odoo.modules.module import get_resource_path, get_manifest
 from odoo.osv.expression import AND, OR, FALSE_DOMAIN, get_unaccent_wrapper
 from odoo.tools.translate import _
 from odoo.tools import escape_psql, OrderedSet, pycompat
+from odoo.tools.sql import column_exists, create_column
 
 logger = logging.getLogger(__name__)
 
@@ -123,7 +124,8 @@ class Website(models.Model):
 
     google_maps_api_key = fields.Char('Google Maps API Key')
 
-    plausible_shared_key = fields.Char()
+    plausible_shared_key = fields.Char(
+        compute='_compute_plausible_shared_key', inverse='_inverse_plausible_shared_key', copy=True)
     plausible_site = fields.Char()
 
     user_id = fields.Many2one('res.users', string='Public User', required=True)
@@ -815,6 +817,32 @@ class Website(models.Model):
     def _get_plausible_share_url(self):
         embed_url = f'/share/{self.plausible_site}?auth={self.plausible_shared_key}&embed=true&theme=system'
         return self.plausible_shared_key and urls.url_join(self._get_plausible_server(), embed_url) or ''
+
+    def init(self):
+        super().init()
+        if not column_exists(self.env.cr, self._table, 'plausible_shared_key'):
+            create_column(self.env.cr, self._table, 'plausible_shared_key', 'varchar')
+
+    @api.depends_context('uid')
+    def _compute_plausible_shared_key(self):
+        keys = {}
+        if self.ids:
+            self.env.cr.execute("SELECT id, plausible_shared_key FROM website WHERE id IN %s", [tuple(self.ids)])
+            keys = dict(self.env.cr.fetchall())
+        is_designer = self.env.su or self.user_has_groups('website.group_website_designer')
+        for website in self:
+            key = keys.get(website._origin.id)
+            if key and not is_designer:
+                key = '********'
+            website.plausible_shared_key = key
+
+    def _inverse_plausible_shared_key(self):
+        for website in self.filtered('id'):
+            self.env.cr.execute(
+                "UPDATE website SET plausible_shared_key = %s WHERE id = %s",
+                [website.plausible_shared_key or None, website.id],
+            )
+        self.invalidate_recordset(['plausible_shared_key'])
 
     def get_unique_key(self, string, template_module=False):
         """ Given a string, return an unique key including module prefix.
