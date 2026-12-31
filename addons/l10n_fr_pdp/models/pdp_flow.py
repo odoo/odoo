@@ -526,7 +526,8 @@ class PdpFlow(models.Model):
         # To prevent computing all moves linked to a partner when a change is made to a partner,
         # the l10n_fr_pdp_has_error compute does not depends on all fields that might influance it's value.
         # This triggers a compute on moves that matter.
-        moves._compute_l10n_fr_pdp_has_error()
+        moves._fields['l10n_fr_pdp_has_error'].compute_value(moves)
+        moves.modified(['l10n_fr_pdp_has_error'])
         return moves
 
     # -------------------------------------------------------------------------
