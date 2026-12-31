@@ -302,6 +302,7 @@ class TestMultistepManufacturing(TestMrpCommon):
         keeps the sale order.
         """
         self.warehouse.manufacture_steps = 'pbm'
+        self.product_manu.is_storable = True
         orderpoint = self.env['stock.warehouse.orderpoint'].create({
             'location_id': self.warehouse.lot_stock_id.id,
             'product_id': self.product_manu.id,

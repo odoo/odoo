@@ -26,6 +26,7 @@ class TestProcRule(TransactionCase):
 
     def test_qty_to_order_remainder_decimal(self):
         """Test case for when remainder is decimal"""
+        self.product.is_storable = True
         self.env.user.group_ids += self.env.ref('stock.group_stock_multi_locations')
         orderpoint_form = Form(self.env['stock.warehouse.orderpoint'])
         orderpoint_form.product_id = self.product
@@ -566,6 +567,7 @@ class TestProcRule(TransactionCase):
 
         # No warehouse specified, no location specified
         # Must choose default/first warehouse and the `lot_stock_id` of that warehouse
+        self.product.is_storable = True
         orderpoint = self.env['stock.warehouse.orderpoint'].create({
             'product_id': self.product.id,
         })
@@ -654,6 +656,7 @@ class TestProcRule(TransactionCase):
         """
         Check that the quantity to order is updated in the orderpoint when a new demand is created.
         """
+        self.product.is_storable = True
         orderpoint = self.env['stock.warehouse.orderpoint'].create({
             'name': 'auto orderpoint',
             'product_id': self.product.id,

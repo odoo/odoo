@@ -297,6 +297,12 @@ class StockWarehouseOrderpoint(models.Model):
         if any(orderpoint.product_min_qty > orderpoint.product_max_qty for orderpoint in self):
             raise ValidationError(_('The minimum quantity must be less than or equal to the maximum quantity.'))
 
+    @api.constrains('product_id')
+    def _check_product_is_storable(self):
+        for orderpoint in self:
+            if not orderpoint.product_id.is_storable:
+                raise ValidationError(self.env._("You cannot create a replenishment rule for a non-storable product."))
+
     @api.depends('location_id', 'company_id')
     def _compute_warehouse_id(self):
         for orderpoint in self:
