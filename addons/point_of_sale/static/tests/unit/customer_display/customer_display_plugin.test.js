@@ -23,6 +23,33 @@ test("_buildDisplayPayload", async () => {
     expect(payload.change).toBeEmpty();
 });
 
+test("_buildDisplayPayload only sends displayed data", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    order.setPartner(store.models["res.partner"].get(3));
+    order.addPaymentline(store.config.payment_method_ids[0]);
+
+    const payload = store.customerDisplay._buildDisplayPayload(order);
+
+    expect(Object.keys(payload).sort()).toEqual([
+        "amountSettlements",
+        "conditions",
+        "displayScreenSaver",
+        "displayTheme",
+        "extra_data",
+        "lines",
+        "order",
+        "paymentAmountInCurrency",
+        "payments",
+        "qrData",
+        "scaleData",
+        "selectedLineUuid",
+    ]);
+    expect(Object.keys(payload.order)).toEqual(["state", "general_customer_note", "internal_note"]);
+    expect("product_data" in payload.lines[0]).toBe(false);
+    expect(Object.keys(payload.payments[0])).toEqual(["payment_method_data", "amount"]);
+});
+
 test("_buildDisplayPayload uses the payment currency for total and change", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);

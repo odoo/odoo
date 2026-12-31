@@ -2,6 +2,7 @@ import { Plugin, signal, usePlugin } from "@odoo/owl";
 import { ORM } from "@web/core/orm_plugin";
 import { rpc } from "@web/core/network/rpc";
 import { formatCurrency } from "@web/core/currency";
+import { omit, pick } from "@web/core/utils/objects";
 import { getOnNotified, getColorScheme } from "@point_of_sale/utils";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
 
@@ -102,7 +103,12 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
         const scale = this.context.scale;
 
         return {
-            ...orderData,
+            // Only send what the display shows.
+            order: pick(orderData.order, "state", "general_customer_note", "internal_note"),
+            lines: orderData.lines.map((line) => omit(line, "product_data")),
+            payments: orderData.payments.map((p) => pick(p, "payment_method_data", "amount")),
+            conditions: orderData.conditions,
+            extra_data: pick(orderData.extra_data, "prices"),
             qrData: getQrData?.() || null,
             displayScreenSaver: false,
             paymentAmountInCurrency: order.paymentAmountInCurrency,
