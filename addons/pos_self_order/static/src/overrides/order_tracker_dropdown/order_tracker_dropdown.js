@@ -42,6 +42,7 @@ patch(OrderTrackerDropdown.prototype, {
                     onToggle: () => this.snoozeSelfOrdering(),
                     isChecked: !this.selfSnooze()?.id,
                     counter: this.selfSnoozeCountdown(),
+                    channel: "self_order",
                 },
                 ...externalOrderSummary,
             ];

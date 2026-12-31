@@ -143,6 +143,7 @@ export const ignoredLocalStorageKeysForCleanup = [
     "pos_default_payment_method_id_",
     "unique_device_identifier",
     "pos_default_printer_id_",
+    "pos_muted_sound_channels_",
 ];
 
 export function clearLocalStorage() {

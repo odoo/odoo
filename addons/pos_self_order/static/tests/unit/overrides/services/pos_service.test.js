@@ -69,4 +69,32 @@ describe("pos_store.js", () => {
         added[0].options.onClose();
         expect(closed).toBe(1);
     });
+
+    test("muted self orders notify without sound until unmuted", async () => {
+        const store = await setupPoSEnvForSelfOrder();
+        let order = await getFilledOrder(store, { source: "mobile" });
+        let soundPlayed = 0;
+        let notificationShown = 0;
+        patchWithCleanup(store.models, {
+            connectNewData: () => ({ "pos.order": [order] }),
+        });
+        patchWithCleanup(store.deviceSync, {
+            sound: { play: () => soundPlayed++ },
+            notification: { add: () => notificationShown++ },
+        });
+
+        store.deviceSync.toggleChannelSound("self_order");
+        await store.deviceSync.processDynamicRecords({});
+        expect(notificationShown).toBe(1);
+        expect(soundPlayed).toBe(0);
+
+        store.deviceSync.toggleChannelSound("self_order");
+        order = await getFilledOrder(store, {
+            source: "mobile",
+            table_id: store.models["restaurant.table"].getFirst(),
+        });
+        await store.deviceSync.processDynamicRecords({});
+        expect(notificationShown).toBe(2);
+        expect(soundPlayed).toBe(1);
+    });
 });
