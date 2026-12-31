@@ -1779,6 +1779,51 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             allocation._update_accrual()
         self.assertEqual(allocation.number_of_days, 18 / self.hours_per_day, "Should accrue 8 additional hours")
 
+    def test_accrual_period_start_leaves_taken_maximum_hours(self):
+        """
+        The balance cap must be respected when an hourly plan accrues at the start of the period.
+        The hours already taken have to be converted into days before being added to the cap.
+        """
+        accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).create({
+            'name': 'Accrual Plan For Test',
+            'accrued_gain_time': 'start',
+            'can_be_carryover': True,
+            'level_ids': [Command.create({
+                'added_value_type': 'hour',
+                'milestone_date': 'creation',
+                'start_type': 'day',
+                'added_value': 1,
+                'frequency': 'monthly',
+                'first_day': '1',
+                'cap_accrued_time': True,
+                'maximum_leave': 3,
+                'action_with_unused_accruals': 'all',
+            })],
+        })
+        with freeze_time('2024-12-02'):
+            allocation = self._create_form_test_accrual_allocation(self.leave_type_hour, '2024-10-01', self.employee_emp, accrual_plan, creator_user=self.user_hrmanager_id)
+            allocation.action_approve()
+            leave = self.env['hr.leave'].create({
+                'name': 'leave',
+                'employee_id': self.employee_emp.id,
+                'holiday_status_id': self.leave_type_hour.id,
+                'request_date_from': '2024-11-05',
+                'request_date_to': '2024-11-05',
+                'request_hour_from': 10,
+                'request_hour_to': 10.5,
+            })
+            leave.action_approve()
+            self.assertEqual(leave.number_of_hours, 0.5)
+            self.assert_allocation_and_balance(allocation, 3, 2.5, "3 hours accrued, 0.5 hour taken")
+
+        with freeze_time('2025-01-01'):
+            allocation._update_accrual()
+            self.assert_allocation_and_balance(allocation, 3.5, 3, "Only 0.5 hour should be accrued to reach the cap")
+
+        with freeze_time('2025-02-01'):
+            allocation._update_accrual()
+            self.assert_allocation_and_balance(allocation, 3.5, 3, "Nothing should be accrued once the cap is reached")
+
     @mute_logger('odoo.sql_db')
     def test_yearly_cap_constraint(self):
         accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).create({

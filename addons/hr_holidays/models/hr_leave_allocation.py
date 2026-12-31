@@ -673,6 +673,8 @@ class HrLeaveAllocation(models.Model):
                         current_level_maximum_leave = current_level.maximum_leave if current_level.added_value_type == "day"\
                             else current_level.maximum_leave / allocation.employee_id._get_hours_per_day(allocation.lastcall)
                     leaves_taken = _get_leaves_taken(allocation)
+                    if allocation.holiday_status_id.request_unit == 'hour':
+                        leaves_taken /= allocation.employee_id._get_hours_per_day(allocation.lastcall)
                     ctx_allocation = allocation.with_context({'start_date': allocation.lastcall, 'end_date': end_date or period_end})
                     ctx_allocation._add_days_to_allocation(current_level, current_level_maximum_leave, leaves_taken, period_start, period_end)
                     allocation.already_accrued = True
