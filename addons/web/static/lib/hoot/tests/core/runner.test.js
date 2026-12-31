@@ -309,6 +309,107 @@ describe(parseUrl(import.meta.url), () => {
         expect([...runner.state.failedIds]).toEqual([failingTest.id]);
     });
 
+    test("multi config: all root suites are run again on each pass", async () => {
+        const runner = makeStartableRunner({ multi: 2 });
+        for (const name of ["suite 1", "suite 2"]) {
+            runner.describe(name, () => {
+                runner.before(() => expect.step(`before ${name}`));
+                runner.describe("nested", () => {
+                    runner.test("test", () => {
+                        expect.step(`test ${name}`);
+                        runner.expect(true).toBe(true);
+                    });
+                });
+            });
+        }
+
+        await runner.start();
+
+        expect.verifySteps([
+            ...["before suite 1", "test suite 1", "before suite 2", "test suite 2"],
+            ...["before suite 1", "test suite 1", "before suite 2", "test suite 2"],
+        ]);
+        expect(runner.reporting.passed).toBe(4);
+        expect(runner.state.status).toBe("done");
+    });
+
+    test("multi config: execution order is kept on each pass", async () => {
+        const runner = makeStartableRunner({ headless: true, multi: 2, order: "lifo" });
+        for (const name of ["suite 1", "suite 2"]) {
+            runner.describe(name, () => {
+                for (const testName of ["a", "b"]) {
+                    runner.test(testName, () => {
+                        expect.step(`${name}/${testName}`);
+                        runner.expect(true).toBe(true);
+                    });
+                }
+            });
+        }
+
+        await runner.start();
+
+        expect.verifySteps([
+            ...["suite 2/b", "suite 2/a", "suite 1/b", "suite 1/a"],
+            ...["suite 2/b", "suite 2/a", "suite 1/b", "suite 1/a"],
+        ]);
+        expect(runner.suites).toHaveLength(0);
+    });
+
+    test("multi config: registered suites are run again after a dry run", async () => {
+        const runner = makeStartableRunner({ headless: true, multi: 3 });
+        const registerSuite = (name) =>
+            runner.describe(name, () => {
+                if (!runner.dry) {
+                    // Same as exported hooks, which are ignored in dry runs
+                    runner.before(() => expect.step(`before ${name}`));
+                }
+                runner.describe("nested", () => {
+                    runner.test("test", () => {
+                        expect.step(`test ${name}`);
+                        runner.expect(true).toBe(true);
+                    });
+                });
+            });
+
+        await runner.dryRun(() => {
+            registerSuite("suite 1");
+            registerSuite("suite 2");
+        });
+
+        let hasNextPass = true;
+        while (hasNextPass) {
+            await runner.start(registerSuite("suite 1"));
+            await runner.start(registerSuite("suite 2"));
+            expect.step("end of pass");
+            hasNextPass = runner.nextPass();
+        }
+
+        const passSteps = [
+            ...["before suite 1", "test suite 1"],
+            ...["before suite 2", "test suite 2"],
+            "end of pass",
+        ];
+        expect.verifySteps([...passSteps, ...passSteps, ...passSteps]);
+        expect(runner.reporting.passed).toBe(6);
+        expect(runner.tests).toHaveLength(0);
+    });
+
+    test("multi config: no more passes once the runner has been stopped", async () => {
+        const runner = makeStartableRunner({ multi: 2 });
+        const suite = runner.describe("suite", () => {
+            runner.test("test", () => {
+                expect.step("test");
+                runner.expect(true).toBe(true);
+            });
+        });
+
+        await runner.start(suite);
+        runner.stop();
+
+        expect(runner.nextPass()).toBe(false);
+        expect.verifySteps(["test"]);
+    });
+
     test("same error reported twice is only handled once", async () => {
         const { warn } = console;
         console.warn = (...msg) => expect.step(msg.join(" "));

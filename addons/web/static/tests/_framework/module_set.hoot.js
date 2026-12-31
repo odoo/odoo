@@ -6,6 +6,7 @@ import {
     describe,
     dryRun,
     globals,
+    nextPass,
     start,
     stop,
     watchAddedNodes,
@@ -675,41 +676,46 @@ export async function runTests(options) {
     // Run all test files
     const filteredSuitePaths = new Set(suites.map((s) => s.fullName));
     let currentAddonsKey = "";
-    for (const moduleName of testModuleNames) {
-        const suitePath = getSuitePath(moduleName);
-        if (!filteredSuitePaths.has(suitePath)) {
-            continue;
-        }
-
-        const moduleSet = await defineModuleSet(fileSuffix, [moduleName], new Set());
-        const moduleSetLoader = new ModuleSetLoader(moduleSet);
-
-        if (currentAddonsKey !== moduleSet.addonsKey) {
-            if (moduleSetLoader.modules.has(TEMPLATE_MODULE_NAME)) {
-                // If templates module is available: set URL filter to filter out
-                // static templates and cleanup current processed templates.
-                const templateModule = moduleSetLoader.modules.get(TEMPLATE_MODULE_NAME);
-                templateModule.setUrlFilters(moduleSet.filter ? [moduleSet.filter] : []);
-                templateModule.clearProcessedTemplates();
+    let hasNextPass = true;
+    while (hasNextPass) {
+        for (const moduleName of testModuleNames) {
+            const suitePath = getSuitePath(moduleName);
+            if (!filteredSuitePaths.has(suitePath)) {
+                continue;
             }
-            currentAddonsKey = moduleSet.addonsKey;
+
+            const moduleSet = await defineModuleSet(fileSuffix, [moduleName], new Set());
+            const moduleSetLoader = new ModuleSetLoader(moduleSet);
+
+            if (currentAddonsKey !== moduleSet.addonsKey) {
+                if (moduleSetLoader.modules.has(TEMPLATE_MODULE_NAME)) {
+                    // If templates module is available: set URL filter to filter out
+                    // static templates and cleanup current processed templates.
+                    const templateModule = moduleSetLoader.modules.get(TEMPLATE_MODULE_NAME);
+                    templateModule.setUrlFilters(moduleSet.filter ? [moduleSet.filter] : []);
+                    templateModule.clearProcessedTemplates();
+                }
+                currentAddonsKey = moduleSet.addonsKey;
+            }
+
+            const suite = describe(suitePath, () => {
+                moduleSetLoader.setup();
+                moduleSetLoader.startModule(moduleName + fileSuffix);
+            });
+
+            // Run recently added tests
+            const running = await start(suite);
+
+            await moduleSetLoader.cleanup();
+            disposeBootstrapInstances();
+            await collectGarbageAndReport(suite.fullName, suite.reporting.tests);
+
+            if (!running) {
+                break;
+            }
         }
 
-        const suite = describe(suitePath, () => {
-            moduleSetLoader.setup();
-            moduleSetLoader.startModule(moduleName + fileSuffix);
-        });
-
-        // Run recently added tests
-        const running = await start(suite);
-
-        await moduleSetLoader.cleanup();
-        disposeBootstrapInstances();
-        await collectGarbageAndReport(suite.fullName, suite.reporting.tests);
-
-        if (!running) {
-            break;
-        }
+        hasNextPass = nextPass();
     }
 
     // Perform final cleanups

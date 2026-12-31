@@ -125,7 +125,7 @@ const {
     console: { error: $error },
     EventTarget,
     Map,
-    Math: { abs: $abs, floor: $floor },
+    Math: { abs: $abs, floor: $floor, max: $max },
     Number: { parseFloat: $parseFloat },
     Object: {
         assign: $assign,
@@ -297,6 +297,8 @@ export class Runner {
     /** @type {ReturnType<typeof makeExpect>[1]} */
     expectHooks;
     headless = false;
+    /** Amount of times the whole test run will be executed */
+    passCount = 1;
     /** @type {Record<string, Preset>} */
     presets = {
         [""]: { label: "No preset" },
@@ -337,6 +339,12 @@ export class Runner {
             id: {},
             tag: {},
         },
+        /**
+         * List of tests that have been run during the current pass: only differs
+         * from the "done" list when there are several passes
+         * @type {Set<Test>}
+         */
+        passDone: new Set(),
         /** @type {"ready" | "running" | "done"} */
         status: "ready",
         /**
@@ -397,6 +405,7 @@ export class Runner {
     _pushPendingTest = () => {};
     /** @type {(test: Test) => void} */
     _pushTest = () => {};
+    _remainingPasses = 0;
     _removableFilterCount = 0;
     _started = false;
     _startTime = 0;
@@ -433,7 +442,10 @@ export class Runner {
                 );
             });
 
-            [this._pushTest, this._pushPendingTest] = batch((test) => this.state.done.add(test));
+            [this._pushTest, this._pushPendingTest] = batch((test) => {
+                this.state.done.add(test);
+                this.state.passDone.add(test);
+            });
         }
 
         [this.expect, this.expectHooks] = makeExpect({ headless: this.headless });
@@ -444,6 +456,13 @@ export class Runner {
 
         // Debug
         this.debug = Boolean(this.config.debugTest);
+
+        // Passes
+        this.passCount = $max($floor(this.config.multi), 1);
+        this._remainingPasses = this.passCount - 1;
+        if (!this._remainingPasses) {
+            this.state.passDone = this.state.done;
+        }
 
         // Text filter
         if (this.config.filter) {
@@ -853,6 +872,33 @@ export class Runner {
     }
 
     /**
+     * Prepares all suites to be run once more, if required by the "multi" config
+     * parameter. Suites that have been started explicitly must then be registered
+     * and started again.
+     *
+     * @returns {boolean} whether there is another pass to run
+     */
+    nextPass() {
+        if (!this._remainingPasses || this.state.status === "done") {
+            return false;
+        }
+        this._remainingPasses--;
+
+        this._pushPendingTest();
+        this.state.passDone.clear();
+
+        const isRandom = this.config.order === "random";
+        for (const suite of this.suites.values()) {
+            suite.runCount = 0;
+            suite.reset();
+            if (isRandom) {
+                suite.setCurrentJobs(shuffle(suite.currentJobs));
+            }
+        }
+        return true;
+    }
+
+    /**
      * Registers callbacks that will be executed when an error occurs during the
      * execution of the test runner.
      *
@@ -969,7 +1015,9 @@ export class Runner {
                         }
                         // Suites run again by a parent are reset by that parent
                         if (!suite.willRunAgain()) {
-                            if (this.headless) {
+                            if (this._remainingPasses) {
+                                this._keepForNextPass(suite, jobs.length > 0);
+                            } else if (this.headless) {
                                 this._erase(suite);
                             } else {
                                 suite.cleanup();
@@ -1121,6 +1169,8 @@ export class Runner {
             if (test.willRunAgain()) {
                 test.releaseLastResults(this.headless);
                 test.reset();
+            } else if (this._remainingPasses) {
+                this._keepForNextPass(test, jobs.length > 0);
             } else if (this.headless) {
                 this._erase(test);
             } else {
@@ -1608,6 +1658,31 @@ export class Runner {
     }
 
     /**
+     * Releases what a job does not need until the next pass.
+     *
+     * @param {Job} job
+     * @param {boolean} willRegisterAgain whether the function and the callbacks of
+     *  the job will be provided again by a new registration
+     */
+    _keepForNextPass(job, willRegisterAgain) {
+        if (job instanceof Suite) {
+            if (willRegisterAgain) {
+                job.callbacks.clear();
+            }
+            return;
+        }
+        if (willRegisterAgain) {
+            job.cleanup();
+        } else {
+            job.reset();
+        }
+        job.releaseLastResults(this.headless);
+        if (this.headless) {
+            job.runFnString = "";
+        }
+    }
+
+    /**
      * @param {Job[]} jobs
      * @param {Job} [job]
      */
@@ -1623,11 +1698,36 @@ export class Runner {
                 return parent;
             }
         }
+        if (!jobs.length && !this._currentJobs.length && this.nextPass()) {
+            const rootSuites = [...this.suites.values()].filter(
+                (suite) => !suite.parent && suite.currentJobs.length
+            );
+            this._currentJobs = this._orderJobs(rootSuites);
+        }
         const index = this._currentJobs.findIndex(Boolean);
         if (index >= 0) {
             return this._currentJobs.splice(index, 1)[0];
         }
         return null;
+    }
+
+    /**
+     * @template {Job} T
+     * @param {T[]} jobs jobs in the order of their registration
+     * @returns {T[]}
+     */
+    _orderJobs(jobs) {
+        switch (this.config.order) {
+            case "fifo": {
+                return jobs;
+            }
+            case "lifo": {
+                return jobs.reverse();
+            }
+            case "random": {
+                return shuffle(jobs);
+            }
+        }
     }
 
     /**
@@ -1691,17 +1791,7 @@ export class Runner {
             return included;
         });
 
-        switch (this.config.order) {
-            case "fifo": {
-                return filteredJobs;
-            }
-            case "lifo": {
-                return filteredJobs.reverse();
-            }
-            case "random": {
-                return shuffle(filteredJobs);
-            }
-        }
+        return this._orderJobs(filteredJobs);
     }
 
     _prepareRunner() {

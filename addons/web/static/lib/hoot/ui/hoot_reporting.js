@@ -187,7 +187,7 @@ export class HootReporting extends Component {
                             <h3 class="border-b border-gray pb-1">
                                 <strong class="text-primary" t-esc="runnerReporting.tests" />
                                 /
-                                <span class="text-primary" t-esc="runnerState.tests.length" />
+                                <span class="text-primary" t-esc="runnerState.tests.length * env.runner.passCount" />
                                 tests completed
                             </h3>
                             <ul class="flex flex-col gap-2">

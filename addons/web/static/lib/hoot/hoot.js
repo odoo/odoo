@@ -63,6 +63,7 @@ export const getFixture = runner.fixture.get;
 export const definePreset = runner.exportFn(runner.definePreset);
 export const dryRun = runner.exportFn(runner.dryRun);
 export const getCurrent = runner.exportFn(runner.getCurrent);
+export const nextPass = runner.exportFn(runner.nextPass);
 export const start = runner.exportFn(runner.start);
 export const stop = runner.exportFn(runner.stop);
 

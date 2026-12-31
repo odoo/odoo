@@ -338,12 +338,18 @@ export class HootStatusPanel extends Component {
 
         const ctx = canvas.getContext("2d");
         const { width, height } = canvas;
-        const { done, tests } = this.runnerState;
-        const doneList = [...done];
+        const { passDone, tests } = this.runnerState;
+        const doneList = [...passDone];
         const cellSize = width / tests.length;
         const minSize = $ceil(cellSize);
 
-        while (this.progressBarIndex < done.size) {
+        if (this.progressBarIndex > doneList.length) {
+            // New pass: progress starts over
+            this.progressBarIndex = 0;
+            ctx.clearRect(0, 0, width, height);
+        }
+
+        while (this.progressBarIndex < doneList.length) {
             const test = doneList[this.progressBarIndex];
             const x = $floor(this.progressBarIndex * cellSize);
             switch (test.status) {
