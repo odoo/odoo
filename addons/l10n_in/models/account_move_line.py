@@ -83,6 +83,11 @@ class AccountMoveLine(models.Model):
             )
         return False
 
+    def _get_aml_vals(self, hide_taxes):
+        vals = super()._get_aml_vals(hide_taxes)
+        vals['l10n_in_hsn_code'] = self.l10n_in_hsn_code
+        return vals
+
     def _get_l10n_in_tax_tag_ids(self):
         xmlid_to_res_id = self.env['ir.model.data']._xmlid_to_res_id
         tag_refs = {
