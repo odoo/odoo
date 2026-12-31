@@ -40,6 +40,7 @@ export class FormArchParser {
         return {
             activeActions,
             autofocusFieldIds,
+            createChoices: xmlDoc.getAttribute("create_choices"),
             disableAutofocus,
             fieldNodes,
             widgetNodes,

@@ -30,12 +30,12 @@ function addTemplateTasks() {
 beforeEach(() => {
     ProjectTask._views = {
         form: `
-            <form js_class="project_task_form">
+            <form js_class="project_task_form" create_choices="get_task_templates">
                 <field name="name"/>
             </form>
         `,
         kanban: `
-            <kanban js_class="project_task_kanban">
+            <kanban js_class="project_task_kanban" create_choices="get_task_templates">
                 <templates>
                     <t t-name="card">
                         <field name="name"/>
@@ -44,7 +44,7 @@ beforeEach(() => {
             </kanban>
         `,
         list: `
-            <list js_class="project_task_list">
+            <list js_class="project_task_list" create_choices="get_task_templates">
                 <field name="name"/>
             </list>
         `,
@@ -119,7 +119,7 @@ for (const [viewType, newButtonClass] of [
         await hover("span.dropdown-item:contains('Template Task 1')");
         await animationFrame();
 
-        await contains(".o_template_icon_group:first > button[data-icon='delete'].oi-filled").click();
+        await contains(".o_create_choice_actions:first > button[data-icon='delete'].oi-filled").click();
         expect(".modal-body").toHaveCount(1, {
             message: "A confirmation modal should appear when deleting a template",
         });
@@ -128,7 +128,7 @@ for (const [viewType, newButtonClass] of [
         expect.verifySteps(["unlink"]);
 
         await animationFrame();
-        await contains(".o_template_icon_group:first > button[data-icon='edit']").click();
+        await contains(".o_create_choice_actions:first > button[data-icon='edit']").click();
         expect.verifySteps(["task template opened"]);
 
     });

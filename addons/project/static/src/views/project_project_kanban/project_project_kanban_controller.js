@@ -3,8 +3,6 @@ import { RottingKanbanController } from "@mail/js/rotting_mixin/rotting_kanban_c
 import { onWillStart } from "@odoo/owl";
 import { user } from "@web/core/user";
 
-import { ProjectTemplateDropdown } from "../components/project_template_dropdown";
-
 export const ProjectKanbanControllerMixin = (ViewController) =>
     class extends ViewController {
         setup() {
@@ -23,16 +21,6 @@ export const ProjectKanbanControllerMixin = (ViewController) =>
         }
     };
 
-export class ProjectKanbanController extends ProjectKanbanControllerMixin(KanbanController) {
-    static components = {
-        ...KanbanController.components,
-        ProjectTemplateDropdown,
-    };
-};
+export class ProjectKanbanController extends ProjectKanbanControllerMixin(KanbanController) {}
 
-export class ProjectKanbanGroupStageController extends ProjectKanbanControllerMixin(RottingKanbanController) {
-    static components = {
-        ...RottingKanbanController.components,
-        ProjectTemplateDropdown,
-    };
-};
+export class ProjectKanbanGroupStageController extends ProjectKanbanControllerMixin(RottingKanbanController) {}

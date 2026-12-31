@@ -296,6 +296,7 @@ export class ListArchParser {
                 treeAttr.openAction = action && type ? { action, type } : null;
 
                 treeAttr.onCreate = xmlDoc.getAttribute("on_create");
+                treeAttr.createChoices = xmlDoc.getAttribute("create_choices");
             }
         });
 

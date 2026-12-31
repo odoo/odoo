@@ -1,6 +1,6 @@
 import { AccountAnalyticAccount } from "@analytic/../tests/mock_server/mock_models/account_analytic_account";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
-import { defineModels, fields, models } from "@web/../tests/web_test_helpers";
+import { defineModels, fields, getKwArgs, models } from "@web/../tests/web_test_helpers";
 
 export class ProjectProject extends models.Model {
     _name = "project.project";
@@ -38,14 +38,23 @@ export class ProjectProject extends models.Model {
         return Promise.resolve(true);
     }
 
-    get_template_tasks(projectId) {
-        return this.env["project.task"].search_read(
-            [
-                ["project_id", "=", projectId],
-                ["is_template", "=", true],
-            ],
-            ["id", "name"]
-        );
+    get_project_templates() {
+        return {
+            new_label: "New Project",
+            choices: this.search_read([["is_template", "=", true]], ["name"]).map(
+                ({ id, name }) => ({
+                    key: id,
+                    name,
+                    method: "action_open_template_wizard",
+                    args: [[id]],
+                    res_model: this._name,
+                    res_id: id,
+                    can_edit: true,
+                    can_delete: true,
+                })
+            ),
+            view_more: false,
+        };
     }
 
     check_features_enabled() {
@@ -136,6 +145,33 @@ export class ProjectTask extends models.Model {
 
     plan_task_in_calendar(idOrIds, values) {
         return this.write(idOrIds, values);
+    }
+
+    get_task_templates() {
+        const projectId = getKwArgs(arguments).context.default_project_id;
+        const templates = projectId
+            ? this.search_read(
+                  [
+                      ["project_id", "in", [projectId, false]],
+                      ["is_template", "=", true],
+                  ],
+                  ["name"]
+              )
+            : [];
+        return {
+            new_label: "New Task",
+            choices: templates.map(({ id, name }) => ({
+                key: id,
+                name,
+                method: "action_create_from_template",
+                args: [[id]],
+                res_model: this._name,
+                res_id: id,
+                can_edit: true,
+                can_delete: true,
+            })),
+            view_more: false,
+        };
     }
 
     _records = [

@@ -33,6 +33,7 @@ import { standardViewProps } from "@web/views/standard_view_props";
 import { MultiRecordViewButton } from "@web/views/view_button/multi_record_view_button";
 import { ViewButton } from "@web/views/view_button/view_button";
 import { executeButtonCallback, useViewButtons } from "@web/views/view_button/view_button_hook";
+import { CreateChoicesDropdown } from "@web/views/view_components/create_choices_dropdown";
 import { SelectionBox } from "@web/views/view_components/selection_box";
 import { useDeleteRecords, useExportRecords } from "@web/views/view_hook";
 import { ListConfirmationDialog } from "./list_confirmation_dialog";
@@ -54,6 +55,7 @@ export class ListController extends Component {
         SearchBar,
         OfflineSearchBar,
         CogMenu,
+        CreateChoicesDropdown,
         DropdownItem,
         SelectionBox,
         FormStatusIndicator,

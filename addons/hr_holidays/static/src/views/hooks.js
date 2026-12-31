@@ -1,7 +1,5 @@
-import { useEnv } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
-import { useOwnedDialogs, useService } from "@web/core/utils/hooks";
-import { AllocationFormViewDialog } from "./view_dialog/allocation_form_view_dialog";
+import { useService } from "@web/core/utils/hooks";
 
 export function formatNumber(lang, number, maxDecimals = 2) {
     const numberFormat = new Intl.NumberFormat(lang, { maximumFractionDigits: maxDecimals });
@@ -39,35 +37,5 @@ export function useLeaveCancelWizard() {
                 onClose: callback,
             }
         );
-    };
-}
-
-export function useNewAllocationRequest() {
-    const addDialog = useOwnedDialogs();
-    const env = useEnv();
-    return async ({ employeeId, holidayStatusId, forceLargeDialog }) => {
-        let size = "md";
-        const context = {
-            form_view_ref: "hr_holidays.hr_leave_allocation_view_form_dashboard",
-            is_employee_allocation: true,
-        };
-        if (employeeId || forceLargeDialog) {
-            size = "lg";
-            context["form_view_ref"] =
-                "hr_holidays.hr_leave_allocation_view_form_manager_dashboard";
-        }
-        if (employeeId) {
-            context["default_employee_id"] = employeeId;
-        }
-        if (holidayStatusId) {
-            context["default_work_entry_type_id"] = holidayStatusId;
-        }
-        addDialog(AllocationFormViewDialog, {
-            resModel: "hr.leave.allocation",
-            title: _t("New Allocation"),
-            context: context,
-            size: size,
-            onRecordSaved: () => env.bannerModel?.load(),
-        });
     };
 }

@@ -22,6 +22,7 @@ import { standardViewProps } from "@web/views/standard_view_props";
 import { isX2Many } from "@web/views/utils";
 import { ViewButton } from "@web/views/view_button/view_button";
 import { executeButtonCallback, useViewButtons } from "@web/views/view_button/view_button_hook";
+import { CreateChoicesDropdown } from "@web/views/view_components/create_choices_dropdown";
 import { useViewCompiler } from "@web/views/view_compiler";
 import { useDeleteRecords } from "@web/views/view_hook";
 import { Widget } from "@web/views/widgets/widget";
@@ -130,6 +131,7 @@ export const formControllerProps = {
     buttonDialogTemplate: t.string(),
     preventCreate: t.boolean().optional(false),
     preventEdit: t.boolean().optional(false),
+    createContext: t.object().optional(),
     onDiscard: t.function().optional(),
     onSave: t.function().optional(() => () => {}),
     offlineId: t.string().optional(),
@@ -143,6 +145,7 @@ export class FormController extends Component {
         FormStatusIndicator,
         Layout,
         ButtonBox,
+        CreateChoicesDropdown,
         ViewButton,
         Field,
         CogMenu: FormCogMenu,
@@ -152,6 +155,7 @@ export class FormController extends Component {
     props = useProps(formControllerProps);
 
     rootRef = signal.ref();
+    #createContext = this.props.createContext;
 
     setup() {
         this.evaluateBooleanExpr = evaluateBooleanExpr;
@@ -410,7 +414,11 @@ export class FormController extends Component {
      * data necessary for the root record datapoint. Note that this.model.root
      * may not exist yet at this point, if this is the first load.
      */
-    onWillLoadRoot() {
+    onWillLoadRoot(config) {
+        if (this.#createContext) {
+            Object.assign(config.context, this.#createContext);
+            this.#createContext = null;
+        }
         this.duplicateId = undefined;
         if (this.propertiesState.editable) {
             // Reset properties edit mode
@@ -782,7 +790,7 @@ export class FormController extends Component {
 
     async afterExecuteActionButton(clickParams) {}
 
-    async create(_ev, newWindow) {
+    async create(_ev, newWindow, context) {
         if (newWindow) {
             return this.props.createRecord(newWindow);
         }
@@ -791,9 +799,11 @@ export class FormController extends Component {
         const canProceed = !dirty || (await this.model.root.save({ onError }));
         // FIXME: disable/enable not done in onPagerUpdate
         if (canProceed) {
-            await executeButtonCallback(this.ui.activeElement, () =>
-                this.model.load({ resId: false })
-            );
+            const params = { resId: false };
+            if (context) {
+                params.context = { ...this.props.context, ...context };
+            }
+            await executeButtonCallback(this.ui.activeElement, () => this.model.load(params));
         }
     }
 

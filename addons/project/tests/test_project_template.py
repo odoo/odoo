@@ -105,6 +105,33 @@ class TestProjectTemplates(TestProjectCommon):
         self.assertEqual(task_b.name, self.task_template_inside_template.name, "The copied task should have the same name as the original.")
         self.assertTrue(task_b.is_template, "The copied tasks should retain their template status.")
 
+    def test_new_offers_project_templates(self):
+        choices = self.env["project.project"].get_project_templates()
+        self.assertEqual(choices["new_label"], "New Project")
+        choice = next(c for c in choices["choices"] if c["key"] == self.project_template.id)
+        self.assertEqual(choice["method"], "action_open_template_wizard")
+        self.assertTrue(choice["can_edit"] and choice["can_delete"])
+        self.assertFalse(choices["view_more"])
+
+        action = self.env["project.project"].browse(choice["args"][0]).with_context(
+            default_name="ignored",
+            default_date_start="2026-12-01",
+            default_date="2027-01-01",
+        ).action_open_template_wizard()
+        self.assertEqual(action["res_model"], "project.template.create.wizard")
+        self.assertEqual(action["context"]["template_id"], self.project_template.id)
+        self.assertNotIn("default_name", action["context"])
+        self.assertEqual(
+            (action["context"]["default_date_start"], action["context"]["default_date"]),
+            ("2026-12-01", "2027-01-01"),
+            "the dates the project is created for, e.g. the gantt's focused period, are kept",
+        )
+
+        self.env["project.project"].create([{"name": f"Extra {i}", "is_template": True} for i in range(10)])
+        choices = self.env["project.project"].get_project_templates()
+        self.assertEqual(len(choices["choices"]), 10)
+        self.assertEqual(choices["view_more"]["method"], "action_open_template_wizard")
+
     def test_copy_template(self):
         """
         A copy of a template should be a template

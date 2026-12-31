@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+    <t t-name="web.CreateChoicesDropdown">
+        <button t-if="!this.state.choices.length or this.offlinePlugin.isOffline()" type="button" t-att-class="this.props.newButtonClasses" t-att-disabled="this.props.isDisabled" t-att-data-hotkey="this.props.hotkey" t-att-data-available-offline="this.props.availableOffline" t-custom-click.stop="(_, newWindow) => this.props.onCreate(undefined, newWindow)" data-bounce-button="" t-out="this.props.label"/>
+        <Dropdown t-else="" navigationOptions="this.navigationOptions">
+            <button t-attf-class="{{ this.props.newButtonClasses }} o-dropdown-caret" t-att-disabled="this.props.isDisabled" t-att-data-hotkey="this.props.hotkey" data-bounce-button="" t-out="this.props.label"/>
+            <t t-set-slot="content">
+                <t t-if="this.state.newLabel">
+                    <DropdownItem tag="'button'" class="'btn btn-link o_create_choice_new'" onSelected="() => this.props.onCreate()">
+                        <t t-out="this.state.newLabel"/>
+                    </DropdownItem>
+                    <div role="separator" class="dropdown-divider my-1"/>
+                </t>
+                <t t-foreach="this.state.choices" t-as="choice" t-key="choice.key">
+                    <DropdownItem tag="'span'" class="this.rowClass(choice)" onSelected="() => this.select(choice)">
+                        <span class="text-truncate">
+                            <t t-out="choice.name"/>
+                            <small t-if="choice.description" class="d-block text-muted text-truncate" t-out="choice.description"/>
+                        </span>
+                        <div t-if="choice.can_edit or choice.can_delete" class="o_create_choice_actions ms-auto d-flex align-items-center ps-2 pe-1">
+                            <button t-if="choice.can_edit" type="button" role="menuitem" t-on-click.stop="() => this.onEdit(choice)" class="o-navigable oi oi-filled btn btn-hover-action p-1" data-icon="edit" aria-label="Edit" title="Edit"/>
+                            <button t-if="choice.can_delete" type="button" role="menuitem" t-on-click.stop="() => this.onDelete(choice)" class="o-navigable oi oi-filled btn btn-hover-danger p-1" data-icon="delete" aria-label="Delete" title="Delete"/>
+                        </div>
+                    </DropdownItem>
+                </t>
+                <DropdownItem t-if="this.state.viewMore" tag="'button'" class="'btn btn-link o_create_choice_view_more py-2'" onSelected="() => this.onViewMore()">
+                    View More
+                </DropdownItem>
+            </t>
+        </Dropdown>
+    </t>
+</templates>

@@ -2,12 +2,9 @@ import { _t } from "@web/core/l10n/translation";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { HistoryDialog } from "@html_editor/components/history_dialog/history_dialog";
 import { useService } from '@web/core/utils/hooks';
-import { markup, onMounted, useProps, t } from "@odoo/owl";
-import { formControllerProps } from "@web/views/form/form_controller";
+import { markup } from "@odoo/owl";
 import { FormControllerWithHTMLExpander } from '@resource/views/form_with_html_expander/form_controller_with_html_expander';
 import { getHtmlFieldMetadata, setHtmlFieldMetadata } from "@html_editor/fields/html_field";
-
-import { ProjectTaskTemplateDropdown } from "../components/project_task_template_dropdown";
 
 export const subTaskDeleteConfirmationMessage = _t(
     `Deleting a task will also delete its associated sub-tasks. \
@@ -17,23 +14,9 @@ Are you sure you want to proceed?`
 );
 
 export class ProjectTaskFormController extends FormControllerWithHTMLExpander {
-    static components = {
-        ...FormControllerWithHTMLExpander.components,
-        ProjectTaskTemplateDropdown,
-    };
-
-    props = useProps({
-        ...formControllerProps,
-        focusTitle: t.boolean().optional(false),
-    });
-
     setup() {
         super.setup();
         this.notifications = useService("notification");
-
-        if (this.props.focusTitle) {
-            onMounted(() => this.rootRef().querySelector("#name_0")?.focus());
-        }
     }
 
     /**

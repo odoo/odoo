@@ -104,6 +104,7 @@ export class KanbanArchParser {
             className: xmlDoc.getAttribute("class"),
             editable: xmlDoc.getAttribute("editable"),
             controls,
+            createChoices: xmlDoc.getAttribute("create_choices"),
             defaultGroupBy,
             handleField,
             headerButtons,

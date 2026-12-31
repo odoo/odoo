@@ -10,7 +10,6 @@ export const projectProjectKanbanView = {
     Controller: ProjectKanbanController,
     Renderer: ProjectProjectKanbanRenderer,
     Model: ProjectRelationalModel,
-    buttonTemplate: "project.ProjectKanbanView.Buttons",
 };
 
 export const projectProjectKanbanGroupStageView = {
@@ -18,7 +17,6 @@ export const projectProjectKanbanGroupStageView = {
     Controller: ProjectKanbanGroupStageController,
     Renderer: ProjectProjectKanbanGroupStageRenderer,
     Model: ProjectRelationalModel,
-    buttonTemplate: "project.ProjectKanbanView.Buttons",
 };
 
 registry.category("views").add("project_project_kanban", projectProjectKanbanView);

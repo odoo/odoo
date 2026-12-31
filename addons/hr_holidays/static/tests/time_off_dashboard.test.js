@@ -1,6 +1,7 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { mockDate } from "@odoo/hoot-mock";
 import {
+    contains,
     defineModels,
     fields,
     getService,
@@ -17,6 +18,7 @@ class HrLeave extends models.Model {
     _views = {
         calendar: `
             <calendar js_class="time_off_calendar_dashboard"
+                      create_choices="get_time_off_kinds"
                       string="Time Off Request"
                       form_view_id="%(hr_holidays.hr_leave_view_form_dashboard_new_time_off)d"
                       event_open_popup="1"
@@ -34,6 +36,7 @@ class HrLeave extends models.Model {
                 <banner data_method="get_time_off_banner_data"/>
             </calendar>
         `,
+        form: `<form><field name="name"/></form>`,
     };
 
     color = fields.Integer({ related: "work_entry_type_id.color" });
@@ -53,8 +56,15 @@ class HrWorkEntryType extends models.Model {
     color = fields.Integer();
 }
 
+class HrLeaveAllocation extends models.Model {
+    _name = "hr.leave.allocation";
+    _views = { form: `<form><field name="name"/></form>` };
+
+    name = fields.Char();
+}
+
 defineHrHolidaysModels();
-defineModels([HrLeave, HrWorkEntryType]);
+defineModels([HrLeave, HrWorkEntryType, HrLeaveAllocation]);
 
 onRpc("hr.leave", "get_time_off_banner_data", () => ({
     allocation_data: [],
@@ -64,6 +74,51 @@ onRpc("hr.employee", "get_mandatory_days", () => ({}));
 onRpc("hr.employee", "get_special_days_data", () => ({ mandatoryDays: [], bankHolidays: [] }));
 onRpc("hr.leave", "get_unusual_days", () => ({}));
 onRpc("hr.leave", "has_access", () => true);
+onRpc("hr.leave", "get_time_off_kinds", () => ({
+    new_label: false,
+    choices: [
+        {
+            key: "time_off",
+            name: "New Time Off",
+            action: { type: "ir.actions.client", tag: "hr_holidays.new_time_off" },
+        },
+        {
+            key: "allocation",
+            name: "New Allocation Request",
+            action: { type: "ir.actions.client", tag: "hr_holidays.new_allocation_request" },
+        },
+    ],
+    view_more: false,
+}));
+
+test("an employee's dashboard requests time off or an allocation for them from New", async () => {
+    onRpc("web_save", ({ model, kwargs }) => {
+        expect.step([model, kwargs.context.default_employee_id]);
+    });
+    await mountWebClient();
+    await getService("action").doAction({
+        id: 1,
+        res_model: "hr.leave",
+        type: "ir.actions.act_window",
+        views: [[false, "calendar"]],
+        context: { active_model: "hr.employee", active_id: 200 },
+    });
+
+    await contains(".o_calendar_button_new").click();
+    await contains(".o_create_choice:contains(New Time Off)").click();
+    expect(".modal-title").toHaveText("New Time Off");
+    await contains(".modal .o_form_button_save").click();
+    expect(".modal").toHaveCount(0);
+
+    await contains(".o_calendar_button_new").click();
+    await contains(".o_create_choice:contains(New Allocation Request)").click();
+    expect(".modal-title").toHaveText("New Allocation");
+    await contains(".modal .o_form_button_save").click();
+    expect.verifySteps([
+        ["hr.leave", 200],
+        ["hr.leave.allocation", 200],
+    ]);
+});
 
 test(`test employee is passed to get_time_off_banner_data`, async () => {
     onRpc("hr.leave", "get_time_off_banner_data", ({ kwargs }) => {

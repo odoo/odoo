@@ -2,14 +2,7 @@ import { ListController } from "@web/views/list/list_controller";
 import { onWillStart } from "@odoo/owl";
 import { user } from "@web/core/user";
 
-import { ProjectTemplateDropdown } from "../components/project_template_dropdown";
-
 export class ProjectListController extends ListController {
-    static components = {
-        ...ListController.components,
-        ProjectTemplateDropdown,
-    };
-
     setup() {
         super.setup();
         onWillStart(async () => {

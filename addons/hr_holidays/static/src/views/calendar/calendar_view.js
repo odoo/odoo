@@ -21,6 +21,13 @@ class TimeOffCalendarControllerHrLeave extends TimeOffCalendarController {
         });
     }
 
+    async onNewTimeOff() {
+        await this.actionService.doAction("hr_holidays.new_time_off", {
+            additionalContext: this.getAdditionalContext(),
+            onClose: () => this.model.load(),
+        });
+    }
+
     async onNewGroupTimeOff() {
         await this.actionService.doAction("hr_holidays.action_hr_leave_generate_multi_wizard");
     }
@@ -32,7 +39,6 @@ export const timeOffCalendarHrLeaveView = {
     Renderer: TimeOffCalendarRenderer,
     Model: TimeOffCalendarModel,
     SearchModel: HrHolidaysSearchModel,
-    buttonTemplate: "hr_holidays.CalendarController.Buttons",
 };
 
 registry.category("views").add("time_off_calendar_dashboard", timeOffCalendarHrLeaveView);

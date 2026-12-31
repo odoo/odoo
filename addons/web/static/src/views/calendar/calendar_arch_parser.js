@@ -137,6 +137,7 @@ export class CalendarArchParser {
             canDelete,
             canEdit,
             canSchedule,
+            createChoices: xmlDoc.getAttribute("create_choices"),
             eventLimit,
             fieldMapping,
             fieldNames: [...fieldNames],

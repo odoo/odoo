@@ -62,7 +62,7 @@ class ProjectTemplateCreateWizard(models.TransientModel):
             'context': {
                 key: value
                 for key, value in self.env.context.items()
-                if not key.startswith('default_')
+                if not key.startswith('default_') or key in ('default_date_start', 'default_date')
             },
         }
 

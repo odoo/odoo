@@ -69,32 +69,44 @@ test("project.project (kanban) hide archive/unarchive action for project user", 
 
 test("project.project (kanban) create a project from a template of the New dropdown", async () => {
     ProjectProject._records.push({ id: 99, name: "Project Template", is_template: true });
-    onRpc("project.template.create.wizard", "action_open_template_view", ({ kwargs }) => {
-        expect.step(kwargs.context.template_id);
+    onRpc("project.project", "action_open_template_wizard", ({ args }) => {
+        expect.step(args[0][0]);
         return { type: "ir.actions.act_window_close" };
     });
     await mountView({
         resModel: "project.project",
         type: "kanban",
-        arch: `<kanban js_class="project_project_kanban"><templates><t t-name="card"><field name="name"/></t></templates></kanban>`,
+        arch: `
+            <kanban js_class="project_project_kanban" create_choices="get_project_templates">
+                <templates>
+                    <t t-name="card">
+                        <field name="name"/>
+                    </t>
+                </templates>
+            </kanban>
+        `,
     });
     await contains(".o-kanban-button-new").click();
-    await contains(".o-project-template:contains(Project Template)").click();
+    await contains(".o_create_choice:contains(Project Template)").click();
     expect.verifySteps([99]);
 });
 
 test("project.project (list) create a project from a template of the New dropdown", async () => {
     ProjectProject._records.push({ id: 99, name: "Project Template", is_template: true });
-    onRpc("project.template.create.wizard", "action_open_template_view", ({ kwargs }) => {
-        expect.step(kwargs.context.template_id);
+    onRpc("project.project", "action_open_template_wizard", ({ args }) => {
+        expect.step(args[0][0]);
         return { type: "ir.actions.act_window_close" };
     });
     await mountView({
         resModel: "project.project",
         type: "list",
-        arch: listViewParams.arch,
+        arch: `
+            <list js_class="project_project_list" create_choices="get_project_templates">
+                <field name="name"/>
+            </list>
+        `,
     });
     await contains(".o_list_button_add").click();
-    await contains(".o-project-template:contains(Project Template)").click();
+    await contains(".o_create_choice:contains(Project Template)").click();
     expect.verifySteps([99]);
 });

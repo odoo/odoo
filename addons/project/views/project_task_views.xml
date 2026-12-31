@@ -362,7 +362,7 @@
             <field name="model">project.task</field>
             <field eval="2" name="priority"/>
             <field name="arch" type="xml">
-                <form string="Task" class="o_form_project_tasks" js_class="project_task_form">
+                <form string="Task" class="o_form_project_tasks" js_class="project_task_form" create_choices="get_task_templates">
                     <field name="recurrence_id" invisible="1" /> <!-- drives invisible of the action_recurring_tasks button -->
                     <field name="allow_task_dependencies" invisible="1" /> <!-- drives invisible of the action_dependent_tasks button, the task_dependencies page -->
                     <field name="rating_last_value" invisible="1"/> <!-- read by the task analysis renderer and the rating stat button -->
@@ -797,6 +797,7 @@
                     quick_create_view="project.quick_create_task_form"
                     examples="project"
                     js_class="project_task_kanban" sample="1"
+                    create_choices="get_task_templates"
                     default_order="priority desc, sequence, state, date_deadline asc, id desc"
                     card_id="%(project.view_task_card)d"
                 >
@@ -873,6 +874,7 @@
                 <list position="attributes">
                     <attribute name="multi_edit">1</attribute>
                     <attribute name="js_class">project_task_list</attribute>
+                    <attribute name="create_choices">get_task_templates</attribute>
                 </list>
                 <field name="priority" position="after">
                     <field name="activity_ids" string="Next Activity" widget="list_activity" optional="show"/>
