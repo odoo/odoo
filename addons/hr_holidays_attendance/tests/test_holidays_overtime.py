@@ -4,7 +4,7 @@ from datetime import datetime
 
 from odoo import Command
 from odoo.tests import new_test_user, tagged
-from odoo.tests.common import HttpCase, TransactionCase
+from odoo.tests.common import HttpCase, TransactionCase, freeze_time
 
 
 class HrHolidaysOvertimeCommon(TransactionCase):
@@ -199,3 +199,42 @@ class TestHolidaysOvertimeKiosk(HrHolidaysOvertimeCommon, HttpCase):
             places=1,
             msg="Kiosk should show total_overtime matching output attendance hours",
         )
+
+    @freeze_time('2026-05-05 18:00:00')
+    def test_employee_kiosk_undertime_subtracted_from_overtime(self):
+        undertime_wet = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'OTEST_UNDER', 'count_as': 'absence', 'requires_allocation': False,
+        })
+        self.env['hr.time.rule'].create({
+            'name': 'Daily Undertime',
+            'threshold_operator': 'less_than',
+            'working_hours_mode': 'schedule_day',
+            'work_entry_type_id': undertime_wet.id,
+            'condition_work_entry_type_ids': [Command.set([self.att_wet.id])],
+        })
+
+        # Monday: 11h worked out of 8h scheduled -> +3h overtime
+        self.new_attendance(
+            check_in=datetime(2026, 5, 4, 8),
+            check_out=datetime(2026, 5, 4, 19),
+        )
+        # Tuesday (today): 4h worked out of 8h scheduled -> -4h undertime (13:00-17:00)
+        self.new_attendance(
+            check_in=datetime(2026, 5, 5, 8),
+            check_out=datetime(2026, 5, 5, 12),
+        )
+        self.employee.invalidate_recordset()
+        self.assertAlmostEqual(self.employee.total_overtime, -1.0, places=2)
+        self.assertAlmostEqual(self.employee.hours_last_month_overtime, -1.0, places=2)
+        data = self.employee.get_attendance_data_by_employee(
+            datetime(2026, 5, 4, 0, 0), datetime(2026, 5, 5, 23, 59),
+        )
+        self.assertAlmostEqual(data[self.employee.id]['overtime_hours'], -1.0, places=2)
+
+        token = self.employee.company_id.attendance_kiosk_key
+        response = self.make_jsonrpc_request(
+            '/hr_attendance/attendance_employee_data',
+            {'token': token, 'employee_id': self.employee.id},
+        )
+        self.assertAlmostEqual(response.get('total_overtime'), -1.0, places=2)
+        self.assertAlmostEqual(response.get('overtime_today'), -4.0, places=2)

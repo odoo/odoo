@@ -851,3 +851,46 @@ class TestAttendanceValidationTimeRules(TransactionCase):
                 ('time_rule_id', '=', self.rule.id),
             ])
             self.assertAlmostEqual(sum(outputs.mapped('worked_hours')), 1.0, places=2, msg=tz)
+
+    @freeze_time('2024-01-02 18:00:00')
+    def test_undertime_subtracted_from_overtime(self):
+        self.env.company.attendance_validation = 'no_validation'
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'UT_OVERTIME_TEST',
+        })
+        self.env['hr.time.rule'].create({
+            'name': 'Daily Undertime',
+            'threshold_operator': 'less_than',
+            'calendar_source': 'employee',
+            'quantity_period': 'day',
+            'work_entry_type_id': undertime_type.id,
+            'condition_work_entry_type_ids': [(4, self.att_type.id)],
+        })
+
+        # Monday: 4h worked out of 8h scheduled -> 4h undertime (-4.0)
+        self.env['hr.attendance'].create({
+            'employee_id': self.employee.id,
+            'check_in': datetime(2024, 1, 1, 8, 0),
+            'check_out': datetime(2024, 1, 1, 12, 0),
+        })
+        self.employee.invalidate_recordset()
+        self.assertAlmostEqual(self.employee.total_overtime, -4.0, places=2)
+        self.assertAlmostEqual(self.employee.hours_last_month_overtime, -4.0, places=2)
+        data = self.employee.get_attendance_data_by_employee(
+            datetime(2024, 1, 1, 0, 0), datetime(2024, 1, 2, 23, 59),
+        )
+        self.assertAlmostEqual(data[self.employee.id]['overtime_hours'], -4.0, places=2)
+
+        # Tuesday: 11h worked out of 8h scheduled -> 3h overtime (+3.0), net -1.0
+        self.env['hr.attendance'].create({
+            'employee_id': self.employee.id,
+            'check_in': datetime(2024, 1, 2, 8, 0),
+            'check_out': datetime(2024, 1, 2, 19, 0),
+        })
+        self.employee.invalidate_recordset()
+        self.assertAlmostEqual(self.employee.total_overtime, -1.0, places=2)
+        self.assertAlmostEqual(self.employee.hours_last_month_overtime, -1.0, places=2)
+        data = self.employee.get_attendance_data_by_employee(
+            datetime(2024, 1, 1, 0, 0), datetime(2024, 1, 2, 23, 59),
+        )
+        self.assertAlmostEqual(data[self.employee.id]['overtime_hours'], -1.0, places=2)
