@@ -1237,9 +1237,17 @@ class Field[T]:
                     model.env.add_to_compute(field, records)
                 # Flush values before adding NOT NULL constraint.
                 model.flush_model([field.name])
+
+                def set_not_null(cr):
+                    # A later module may have made the field non-required or non-stored
+                    # by the time this delayed constraint is retried.
+                    field = model._fields.get(self.name)
+                    if field and field.required and field.store:
+                        sql.set_not_null(cr, model._table, self.name)
+
                 model.pool.post_constraint(
                     model.env.cr,
-                    lambda cr: sql.set_not_null(cr, model._table, field.name),
+                    set_not_null,
                     key=f"add_not_null:{model._table}:{field.name}",
                 )
 
