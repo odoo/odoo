@@ -1,5 +1,3 @@
-/* global posmodel */
-
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
@@ -15,21 +13,6 @@ import { registry } from "@web/core/registry";
 import { checkPreparationTicketData } from "@point_of_sale/../tests/pos/tours/utils/preparation_receipt_util";
 const ProductScreen = { ...ProductScreenPos, ...ProductScreenResto };
 import * as Notification from "@point_of_sale/../tests/generic_helpers/notification_util";
-
-const leaveTable = () => [
-    { trigger: ".pos-leftheader .table-button", run: "click" },
-    {
-        content: "wait for the orders to be saved on the server",
-        trigger: ".floor-map",
-        async run({ waitUntil }) {
-            const isSaved = () => {
-                const { orderToCreate, orderToUpdate } = posmodel.getPendingOrder();
-                return ![...orderToCreate, ...orderToUpdate].some((order) => order.isDirty());
-            };
-            await waitUntil(isSaved, { timeout: 10000 });
-        },
-    },
-];
 
 registry.category("web_tour.tours").add("pos_restaurant_sync", {
     steps: () =>
@@ -65,7 +48,7 @@ registry.category("web_tour.tours").add("pos_restaurant_sync", {
             FloorScreen.clickTable("5"),
             ProductScreen.orderlinesHaveNoChange(),
             ProductScreen.totalAmountIs("5.87"),
-            leaveTable(),
+            Chrome.leaveTable(),
 
             // Paid order
             FloorScreen.clickTable("4"),
@@ -110,7 +93,7 @@ registry.category("web_tour.tours").add("pos_restaurant_sync_second_login", {
             FloorScreen.clickTable("5"),
             ProductScreen.orderlinesHaveNoChange(),
             ProductScreen.orderLineHas("Desk Organizer", 1, 5.87),
-            leaveTable(),
+            Chrome.leaveTable(),
 
             // The payment line is still there, replace it
             FloorScreen.clickTable("4"),
@@ -140,7 +123,7 @@ registry.category("web_tour.tours").add("pos_restaurant_sync_second_login", {
             PaymentScreen.clickPaymentMethod("Bank"),
             PaymentScreen.clickBackToProductScreen(),
             ProductScreen.isShown(),
-            leaveTable(),
+            Chrome.leaveTable(),
 
             // Transfer an order to another floor and pay it
             FloorScreen.clickTable("2"),

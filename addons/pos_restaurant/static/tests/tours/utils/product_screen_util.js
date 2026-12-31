@@ -78,16 +78,6 @@ export function setTab(name) {
     ];
 }
 
-export function releaseTable() {
-    return [
-        {
-            content: "release table",
-            trigger: ".product-screen .leftpane .unbook-table",
-            run: "click",
-        },
-    ];
-}
-
 export function addCourse() {
     return {
         content: `click Course button`,

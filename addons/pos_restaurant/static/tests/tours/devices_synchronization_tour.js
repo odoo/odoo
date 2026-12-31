@@ -1,5 +1,3 @@
-/* global posmodel */
-
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as ChromePos from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as ChromeRestaurant from "@pos_restaurant/../tests/tours/utils/chrome";
@@ -14,21 +12,6 @@ import { registry } from "@web/core/registry";
 const ProductScreen = { ...ProductScreenPos, ...ProductScreenResto };
 const Chrome = { ...ChromePos, ...ChromeRestaurant };
 
-const leaveTable = () => [
-    { trigger: ".pos-leftheader .table-button", run: "click" },
-    {
-        content: "wait for the orders to be saved on the server",
-        trigger: ".floor-map",
-        async run({ waitUntil }) {
-            const isSaved = () => {
-                const { orderToCreate, orderToUpdate } = posmodel.getPendingOrder();
-                return ![...orderToCreate, ...orderToUpdate].some((order) => order.isDirty());
-            };
-            await waitUntil(isSaved, { timeout: 10000 });
-        },
-    },
-];
-
 registry.category("web_tour.tours").add("test_devices_synchronization", {
     steps: () =>
         [
@@ -40,7 +23,7 @@ registry.category("web_tour.tours").add("test_devices_synchronization", {
             ProductScreen.orderlineIsToOrder("Coca-Cola"),
             ProductScreen.clickPartnerButton(),
             ProductScreen.clickCustomer("Acme Corporation"),
-            leaveTable(),
+            Chrome.leaveTable(),
             FloorScreen.clickTable("5"),
             DeviceSynchronization.updateOrder({
                 newLine: ["Water", 2],
@@ -57,7 +40,7 @@ registry.category("web_tour.tours").add("test_devices_synchronization", {
             ProductScreen.orderIsEmpty(),
 
             // Orders created by another device update the floor plan
-            leaveTable(),
+            Chrome.leaveTable(),
             DeviceSynchronization.createNewOrderOnTable("5", [
                 ["Coca-Cola", 1],
                 ["Water", 2],
@@ -70,7 +53,7 @@ registry.category("web_tour.tours").add("test_devices_synchronization", {
             FloorScreen.orderCountSyncedInTableIs("4", 80),
             FloorScreen.clickTable("4"),
             ProductScreen.checkTotalAmount(176.0),
-            leaveTable(),
+            Chrome.leaveTable(),
 
             // Two devices create an order on the same table
             FloorScreen.clickTable("2"),
