@@ -1177,7 +1177,7 @@ class AccountPayment(models.Model):
                     partner=payment.partner_id.display_name,
                 ))
         self.filtered(
-            lambda pay: (pay.state in {False, 'draft'} or (pay.state == 'in_process' and pay.move_id.state == 'draft'))
+            lambda pay: (pay.state in {False, 'draft'} or (pay.state in {'in_process', 'paid'} and pay.move_id.state == 'draft'))
             and pay.outstanding_account_id.account_type == 'asset_cash'
         ).state = 'paid'
         # Avoid going back one state when clicking on the confirm action in the payment list view and having paid expenses selected
