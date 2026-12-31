@@ -39,7 +39,11 @@ export class BaseHeaderSpecial extends BaseHeader {
         // this, the dropdown would be invisible.
         if (this.cssAffixed) {
             ev.preventDefault();
-            this.scrollingElement.scrollTo({ top: 0, behavior: "smooth" });
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            this.scrollingElement.scrollTo({
+                top: 0,
+                behavior: reducedMotion ? "instant" : "smooth",
+            });
             this.dropdownClickedEl = ev.currentTarget;
         }
     }

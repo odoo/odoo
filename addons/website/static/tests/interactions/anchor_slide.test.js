@@ -6,7 +6,7 @@ import {
 
 import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame, click, queryOne } from "@odoo/hoot-dom";
-import { advanceTime } from "@odoo/hoot-mock";
+import { advanceTime, mockMatchMedia } from "@odoo/hoot-mock";
 
 setupInteractionWhiteList("website.anchor_slide");
 
@@ -38,6 +38,48 @@ test("anchor_slide scrolls to targetted location", async () => {
     await animationFrame();
     await advanceTime(500); // Duration defined in AnchorSlide.
     expect(isElementVerticallyInViewportOf(targetEl, scrollEl)).toBe(true);
+});
+
+const ANCHOR_TEMPLATE = `
+    <div id="wrapwrap" style="overflow: scroll; width: 500px; max-height: 500px;">
+        <a href="#target" style="display: block; height: 20px;">Click here</a>
+        <div style="height: 2000px;">Tall stuff</div>
+        <div id="target" data-anchor="true">Target</div>
+        <div style="height: 2000px;">Tall stuff</div>
+    </div>
+`;
+
+test("anchor_slide animates the scroll without reduced motion", async () => {
+    mockMatchMedia({ "prefers-reduced-motion": "no-preference" });
+    await startInteractions(ANCHOR_TEMPLATE);
+    const scrollEl = queryOne("#wrapwrap");
+    await click("a[href]");
+    await advanceTime(100);
+    expect(scrollEl.scrollTop).toBeGreaterThan(0);
+    expect(scrollEl.scrollTop).toBeLessThan(1000);
+    await advanceTime(500);
+    expect(scrollEl.scrollTop).toBe(2020);
+});
+
+test("anchor_slide jumps to the target with reduced motion", async () => {
+    mockMatchMedia({ "prefers-reduced-motion": "reduce" });
+    await startInteractions(ANCHOR_TEMPLATE);
+    const scrollEl = queryOne("#wrapwrap");
+    await click("a[href]");
+    await animationFrame();
+    expect(scrollEl.scrollTop).toBe(2020);
+});
+
+test("anchor_slide follows a layout change after a reduced motion jump", async () => {
+    mockMatchMedia({ "prefers-reduced-motion": "reduce" });
+    await startInteractions(ANCHOR_TEMPLATE);
+    const scrollEl = queryOne("#wrapwrap");
+    await click("a[href]");
+    await animationFrame();
+    expect(scrollEl.scrollTop).toBe(2020);
+    queryOne("#wrapwrap > div:not(#target):first-of-type").style.height = "1900px";
+    await advanceTime(500);
+    expect(scrollEl.scrollTop).toBe(1920);
 });
 
 test("without anchor_slide, instantly reach the targetted location", async () => {
