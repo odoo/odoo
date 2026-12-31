@@ -105,6 +105,19 @@ export class FormOptionPlugin extends Plugin {
                 },
             },
             {
+                // Only the rows of the signup form are savable, so that its
+                // fields keep being rendered by `auth_signup`: the form itself
+                // is not editable, but fields can be added to its rows.
+                Component: FormOptionAddFieldButton,
+                selector: ".s_website_form:has(#o_signup_form)",
+                applyTo: "form",
+                editableOnly: false,
+                props: {
+                    addField: this.addField.bind(this),
+                    tooltip: _t("Add a new field at the end"),
+                },
+            },
+            {
                 Component: FormOptionAddFieldButton,
                 selector: ".s_website_form_field",
                 exclude: ".s_website_form_dnone",

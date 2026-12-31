@@ -98,6 +98,11 @@ body {
         width: fit-content;
     }
 }
+/* The fields added to the signup form in the editor are as narrow as the form,
+   whatever the screen: put their label above their input, as on small screens. */
+.oe_signup_form .s_website_form_rows .row > :is(.col-sm-auto, .col-sm) {
+    flex-basis: 100%;
+}
 
 /* POPOVER NAVIGATION */
 .tour .popover-navigation {
