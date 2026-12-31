@@ -1343,7 +1343,6 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         })
         production.action_confirm()
         production.action_generate_serial()
-        self.assertEqual(production.qty_producing, 1.0)
 
         # Confirm the PO and receive the component.
         sn_lot = self.env['stock.lot'].create({

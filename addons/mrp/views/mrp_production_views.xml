@@ -388,7 +388,7 @@
                             <field name="id" invisible="1"/> <!-- drives invisible of the header buttons and feeds the default_*_production_id of the component and by-product contexts -->
                             <field name="use_create_components_lots" invisible="1"/> <!-- drives the create attribute of lot_ids in the component and by-product lists -->
                             <field name="show_lot_ids" invisible="1"/> <!-- drives column_invisible of lot_ids in the component and by-product lists -->
-                            <field name="product_tracking" invisible="1"/> <!-- drives readonly of qty_producing and invisible of the lot/serial block and its buttons -->
+                            <field name="product_tracking" invisible="1"/> <!-- drives invisible of the lot/serial block and its buttons -->
                             <field name="product_id" context="{'default_is_storable': True}" readonly="state != 'draft'" default_focus="1" placeholder="Product to build..."/>
                             <field name="product_tmpl_id" invisible="1"/> <!-- passed as default_product_tmpl_id in the context of bom_id -->
                             <field name="company_id" invisible="1"/> <!-- passed as default_company_id in the context of move_raw_ids and move_byproduct_ids -->
@@ -414,7 +414,7 @@
                                 <div invisible="state == 'draft'" class="o_row flex-grow-1">
                                     <label for="qty_producing" string="Quantity" class="d-none d-touch-block"/>
                                     <field name="qty_producing" widget="external_placeholder_float_field" placeholder="product_qty" class="text-start text-truncate"
-                                           readonly="state in ('done', 'cancel') or product_tracking=='serial'" force_save="1"/>
+                                           readonly="state in ('done', 'cancel')" force_save="1"/>
                                     /
                                 </div>
                                 <field name="product_qty" class="oe_inline text-start text-truncate"

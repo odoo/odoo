@@ -434,6 +434,7 @@ class TestMrpProductionBackorder(TestMrpCommon):
         res_dict = serials_wizard.save().action_generate_serial_numbers()
         serials_wizard = Form.from_action(self.env, res_dict)
         serials_wizard.save().action_apply()
+        mo.qty_producing = 1
         res_dict = mo.button_mark_done()
         self.assertEqual(res_dict.get('res_model'), 'mrp.production.backorder')
         backorder_wizard = Form.from_action(self.env, res_dict)

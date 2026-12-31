@@ -19,9 +19,9 @@ class TestConsumeComponentCommon(common.TransactionCase):
         """
         super().setUpClass()
 
-        cls.SERIAL_AVAILABLE_TRIGGERS_COUNT = 3
+        cls.SERIAL_AVAILABLE_TRIGGERS_COUNT = 2
         cls.DEFAULT_AVAILABLE_TRIGGERS_COUNT = 2
-        cls.SERIAL_TRIGGERS_COUNT = 2
+        cls.SERIAL_TRIGGERS_COUNT = 1
         cls.DEFAULT_TRIGGERS_COUNT = 1
 
         cls.env.user.group_ids |= cls.env.ref('stock.group_production_lot')
@@ -172,10 +172,10 @@ class TestConsumeComponentCommon(common.TransactionCase):
         return mos
 
     def executeConsumptionTriggers(self, mrp_productions):
-        """There's 3 different triggers to test : _onchange_producing(), action_generate_serial(), button_mark_done().
+        """There's 2 different triggers to test : _onchange_producing(), button_mark_done().
 
         Depending on the tracking of the final product and the availability of the components,
-        only a part of these 3 triggers is available or intended to work.
+        only a part of these 2 triggers is available or intended to work.
 
         This function automatically call and process the appropriate triggers.
         """
@@ -206,10 +206,6 @@ class TestConsumeComponentCommon(common.TransactionCase):
         mrp_productions[0]._onchange_qty_producing()
 
         i = 1
-        if isSerial:
-            mrp_productions[i].action_generate_serial()
-            i += 1
-
         if isAvailable:
             error = False
             try:
@@ -250,9 +246,9 @@ class TestConsumeComponent(TestConsumeComponentCommon):
         self.executeConsumptionTriggers(mo_none)
         self.executeConsumptionTriggers(mo_lot)
 
-        # updating qty_producing by _on_change_producing() or action_generate_serial()
+        # updating qty_producing by _on_change_producing()
         # doesn't mark moves as picked but only qty_done to match the qty_consumed
-        should_be_picked_moves = mo_serial[2].move_raw_ids | mo_none[1].move_raw_ids | mo_lot[1].move_raw_ids
+        should_be_picked_moves = mo_serial[1].move_raw_ids | mo_none[1].move_raw_ids | mo_lot[1].move_raw_ids
         should_not_be_picked_moves = mo_all.move_raw_ids - should_be_picked_moves
 
         for move in should_be_picked_moves:
@@ -335,7 +331,8 @@ class TestConsumeComponent(TestConsumeComponentCommon):
                         self.assertFalse(mov.picked, "components should not be auto-picked via qty_producing or action_generate_serial")
                     else:
                         self.assertTrue(mov.picked)
-                self.assertEqual(mov.product_qty, mov.quantity, "Done quantity should be equal to To Consume quantity.")
+                if serialTrigger != 2:
+                    self.assertEqual(mov.product_qty, mov.quantity, "Done quantity should be equal to To Consume quantity.")
             mo.action_cancel()
 
         testUnit(self.mo_none_tmpl)
@@ -380,9 +377,9 @@ class TestConsumeComponent(TestConsumeComponentCommon):
         ])
         mo.action_generate_serial()
         self.assertRecordValues(mo.move_raw_ids, [
-            {'should_consume_qty': 3.0, 'quantity': 3.0, 'picked': False, 'lot_ids': []},
-            {'should_consume_qty': 2.0, 'quantity': 0.0, 'picked': False, 'lot_ids': []},
-            {'should_consume_qty': 1.0, 'quantity': 0.0, 'picked': False, 'lot_ids': []},
+            {'should_consume_qty': 0.0, 'quantity': 0.0, 'picked': False, 'lot_ids': []},
+            {'should_consume_qty': 0.0, 'quantity': 0.0, 'picked': False, 'lot_ids': []},
+            {'should_consume_qty': 0.0, 'quantity': 0.0, 'picked': False, 'lot_ids': []},
         ])
         self.assertTrue(mo.lot_producing_ids)
         mo.picking_ids.button_validate()
@@ -493,6 +490,7 @@ class TestConsumeComponent(TestConsumeComponentCommon):
         sn = self.env['stock.lot'].create({'product_id': self.raw_serial.id, 'name': 'SN0013'})
         self.env['stock.quant']._update_available_quantity(self.raw_serial, mo.warehouse_id.lot_stock_id, 1, lot_id=sn)
         mo.action_generate_serial()
+        mo.qty_producing = 1
         with Form(mo) as mo_form:
             with mo_form.move_raw_ids.new() as move_raw:
                 move_raw.product_id = self.raw_serial

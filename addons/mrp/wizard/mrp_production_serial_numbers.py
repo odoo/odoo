@@ -56,6 +56,7 @@ class MrpProductionSerials(models.TransientModel):
         if self.qty_produced != self.workorder_id.qty_produced:
             self.workorder_id.with_context(allow_qty_change=True).qty_produced = self.qty_produced
         lots, new_lots = self._parse_serial_numbers()
+        self.production_id.lot_producing_ids = lots
         split_amounts = {self.production_id: [1] * len(lots)}
         mos = self.production_id._split_productions(amounts=split_amounts)
         for mo, serial in zip(mos, lots):
@@ -75,8 +76,6 @@ class MrpProductionSerials(models.TransientModel):
             self.workorder_id.qty_produced = self.qty_produced
         lots, new_lots = self._parse_serial_numbers()
         self.production_id.lot_producing_ids = lots
-        if self.production_id.qty_producing != len(self.production_id.lot_producing_ids):
-            self.production_id.qty_producing = len(self.production_id.lot_producing_ids)
         (self.workorder_id or self.production_id).set_qty_producing()
         if new_lots and self.production_id.picking_type_id.auto_print_generated_mrp_lot:
             print_action = self.production_id._autoprint_generated_lots(new_lots)
@@ -87,7 +86,7 @@ class MrpProductionSerials(models.TransientModel):
     def _parse_serial_numbers(self):
         self.ensure_one()
         if not self.serial_numbers:
-            raise UserError(self.env._("There is no serial numbers to apply."))
+            raise UserError(self.env._("There are no serial numbers to apply."))
         lots = list(filter(lambda serial_number: len(serial_number.strip()) > 0, self.serial_numbers.split('\n'))) if self.serial_numbers else []
         if not lots:
             raise UserError(self.env._("No valid serial numbers provided."))
