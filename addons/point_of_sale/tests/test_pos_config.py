@@ -670,6 +670,15 @@ class TestPosConfig(CommonPosTest):
         self.assertIn(printer, self.config.preparation_printer_ids)
         self.assertNotIn(printer, self.config.receipt_printer_ids)
 
+    def test_printer_type_from_field(self):
+        # A new printer opened from a printer field keeps the field's type
+        receipt_form = Form(self.env['pos.printer'].with_context(
+            default_use_type='receipt',
+            lock_use_type=True,
+        ))
+        with self.assertRaisesRegex(AssertionError, "readonly"):
+            receipt_form.use_type = 'preparation'
+
     def test_properly_set_pos_config_x2many_fields(self):
         """Simulate what is done from the res.config.settings view when editing x2 many fields."""
         self._remove_on_payment_taxes()
