@@ -19,6 +19,9 @@ class PosSelfOrderController(http.Controller):
         pos_session = pos_config.current_session_id
 
         existing_order = pos_config.env['pos.order'].search([('uuid', '=', order.get('uuid'))], limit=1)
+        # Prices are recomputed below: never do it on a paid or cancelled order.
+        if existing_order and existing_order.state != 'draft':
+            raise UserError(_("This order can no longer be modified."))
 
         # Create a safe copy of the order with only the necessary fields for order creation to
         # avoid potential security issues and to reduce the payload size
