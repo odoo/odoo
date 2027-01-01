@@ -353,6 +353,8 @@ class AccountMove(models.Model):
             values['tipofactura'] = 'F6'
         elif self._l10n_es_is_dua():
             values['tipofactura'] = 'F5'
+        elif self.l10n_es_is_simplified:
+            values['tipofactura'] = 'F2'
         else:
             values['tipofactura'] = 'F1'
         return values
