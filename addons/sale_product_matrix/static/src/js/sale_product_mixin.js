@@ -15,8 +15,8 @@ const saleMatrixProductMixin = () => ({
         this.matrixConfigurator = useMatrixConfigurator();
     },
 
-    async _openGridConfigurator(edit = false) {
-        return this.matrixConfigurator.open(this.props.record, edit);
+    async _openGridConfigurator(edit = false, ptavIds = []) {
+        return this.matrixConfigurator.open(this.props.record, edit, ptavIds);
     },
 
     async _openProductConfigurator({ edit = false, selectedComboItems = [], data } = {}) {

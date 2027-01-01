@@ -1791,20 +1791,34 @@ class ProductTemplate(models.Model):
     def _get_product_placeholder_filename(self):
         return 'product/static/img/placeholder_thumbnail.png'
 
-    def get_single_product_variant(self):
+    def get_single_product_variant(self, product=None):
         """ Method used by the product configurator to check if the product is configurable or not.
 
         We need to open the product configurator if the product:
         - is configurable (see has_configurable_attributes)
         - has optional products (method is extended in sale to return optional products info)
 
+        :param product.product|None product: A specific variant of `self` to use, e.g. one that
+            was identified from a search term (barcode). It fixes the values of the variant
+            attributes, so it is only used as-is if nothing else is left to configure
+            (e.g. a `no_variant` attribute, or a custom value).
         Note: self.ensure_one()
         """
         self.ensure_one()
-        if self.product_variant_count == 1 and not self.has_configurable_attributes:
+        if product:
+            variant_ptavs = product.product_template_attribute_value_ids
+            other_ptals = self.attribute_line_ids - variant_ptavs.attribute_line_id
+            if (
+                any(variant_ptavs.mapped('is_custom'))
+                or any(ptal._is_configurable() for ptal in other_ptals)
+            ):
+                product = self.env['product.product']
+        elif self.product_variant_count == 1 and not self.has_configurable_attributes:
+            product = self.product_variant_id
+        if product:
             return {
-                'product_id': self.product_variant_id.id,
-                'product_name': self.product_variant_id.display_name,
+                'product_id': product.id,
+                'product_name': product.display_name,
             }
         return {}
 

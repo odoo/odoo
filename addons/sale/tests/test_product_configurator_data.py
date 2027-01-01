@@ -17,7 +17,7 @@ class TestProductConfiguratorData(HttpCaseWithUserDemo, ProductVariantsCommon, S
 
     _test_user_name = 'Test Sales & Product Manager'
 
-    def request_get_values(self, product_template, ptav_ids=None):
+    def request_get_values(self, product_template, ptav_ids=None, search_term=None):
         base_url = product_template.get_base_url()
         response = self.url_open(
             url=base_url + "/sale/product_configurator/get_values",
@@ -31,6 +31,7 @@ class TestProductConfiguratorData(HttpCaseWithUserDemo, ProductVariantsCommon, S
                     "company_id": None,
                     "pricelist_id": None,
                     "ptav_ids": ptav_ids,
+                    "search_term": search_term,
                     "only_main_product": False,
                 }
             },
@@ -427,3 +428,39 @@ class TestProductConfiguratorData(HttpCaseWithUserDemo, ProductVariantsCommon, S
         self.assertIn("Color", attribute_names)
         # Count occurrences of 'Size' - should be 2 since we have two lines with the same attribute
         self.assertEqual(attribute_names.count("Size"), 2)
+
+    def test_search_term_matching_variant_barcode(self):
+        """Searching a variant by its barcode selects that variant, and only opens the
+        configurator when something else is left to configure."""
+        product_template = self.create_product_template_with_2_attribute_no_variant()
+        variant = product_template.product_variant_ids[-1]
+        variant.barcode = "TEST-VARIANT-BARCODE"
+
+        self.authenticate('test_user', 'test_user')
+
+        # A `no_variant` attribute is left to configure: the configurator opens on the searched
+        # variant, with the first value of that attribute selected.
+        expected_combination = product_template._get_first_available_combination(
+            necessary_values=variant.product_template_attribute_value_ids,
+        )
+        self.assertLess(
+            variant.product_template_attribute_value_ids, expected_combination,
+            "The expected combination should contain the variant and a `no_variant` value",
+        )
+        result = self.request_get_values(product_template, search_term=variant.barcode)
+        self.assertNotIn("product_id", result)
+        self.assertCountEqual(result["matched_ptav_ids"], expected_combination.ids)
+        selected_ptav_ids = [
+            ptav_id
+            for line in result["products"][0]["attribute_lines"]
+            for ptav_id in line["selected_attribute_value_ids"]
+        ]
+        self.assertCountEqual(selected_ptav_ids, expected_combination.ids)
+
+        # Nothing else to configure: the variant is selected directly.
+        product_template.attribute_line_ids.filtered(
+            lambda ptal: ptal.attribute_id == self.no_variant_attribute
+        ).unlink()
+        result = self.request_get_values(product_template, search_term=variant.barcode)
+        self.assertEqual(result["product_id"], variant.id)
+        self.assertNotIn("products", result)

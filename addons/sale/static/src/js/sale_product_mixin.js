@@ -52,6 +52,7 @@ export const saleProductMixin = () => ({
         super.setup();
         this.dialog = useService("dialog");
         this.orm = useService("orm");
+        this.lastProductSearch = "";
     },
 
     get isCombo() {
@@ -88,7 +89,7 @@ export const saleProductMixin = () => ({
         return _t("Edit Configuration");
     },
 
-    async _getProductConfiguratorData(edit = false) {
+    async _getProductConfiguratorData(edit = false, searchTerm = "") {
         const saleOrder = this.props.record.model.root.data;
         const saleOrderLine = this.props.record.data;
         const ptavIds = [...this._getVariantPtavIds(saleOrderLine)];
@@ -109,13 +110,16 @@ export const saleProductMixin = () => ({
                 pricelist_id: saleOrder.pricelist_id?.id,
                 ptav_ids: ptavIds,
                 only_main_product: edit,
+                search_term: searchTerm,
                 ...this._getAdditionalRpcParams(),
             });
     },
 
     async _onProductTemplateUpdate() {
         super._onProductTemplateUpdate();
-        const data = await this._getProductConfiguratorData();
+        const searchTerm = this.lastProductSearch;
+        this.lastProductSearch = "";
+        const data = await this._getProductConfiguratorData(false, searchTerm);
         if (data && data.product_id) {
             if (this.props.record.data.product_id != data.product_id.id) {
                 if (data.is_combo) {
@@ -123,6 +127,8 @@ export const saleProductMixin = () => ({
                         product_id: { id: data.product_id, display_name: data.product_name },
                     });
                     this._openComboConfigurator({edit: false, data: data});
+                } else if (data.mode === 'matrix' && this._useGridConfigurator()) {
+                    this._openGridConfigurator(false, data.matched_ptav_ids);
                 } else if (data.has_optional_products) {
                     this._openProductConfigurator({ data: data });
                 } else {
@@ -136,7 +142,7 @@ export const saleProductMixin = () => ({
             this._openProductConfigurator({ data: data });
         } else {
             // only triggered when sale_product_matrix is installed.
-            this._openGridConfigurator();
+            this._openGridConfigurator(false, data.matched_ptav_ids);
         }
     },
 
@@ -162,7 +168,7 @@ export const saleProductMixin = () => ({
         }
     },
 
-    _openGridConfigurator(edit = false) {}, // sale_product_matrix
+    _openGridConfigurator(_edit = false, _ptavIds = []) {}, // sale_product_matrix
 
     async _onProductUpdate() {}, // event_booth_sale, event_sale, sale_renting
 
