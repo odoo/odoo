@@ -1297,6 +1297,8 @@ class PosOrder(models.Model):
         """
         refund_orders = self.env['pos.order']
         for order in self:
+            if order.state == 'cancel':
+                raise UserError(_('You cannot return products from a cancelled order (%s).', order.name))
             # When a refund is performed, we are creating it in a session having the same config as the original
             # order. It can be the same session, or if it has been closed the new one that has been opened.
             current_session = order.session_id.config_id.current_session_id
