@@ -66,7 +66,7 @@ class AccountMove(models.Model):
 
     def get_l10n_sa_confirmation_datetime_sa_tz(self):
         self.ensure_one()
-        return format_datetime(self.env, self.l10n_sa_confirmation_datetime, tz='Asia/Riyadh', dt_format='Y-MM-dd\nHH:mm:ss')
+        return format_datetime(self.env, self.l10n_sa_confirmation_datetime, tz='Asia/Riyadh', dt_format='yyyy-MM-dd\nHH:mm:ss')
 
     def _l10n_sa_reset_confirmation_datetime(self):
         for move in self.filtered(lambda m: m.country_code == 'SA'):
