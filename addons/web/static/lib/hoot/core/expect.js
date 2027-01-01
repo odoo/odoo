@@ -138,7 +138,7 @@ const {
     Error,
     Intl: { ListFormat },
     Math: { abs: $abs, floor: $floor },
-    Object: { assign: $assign, create: $create, entries: $entries, keys: $keys },
+    Object: { assign: $assign, create: $create, entries: $entries, freeze: $freeze, keys: $keys },
     parseFloat,
     performance,
     Promise,
@@ -391,6 +391,8 @@ const LABEL_RECEIVED = "Received:";
 /** @type {CaseEventType[]} */
 const CASE_EVENT_LOG_COLORS = ["assertion", "query", "step", "time"];
 const MAX_STACK_LENGTH = 10;
+const SHARED_COUNTS = $freeze({});
+const SHARED_LIST = $freeze([]);
 
 /** @type {WeakMap<any, any>} */
 const debugLabelCache = new WeakMap();
@@ -956,6 +958,8 @@ export class CaseResult {
     expectedAssertions = 0;
     expectedErrors = 0;
 
+    isMinimized = false;
+
     currentErrors = [];
     currentSteps = [];
     /** @type {AsyncResolver<{ errors: unknown[] }> | null} */
@@ -1005,6 +1009,18 @@ export class CaseResult {
 
     done() {
         this.duration = $floor($now()) - this.ts;
+    }
+
+    /**
+     * Only keeps the outcome of the result: events are released, along with the
+     * values and elements they refer to.
+     */
+    minimize() {
+        this.isMinimized = true;
+        this.counts = SHARED_COUNTS;
+        this.currentErrors = SHARED_LIST;
+        this.currentSteps = SHARED_LIST;
+        this.events = SHARED_LIST;
     }
 
     /**

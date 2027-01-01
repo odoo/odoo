@@ -143,6 +143,15 @@ export const CONFIG_SCHEMA = {
         parse: parseBoolean(true),
     },
     /**
+     * Amount of times the whole test run (i.e. all tests matching the current filters)
+     * will be executed.
+     * @default 1
+     */
+    multi: {
+        default: 1,
+        parse: parseNumber(1),
+    },
+    /**
      * Artifical delay introduced for each network call. It can be a fixed integer,
      * or an integer range (in the form "min-max") to generate a random delay between
      * "min" and "max".

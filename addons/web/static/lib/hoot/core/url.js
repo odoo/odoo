@@ -133,6 +133,10 @@ export function createUrlFromId(specs, options) {
     }
 
     nextParams.debugTest = options?.debug ? true : null;
+    if (options?.debug) {
+        // Only a single run can be debugged
+        nextParams.multi = null;
+    }
 
     return createUrl(nextParams);
 }

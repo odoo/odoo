@@ -103,6 +103,17 @@ export class HootConfigMenu extends Component {
             </label>
             <label
                 class="flex items-center gap-3"
+                title="Sets the amount of times all current tests will be run"
+            >
+                <span class="shrink-0">Number of runs</span>
+                <input
+                    type="text"
+                    class="outline-none border-b border-primary px-1 w-full"
+                    t-model.number="config.multi"
+                />
+            </label>
+            <label
+                class="flex items-center gap-3"
                 title="Sets network delay (in milliseconds)"
             >
                 <span class="shrink-0">Network delay</span>
