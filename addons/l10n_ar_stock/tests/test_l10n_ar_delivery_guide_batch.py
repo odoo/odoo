@@ -108,6 +108,32 @@ class TestArDeliveryGuideBatch(TestArDeliveryGuide):
         for picking in pickings:
             self.assertFalse(picking.l10n_ar_delivery_guide_cron_user_id)
 
+    def test_cron_notification_is_in_language_of_the_user(self):
+        self.env['res.lang']._activate_lang('es_419')
+        self.env.user.lang = 'es_419'
+        picking = self.get_stock_picking()
+        picking.l10n_ar_action_create_delivery_guide()
+        picking.l10n_ar_action_send_delivery_guide(do_async=True)
+
+        with (
+            patch.object(
+                self.env.registry['stock.picking'],
+                '_l10n_ar_render_delivery_guide_pdfs',
+                self._stub_render,
+            ),
+            patch.object(self.env.registry['res.users'], '_bus_send') as bus_send,
+            self.mock_mail_gateway(),
+            self.enter_registry_test_mode(),
+        ):
+            self.cron.method_direct_trigger()
+
+        titles = [
+            args[1]['title']
+            for args, _kwargs in bus_send.call_args_list
+            if args[0] == 'account_notification'
+        ]
+        self.assertEqual(titles, ["Remitos enviados"])
+
     def test_cron_respects_batch_size(self):
         """ The cron only processes `batch_size` records per call; the rest stay queued. """
         pickings = self.get_stock_pickings(count=3)
