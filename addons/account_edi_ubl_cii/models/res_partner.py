@@ -4,7 +4,7 @@ from stdnum.fr import siret
 
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
-from odoo.addons.account_edi_ubl_cii.models.account_edi_common import EAS_MAPPING, DEPRECATED_PEPPOL_EAS
+from odoo.addons.account_edi_ubl_cii.models.account_edi_common import EAS_MAPPING, DEPRECATED_PEPPOL_EAS, GENERIC_PEPPOL_EAS
 from odoo.addons.account.models.company import PEPPOL_DEFAULT_COUNTRIES
 
 
@@ -287,15 +287,26 @@ class ResPartner(models.Model):
                                 break
                     partner.peppol_eas = new_eas
 
+    @api.model
+    def _get_peppol_eas_by_country(self, country_code):
+        """Return the EAS codes selectable for a country, including the generic ones (all of them without country)."""
+        if not country_code:
+            return set(self._fields['peppol_eas'].get_values(self.env)) - DEPRECATED_PEPPOL_EAS
+        country_eas = set(EAS_MAPPING.get(country_code, ())) - DEPRECATED_PEPPOL_EAS
+        return country_eas | GENERIC_PEPPOL_EAS
+
     @api.depends_context('company')
     @api.depends('company_id', 'peppol_eas')
     def _compute_available_peppol_eas(self):
         # TO OVERRIDE
         for partner in self:
-            partner.available_peppol_eas = [
-                eas for eas in dict(partner._fields['peppol_eas'].selection)
-                if eas not in DEPRECATED_PEPPOL_EAS or eas == partner.peppol_eas
-            ]
+            # The VAT country can differ from the address one (e.g. a French VAT on a Belgian address, or EL for Greece)
+            available_eas = self._get_peppol_eas_by_country(partner._deduce_country_code())
+            if partner.country_code:
+                available_eas |= self._get_peppol_eas_by_country(partner.country_code)
+            if partner.peppol_eas:
+                available_eas.add(partner.peppol_eas)
+            partner.available_peppol_eas = list(available_eas)
 
     def _build_error_peppol_endpoint(self, eas, endpoint):
         """ This function contains all the rules regarding the peppol_endpoint."""

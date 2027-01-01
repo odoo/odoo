@@ -8,7 +8,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tools.misc import hash_sign, verify_hash_signed
 
 from odoo.addons.account.models.company import PEPPOL_LIST
-from odoo.addons.account_edi_ubl_cii.models.account_edi_common import EAS_MAPPING
+from odoo.addons.account_edi_ubl_cii.models.account_edi_common import EAS_MAPPING, EXCLUSIVE_PEPPOL_EAS_BY_COUNTRY
 from ..tools.peppol_iap_connector import PeppolIAPConnector
 from ..tools.demo_utils import handle_demo
 
@@ -483,3 +483,17 @@ class ResCompany(models.Model):
         if not tools.config['test_enable'] and not modules.module.current_test:
             self.env.cr.commit()  # the user creation is not idempotent, it now exists and is commited on IAP
         return edi_user
+
+    def _get_peppol_registrable_eas(self):
+        """Return the set of EAS codes allowed for Peppol registration of this company."""
+        self.ensure_one()
+        country_code = self.country_code
+        if not country_code and self.parent_id:
+            country_code = self.sudo().parent_ids.filtered('country_code')[-1:].country_code
+        if exclusive_eas := EXCLUSIVE_PEPPOL_EAS_BY_COUNTRY.get(country_code):
+            registrable_eas = set(exclusive_eas)
+        else:
+            registrable_eas = self.env['res.partner']._get_peppol_eas_by_country(country_code) - {'0225'}
+        if self._get_peppol_edi_mode() == 'demo':
+            registrable_eas.add('odemo')
+        return registrable_eas
