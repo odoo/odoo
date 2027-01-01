@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import datetime
+import pytz
 import random
 
 from odoo import api, models, fields, _
@@ -334,6 +335,22 @@ class BlogPost(models.Model):
         return res
 
     @api.model
+    def _get_date_domain(self, website, date_begin, date_end):
+        """Return the domain of the posts between two dates.
+
+        :param website: website whose timezone the dates are in
+        :param str date_begin: start of the period, included
+        :param str date_end: end of the period, excluded
+        """
+        website_tz = pytz.timezone(website._get_tz())
+
+        def to_utc(date):
+            local_date = website_tz.localize(fields.Datetime.to_datetime(date))
+            return local_date.astimezone(pytz.utc).replace(tzinfo=None)
+
+        return [('post_date', '>=', to_utc(date_begin)), ('post_date', '<', to_utc(date_end))]
+
+    @api.model
     def _search_get_detail(self, website, order, options):
         with_description = options['displayDescription']
         with_date = options['displayDetail']
@@ -350,7 +367,7 @@ class BlogPost(models.Model):
             if active_tag_ids:
                 domain.append([('tag_ids', 'in', active_tag_ids)])
         if date_begin and date_end:
-            domain.append([("post_date", ">=", date_begin), ("post_date", "<=", date_end)])
+            domain.append(self._get_date_domain(website, date_begin, date_end))
         if self.env.user.has_group('website.group_website_designer'):
             if state == "published":
                 domain.append([("website_published", "=", True), ("post_date", "<=", fields.Datetime.now())])

@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import re
+
 import odoo.tests
 from odoo.addons.website_blog.tests.common import TestWebsiteBlogCommon
 from datetime import datetime, timedelta
@@ -102,6 +104,14 @@ class TestWebsiteBlogUi(odoo.tests.HttpCase, TestWebsiteBlogCommon):
         blog_post_1.write({'tag_ids': [(4, blog_tag.id)]})
         blog_post_2.write({'tag_ids': [(4, blog_tag.id)]})
 
+        self.start_tour("/blog", "blog_tags_with_date", login="admin")
+
+        # A website that edited its month list keeps its own copy, even after an
+        # upgrade: with `oninput`, and without the class `post_link`.
+        # The standard list is the same up to 19.0, but not in later versions.
+        view = self.env.ref("website_blog.date_selector")
+        old_select = '<select name="archive" oninput="location = this.value;" class="form-select">'
+        view.arch = re.sub(r"<select [^>]*>", old_select, view.arch)
         self.start_tour("/blog", "blog_tags_with_date", login="admin")
 
     def test_blog_posts_dynamic_snippet_visibility(self):
