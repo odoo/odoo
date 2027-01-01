@@ -42,10 +42,14 @@ class WebsiteBlog(http.Controller):
 
         res = defaultdict(list)
         for [start] in groups:
+            # months are grouped in the context timezone (naive local datetimes)
+            # while post dates are filtered in UTC
+            end = tzinfo.localize(start + models.READ_GROUP_TIME_GRANULARITY['month'])
+            start = tzinfo.localize(start)
             year = babel.dates.format_datetime(start, format='yyyy', tzinfo=tzinfo, locale=locale)
             res[year].append({
-                'date_begin': start.strftime(fmt),
-                'date_end': (start + models.READ_GROUP_TIME_GRANULARITY['month']).strftime(fmt),
+                'date_begin': start.astimezone(pytz.utc).strftime(fmt),
+                'date_end': end.astimezone(pytz.utc).strftime(fmt),
                 'month': babel.dates.format_datetime(start, format='MMMM', tzinfo=tzinfo, locale=locale),
                 'year': year,
             })
