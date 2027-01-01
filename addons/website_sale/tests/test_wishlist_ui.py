@@ -54,6 +54,27 @@ class TestWishlistProcess(HttpCase):
             "/shop?search=Customizable Desk", "website_sale.wishlist_updates", timeout=120
         )
 
+    def test_wishlist_follows_shop_design(self):
+        website = self.env.ref("base.default_website")
+        shop_classes = {
+            "o_wsale_products_opt_layout_catalog",
+            "o_wsale_products_opt_design_bento",
+            "o_wsale_products_opt_actions_onhover",
+            "o_wsale_products_opt_wishlist_fixed",
+        }
+        website.write({
+            "shop_opt_products_design_classes": " ".join(shop_classes),
+            "wishlist_opt_products_design_classes": False,
+        })
+        self.assertEqual(
+            set(website._get_wishlist_design_classes().split()),
+            {
+                *shop_classes,
+                "o_wsale_products_opt_has_cta",
+                "o_wsale_products_opt_has_comparison",
+            },
+        )
+
     def test_wishlist_dynamic_attributes(self):
 
         dynamic_color = self.env["product.attribute"].create({

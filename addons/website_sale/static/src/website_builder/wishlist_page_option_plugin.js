@@ -2,6 +2,7 @@
 import { Plugin } from "@html_editor/plugin";
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { registry } from "@web/core/registry";
+import { symmetricalDifference } from "@web/core/utils/arrays";
 
 export class WishlistPageOptionPlugin extends Plugin {
     static id = "wishlistPageOption";
@@ -19,18 +20,29 @@ export class WishlistPageOptionPlugin extends Plugin {
         product_design_list_to_save: {
             selector: ".o_wishlist_table",
             getData(el) {
-                const productOptClasses = Array.from(el.classList).filter((className) =>
-                    className.startsWith("o_wsale_products_opt_")
-                );
-                return {
+                const data = {
                     wishlist_grid_columns: parseInt(el.dataset.wishlistGridColumns) || 5,
                     wishlist_mobile_columns: parseInt(el.dataset.wishlistMobileColumns) || 2,
-                    wishlist_gap:
-                        el.style.getPropertyValue("--o-wsale-wishlist-grid-gap") || "16px",
-                    wishlist_opt_products_design_classes: productOptClasses.join(" "),
                     shop_opt_products_image_bg:
                         el.style.getPropertyValue("--wsale-product-img-bg") || false,
                 };
+
+                const designClasses = [...el.classList].filter((className) =>
+                    className.startsWith("o_wsale_products_opt_")
+                );
+                const defaultDesignClasses = (el.dataset.defaultDesignClasses || "")
+                    .split(" ")
+                    .filter(Boolean);
+                const hasNewDesign =
+                    symmetricalDifference(designClasses, defaultDesignClasses).length > 0;
+                if (hasNewDesign) {
+                    data.wishlist_opt_products_design_classes = designClasses.join(" ");
+                }
+                const gap = el.style.getPropertyValue("--o-wsale-wishlist-grid-gap").trim();
+                if (gap && gap !== el.dataset.defaultGap) {
+                    data.wishlist_gap = gap;
+                }
+                return data;
             },
         },
     };
