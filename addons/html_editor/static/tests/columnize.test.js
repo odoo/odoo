@@ -154,6 +154,19 @@ describe("2 columns", () => {
         });
     });
 
+    test("should put the cursor in the last block when reducing indented columns", async () => {
+        await testEditor({
+            contentBefore: columnsContainer(
+                column(3, "<p>ab</p>") +
+                    column(3, "\n<p>cd</p>\n") +
+                    column(3, "<p><br></p>") +
+                    column(3, "<p>[]<br></p>")
+            ),
+            stepFunction: columnize(2),
+            contentAfter: columnsContainer(column(6, "<p>ab</p>") + column(6, "\n<p>cd[]</p>\n")),
+        });
+    });
+
     test("apply '2 columns' powerbox command", async () => {
         const { el, editor } = await setupEditor("<p>ab[]cd</p>");
         await insertText(editor, "/2columns");
@@ -421,6 +434,23 @@ describe("remove columns", () => {
             ),
             stepFunction: columnize(0),
             contentAfter: "<p>ab</p><p>cd</p><p>ef</p><p><br></p><p>g[]h</p>",
+        });
+    });
+
+    test("should ignore whitespace between columns when removing columns", async () => {
+        await testEditor({
+            contentBefore: `<div class="container o_text_columns o-contenteditable-false">
+                <div class="row">
+                    <div class="col-6 o-contenteditable-true">
+                        <p>ab</p>
+                    </div>
+                    <div class="col-6 o-contenteditable-true">
+                        <h1>c[]d</h1>
+                    </div>
+                </div>
+            </div>`,
+            stepFunction: columnize(0),
+            contentAfter: "<p>ab</p><h1>c[]d</h1>",
         });
     });
 
