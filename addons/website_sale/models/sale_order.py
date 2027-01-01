@@ -912,6 +912,8 @@ class SaleOrder(models.Model):
         received_custom_values = product.env["product.template.attribute.value"].browse([
             int(ptav["custom_product_template_attribute_value_id"]) for ptav in custom_values
         ])
+        if len(received_custom_values) != len(set(received_custom_values)):
+            raise UserError(self.env._("Only one custom value is allowed per attribute value."))
 
         for ptav in combination.filtered(
             lambda ptav: ptav.is_custom and ptav not in received_custom_values
