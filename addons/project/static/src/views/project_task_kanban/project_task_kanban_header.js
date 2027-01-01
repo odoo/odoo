@@ -22,7 +22,10 @@ export class ProjectTaskKanbanHeader extends KanbanHeader {
     }
 
     async deleteGroup() {
-        return this.props.deleteGroup(this.group);
+        if (this.props.list.isGroupedByStage) {
+            return this.props.deleteGroup(this.group);
+        }
+        super.deleteGroup();
     }
 
     canEditGroup(group) {

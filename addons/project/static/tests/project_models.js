@@ -27,6 +27,7 @@ export class ProjectTask extends models.Model {
     project_id = fields.Many2one({ relation: "project.project" });
     display_in_project = fields.Boolean();
     stage_id = fields.Many2one({ relation: "project.task.type" });
+    personal_stage_type_id = fields.Many2one({ relation: "project.task.type" });
     milestone_id = fields.Many2one({ relation: "project.milestone" });
     state = fields.Selection({
         selection: [

@@ -171,3 +171,23 @@ test("delete existing stage: closing modal with 'x' causes no error", async () =
         message: "The stage should not have been deleted.",
     });
 });
+
+test("delete personal stage", async () => {
+    onRpc("web_read_group", () => ({
+        groups: [{ personal_stage_type_id: [1, "Inbox"] }],
+        length: 1,
+    }));
+    await mountView({
+        resModel: "project.task",
+        type: "kanban",
+        groupBy: ["personal_stage_type_id"],
+    });
+
+    const clickColumnAction = await toggleKanbanColumnActions(0);
+    await clickColumnAction("Delete");
+    expect(".modal-body").toHaveText("Are you sure you want to delete this column?");
+    expect(".o_column_title").toHaveCount(1);
+
+    await contains(".modal-footer .btn-primary").click();
+    expect(".o_column_title").toHaveCount(0);
+});
