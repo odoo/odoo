@@ -10,7 +10,7 @@
                     method="post"
                     onsubmit="this.querySelector('#get_my_invoice > button').setAttribute('disabled', 'disabled')"
                     t-att-action="'/pos/ticket/validate'"
-                    t-att-data-company-country-code="res_company.country_id.code"
+                    t-att-data-company-country-code="pos_order.company_id.country_id.code"
                     t-att-data-default-required-fields="','.join(required_fields)"
                     target="_self"
                 >
@@ -114,7 +114,7 @@
                             <div class="row portal_details">
                                 <div class="col-lg-12">
                                     <div class="row">
-                                        <t t-call="portal.address_form_fields"/>
+                                        <t t-call="portal.address_form_fields" res_company="pos_order.company_id"/>
                                         <t t-if="partner_required_fields">
                                             <t t-set="required_fields" t-value="partner_required_fields"/>
                                             <t t-set="field_prefix" t-value="'partner_'"/>

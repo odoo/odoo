@@ -48,6 +48,7 @@ export class CustomerAddress extends Interaction {
             rpc(`/my/address/country_info/${countryId}`, {
                 address_type: this.addressType,
                 use_delivery_as_billing: this.useDeliveryAsBilling,
+                access_token: this.addressForm.access_token?.value,
             })
         );
         this.requiredFields = data.required_fields;
