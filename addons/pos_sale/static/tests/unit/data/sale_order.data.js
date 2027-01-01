@@ -17,6 +17,7 @@ export class SaleOrder extends models.ServerModel {
             "amount_total",
             "amount_untaxed",
             "amount_unpaid",
+            "amount_paid",
             "picking_ids",
             "partner_shipping_id",
             "partner_invoice_id",
