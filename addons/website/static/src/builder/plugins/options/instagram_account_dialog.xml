@@ -4,21 +4,31 @@
 <t t-name="website.InstagramAccountDialog">
     <Dialog title.translate="Connect an Instagram account" size="'md'">
         <p>Display the latest posts of an Instagram account on your website.</p>
-        <div class="row mb-0">
-            <label class="col-sm-3 col-form-label" for="instagram_access_token">Access Token</label>
-            <div class="col">
-                <input type="password" class="form-control" id="instagram_access_token" autocomplete="off"
-                        t-att-class="{ 'is-invalid': this.state.error }"
-                        t-model.proxy="this.state.accessToken"/>
-                <small t-if="this.state.error" class="text-danger" role="alert" t-out="this.state.error"/>
-                <div class="small form-text text-muted">
-                    Paste a system-user access token of the Instagram API with Unified Login, which never expires.
-                    <a target="_blank" href="https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started">
-                        <i class="oi" data-icon="east" role="img" aria-hidden="true"/>
-                        Get an access token from Meta
-                    </a>
-                </div>
-            </div>
+        <button class="btn btn-primary w-100" t-on-click="this.onClickLogin">
+            <i class="oi me-1" data-icon="oi_instagram" role="img" aria-hidden="true"/>
+            Log in with Instagram
+        </button>
+        <div class="form-text">
+            Requires a Business or Creator account in a Meta business portfolio.
+            <a target="_blank" href="https://www.facebook.com/business/help/2199735813629697">Learn more <i class="oi oi-sm" data-icon="open_in_new" role="img" aria-hidden="true"/></a>
+        </div>
+        <div class="d-flex align-items-center gap-2 my-3">
+            <div class="flex-grow-1 border-top" aria-hidden="true"/>
+            <span class="px-3 py-1 rounded-pill bg-200 small">or</span>
+            <div class="flex-grow-1 border-top" aria-hidden="true"/>
+        </div>
+        <label class="form-label fw-bold" for="instagram_access_token">Access Token</label>
+        <i class="oi oi-sm ms-1 text-muted" data-icon="info" role="img" tabindex="0"
+            aria-label="Use an access token to connect through your own Meta app."
+            data-tooltip="Use an access token to connect through your own Meta app."/>
+        <input type="password" class="form-control" id="instagram_access_token" autocomplete="off" placeholder="Paste a system-user access token of the Instagram API with Unified Login"
+            t-att-class="{ 'is-invalid': this.state.error }"
+            t-model.proxy="this.state.accessToken"/>
+        <small t-if="this.state.error" class="text-danger" role="alert" t-out="this.state.error"/>
+        <div class="form-text">
+            <a target="_blank" href="https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started">
+                <i class="oi oi-sm me-1" data-icon="key" role="img" aria-hidden="true"/>Get an access token from Meta <i class="oi oi-sm" data-icon="open_in_new" role="img" aria-hidden="true"/>
+            </a>
         </div>
         <t t-set-slot="footer">
             <button class="btn btn-primary" t-att-disabled="this.state.isConnecting or !this.state.accessToken" t-on-click="this.onClickConnect" data-hotkey="q">Connect</button>

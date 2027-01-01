@@ -24,4 +24,14 @@
         </field>
     </record>
 
+    <!-- Shown in the login popup, to tell the dialog that opened it which
+    account is connected. -->
+    <template id="instagram_login_done" name="Instagram Login Done">
+        <script>
+            new BroadcastChannel("website.instagram_login").postMessage(<t t-out="account_id"/>);
+            window.close();
+        </script>
+        <p>Instagram account connected, you can close this window.</p>
+    </template>
+
 </odoo>

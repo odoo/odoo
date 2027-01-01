@@ -1105,6 +1105,38 @@ class Website(Home):
         account = request.env['website.instagram.account'].sudo().browse(account_id).exists()
         return account._get_feed(limit) if account else {'posts': ()}
 
+    @http.route('/website/instagram/login', type='http', auth='user')
+    def instagram_login(self):
+        Account = request.env['website.instagram.account']
+        Account.check_access('create')
+        try:
+            login_url = Account._get_login_url(
+                f'{request.httprequest.scheme}://{request.httprequest.host}/website/instagram/callback',
+                request.csrf_token(time_limit=3600),
+            )
+        except UserError as e:
+            return self._get_instagram_login_error(e.args[0])
+        return request.redirect(login_url, local=False)
+
+    @http.route('/website/instagram/callback', type='http', auth='user')
+    def instagram_callback(self, state=None, code=None, **kwargs):
+        """ Connect the Instagram accounts shared by a Meta login, and tell the
+        dialog that opened the login window. A login that failed or that was
+        cancelled has no code but an error parameter, hence `kwargs`.
+        """
+        Account = request.env['website.instagram.account']
+        Account.check_access('create')
+        if not code or not request.validate_csrf(state):
+            return self._get_instagram_login_error(request.env._("The Instagram login failed, try again."))
+        try:
+            account_id = Account.connect(Account._get_access_token(code))
+        except UserError as e:
+            return self._get_instagram_login_error(e.args[0])
+        return request.render('website.instagram_login_done', {'account_id': account_id})
+
+    def _get_instagram_login_error(self, message):
+        return request.make_response(message, headers=[('Content-Type', 'text/plain; charset=utf-8')])
+
     @http.route('/website/snippet/options_filters', type='jsonrpc', auth='user', website=True, replica=True)
     def get_dynamic_snippet_filters(self, model_name=None, search_domain=None):
         if not request.env.user.has_group('website.group_website_restricted_editor'):

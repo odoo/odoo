@@ -10,6 +10,7 @@ from odoo.exceptions import UserError
 _logger = logging.getLogger(__name__)
 
 GRAPH_API_URL = 'https://graph.facebook.com/v27.0'
+DEFAULT_IAP_ENDPOINT = 'https://social.api.odoo.com'
 
 
 def _get_error_message(error):
@@ -70,6 +71,52 @@ class WebsiteInstagramAccount(models.Model):
                 account = self.sudo().create({**values, 'instagram_id': instagram_account['id']})
             account_ids.append(account.id)
         return account_ids[0]
+
+    @api.model
+    def _get_login_url(self, returning_url, csrf_token):
+        """ Return the URL of the Meta login, which shares Instagram accounts
+        with the Meta app of Odoo. IAP then redirects to `returning_url` with
+        a code to get their access token, and the CSRF token as `state`.
+
+        :raise UserError: if the login is unavailable.
+        """
+        response = self._call_iap(
+            'add_accounts',
+            db_uuid=self.env['ir.config_parameter'].sudo().get_str('database.uuid'),
+            returning_url=returning_url,
+            csrf_token=csrf_token,
+        )
+        if not response.text.startswith('https://'):
+            _logger.warning("Instagram login could not be started: %s", response.text)
+            raise UserError(self.env._("The Instagram login is unavailable, try again later."))
+        return response.text
+
+    @api.model
+    def _get_access_token(self, code):
+        """ Return the access token of the Instagram accounts shared by a Meta
+        login, from the code it gave. IAP exchanges the code, as this requires
+        the secret of the Meta app of Odoo.
+
+        :raise UserError: if Meta refuses the code or if IAP is unreachable.
+        """
+        result = self._call_iap('access_token', code=code).json()
+        if 'access_token' not in result:
+            _logger.warning("Instagram login failed: %s", result.get('error'))
+            raise UserError(self.env._("The Instagram login failed, try again."))
+        return result['access_token']
+
+    @api.model
+    def _call_iap(self, route, **params):
+        iap_endpoint = (
+            self.env['ir.config_parameter'].sudo().get_str('social.social_iap_endpoint') or DEFAULT_IAP_ENDPOINT
+        )
+        try:
+            response = requests.post(f'{iap_endpoint}/api/social/instagram/2/{route}', data=params, timeout=15)
+            response.raise_for_status()
+        except RequestException as e:
+            _logger.warning("Instagram login is unavailable: %s", e)
+            raise UserError(self.env._("The Instagram login is unavailable, try again later.")) from None
+        return response
 
     def _get_feed(self, limit):
         """ Return the `username` and `profile_picture_url` of the account, and

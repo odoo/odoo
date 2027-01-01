@@ -4,7 +4,7 @@ from unittest.mock import patch
 import requests
 
 from odoo.exceptions import UserError
-from odoo.tests import TransactionCase, freeze_time, tagged
+from odoo.tests import HttpCase, TransactionCase, freeze_time, tagged
 from odoo.tools import mute_logger
 
 MODULE = 'odoo.addons.website.models.website_instagram_account'
@@ -100,3 +100,48 @@ class TestWebsiteInstagramAccount(TransactionCase):
         with freeze_time('2026-01-01 11:00:00'):
             account._get_feed(3)
         self.assertEqual(self.graph_api_get.call_count, 2, "The feed should be fetched again the next hour")
+
+
+@tagged('post_install', '-at_install')
+class TestWebsiteInstagramLogin(HttpCase):
+
+    def setUp(self):
+        super().setUp()
+        self.authenticate('admin', 'admin')
+        self.iap_response = requests.Response()
+        self.iap_response.status_code = 200
+        self.iap_post = self.startPatcher(patch(f'{MODULE}.requests.post', return_value=self.iap_response))
+
+    @mute_logger(MODULE)
+    def test_login(self):
+        self.iap_response._content = b'https://www.facebook.com/dialog/oauth'
+        response = self.url_open('/website/instagram/login', allow_redirects=False)
+        self.assertEqual(response.headers['Location'], 'https://www.facebook.com/dialog/oauth')
+        self.assertEqual(
+            self.iap_post.call_args.kwargs['data']['returning_url'],
+            f'{self.base_url()}/website/instagram/callback',
+        )
+
+        self.iap_response._content = b'instagram_missing_configuration'
+        self.assertIn("login is unavailable", self.url_open('/website/instagram/login').text)
+        self.iap_response.status_code = 404
+        self.assertIn("login is unavailable", self.url_open('/website/instagram/login').text)
+
+    @mute_logger(MODULE)
+    def test_login_callback(self):
+        self.startPatcher(patch(f'{MODULE}.requests.get', side_effect=_graph_api_get))
+
+        def callback(**params):
+            return self.url_open('/website/instagram/callback', params=params).text
+
+        self.assertIn("login failed", callback(state=self.csrf_token(), error='login_failed'))
+        self.assertIn("login failed", callback(state='wrong', code='code'))
+        self.iap_post.assert_not_called()
+        self.iap_response._content = b'{"error": "login_failed"}'
+        self.assertIn("login failed", callback(state=self.csrf_token(), code='code'))
+
+        self.iap_response._content = b'{"access_token": "valid_token"}'
+        page = callback(state=self.csrf_token(), code='code')
+        account = self.env['website.instagram.account'].search([('instagram_id', '=', '1784')])
+        self.assertEqual(account.sudo().access_token, 'valid_token')
+        self.assertIn(f"postMessage({account.id})", page)

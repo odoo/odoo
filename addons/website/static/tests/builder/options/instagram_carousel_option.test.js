@@ -8,6 +8,7 @@ import {
     models,
     onRpc,
 } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 import { confirmAddSnippet, waitForEndOfOperation } from "@html_builder/../tests/helpers";
 import {
     defineWebsiteModels,
@@ -101,4 +102,25 @@ test("Drop Instagram Carousel snippet without connected account", async () => {
     await connectAccount("acme_token");
     await waitForEndOfOperation();
     expect(snippetSelector).toHaveAttribute("data-instagram-account-id", "2");
+});
+
+test("Connect an account by logging in with Instagram", async () => {
+    onRpc("website.instagram.account", "search", () => []);
+    patch(window, {
+        open: (url) => {
+            expect.step(url);
+            // The login window tells which account it connected.
+            new BroadcastChannel("website.instagram_login").postMessage(1);
+        },
+    });
+    await setupWebsiteBuilder("");
+    await contains(
+        "#snippet_groups .o_snippet[data-snippet-group=social] .o_snippet_thumbnail_area"
+    ).click();
+    await confirmAddSnippet("s_dynamic_snippet_instagram");
+    await contains(".modal button:contains(Log in with Instagram)").click();
+    await waitForEndOfOperation();
+    expect.verifySteps(["/website/instagram/login"]);
+    expect(".modal").toHaveCount(0);
+    expect(snippetSelector).toHaveAttribute("data-instagram-account-id", "1");
 });
