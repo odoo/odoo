@@ -1,8 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import UTC, timedelta
 from urllib.parse import quote as url_quote
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import float_round
 from odoo.tools.urls import urljoin
@@ -54,9 +55,15 @@ class PaymentTransaction(models.Model):
 
         base_url = self.provider_id.get_base_url()
         return_url = urljoin(base_url, const.PAYMENT_RETURN_ROUTE)
+        cash_payment_expiration_date = fields.Datetime.now() + timedelta(
+            days=self.provider_id.mercado_pago_cash_payment_days_to_settle
+        )
         payload.update({
             "auto_return": "all",
             "back_urls": {"success": return_url, "pending": return_url, "failure": return_url},
+            "date_of_expiration": cash_payment_expiration_date.replace(tzinfo=UTC).isoformat(
+                timespec="milliseconds"
+            ),
             "items": [
                 {
                     "title": self.reference,

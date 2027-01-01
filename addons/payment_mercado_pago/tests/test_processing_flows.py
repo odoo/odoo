@@ -47,3 +47,38 @@ class TestProcessingFlows(MercadoPagoCommon, PaymentHttpCommon):
         ):
             self._make_json_request(url, data=self.webhook_payment_data)
         self.assertEqual(record_mock.call_count, 1)
+
+    @mute_logger("odoo.addons.payment_mercado_pago.controllers.payment")
+    def test_webhook_notification_updates_pending_cash_payment(self):
+        """Test that webhook notifications update the transactions of cash payments (e.g., OXXO)
+        that were left pending when the customer was redirected back from the checkout."""
+        self._disable_process_patcher()
+        for payment_status, status_detail, expected_state in (
+            ("approved", "accredited", "done"),  # The customer paid the voucher.
+            ("cancelled", "expired", "cancel"),  # The customer didn't pay the voucher in time.
+        ):
+            with self.subTest(payment_status=payment_status):
+                tx = self._create_transaction(
+                    flow="redirect", reference=f"{self.reference}-{payment_status}"
+                )
+                self._update_transaction(tx, state="pending")
+                payment_data = {
+                    "id": self.payment_id,
+                    "external_reference": tx.reference,
+                    "status": payment_status,
+                    "status_detail": status_detail,
+                    "payment_type_id": "ticket",
+                    "payment_method_id": "oxxo",
+                    "currency_id": tx.currency_id.name,
+                    "additional_info": {"items": [{"unit_price": str(tx.amount)}]},
+                }
+                url = self._build_url(f"{const.WEBHOOK_ROUTE}/{tx.reference}")
+                with patch(
+                    "odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request",
+                    return_value=payment_data,
+                ):
+                    self._make_json_request(
+                        url, data={"action": "payment.updated", "data": {"id": self.payment_id}}
+                    )
+                self._run_processing()
+                self.assertEqual(tx.state, expected_state)
