@@ -520,10 +520,11 @@ class MailComposer(models.TransientModel):
                  'res_ids', 'template_id')
     def _compute_partner_ids(self):
         """ Computation is coming either from template, either from context.
-        When having a template it uses its 3 fields 'email_cc', 'email_to' and
-        'partner_to', in monorecord comment mode. Emails are converted into
-        partners, creating new ones when the email does not match any existing
-        partner. Composer does not deal with emails but only with partners.
+        When having a template it uses its fields 'email_to' and 'partner_to'
+        in monorecord comment mode. To emails are converted into partners,
+        creating new ones when the email does not match any existing partner.
+        Template email_cc is not converted here: it is forwarded as a Cc
+        header at send time (see ``_prepare_mail_values_rendered``).
         When having a template in other modes, no recipients are computed
         as it is done at sending time. When removing the template, reset it.
 
@@ -533,9 +534,10 @@ class MailComposer(models.TransientModel):
             if (composer.template_id and composer.composition_mode == 'comment'
                 and not composer.composition_batch):
                 res_ids = composer._evaluate_res_ids() or [0]
+                # Do not include email_cc: keep it as a Cc header at send time.
                 rendered_values = composer._generate_template_for_composer(
                     res_ids,
-                    {'email_cc', 'email_to', 'partner_ids'},
+                    {'email_to', 'partner_ids'},
                     find_or_create_partners=True,
                 )[res_ids[0]]
                 if rendered_values.get('partner_ids'):
@@ -1056,21 +1058,33 @@ class MailComposer(models.TransientModel):
 
         # generate template-based values
         if self.template_id:
+            # Mass mail: keep historical email_cc → partner conversion.
+            # Comment (batch): keep email_cc as a Cc header string instead.
+            recipient_fields = [
+                'attachment_ids',
+                'email_to',
+                'partner_ids',
+                'report_template_ids',
+                'scheduled_date',
+            ]
+            if email_mode:
+                recipient_fields.append('email_cc')
             template_values = self._generate_template_for_composer(
                 res_ids,
-                ['attachment_ids',
-                 'email_to',
-                 'email_cc',
-                 'partner_ids',
-                 'report_template_ids',
-                 'scheduled_date',
-                ],
+                recipient_fields,
                 find_or_create_partners=self.env.context.get("mail_composer_force_partners", True),
             )
             for res_id in res_ids:
                 # remove attachments from template values as they should not be rendered
                 template_values[res_id].pop('attachment_ids', None)
                 mail_values_all[res_id].update(template_values[res_id])
+            if not email_mode:
+                cc_values = self._generate_template_for_composer(
+                    res_ids, {'email_cc'}, find_or_create_partners=False,
+                )
+                for res_id in res_ids:
+                    if cc_values[res_id].get('email_cc'):
+                        mail_values_all[res_id]['email_cc'] = cc_values[res_id]['email_cc']
 
         # Handle recipients. Without template, if no partner_ids is given, update
         # recipients using default recipients to be sure to notify someone
@@ -1205,6 +1219,13 @@ class MailComposer(models.TransientModel):
             new_attachment_ids.reverse()
             self.write({'attachment_ids': [Command.set(new_attachment_ids)]})
 
+        # Monorecord comment: keep template email_cc as a Cc header (not To partners).
+        email_cc_by_res = {}
+        if self.template_id:
+            email_cc_by_res = self._generate_template_for_composer(
+                res_ids, {'email_cc'}, find_or_create_partners=False,
+            )
+
         return {
             res_id: {
                 'attachment_ids': [attach.id for attach in self.attachment_ids],
@@ -1218,6 +1239,10 @@ class MailComposer(models.TransientModel):
                         # notify parameter to force layout lang
                         'force_email_lang': self.lang,
                     } if not email_mode else {}
+                ),
+                **(
+                    {'email_cc': email_cc_by_res[res_id]['email_cc']}
+                    if email_cc_by_res.get(res_id, {}).get('email_cc') else {}
                 ),
             }
             for res_id in res_ids
