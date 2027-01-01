@@ -172,6 +172,32 @@ class TestKeysCertificates(TransactionCase):
         # raises unless the record's certificate and key were actually loaded
         context._ctx.check_privatekey()
 
+    def test_adapter_load_cert_chain_with_password_protected_key(self):
+        password = 'foobar'
+        private_key = serialization.load_pem_private_key(base64.b64decode(self.test_key_1.pem_key), None)
+        key = self.env['certificate.key'].create({
+            'name': 'Test password-protected key',
+            'content': base64.b64encode(private_key.private_bytes(
+                encoding=serialization.Encoding.PEM,
+                format=serialization.PrivateFormat.PKCS8,
+                encryption_algorithm=serialization.BestAvailableEncryption(password.encode()),
+            )),
+            'password': password,
+        })
+        certificate = self.env['certificate.certificate'].create({
+            'name': 'Test adapter certificate with a password-protected key',
+            'content': base64.b64encode(self.certificate_1.public_bytes(encoding=serialization.Encoding.PEM)),
+            'private_key_id': key.id,
+        })
+        context = CertificateAdapter().poolmanager.connection_pool_kw['ssl_context']
+
+        # The key's PEM is kept encrypted with its password: loading it
+        # without that password raises a TypeError
+        context.load_cert_chain(certificate)
+
+        # raises unless the record's certificate and key were actually loaded
+        context._ctx.check_privatekey()
+
     def test_pem_certificate(self):
         certificate = self.env['certificate.certificate'].create({
             'name': 'Test PEM Certificate',
