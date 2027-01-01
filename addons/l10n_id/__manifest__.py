@@ -17,11 +17,14 @@ This is the latest Indonesian Odoo localisation necessary to run Odoo accounting
     ],
     'auto_install': ['account'],
     'data': [
+        'data/account.account.tag.csv',
+        'data/account_tax_report_data.xml',
         'data/ir_cron.xml',
         'views/account_move_views.xml',
         'views/account_portal_templates.xml',
         'views/res_bank.xml',
         'views/res_config_settings_views.xml',
+        'views/res_partner_views.xml',
         'security/ir.access.csv',
     ],
     'assets': {
