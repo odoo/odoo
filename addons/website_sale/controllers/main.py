@@ -1055,11 +1055,11 @@ class WebsiteSale(payment_portal.PaymentPortal):
         if not order_sudo:
             return {}
         return {
-            "amount": order_sudo.amount_total,
+            "amount": order_sudo.amount_to_pay,
             "minor_amount": (
-                order_sudo.amount_total
+                order_sudo.amount_to_pay
                 and self.env["payment.provider"]._to_minor_currency_units(
-                    order_sudo.amount_total, order_sudo.currency_id
+                    order_sudo.amount_to_pay, order_sudo.currency_id
                 )
             ),
         }
