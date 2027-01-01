@@ -74,7 +74,10 @@ class WebsiteSaleCartPayment(PaymentHttpCommon, WebsiteSaleCommon):
         """Test paying for a cart containing a service product with a commitment date."""
         self.cart.partner_id.write(self.dummy_partner_address_values.copy())
         self.cart.write({
-            "order_line": [Command.clear(), Command.create({"product_id": self.service_product.id})],
+            "order_line": [
+                Command.clear(),
+                Command.create({"product_id": self.service_product.id}),
+            ],
             "commitment_date": Datetime.now(),
         })
         self.assertFalse(self.cart.carrier_id)
@@ -93,6 +96,24 @@ class WebsiteSaleCartPayment(PaymentHttpCommon, WebsiteSaleCommon):
         )
         self.assertEqual(response["state"], "draft")
         self.assertFalse(response["state_message"])
+
+    def _shop_transaction(self, payment_method_id):
+        """Make a direct payment of `self.cart` through `/shop/payment/transaction/<id>`."""
+        self.cart.partner_id.write(self.dummy_partner_address_values.copy())
+        self.cart._set_delivery_method(self.free_delivery)
+        route_values = self._prepare_transaction_values(payment_method_id, None, "direct")
+        for key in ("amount", "currency_id", "partner_id", "reference_prefix"):
+            route_values.pop(key)  # The route takes these values from the order
+        route_values["access_token"] = self.cart._portal_ensure_token()
+        return self._portal_transaction(
+            tx_route=f"/shop/payment/transaction/{self.cart.id}", **route_values
+        )
+
+    @mute_logger("odoo.http")
+    def test_shop_transaction_rejects_unavailable_payment_method(self):
+        self.payment_method.active = False
+        with self.assertRaisesRegex(JsonRpcException, "ValidationError"):
+            self._shop_transaction(self.payment_method_id)
 
     def test_payment_confirmation_mail(self):
         """Check that a salesperson gets assigned when sending payment confirmation mails."""
@@ -120,8 +141,7 @@ class WebsiteSaleCartPayment(PaymentHttpCommon, WebsiteSaleCommon):
         line_items = self.tx._get_line_items()
 
         self.assertEqual(
-            line_items[product_line]["url"],
-            f"{self.cart.get_base_url()}{self.product.website_url}",
+            line_items[product_line]["url"], f"{self.cart.get_base_url()}{self.product.website_url}"
         )
         self.assertNotIn("url", line_items[service_line])
 
