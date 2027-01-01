@@ -84,6 +84,93 @@ class TestExpensesAccessRights(TestExpenseCommon, HttpCase):
         with self.assertRaises(UserError):
             expense.with_user(self.expense_user_employee).action_approve()
 
+    def _create_employee_with_user_no_rights(self, login, **employee_vals):
+        """ Create an internal user without any Expenses nor Accounting right, and an employee for them. """
+        user = new_test_user(self.env, login=login, groups='base.group_user')
+        employee = self.env['hr.employee'].sudo().create({
+            'name': login,
+            'user_id': user.id,
+            'work_contact_id': user.partner_id.id,
+            **employee_vals,
+        }).sudo(False)
+        return user, employee
+
+    def test_expense_submit_without_expense_journal_and_without_rights(self):
+        """ Without any Employee Expense Journal set, an employee without Expenses nor Accounting rights
+        (and without approver) must be able to submit his expense, which is then auto-approved.
+        The default journal must be found without giving any access to the journals.
+        """
+        self.env.company.expense_journal_id = False
+        user, employee = self._create_employee_with_user_no_rights('expense_no_rights_user')
+        with self.assertRaises(AccessError):
+            self.env['account.journal'].with_user(user).search([])
+
+        expense = self.env['hr.expense'].with_user(user).create({
+            'name': "No journal configured",
+            'employee_id': employee.id,
+            'product_id': self.product_a.id,
+            'payment_mode': 'own_account',
+            'quantity': 1,
+            'price_unit': 100.0,
+        })
+        expense.action_submit()
+
+        self.assertEqual(expense.state, 'approved')
+        self.assertRecordValues(expense.sudo().account_move_id, [{
+            'journal_id': self.company_data['default_journal_purchase'].id,
+            'move_type': 'in_receipt',
+        }])
+        # the user still has no access to the journals
+        with self.assertRaises(AccessError):
+            self.env['account.journal'].with_user(user).search([])
+
+    def test_expense_approve_without_expense_journal_and_without_rights(self):
+        """ Same as above, but the expense is approved by the employee's expense approver
+        who has neither Expenses nor Accounting rights.
+        """
+        self.env.company.expense_journal_id = False
+        approver, _approver_employee = self._create_employee_with_user_no_rights('expense_no_rights_approver')
+        user, employee = self._create_employee_with_user_no_rights(
+            'expense_no_rights_user',
+            expense_manager_id=approver.id,
+        )
+
+        expense = self.env['hr.expense'].with_user(user).create({
+            'name': "No journal configured, with approver",
+            'employee_id': employee.id,
+            'product_id': self.product_a.id,
+            'payment_mode': 'own_account',
+            'quantity': 1,
+            'price_unit': 100.0,
+        })
+        expense.action_submit()
+        self.assertEqual(expense.state, 'submitted')
+
+        expense.with_user(approver).action_approve()
+        self.assertEqual(expense.state, 'approved')
+        self.assertRecordValues(expense.sudo().account_move_id, [{
+            'journal_id': self.company_data['default_journal_purchase'].id,
+            'move_type': 'in_receipt',
+        }])
+
+    def test_expense_default_journal_uses_company_expense_journal(self):
+        """ The journal configured on the company takes precedence over the fallback search. """
+        user, employee = self._create_employee_with_user_no_rights('expense_no_rights_user')
+        other_purchase_journal = self.company_data['default_journal_purchase'].copy({'name': "Expense Journal", 'code': 'EXPJ'})
+        self.env.company.expense_journal_id = other_purchase_journal
+
+        expense = self.env['hr.expense'].with_user(user).create({
+            'name': "Journal configured",
+            'employee_id': employee.id,
+            'product_id': self.product_a.id,
+            'payment_mode': 'own_account',
+            'quantity': 1,
+            'price_unit': 100.0,
+        })
+        self.assertEqual(expense._get_default_journal().id, other_purchase_journal.id)
+        expense.action_submit()
+        self.assertEqual(expense.sudo().account_move_id.journal_id, other_purchase_journal)
+
     def test_expense_team_approver_cant_approve_expense_of_employee_he_does_not_manage(self):
         another_standard_user = new_test_user(self.env, login='another_standard_user', groups='base.group_user')
         another_standard_user_team_approver = new_test_user(self.env, login='another_standard_user_manager', groups='base.group_user,hr_expense.group_hr_expense_team_approver')

@@ -2354,10 +2354,13 @@ class HrExpense(models.Model):
             return company_journal_id
         if closest_parent_company_journal := self.company_id.parent_ids[::-1].expense_journal_id[:1]:
             return closest_parent_company_journal
-        return self.env['account.journal'].search([
+        # sudo: the employee submitting the expense, or its approver, may have no right on the journals,
+        # and the entry is created in sudo anyway. Read-only search on the company of the expense, and the
+        # journal is given back in the user's environment, so no access to it is granted.
+        return self.env['account.journal'].sudo().search([
             *self.env['account.journal']._check_company_domain(self.company_id.id),
             ('type', '=', 'purchase'),
-        ], limit=1)
+        ], limit=1).sudo(False)
 
     def _creation_message(self):
         if self.env.context.get('from_split_wizard'):
