@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import contextlib
+from datetime import timedelta
 try:
     import phonenumbers
 except ImportError:
@@ -389,8 +390,6 @@ class PeppolRegistration(models.TransientModel):
             blocking_proxy_type = dict(blocking_user._fields['proxy_type']._description_selection(self.env))[blocking_user[:1].proxy_type]
             raise UserError(_("A connection to '%s' already exists.", blocking_proxy_type))
 
-        edi_identification = edi_proxy_client._get_proxy_identification(company, 'peppol')
-
         # archive before can_connect because _get_peppol_edi_mode() reads the active user
         edi_proxy_client.sudo().search([
             ('company_id', '=', company.id),
@@ -398,15 +397,54 @@ class PeppolRegistration(models.TransientModel):
         ]).active = False
         edi_proxy_client.flush_model(['active'])
 
-        authorization_url = self.env['res.company']._peppol_select_kyc_url(
-            company._peppol_can_connect(edi_identification.lower())
-        )
+        return self._peppol_handle_can_connect(company)
+
+    def _peppol_handle_can_connect(self, company, retry_wizard=None):
+        edi_identification = self.env['account_edi_proxy_client.user']._get_proxy_identification(company, 'peppol')
+        can_connect_vals = company._peppol_can_connect(edi_identification.lower())
+        authorization_url = self.env['res.company']._peppol_select_kyc_url(can_connect_vals)
+
+        cbe_error = can_connect_vals.get('cbe_error') if can_connect_vals else None
+        cbe_error_type = cbe_error.get('type') if cbe_error else False
+        retry_after_seconds = cbe_error.get('retry_after_seconds', 0) if cbe_error else 0
+        if cbe_error_type == 'rate_limited' and retry_after_seconds:
+            company.write({
+                'peppol_cbe_next_retry': fields.Datetime.now() + timedelta(seconds=retry_after_seconds),
+            })
+        else:
+            company.write({
+                'peppol_cbe_next_retry': False,
+            })
+
+        if can_connect_vals and can_connect_vals.get('auth_required') and cbe_error:
+            wizard_vals = {
+                'company_id': company.id,
+                'error_type': cbe_error_type,
+                'error_message': cbe_error.get('message') or False,
+                'kyc_url': authorization_url or False,
+                'retry_failed': bool(retry_wizard),
+            }
+            if retry_wizard:
+                retry_wizard.write(wizard_vals)
+                wizard = retry_wizard
+            else:
+                wizard = self.env['peppol.cbe.retry.wizard'].create(wizard_vals)
+            return {
+                'type': 'ir.actions.act_window',
+                'name': _("BCE/KBO Verification"),
+                'res_model': 'peppol.cbe.retry.wizard',
+                'res_id': wizard.id,
+                'view_mode': 'form',
+                'target': 'new',
+            }
 
         if authorization_url:
             # redirect to IAP KYC link (that will redirect back to here thru callback)
             return {'type': 'ir.actions.act_url', 'url': authorization_url, 'target': 'self'}
 
         company._peppol_create_connection(edi_identification.lower())  # no auth, IAP will authorize connection directly
+        if not self:
+            return {'type': 'ir.actions.act_window_close'}
         notifications = {
             'sender': _('You can now send electronic invoices via Peppol.'),
             'smp_registration': _('Your Peppol registration will be activated soon. You can already send invoices.'),

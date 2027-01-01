@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="peppol_cbe_retry_wizard_form" model="ir.ui.view">
+        <field name="name">peppol.cbe.retry.wizard.form</field>
+        <field name="model">peppol.cbe.retry.wizard</field>
+        <field name="arch" type="xml">
+            <form string="BCE/KBO Verification">
+                <field name="error_type" invisible="1"/>
+                <field name="kyc_url" invisible="1"/>
+                <field name="retry_failed" invisible="1"/>
+                <field name="peppol_cbe_next_retry" invisible="1"/>
+
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="error_type != 'timeout' or retry_failed">
+                    BCE/KBO is taking too long to respond. Please try again later.
+                </div>
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="error_type != 'timeout' or not retry_failed">
+                    BCE/KBO is still taking too long to respond. Please try again later, or use manual verification.
+                </div>
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="error_type != 'error'">
+                    Something went wrong while contacting BCE/KBO. Please try again later.
+                </div>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="error_type != 'rate_limited'">
+                    <widget name="peppol_cbe_countdown"/>
+                </div>
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="error_type != 'invalid_enterprise'">
+                    <p class="mb-1 fw-bold"><field name="error_message" readonly="1" nolabel="1"/></p>
+                    <p class="mb-0">Please check your company's enterprise number, or use manual verification if your company was recently registered.</p>
+                </div>
+
+                <footer>
+                    <button name="action_retry"
+                            string="Retry"
+                            type="object"
+                            class="btn-primary"
+                            invisible="error_type in ('rate_limited', 'invalid_enterprise')"/>
+                    <button name="action_manual_verification"
+                            string="Manual Verification"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="not kyc_url"/>
+                    <button name="action_close"
+                            string="Close"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="error_type != 'rate_limited'"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"
+                            invisible="error_type == 'rate_limited'"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

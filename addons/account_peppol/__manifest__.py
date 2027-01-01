@@ -32,6 +32,7 @@
         'views/account_portal_templates.xml',
         'views/res_partner_views.xml',
         'views/res_config_settings_views.xml',
+        'wizard/peppol_cbe_retry_wizard_views.xml',
         'wizard/peppol_registration_views.xml',
         'wizard/service_wizard.xml',
     ],

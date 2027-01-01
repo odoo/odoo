@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="account_peppol.PeppolCbeCountdown">
+        <span t-if="isRateLimited">
+            Too many retry attempts. Please wait <strong t-out="formattedRemaining"/> before trying again, or use manual verification.
+        </span>
+        <span t-else="">
+            You can now try again.
+        </span>
+    </t>
+
+    <t t-name="account_peppol.PeppolActivateButton">
+        <div class="d-flex flex-column align-items-start gap-1 mt-2">
+            <button type="button"
+                    class="btn btn-primary"
+                    t-att-disabled="isRateLimited"
+                    t-on-click="onActivate">
+                Activate Electronic Invoicing
+            </button>
+            <small t-if="isRateLimited" class="text-danger">
+                Too many attempts. Try again in <strong t-out="formattedRemaining"/>.
+            </small>
+        </div>
+    </t>
+</templates>
