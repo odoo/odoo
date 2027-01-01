@@ -304,6 +304,8 @@ class PaymentPortal(payment_portal.PaymentPortal):
         except AccessError:
             raise ValidationError(_("The access token is invalid."))
 
+        self._validate_order_for_portal_payment(order_sudo)
+
         kwargs.update({
             'reference_prefix': None,  # Allow the reference to be computed based on the order
             'partner_id': order_sudo.partner_invoice_id.id,
@@ -315,6 +317,10 @@ class PaymentPortal(payment_portal.PaymentPortal):
         )
 
         return tx_sudo._get_processing_values()
+
+    def _validate_order_for_portal_payment(self, order_sudo):
+        """Hook for checking that the order can be paid from the customer portal."""
+        return
 
     # Payment overrides
 
@@ -388,6 +394,9 @@ class PaymentPortal(payment_portal.PaymentPortal):
             # As this override is also called if the flow is initiated from sale or website_sale, we
             # need not to override whatever value these modules could have already set
             if 'sale_order_ids' not in custom_create_values:  # We are in the payment module's flow
+                order_sudo = request.env['sale.order'].sudo().browse(int(sale_order_id)).exists()
+                if order_sudo:
+                    self._validate_order_for_portal_payment(order_sudo)
                 custom_create_values['sale_order_ids'] = [Command.set([int(sale_order_id)])]
 
         return super()._create_transaction(
