@@ -99,6 +99,23 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         self.assertIsNotNone(buyer_reference)
         self.assertEqual(buyer_reference.text, customer_contact.ref)
 
+    def test_credit_note_billing_reference(self):
+        """ A credit note references the invoice it reverses, or else the invoices it is reconciled with (BT-25). """
+        def get_billing_references(credit_note):
+            xml_content, _errors = self.env['account.edi.xml.ubl_bis3']._export_invoice(credit_note)
+            return [node.text for node in etree.fromstring(xml_content).findall('./{*}BillingReference/{*}InvoiceDocumentReference/{*}ID')]
+
+        # The invoice is paid, so it is not reconciled with its reversal.
+        invoice = self._create_invoice_one_line(product_id=self.product_a, partner_id=self.partner_be, post=True)
+        self._register_payment(invoice)
+        credit_note = self._reverse_invoice(invoice, post=True)
+        self.assertEqual(get_billing_references(credit_note), [invoice.name])
+
+        invoice = self._create_invoice_one_line(product_id=self.product_a, partner_id=self.partner_be, post=True)
+        credit_note = self._create_invoice_one_line(move_type='out_refund', product_id=self.product_a, partner_id=self.partner_be, post=True)
+        (invoice + credit_note).line_ids.filtered(lambda line: line.display_type == 'payment_term').reconcile()
+        self.assertEqual(get_billing_references(credit_note), [invoice.name])
+
     def test_invoice_payee_financial_account(self):
         bank_kbc = self.env['res.bank'].create({
             'name': 'KBC',
