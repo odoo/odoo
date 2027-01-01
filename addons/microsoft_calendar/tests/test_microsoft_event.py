@@ -16,6 +16,34 @@ class TestMicrosoftEvent(TestCommon):
         super().setUp()
         self.create_events_for_tests()
 
+    @patch_api
+    def test_microsoft_utc_alias(self):
+        event_model = self.env['calendar.event']
+        for values in (
+            self.simple_event_from_outlook_organizer,
+            self.recurrent_event_from_outlook_organizer[0],
+            self.recurrent_event_from_outlook_organizer[1],
+        ):
+            with self.subTest(type=values['type']):
+                utc_event = MicrosoftEvent([values])
+                alias_event = MicrosoftEvent([{
+                    **values,
+                    'start': dict(values['start'], timeZone='tzone://Microsoft/Utc'),
+                    'end': dict(values['end'], timeZone='tzone://Microsoft/Utc'),
+                }])
+                self.assertEqual(
+                    event_model._microsoft_to_odoo_values(alias_event),
+                    event_model._microsoft_to_odoo_values(utc_event),
+                )
+                if utc_event.is_recurrence():
+                    self.recurrence._write_from_microsoft(alias_event, {})
+                    self.assertEqual(self.recurrence.event_tz, 'UTC')
+                elif utc_event.is_recurrent_not_master():
+                    self.assertEqual(
+                        event_model._microsoft_to_odoo_recurrence_values(alias_event),
+                        event_model._microsoft_to_odoo_recurrence_values(utc_event),
+                    )
+
     def test_already_mapped_events(self):
 
         # arrange
