@@ -381,3 +381,32 @@ export function mergeAdjacentTextNodes(node, cursor) {
         }
     }
 }
+
+/**
+ * Merge the given text node with the text nodes right before and after it. The
+ * other ones are not changed: in collaboration, another user can be typing in
+ * them, and that text would be lost.
+ *
+ * @param {Node} node
+ * @param {Cursors} cursor
+ */
+export function mergeSurroundingTextNodes(node, cursor) {
+    if (!isTextNode(node)) {
+        return;
+    }
+    let first = node;
+    while (first.previousSibling && isTextNode(first.previousSibling)) {
+        first = first.previousSibling;
+    }
+    while (first.nextSibling && isTextNode(first.nextSibling)) {
+        const next = first.nextSibling;
+        for (const position of [cursor.anchor, cursor.focus]) {
+            if (position.node === next) {
+                position.node = first;
+                position.offset += first.textContent.length;
+            }
+        }
+        first.textContent += next.textContent;
+        next.remove();
+    }
+}
