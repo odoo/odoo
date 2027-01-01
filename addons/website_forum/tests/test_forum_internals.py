@@ -77,6 +77,15 @@ class TestForumInternals(TestForumCommon):
         with self.assertQueryCount(1):
             self.assertEqual(test_forums.last_post_id.ids, (another_post | new_posts[1]).ids)
 
+    def test_website_forum_total_favorites(self):
+        """ Check the favorites counter is the number of favorite questions. """
+        questions = self.post + self.env['forum.post'].create([{
+            'name': f'Favorite Question {idx}',
+            'forum_id': self.forum.id,
+        } for idx in range(2)])
+        questions.favourite_ids = self.user_employee + self.user_portal
+        self.assertEqual(self.forum.total_favorites, 3)
+
 
 @tagged('forum_internals')
 class TestPostInternals(TestForumCommon):

@@ -216,13 +216,18 @@ class Forum(models.Model):
         read_group_res = self.env['forum.post']._read_group(
             [('forum_id', 'in', self.ids), ('state', 'in', ('active', 'close')), ('parent_id', '=', False)],
             ['forum_id'],
-            ['__count', 'views:sum', 'child_count:sum', 'favourite_count:sum'])
-        for forum, count, views_sum, child_count_sum, favourite_count_sum in read_group_res:
+            ['__count', 'views:sum', 'child_count:sum'])
+        for forum, count, views_sum, child_count_sum in read_group_res:
             stat_forum = result[forum.id]
             stat_forum['total_posts'] += count
             stat_forum['total_views'] += views_sum
             stat_forum['total_answers'] += child_count_sum
-            stat_forum['total_favorites'] += 1 if favourite_count_sum else 0
+        favorite_read_group_res = self.env['forum.post']._read_group(
+            [('forum_id', 'in', self.ids), ('state', 'in', ('active', 'close')), ('favourite_count', '>', 0)],
+            ['forum_id'],
+            ['__count'])
+        for forum, count in favorite_read_group_res:
+            result[forum.id]['total_favorites'] += count
 
         for record in self:
             record.update(result[record.id])
