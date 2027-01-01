@@ -1164,3 +1164,41 @@ class TestUnbuild(TestMrpCommon):
             {'reference': unbuild.name, 'quantity': 28, 'product_id': p1.id, 'state': 'done'},
             {'reference': unbuild.name, 'quantity': 7, 'product_id': p2.id, 'state': 'done'},
         ])
+
+    def test_unbuild_lot_component_multiple_unbuilds_same_mo(self):
+        """ Unbuild a MO in two unbuild orders: the second unbuild must restore
+        the component lots not restored by the first one, not the same lots again. """
+        mo, _bom, p_final, p1, p2 = self.generate_mo(tracking_base_1='lot')
+        lot_1, lot_2 = self.env['stock.lot'].create([
+            {'name': 'lot1', 'product_id': p1.id},
+            {'name': 'lot2', 'product_id': p1.id},
+        ])
+        self.env['stock.quant']._update_available_quantity(p1, self.stock_location, 10, lot_id=lot_1)
+        self.env['stock.quant']._update_available_quantity(p1, self.stock_location, 10, lot_id=lot_2)
+        self.env['stock.quant']._update_available_quantity(p2, self.stock_location, 5)
+        mo.action_assign()
+        mo_form = Form(mo)
+        mo_form.qty_producing = 5.0
+        mo = mo_form.save()
+        mo.move_raw_ids.picked = True
+        mo.button_mark_done()
+        self.assertEqual(mo.state, 'done')
+        self.assertEqual(self.env['stock.quant']._get_available_quantity(p1, self.stock_location), 0)
+
+        # 3 products: 12 components restored, 10 from lot1 and 2 from lot2
+        unbuild_form = Form(self.env['mrp.unbuild'])
+        unbuild_form.mo_id = mo
+        unbuild_form.product_qty = 3
+        unbuild_form.save().action_unbuild()
+        self.assertEqual(self.env['stock.quant']._get_available_quantity(p1, self.stock_location, lot_id=lot_1), 10)
+        self.assertEqual(self.env['stock.quant']._get_available_quantity(p1, self.stock_location, lot_id=lot_2), 2)
+
+        # 2 products: the 8 remaining components of lot2 are restored
+        unbuild_form = Form(self.env['mrp.unbuild'])
+        unbuild_form.mo_id = mo
+        unbuild_form.product_qty = 2
+        unbuild_form.save().action_unbuild()
+        self.assertEqual(self.env['stock.quant']._get_available_quantity(p1, self.stock_location, lot_id=lot_1), 10)
+        self.assertEqual(self.env['stock.quant']._get_available_quantity(p1, self.stock_location, lot_id=lot_2), 10)
+        self.assertEqual(self.env['stock.quant']._get_available_quantity(p2, self.stock_location), 5)
+        self.assertEqual(self.env['stock.quant']._get_available_quantity(p_final, self.stock_location), 0)
