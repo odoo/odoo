@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.exceptions import AccessError
+from odoo.fields import Command
 from odoo.addons.sale_purchase.tests.common import TestCommonSalePurchaseNoChart
 from odoo.tests import tagged
 
@@ -65,3 +66,20 @@ class TestAccessRights(TestCommonSalePurchaseNoChart):
         # try to access the PO lines from the SO, as sale person
         with self.assertRaises(AccessError):
             sol_service_purchase.with_user(self.user_salesperson).purchase_line_ids.read()
+
+    def test_saleperson_add_service_line_on_confirmed_order(self):
+        """ Check a saleperson (only) can add a service to purchase on a confirmed SO, which
+        generates the purchase line even if he does not have access to purchase."""
+        sale_order = self.env['sale.order'].with_user(self.user_salesperson).create({
+            'partner_id': self.partner_a.id,
+            'user_id': self.user_salesperson.id,
+            'order_line': [Command.create({'product_id': self.service_purchase_1.id, 'product_uom_qty': 4})],
+        })
+        sale_order.action_confirm()
+
+        sale_order.write({
+            'order_line': [Command.create({'product_id': self.service_purchase_2.id, 'product_uom_qty': 2})],
+        })
+
+        new_line = sale_order.order_line.filtered(lambda sol: sol.product_id == self.service_purchase_2)
+        self.assertEqual(len(new_line.sudo().purchase_line_ids), 1, "A purchase line should be generated for the new line")
