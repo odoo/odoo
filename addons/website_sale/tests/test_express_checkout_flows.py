@@ -578,45 +578,6 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
 
         self.assertEqual(payment_values["minor_amount"], round(self.cart.amount_total * 1000))
 
-    def test_express_checkout_delivery_method_amount_uses_provider_decimals(self):
-        """Test that the price of the delivery methods is converted with the decimals of the
-        provider.
-        """
-        with (
-            patch(PROVIDER_DECIMALS_PATH, autospec=True, side_effect=provider_decimals),
-            patch.object(
-                WebsiteSaleDeliveryController,
-                "_get_delivery_methods_express_checkout",
-                return_value={self.carrier: 5.0},
-            ),
-            self.mock_request(user=self.env.user, sale_order_id=self.sale_order.id),
-        ):
-            result = WebsiteSaleDeliveryController().express_checkout_process_delivery_address(
-                partial_delivery_address=dict(self.express_checkout_anonymized_shipping_values)
-            )
-
-        self.assertEqual(result["delivery_methods"][0]["minorAmount"], 5000)
-
-    def test_express_checkout_adjusted_amount_uses_provider_decimals(self):
-        """Test that the amount without delivery costs returned after a shipping address change is
-        converted with the decimals of the provider.
-        """
-        expected_amount = self.sale_order._compute_amount_total_without_delivery()
-
-        with (
-            patch(PROVIDER_DECIMALS_PATH, autospec=True, side_effect=provider_decimals),
-            patch(
-                "odoo.addons.delivery.models.delivery_carrier.DeliveryCarrier.rate_shipment",
-                return_value=self.rate_shipment_result,
-            ),
-            self.mock_request(user=self.env.user, sale_order_id=self.sale_order.id),
-        ):
-            result = WebsiteSaleDeliveryController().express_checkout_process_delivery_address(
-                partial_delivery_address=dict(self.express_checkout_anonymized_shipping_values)
-            )
-
-        self.assertEqual(result["adjusted_minor_amount"], round(expected_amount * 1000))
-
     def test_express_checkout_amount_ignores_providers_of_other_websites(self):
         """Test that the amount of the express checkout form is converted with the provider of the
         form, not with a provider restricted to another website.

@@ -1553,18 +1553,15 @@ class SaleOrder(models.Model):
         Note: `self.ensure_one()`
         """
         self.ensure_one()
-        partner = self.partner_id if self.env.user._is_public() else self.env.user.partner_id
         return (
             self
             .env["payment.provider"]
             .sudo()
             ._find_available_providers(
                 self.company_id.id,
-                partner.id,
-                self.currency_id.round(self.amount_to_pay - self.amount_paid),
-                currency_id=self.currency_id.id,
+                partner_id=False,
+                amount=0,
                 is_express_checkout=True,
-                sale_order_id=self.id,
                 website_id=self.website_id.id,
             )[:1]
         )
