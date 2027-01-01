@@ -1,5 +1,5 @@
 import { registry } from "@web/core/registry";
-import { assertPills, pickPills } from "@website_sale/js/tours/tour_utils";
+import { assertPills, pickPills } from "@website_sale/../tests/tours/tour_utils";
 
 function fail(errorMessage) {
     const tour = registry.get("tourManager");

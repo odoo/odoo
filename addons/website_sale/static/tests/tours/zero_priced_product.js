@@ -1,5 +1,5 @@
 import { registry } from '@web/core/registry';
-import { pickPills } from '@website_sale/js/tours/tour_utils';
+import { pickPills } from '@website_sale/../tests/tours/tour_utils';
 
 registry.category('web_tour.tours').add('website_sale.contact_us_button', {
     steps: () => [

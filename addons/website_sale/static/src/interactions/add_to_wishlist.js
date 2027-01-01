@@ -1,8 +1,8 @@
 import { rpc } from '@web/core/network/rpc';
 import { registry } from '@web/core/registry';
 import { Interaction } from '@web/public/interaction';
-import wSaleUtils from '@website_sale/js/website_sale_utils';
-import wishlistUtils from '@website_sale/js/wishlist_utils';
+import wSaleUtils from '@website_sale/website_sale_utils';
+import wishlistUtils from '@website_sale/wishlist_utils';
 
 export class AddToWishlist extends Interaction {
     static selector = '.o_add_wishlist, .o_add_wishlist_dyn';
