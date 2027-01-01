@@ -1,6 +1,15 @@
 /** @odoo-module */
 
-import { after, describe, expect, microTick, test, watchListeners } from "@odoo/hoot";
+import {
+    after,
+    describe,
+    expect,
+    microTick,
+    mockLocation,
+    test,
+    watchAddedNodes,
+    watchListeners,
+} from "@odoo/hoot";
 import { queryOne } from "@odoo/hoot-dom";
 import { EventBus } from "@odoo/owl";
 import { mountForTest, parseUrl } from "../local_helpers";
@@ -30,6 +39,7 @@ describe(parseUrl(import.meta.url), () => {
         }
     }
 
+    let headNodes;
     let observedNode;
     let testBus;
 
@@ -57,6 +67,15 @@ describe(parseUrl(import.meta.url), () => {
 
         expect(document.elementFromPoint(9, 9)).toBe(document.body);
         expect(document.elementsFromPoint(9, 9)).toEqual([document.body, document.documentElement]);
+    });
+
+    test("window.open does not open actual windows", async () => {
+        expect(window.open("https://www.odoo.com/new")).toBe(null);
+        expect(window.open("https://www.odoo.com/new", "_blank")).toBe(null);
+        expect(mockLocation.href).not.toMatch("/new");
+
+        expect(window.open("https://www.odoo.com/self", "_self")).toBe(null);
+        expect(mockLocation.href).toBe("https://www.odoo.com/self");
     });
 
     // ! WARNING: the following 2 tests need to be run sequentially to work, as they
@@ -104,6 +123,26 @@ describe(parseUrl(import.meta.url), () => {
         window.dispatchEvent(new Event("hoot-event"));
 
         expect.verifySteps([]);
+    });
+
+    // ! WARNING: the following 2 tests need to be run sequentially to work, as they
+    // ! attempt to test the in-between-tests <head> cleanup.
+    test("only external assets are left in the head: setup", async () => {
+        after(watchAddedNodes());
+
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "data:text/css,";
+        headNodes = [link, document.createElement("style")];
+        document.head.append(...headNodes);
+        await microTick();
+
+        expect(headNodes.map((node) => node.isConnected)).toEqual([true, true]);
+    });
+    test("only external assets are left in the head: check", async () => {
+        after(() => headNodes[0].remove());
+
+        expect(headNodes.map((node) => node.isConnected)).toEqual([true, false]);
     });
 
     // ! WARNING: the following 2 tests need to be run sequentially to work, as they

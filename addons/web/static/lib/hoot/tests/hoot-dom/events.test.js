@@ -1797,6 +1797,16 @@ describe(parseUrl(import.meta.url), () => {
 
         expect("input").toHaveProperty("selectionStart", 0);
         expect("input").toHaveProperty("selectionEnd", 0);
+
+        await press("down");
+
+        expect("input").toHaveProperty("selectionStart", 5);
+        expect("input").toHaveProperty("selectionEnd", 5);
+
+        await press("up");
+
+        expect("input").toHaveProperty("selectionStart", 0);
+        expect("input").toHaveProperty("selectionEnd", 0);
     });
 
     test("insert character updates selection", async () => {
@@ -2231,6 +2241,12 @@ describe(parseUrl(import.meta.url), () => {
         await click("button");
 
         expect.verifySteps(["click"]);
+    });
+
+    test("iframes with an opaque origin can be mounted", async () => {
+        await mountForTest(/* xml */ `<iframe sandbox="" srcdoc="content"></iframe>`);
+
+        expect("iframe").toHaveCount(1);
     });
 
     test("synthetic event handlers are not cleaned up between tests", async () => {

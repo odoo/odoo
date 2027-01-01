@@ -55,7 +55,6 @@ import { MockStorage } from "./storage";
 //-----------------------------------------------------------------------------
 
 const {
-    AbortController,
     AbortSignal,
     EventTarget,
     HTMLAnchorElement,
@@ -209,6 +208,7 @@ function getWatchedEventTargets(view) {
         MockEventTarget.prototype,
         view.BaseAudioContext.prototype,
         view.MediaDevices.prototype,
+        view.MediaQueryList.prototype,
         view.MediaStreamTrack.prototype,
         view.RTCDataChannel.prototype,
         view.RTCPeerConnection.prototype,
@@ -278,29 +278,11 @@ function matchesQueryPart(mediaQueryString) {
     return mediaQueryString.startsWith("not") ? !match : match;
 }
 
-/**
- * Returns the signal of the current job (test, or suite outside of tests), which
- * is aborted after it to remove all listeners bound to it in a single native call.
- */
-function getJobSignal() {
-    const runner = getRunner();
-    const { suite, test } = runner.getCurrent();
-    const job = test || suite;
-    if (!jobControllers.has(job)) {
-        const controller = new AbortController();
-        jobControllers.set(job, controller);
-        runner.after(() => {
-            jobControllers.delete(job);
-            controller.abort();
-        });
-    }
-    return jobControllers.get(job).signal;
-}
-
 /** @type {typeof addEventListener} */
 function mockedAddEventListener(type, listener, options) {
     const runner = getRunner();
-    if (runner.dry || !runner.suiteStack.length) {
+    const { suite, test } = runner.getCurrent();
+    if (runner.dry || !suite) {
         // Ignore listeners during dry run or outside of a test suite
         return;
     }
@@ -308,7 +290,7 @@ function mockedAddEventListener(type, listener, options) {
         // Ignore cleanup for Owl synthetic listeners
         return addEventListener.call(this, type, listener, options);
     }
-    const jobSignal = getJobSignal();
+    const jobSignal = (test || suite).abortSignal;
     const nextOptions = typeof options === "object" ? { ...options } : { capture: !!options };
     nextOptions.signal = nextOptions.signal
         ? AbortSignal.any([nextOptions.signal, jobSignal])
@@ -363,6 +345,16 @@ function mockedMatchMedia(mediaQueryString) {
     return new MockMediaQueryList(mediaQueryString);
 }
 
+/** @type {typeof open} */
+function mockedOpen(url, target, _features) {
+    if (["_self", "_parent", "_top"].includes(target)) {
+        mockLocation.href = url;
+    }
+    // Fails to open a new window by default; patch `window.open` method if your
+    // test requires a new window.
+    return null;
+}
+
 function mockedPreventDefault() {
     preventedEvents.add(this);
     return preventDefault.call(this, ...arguments);
@@ -399,9 +391,9 @@ function observeAddedNodes(mutations) {
     for (const mutation of mutations) {
         for (const node of mutation.addedNodes) {
             if (runner.dry) {
-                node.remove();
+                removeDiscardableHeadNode(node);
             } else {
-                runner.after(node.remove.bind(node));
+                runner.after(removeDiscardableHeadNode.bind(null, node));
             }
         }
     }
@@ -433,6 +425,23 @@ function onAnchorHrefClick(ev) {
 
 function onWindowResize() {
     callMediaQueryChanges();
+}
+
+/**
+ * @param {Node} node
+ */
+function removeDiscardableHeadNode(node) {
+    if (
+        node.nodeType !== Node.ELEMENT_NODE ||
+        !(
+            (node.nodeName === "SCRIPT" && node.getAttribute("src")) ||
+            (node.nodeName === "LINK" &&
+                node.getAttribute("rel") === "stylesheet" &&
+                node.getAttribute("href"))
+        )
+    ) {
+        node.remove();
+    }
 }
 
 /**
@@ -489,8 +498,6 @@ const R_COMMA = /\s*,\s*/;
 const R_MEDIA_QUERY_PROPERTY = /\(\s*([\w-]+)\s*:\s*(.+)\s*\)/;
 const R_OWL_SYNTHETIC_LISTENER = /\bnativeToSyntheticEvent\b/;
 
-/** @type {WeakMap<import("../core/job").Job, AbortController>} */
-const jobControllers = new WeakMap();
 /** @type {WeakMap<unknown, Record<string, PropertyDescriptor>>} */
 const originalDescriptors = new WeakMap();
 const originalTouchFunctions = getTouchTargets(globalThis).map(getTouchDescriptors);
@@ -566,6 +573,7 @@ const WINDOW_MOCK_DESCRIPTORS = {
     MessagePort: { value: MockMessagePort },
     navigator: { value: mockNavigator },
     Notification: { value: MockNotification },
+    open: { value: mockedOpen },
     outerHeight: { get: () => _getCurrentDimensions().height },
     outerWidth: { get: () => _getCurrentDimensions().width },
     Request: { value: MockRequest, writable: false },
@@ -754,6 +762,14 @@ export function setupWindow() {
 }
 
 /**
+ * Attaches an observer to the document's head and returns a cleanup function that
+ * will remove anything that was added to it, except scripts and links with external
+ * reference;
+ *
+ * The rationale is that some caches built manually may rely on existing script/link
+ * elements and their 'src'/'href' attributes. Also, since scripts are executed
+ * immediatly, it is no use removing them afterwards.
+ *
  * @param {typeof globalThis} [view=_getWindow()]
  */
 export function watchAddedNodes(view = _getWindow()) {

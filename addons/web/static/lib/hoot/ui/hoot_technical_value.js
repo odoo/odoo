@@ -13,7 +13,6 @@ import { isInstanceOf, isIterable, isPromise } from "@web/../lib/hoot-dom/hoot_d
 import { logger } from "../core/logger";
 import {
     getTypeOf,
-    isSafe,
     Markup,
     S_ANY,
     S_CIRCULAR,
@@ -193,7 +192,6 @@ export class HootTechnicalValue extends Component {
         onWillRender(() => {
             this.isMarkup = Markup.isMarkup(this.props.value);
             this.value = toRaw(this.props.value);
-            this.isSafe = isSafe(this.value);
         });
         onWillUpdateProps((nextProps) => {
             this.state.open = false;
@@ -222,11 +220,14 @@ export class HootTechnicalValue extends Component {
                 return null;
             }
         }
-        if (!this.isSafe) {
+        try {
+            // Spreading an "unsafe" string (i.e. throwing an error in `toString`)
+            // will trigger an error here, which we must catch.
+            const values = isIterable(this.value) ? [...this.value] : $keys(this.value);
+            return values.length;
+        } catch {
             return 0;
         }
-        const values = isIterable(this.value) ? [...this.value] : $keys(this.value);
-        return values.length;
     }
 
     displayComma(value) {

@@ -98,7 +98,7 @@ describe(parseUrl(import.meta.url), () => {
         hooks.before();
 
         expect(() => customExpect.assertions(0)).toThrow(
-            "expected assertions count should be more than 1"
+            "expected assertion count should be greater than 1"
         );
 
         const results = hooks.after();
@@ -166,6 +166,20 @@ describe(parseUrl(import.meta.url), () => {
         expect(results.pass).toBe(false);
         expect(results.events).toHaveLength(2); // 1 'verifySteps' + 1 'unverified steps'
         expect(results.events.at(-1).message).toEqual(["unverified steps"]);
+    });
+
+    test("makeExpect with failed 'waitFor' verifiers", async () => {
+        const [customExpect, hooks] = makeExpect({ headless: true });
+
+        hooks.before();
+
+        await customExpect.waitForErrors(["boom"], { timeout: 0 });
+        await customExpect.waitForSteps(["oui"], { timeout: 0 });
+
+        const results = hooks.after();
+
+        expect(results.pass).toBe(false);
+        expect(results.events.map(({ label }) => label)).toEqual(["waitForErrors", "waitForSteps"]);
     });
 
     test("makeExpect retains current values", () => {
