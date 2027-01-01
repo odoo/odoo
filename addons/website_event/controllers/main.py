@@ -250,7 +250,7 @@ class WebsiteEventController(http.Controller):
             visitor = request.env['website.visitor']._get_visitor_from_request()
             if visitor.email:
                 default_first_attendee = {
-                    "name": visitor.display_name,
+                    "name": visitor.display_name if visitor.partner_id or visitor.event_registration_ids else "",
                     "email": visitor.email,
                     "phone": visitor.mobile,
                 }
