@@ -65,7 +65,7 @@ class MailTrackingValue(models.Model):
         return self.filtered(has_free_access)
 
     @api.model
-    def _create_tracking_values(self, initial_value, new_value, col_name, col_info, record):
+    def _create_tracking_values(self, initial_value, new_value, col_name, col_info, record, initial_values=None):
         """ Prepare values to create a mail.tracking.value. It prepares old and
         new value according to the field type.
 
@@ -77,6 +77,8 @@ class MailTrackingValue(models.Model):
         :param dict col_info: result of fields_get(col_name);
         :param <record> record: record on which tracking is performed, used for
           related computation e.g. finding currency of monetary fields;
+        :param dict initial_values: all initial values of the record, used to
+          find the old currency of monetary fields;
 
         :return: a dict values valid for 'mail.tracking.value' creation;
         """
@@ -92,8 +94,15 @@ class MailTrackingValue(models.Model):
                 f'new_value_{col_info["type"]}': new_value
             })
         elif col_info['type'] == 'monetary':
+            currency_fname = col_info['currency_field']
+            old_currency_id = record[currency_fname].id
+            # initial_values can be something else than a dict (e.g. a record)
+            if isinstance(initial_values, dict):
+                old_currency_id = initial_values.get(f'{col_name}.{currency_fname}', old_currency_id)
             values.update({
-                'currency_id': record[col_info['currency_field']].id,
+                'currency_id': record[currency_fname].id,
+                # old currency, it may differ from the new one
+                'old_value_integer': old_currency_id,
                 'old_value_float': initial_value,
                 'new_value_float': new_value
             })
@@ -269,6 +278,11 @@ class MailTrackingValue(models.Model):
                     'floatPrecision': col_info.get('digits'),
                     'fieldType': col_info['type'],
                     'isPropertyField': tracking.field_id.ttype == 'properties',
+                    **(
+                        # old amount can be in another currency than the new one
+                        {'oldCurrencyId': tracking.old_value_integer or tracking.currency_id.id}
+                        if col_info['type'] == 'monetary' else {}
+                    ),
                 },
                 'newValue': tracking._format_display_value(col_info['type'], new=True)[0],
                 'oldValue': tracking._format_display_value(col_info['type'], new=False)[0],
