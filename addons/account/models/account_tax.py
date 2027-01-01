@@ -4468,6 +4468,105 @@ class AccountTax(models.Model):
         return html2plaintext(self.description)
 
     @api.model
+    def _import_retrieve_tax_from_fiscal_position(self, tax_values):
+        if not tax_values.get('use_fiscal_position_matching'):
+            return
+
+        fiscal_position = tax_values['fiscal_position']
+        account = tax_values.get('account') or self.env['account.account']
+        invoice_predictive = tax_values.get('invoice_predictive') or {}
+        amount = tax_values['amount']
+        price_include = bool(tax_values.get('price_include'))
+        category_code = tax_values.get('ubl_cii_tax_category_code')
+
+        is_reverse_charge = (
+            float_compare(amount, 0.0, precision_digits=2) == 0
+            and category_code in ('AE', 'K')
+        )
+
+        def matches_xml(tax):
+            if is_reverse_charge and tax.has_negative_factor:
+                return True
+
+            return (
+                not tax.has_negative_factor
+                and float_compare(tax.amount, amount, precision_digits=2) == 0
+            )
+
+        def search_tax(values):
+            domain = expression.AND([
+                values['static_domain'],
+                [
+                    ('id', 'not in', tax_values['_fiscal_position_excluded_tax_ids']),
+                    ('active', '=', True),
+                ],
+            ])
+            AccountMoveLine = self.env['account.move.line']
+            predicted_taxes = self.env['account.tax']
+
+            # Predict the tax based on the predicted account.
+            if (
+                account
+                and invoice_predictive
+                and hasattr(AccountMoveLine, '_predict_specific_tax_with_options')
+            ):
+                predicted_tax_ids = AccountMoveLine._predict_specific_tax_with_options(  # noqa: OLS03028
+                    move=invoice_predictive['invoice'],
+                    name=invoice_predictive['name'],
+                    partner=invoice_predictive['partner'],
+                    amount_type=tax_values['amount_type'],
+                    amount=amount,
+                    type_tax_use=tax_values['type_tax_use'],
+                    account=account,
+                    ignore_amount=True,
+                )
+                predicted_taxes = self.browse(predicted_tax_ids)
+
+            # Match predicted taxes first, then mapped account taxes.
+            for candidate_taxes in (
+                predicted_taxes,
+                fiscal_position.map_tax(account.tax_ids),
+            ):
+                candidate = candidate_taxes.filtered_domain(domain).filtered(matches_xml)[:1]
+                if candidate:
+                    return candidate
+
+            # Fallback to the fiscal position's destination taxes.
+            fiscal_position_taxes = self.search(
+                expression.AND([
+                    domain,
+                    [('id', 'in', fiscal_position.tax_ids.tax_dest_id.ids)],
+                ]),
+                order=', '.join(values['orders']),
+            )
+
+            candidates = fiscal_position_taxes.filtered(matches_xml)
+
+            if is_reverse_charge:
+                candidates = candidates.filtered('has_negative_factor') or candidates
+
+            return (
+                candidates.filtered(lambda tax: tax.price_include == price_include)[:1]
+                or candidates[:1]
+            )
+
+        return {
+            'criteria': [{
+                'search_method': search_tax,
+                'ignore_amount': True,
+                'cache_key': (
+                    'fiscal_position',
+                    fiscal_position.id,
+                    account.id,
+                    frozendict(invoice_predictive),
+                    amount,
+                    category_code,
+                    price_include,
+                ),
+            }],
+        }
+
+    @api.model
     def _import_retrieve_tax_from_account_default_tax(self, tax_values):
         account = tax_values.get('account')
         if not account or not account.tax_ids:
@@ -4586,11 +4685,11 @@ class AccountTax(models.Model):
             [*self._check_company_domain(company), ('company_id', '!=', False)],
             [('company_id', '=', False)],
         ])
+        excluded_tax_ids_by_fiscal_position = {}
         for tax_values in tax_values_list:
             tax_domain = [
                   ('amount_type', '=', tax_values['amount_type']),
                   ('type_tax_use', '=', tax_values['type_tax_use']),
-                  ('amount', '=', tax_values['amount']),
             ]
             if invoice_predictive := tax_values.get('invoice_predictive'):
                 fiscal_position = tax_values.get('fiscal_position')
@@ -4611,6 +4710,21 @@ class AccountTax(models.Model):
                 tax_domain.append(('ubl_cii_tax_category_code', 'in', (ubl_cii_tax_category_code, False)))
                 orders.insert(0, 'ubl_cii_tax_category_code')
 
+            if tax_values.get('use_fiscal_position_matching'):
+                fiscal_position = tax_values['fiscal_position']
+
+                if fiscal_position not in excluded_tax_ids_by_fiscal_position:
+                    FiscalPositionTax = self.env['account.fiscal.position.tax']
+                    other_taxes = FiscalPositionTax.search([
+                        *FiscalPositionTax._check_company_domain(company),
+                        ('position_id', '!=', fiscal_position.id),
+                    ]).tax_dest_id
+
+                    excluded_tax_ids_by_fiscal_position[fiscal_position] = (other_taxes - fiscal_position.tax_ids.tax_dest_id).ids
+
+                # Don't restrict fallback plans to the current fiscal position
+                tax_values['_fiscal_position_excluded_tax_ids'] = excluded_tax_ids_by_fiscal_position[fiscal_position]
+
             for plan in search_plan:
                 tax = None
                 plan_values = plan(tax_values)
@@ -4618,15 +4732,22 @@ class AccountTax(models.Model):
                     continue
 
                 for criteria in plan_values['criteria']:
-                    domain = criteria.get('domain')
+                    matching_domain = tax_domain
+                    if not criteria.get('ignore_amount'):
+                        matching_domain = [
+                            *tax_domain,
+                            ('amount', '=', tax_values['amount']),
+                        ]
                     search_method = criteria.get('search_method')
-                    if domain:
-                        domain = expression.AND([tax_domain, domain])
+                    extra_domain = criteria.get('domain')
+                    if extra_domain:
+                        domain = expression.AND([matching_domain, extra_domain])
                         cache_key = str(domain)
                     else:
+                        domain = None
                         cache_key = criteria.get('cache_key')
                         if cache_key:
-                            cache_key = (cache_key, str(tax_domain))
+                            cache_key = (cache_key, str(matching_domain))
 
                     # Look at the cache if the value has already been tested with this key.
                     if cache_key and cache_key in cache:
@@ -4642,7 +4763,8 @@ class AccountTax(models.Model):
                     elif search_method:
                         tax = search_method({
                             **criteria,
-                            'static_domain': expression.AND([tax_domain, static_domain]),
+                            'static_domain': expression.AND([matching_domain, static_domain]),
+                            'orders': orders,
                         })
 
                     if cache_key:
