@@ -208,6 +208,18 @@ class TestHrAttendanceOvertime(TransactionCase):
         self.assertEqual(self.jpn_employee.total_overtime, 2)
         self.assertEqual(self.honolulu_employee.total_overtime, 2)
 
+    def test_overtime_hours_employee_timezone(self):
+        # The employee works in UTC with a working schedule in Europe/Brussels:
+        # the attendance is on Sunday 2021-01-03 for the employee, but already
+        # on Monday 2021-01-04 in the timezone of the working schedule.
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': self.employee.id,
+            'check_in': datetime(2021, 1, 3, 23, 0),
+            'check_out': datetime(2021, 1, 3, 23, 30),
+        })
+        self.assertAlmostEqual(attendance.overtime_hours, 0.5, 2)
+        self.assertAlmostEqual(self.employee.total_overtime, 0.5, 2)
+
     def test_overtime_unclosed(self):
         attendance = self.env['hr.attendance'].create({
             'employee_id': self.employee.id,
