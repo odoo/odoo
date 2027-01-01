@@ -1801,6 +1801,8 @@ class SaleOrder(models.Model):
             # The products of the cart, which the accessories and the order history leave out:
             # they're loaded again when these change, rather than on each cart update.
             "product_ids": sorted(self.website_order_line.product_id.ids),
+            # The accessories are also loaded again when it changes, as it sets their prices
+            "pricelist_id": self.pricelist_id.id,
         }
 
     def _get_cart_totals_data(self) -> dict:
