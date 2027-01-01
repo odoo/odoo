@@ -122,6 +122,25 @@ class TestSelfOrderSiblingPtav(SelfOrderCommonTest):
         self.assertFalse(order.picking_ids,
                          "an unpaid order must not be fulfilled")
 
+        # Paid and cancelled orders cannot be replayed to overwrite their prices or state
+        cancelled_order = self._post_order([self.premium_ptav.id])
+        cancelled_order.action_pos_order_cancel()
+        order.add_payment({
+            "pos_order_id": order.id,
+            "payment_method_id": self.bank_payment_method.id,
+            "amount": 1000.0,
+        })
+        order.action_pos_order_paid()
+        self.tiered.list_price = 0.0
+        for finalized_order, state in ((order, "paid"), (cancelled_order, "cancel")):
+            with self.subTest(state=state), mute_logger("odoo.http"):
+                response = self._post_commands_json(finalized_order.uuid, [])
+                self.assertIn("error", response)
+                self.assertEqual(response["error"]["data"]["message"], "This order can no longer be modified.")
+                self.assertEqual(finalized_order.state, state)
+                self.assertEqual(finalized_order.amount_total, 1000.0)
+                self.assertEqual(finalized_order.lines.price_unit, 1000.0)
+
     def test_sibling_ptav_is_rejected(self):
         with mute_logger("odoo.http"):
             response = self._post_order_json([self.premium_ptav.id, self.free_ptav.id])
