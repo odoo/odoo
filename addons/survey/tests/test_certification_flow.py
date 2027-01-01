@@ -3,6 +3,8 @@
 
 from unittest.mock import patch
 
+from freezegun import freeze_time
+
 from odoo import Command
 from odoo.addons.base.models.ir_mail_server import IrMail_Server
 from odoo.addons.mail.tests.common import MockEmail
@@ -14,6 +16,9 @@ from odoo.tests.common import HttpCase
 @tagged('-at_install', 'post_install', 'functional', 'is_query_count')
 class TestCertificationFlow(common.TestSurveyCommon, MockEmail, HttpCase):
 
+    # Avoid a random query count: each submit updates the presence dates (stored to the second),
+    # the UPDATE query only happens if the second changed since the previous submit.
+    @freeze_time()
     def test_flow_certification(self):
         # Step: survey user creates the certification
         # --------------------------------------------------
