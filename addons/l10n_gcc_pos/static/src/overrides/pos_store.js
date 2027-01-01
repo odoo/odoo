@@ -2,7 +2,8 @@ import { patch } from "@web/core/utils/patch";
 import { PosStore } from "@point_of_sale/app/store/pos_store";
 
 const EXCLUDE_IF_NOT_REGISTERED = ["AE", "SA"];
-const GCC_COUNTRIES = ["SA", "AE", "BH", "OM", "QA", "KW"];
+// Oman uses the standard receipt, adapted by l10n_om_pos
+const GCC_COUNTRIES = ["SA", "AE", "BH", "QA", "KW"];
 
 patch(PosStore.prototype, {
     getReceiptHeaderData(order) {

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_invoice_document" inherit_id="account.report_invoice_document">
+        <xpath expr="//t[@t-set='layout_document_title']/span" position="before">
+            <t t-if="o.company_id.vat and o.company_id.country_id.code == 'OM' and o.move_type == 'out_invoice' and not ('debit_origin_id' in o._fields and o.debit_origin_id)">
+                <span t-if="o._l10n_om_is_simplified()">Simplified Tax</span>
+                <span t-else="">Tax</span>
+            </t>
+        </xpath>
+    </template>
+</odoo>

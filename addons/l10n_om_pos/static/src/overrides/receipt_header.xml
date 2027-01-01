@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-inherit="point_of_sale.ReceiptHeader" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('pos-receipt-contact')]" position="after">
+            <div t-if="props.data.l10n_om_show_title" class="pos-receipt-header">
+                <t t-if="props.data.l10n_om_is_simplified">Simplified Tax Invoice</t>
+                <t t-else="">Tax Invoice</t>
+            </div>
+        </xpath>
+    </t>
+</templates>

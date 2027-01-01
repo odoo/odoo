@@ -3,7 +3,8 @@ import { patch } from "@web/core/utils/patch";
 import { _t } from "@web/core/l10n/translation";
 
 const EXCLUDE_IF_NOT_REGISTERED = ["AE", "SA"];
-const GCC_COUNTRIES = ["SA", "AE", "BH", "OM", "QA", "KW"];
+// Oman uses the standard receipt, adapted by l10n_om_pos
+const GCC_COUNTRIES = ["SA", "AE", "BH", "QA", "KW"];
 
 patch(PosOrder.prototype, {
     get useGCCReport() {
