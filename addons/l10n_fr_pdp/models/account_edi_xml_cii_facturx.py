@@ -138,12 +138,9 @@ class AccountEdiXmlCII(models.AbstractModel):
                     ('company_id', '=', collected_values['company'].id),
                     ('commercial_partner_id', '=', collected_values['customer_values']['customer'].id),
                 ]).grouped('ref')
-                downpayment_lines = self.env['account.move.line']
-                for downpayments in grouped_downpayments.values():
-                    downpayment = downpayments[0]
-                    for line in downpayment.invoice_line_ids:
-                        downpayment_lines |= line.copy({'quantity': -line.quantity if downpayment.move_type == 'in_invoice' else line.quantity})
-                collected_values['downpayment_lines'] = downpayment_lines
+                collected_values['downpayments'] = self.env['account.move'].concat(
+                    *(downpayments[0] for downpayments in grouped_downpayments.values()),
+                )
 
                 # logging
                 formatted_amount = formatLang(self.env, prepaid_amount, currency_obj=currency)
@@ -161,11 +158,5 @@ class AccountEdiXmlCII(models.AbstractModel):
         # because we already imported and accounted for the downpayments.
         super()._import_cii_invoice_fix_untaxed_amount(collected_values)
         invoice = collected_values['invoice']
-        if downpayment_lines := collected_values.get('downpayment_lines'):
-            container = {'records': invoice}
-            with (
-                invoice._check_balanced(container),
-                invoice._disable_discount_precision(),
-                invoice._sync_dynamic_lines(container),
-            ):
-                downpayment_lines.move_id = invoice.id
+        if downpayments := collected_values.get('downpayments'):
+            self._l10n_fr_pdp_add_downpayment_lines(invoice, downpayments)
