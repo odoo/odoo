@@ -247,6 +247,29 @@ describe("pos.order - loyalty", () => {
         expect(taxIds).not.toInclude(fixedTax.id);
     });
 
+    test("custom formula taxes are left out of discounts", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        const formulaTax = models["account.tax"].get(1);
+        const percentTax = models["account.tax"].get(2);
+        const product = models["product.product"].get(5);
+        models["product.template"].get(5).taxes_id = [formulaTax, percentTax];
+        await addProductLineToOrder(store, order, { templateId: 5, productId: 5 });
+        const reward = models["loyalty.reward"].get(4);
+        reward.all_discount_product_ids = [product];
+        formulaTax.amount_type = "code";
+
+        for (const getDiscountable of [
+            "_getDiscountableOnOrder",
+            "_getDiscountableOnCheapest",
+            "_getDiscountableOnSpecific",
+        ]) {
+            const { discountablePerTax } = order[getDiscountable](reward);
+            expect(Object.keys(discountablePerTax)).toEqual([`${percentTax.id}`]);
+        }
+    });
+
     test("discount does not apply on tips", async () => {
         const store = await setupPosEnv();
         const models = store.models;
