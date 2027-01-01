@@ -1093,6 +1093,10 @@ class Session(collections.abc.MutableMapping):
         auth_info = registry['res.users'].authenticate(dbname, credential, wsgienv)
         pre_uid = auth_info['uid']
 
+        if self.uid and (self.uid != pre_uid or self.db != dbname):
+            # Drop another user's session data, but keep a public session's.
+            self.logout(keep_db=True)
+
         self.uid = None
         self.pre_login = credential['login']
         self.pre_uid = pre_uid
