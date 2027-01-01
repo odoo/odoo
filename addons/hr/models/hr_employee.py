@@ -2009,27 +2009,33 @@ class HrEmployee(models.Model):
 
         # Create contract expiry activities
         for employee in employees_contract_expiring:
-            activity_responsible = employee.hr_responsible_id.id or self.env.uid
-            key = (employee.id, employee.contract_date_end, activity_responsible)
+            activity_responsible = employee.hr_responsible_id or self.env.user
+            key = (employee.id, employee.contract_date_end, activity_responsible.id)
             if key not in existing_activities_index_contract:
                 employee.with_context(mail_activity_quick_update=True).activity_schedule(
                     activity_type_id=todo_type.id,
                     date_deadline=employee.contract_date_end,
-                    summary=self.env._("The contract of %(employee_name)s is about to expire.", employee_name=employee.name),
-                    user_id=activity_responsible,
+                    summary=self.with_context(lang=activity_responsible.lang).env._(
+                        "The contract of %(employee_name)s is about to expire.",
+                        employee_name=employee.name,
+                    ),
+                    user_id=activity_responsible.id,
                     technical_usage='hr_expiring_contract',
                 )
 
         # Create work permit expiry activities
         for employee in employees_work_permit_expiring:
-            activity_responsible = employee.hr_responsible_id.id or self.env.uid
-            key = (employee.id, employee.work_permit_expiration_date, activity_responsible)
+            activity_responsible = employee.hr_responsible_id or self.env.user
+            key = (employee.id, employee.work_permit_expiration_date, activity_responsible.id)
             if key not in existing_activities_index_permit:
                 employee.with_context(mail_activity_quick_update=True).activity_schedule(
                     activity_type_id=todo_type.id,
                     date_deadline=employee.work_permit_expiration_date,
-                    summary=self.env._("The work permit of %(employee_name)s is about to expire.", employee_name=employee.name),
-                    user_id=activity_responsible,
+                    summary=self.with_context(lang=activity_responsible.lang).env._(
+                        "The work permit of %(employee_name)s is about to expire.",
+                        employee_name=employee.name,
+                    ),
+                    user_id=activity_responsible.id,
                     technical_usage='hr_expiring_work_permit',
                 )
 
