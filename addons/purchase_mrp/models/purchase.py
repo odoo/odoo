@@ -54,7 +54,7 @@ class PurchaseOrderLine(models.Model):
     def _compute_kit_quantities_from_moves(self, moves, kit_bom):
         self.ensure_one()
         moves_to_consider = moves.filtered(lambda m: m.state == 'done' and not m.scrapped)
-        order_qty = self.product_uom._compute_quantity(self.product_uom_qty, kit_bom.product_uom_id)
+        order_qty = self.product_uom._compute_quantity(self.product_qty, kit_bom.product_uom_id)
         filters = {
             'incoming_moves': lambda m:
                 m._is_incoming() and
@@ -62,7 +62,8 @@ class PurchaseOrderLine(models.Model):
             'outgoing_moves': lambda m:
                 m._is_outgoing() and m.to_refund,
         }
-        return moves_to_consider._compute_kit_quantities(self.product_id, order_qty, kit_bom, filters)
+        qty_processed = moves_to_consider._compute_kit_quantities(self.product_id, order_qty, kit_bom, filters)
+        return kit_bom.product_uom_id._compute_quantity(qty_processed, self.product_uom, rounding_method='HALF-UP')
 
     def _compute_qty_received(self):
         kit_lines = self.env['purchase.order.line']
