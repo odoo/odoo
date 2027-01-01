@@ -308,6 +308,38 @@ class TestPeppolMessage(TestPeppolMessageCommon):
         self.assertTrue('account_edi_ubl_cii_configure_partner' in wizard.alerts)
         self.assertFalse('account_peppol_warning_partner' in wizard.alerts)
 
+    def test_slovak_partner_switched_to_dic(self):
+        """ A 9950 (VAT) partner also registered on 0245 (DIC) should be switched before the XML is generated. """
+        self.valid_partner.write({
+            'country_id': self.env.ref('base.sk').id,
+            'invoice_sending_method': 'email',
+            'peppol_eas': '9950',
+            'peppol_endpoint': 'SK0271828182',
+        })
+        move = self.create_move(self.valid_partner)
+        move.action_post()
+        self.create_send_and_print(move, sending_methods=['peppol']).action_send_and_print()
+
+        self.assertRecordValues(self.valid_partner, [{'peppol_eas': '0245', 'peppol_endpoint': '0271828182'}])
+        self.assertIn(b'<cbc:EndpointID schemeID="0245">0271828182</cbc:EndpointID>', move.ubl_cii_xml_id.raw)
+
+    def test_slovak_partner_not_switched_if_dic_not_registered(self):
+        self.valid_partner.write({
+            'country_id': self.env.ref('base.sk').id,
+            'peppol_eas': '9950',
+            'peppol_endpoint': 'SK0271828182',
+        })
+        move = self.create_move(self.valid_partner)
+        move.action_post()
+        with patch.object(
+            self.env.registry['res.partner'], '_get_peppol_verification_state',
+            lambda partner, endpoint, eas, edi_format: 'valid' if eas == '9950' else 'not_valid',
+        ):
+            self.create_send_and_print(move, sending_methods=['peppol']).action_send_and_print()
+
+        self.assertRecordValues(self.valid_partner, [{'peppol_eas': '9950', 'peppol_endpoint': 'SK0271828182'}])
+        self.assertEqual(move.peppol_move_state, 'processing')
+
     def test_resend_error_peppol_message(self):
         # should be able to resend error invoices
         move = self.create_move(self.valid_partner)
