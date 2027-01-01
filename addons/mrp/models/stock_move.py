@@ -530,7 +530,13 @@ class StockMove(models.Model):
                     to_assign |= move
 
             if move.procure_method == 'make_to_order' or move.rule_id.procure_method == 'mts_else_mto':
-                procurement_qty = move.product_uom_qty - old_qties.get(move.id, 0)
+                old_qty = old_qties.get(move.id, 0)
+                procurement_qty = move.product_uom_qty - old_qty
+                if move.rule_id.procure_method == 'mts_else_mto' and not move._should_bypass_reservation():
+                    # only procure what can't be taken from the stock
+                    free_qty = move.product_id.with_context(location=move.location_id.id).free_qty
+                    available_qty = move.quantity + move.product_id.uom_id._compute_quantity(free_qty, move.product_uom, rounding_method='HALF-UP')
+                    procurement_qty = max(move.product_uom_qty - available_qty, 0) - max(old_qty - available_qty, 0)
                 if move.move_orig_ids:
                     possible_reduceable_qty = -sum(move.move_orig_ids.filtered(lambda m: m.state not in ('done', 'cancel') and m.product_uom_qty).mapped('product_uom_qty'))
                     procurement_qty = max(procurement_qty, possible_reduceable_qty)
