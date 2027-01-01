@@ -113,9 +113,9 @@ class ResPartner(models.Model):
         This has to be done because some countries' code are one character long instead of two (i.e. "T" for Japan)
         '''
         if len(vat) > 1 and vat[1].isalpha():
-            vat_country, vat_number = vat[:2].lower(), vat[2:].replace(' ', '')
+            vat_country, vat_number = vat[:2].lower(), self._clean_vat_number(vat[2:])
         else:
-            vat_country, vat_number = vat[:1].lower(), vat[1:].replace(' ', '')
+            vat_country, vat_number = vat[:1].lower(), self._clean_vat_number(vat[1:])
         return vat_country, vat_number
 
     @api.model
@@ -652,10 +652,10 @@ class ResPartner(models.Model):
         return int(vat[10]) == dig_check
 
     # Philippines TIN (+ branch code) validation
-    __check_vat_ph_re = re.compile(r"\d{3}-\d{3}-\d{3}(-\d{3,5})?$")
+    __check_vat_ph_re = re.compile(r"\d{3}-?\d{3}-?\d{3}(-?\d{3,5})?$")
 
     def check_vat_ph(self, vat):
-        return len(vat) >= 11 and len(vat) <= 17 and self.__check_vat_ph_re.match(vat)
+        return len(vat) >= 9 and len(vat) <= 17 and self.__check_vat_ph_re.match(vat)
 
     def check_vat_ru(self, vat):
         '''
@@ -946,7 +946,12 @@ class ResPartner(models.Model):
     def _fix_vat_number(self, vat, country_id):
         code = self.env['res.country'].browse(country_id).code if country_id else False
         vat_country, vat_number = self._split_vat(vat)
-        if code and code.lower() != vat_country:
+        unknown_country = (
+            not code and
+            not self.env['res.country'].search([('code', '=', vat_country.upper())], limit=1) and
+            not vat_country.lower() in _region_specific_vat_codes
+        )
+        if (code and code.lower() != vat_country) or unknown_country:
             return vat
         stdnum_vat_fix_func = getattr(stdnum.util.get_cc_module(vat_country, 'vat'), 'compact', None)
         #If any localization module need to define vat fix method for it's country then we give first priority to it.

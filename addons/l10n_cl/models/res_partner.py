@@ -43,6 +43,19 @@ class ResPartner(models.Model):
         else:
             return values['vat']
 
+    @api.model
+    def _get_country_specific_vat_variants(self, normalized_vat, country_prefix):
+        vat_variants = super()._get_country_specific_vat_variants(normalized_vat, country_prefix)
+        if country_prefix.upper() in ('CL', ''):
+            # There may be no country prefix, so we use this to tell if a VAT is Chilean.
+            # Non-Chilean VATs may occasionally pass the check, but that shouldn't cause
+            # an incorrect partner match.
+            cl_module = stdnum.util.get_cc_module('cl', 'vat')
+            if cl_module.is_valid(normalized_vat):
+                rut = cl_module.compact(normalized_vat)
+                vat_variants.append(rut[:-1] + '-' + rut[-1:])
+        return vat_variants
+
     def _format_dotted_vat_cl(self, vat):
         vat_l = vat.split('-')
         n_vat, n_dv = vat_l[0], vat_l[1]
