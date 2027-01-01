@@ -2040,6 +2040,81 @@ class TestPoSSale(TestPointOfSaleHttpCommon):
         refund_payment.with_context(**payment_context).check()
         self.assertEqual(sale_order.order_line.qty_invoiced, 0)
 
+    def test_amount_unpaid_with_refund_pos_order(self):
+        """Make sure that refunding the PoS order of a settled sale order restores its unpaid amount."""
+        product = self.env['product.product'].create({
+            'name': 'Refund Test Product',
+            'available_in_pos': True,
+            'lst_price': 100.0,
+            'taxes_id': [],
+        })
+        partner = self.env['res.partner'].create({'name': 'Refund Test Partner'})
+        sale_order = self.env['sale.order'].create({
+            'partner_id': partner.id,
+            'order_line': [Command.create({
+                'product_id': product.id,
+                'product_uom_qty': 1,
+                'price_unit': product.lst_price,
+            })],
+        })
+        sale_order.action_confirm()
+        self.assertEqual(sale_order.amount_unpaid, 100.0)
+
+        self.main_pos_config.open_ui()
+        data = self.env['pos.order'].sync_from_ui([{
+            'amount_paid': 100.0,
+            'amount_return': 0.0,
+            'amount_tax': 0.0,
+            'amount_total': 100.0,
+            'date_order': fields.Datetime.to_string(fields.Datetime.now()),
+            'fiscal_position_id': False,
+            'to_invoice': False,
+            'partner_id': partner.id,
+            'pricelist_id': self.main_pos_config.available_pricelist_ids[0].id,
+            'lines': [Command.create({
+                'discount': 0,
+                'pack_lot_ids': [],
+                'price_unit': 100.0,
+                'product_id': product.id,
+                'price_subtotal': 100.0,
+                'price_subtotal_incl': 100.0,
+                'sale_order_line_id': sale_order.order_line.id,
+                'sale_order_origin_id': sale_order.id,
+                'qty': 1,
+                'tax_ids': [],
+            })],
+            'name': 'Order 00044-003-0014',
+            'session_id': self.main_pos_config.current_session_id.id,
+            'sequence_number': 1,
+            'payment_ids': [Command.create({
+                'amount': 100.0,
+                'name': fields.Datetime.now(),
+                'payment_method_id': self.main_pos_config.payment_method_ids[0].id,
+            })],
+            'user_id': self.env.uid,
+            'uuid': str(uuid4()),
+        }])
+        pos_order = self.env['pos.order'].browse(data['pos.order'][0]['id'])
+        self.assertEqual(sale_order.amount_unpaid, 0.0)
+
+        refund_order = self.env['pos.order'].browse(pos_order.refund()['res_id'])
+        # The refund line is only linked to the refunded PoS line, and its amount is negative
+        self.assertFalse(refund_order.lines.sale_order_line_id)
+        self.assertEqual(refund_order.lines.refunded_orderline_id, pos_order.lines)
+        self.assertEqual(refund_order.lines.price_subtotal_incl, -100.0)
+        # The refund is not paid yet, so the sale order is still considered as paid
+        self.assertEqual(refund_order.state, 'draft')
+        self.assertEqual(sale_order.amount_unpaid, 0.0)
+
+        payment_context = {'active_ids': refund_order.ids, 'active_id': refund_order.id}
+        refund_payment = self.env['pos.make.payment'].with_context(**payment_context).create({
+            'amount': refund_order.amount_total,
+            'payment_method_id': self.bank_payment_method.id,
+        })
+        refund_payment.with_context(**payment_context).check()
+        self.assertEqual(refund_order.state, 'paid')
+        self.assertEqual(sale_order.amount_unpaid, 100.0)
+
     def test_ecommerce_paid_order_is_hidden_in_pos(self):
         """
         Tests that a Sale Order fully paid via a payment.transaction (eCommerce)
