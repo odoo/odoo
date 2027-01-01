@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_invoice_document" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[@t-field='o.invoice_date']" position="attributes">
+            <attribute name="t-if">not o.l10n_np_date_bs</attribute>
+        </xpath>
+        <xpath expr="//div[@t-field='o.invoice_date']" position="after">
+            <div t-if="lang and lang != 'ne_NP' and o.l10n_np_date_bs"><span t-field="o.invoice_date"/> (BS: <t t-out="o.l10n_np_date_bs"/>)</div>
+            <div t-elif="o.l10n_np_date_bs" t-out="o.l10n_np_date_bs"/>
+        </xpath>
+
+        <xpath expr="//div[@t-field='o.invoice_date_due']" position="attributes">
+            <attribute name="t-if">not (o.country_code == 'NP' and o._l10n_np_format_date(o.invoice_date_due))</attribute>
+        </xpath>
+        <xpath expr="//div[@t-field='o.invoice_date_due']" position="after">
+            <div t-if="lang and lang != 'ne_NP' and o.country_code == 'NP' and o._l10n_np_format_date(o.invoice_date_due)"><span t-field="o.invoice_date_due"/> (BS: <t t-out="o._l10n_np_format_date(o.invoice_date_due)"/>)</div>
+            <div t-elif="o.country_code == 'NP' and o._l10n_np_format_date(o.invoice_date_due)" t-out="o._l10n_np_format_date(o.invoice_date_due)"/>
+        </xpath>
+
+        <xpath expr="//div[@t-field='o.delivery_date']" position="attributes">
+            <attribute name="t-if">not (o.country_code == 'NP' and o._l10n_np_format_date(o.delivery_date))</attribute>
+        </xpath>
+        <xpath expr="//div[@t-field='o.delivery_date']" position="after">
+            <div t-if="lang and lang != 'ne_NP' and o.country_code == 'NP' and o._l10n_np_format_date(o.delivery_date)"><span t-field="o.delivery_date"/> (BS: <t t-out="o._l10n_np_format_date(o.delivery_date)"/>)</div>
+            <div t-elif="o.country_code == 'NP' and o._l10n_np_format_date(o.delivery_date)" t-out="o._l10n_np_format_date(o.delivery_date)"/>
+        </xpath>
+    </template>
+</odoo>
