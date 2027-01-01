@@ -233,13 +233,14 @@
             <field name="name">Updates</field>
             <field name="parent_action_id" ref="project.act_project_project_2_project_task_all"/>
             <field name="action_id" ref="project.project_update_all_action"/>
+            <field name="domain">[('is_template', '=', False)]</field>
         </record>
 
         <record id="project_embedded_action_project_overview" model="ir.embedded.actions">
             <field name="parent_res_model">project.project</field>
-            <field name="sequence">110</field>
+            <field name="sequence">5</field>
             <field name="name">Overview</field>
-            <field name="groups_ids" eval="[(4, ref('project.group_project_manager'))]"/>
+            <field name="groups_ids" eval="[(4, ref('project.group_project_user'))]"/>
             <field name="parent_action_id" ref="project.act_project_project_2_project_task_all"/>
             <field name="python_method">action_open_project_form</field>
         </record>
@@ -259,7 +260,8 @@
         <field name="parent_action_id" ref="project.act_project_project_2_project_task_all"/>
         <field name="action_id" eval="False"/>
         <field name="python_method">action_project_task_burndown_chart_report</field>
-        <field name="groups_ids" eval="[(4, ref('project.group_project_manager'))]" />
+        <field name="groups_ids" eval="[(4, ref('project.group_project_user'))]" />
+        <field name="domain">[('is_template', '=', False)]</field>
     </record>
 
     <record id="project_embedded_action_update_burndown_chart" model="ir.embedded.actions">
@@ -269,7 +271,8 @@
         <field name="parent_action_id" ref="project.project_update_all_action"/>
         <field name="action_id" eval="False"/>
         <field name="python_method">action_project_task_burndown_chart_report</field>
-        <field name="groups_ids" eval="[(4, ref('project.group_project_manager'))]" />
+        <field name="groups_ids" eval="[(4, ref('project.group_project_user'))]" />
+        <field name="domain">[('is_template', '=', False)]</field>
     </record>
 
     <record id="project_embedded_action_time_by_stage" model="ir.embedded.actions">
@@ -279,6 +282,7 @@
         <field name="parent_action_id" ref="project.act_project_project_2_project_task_all"/>
         <field name="python_method">action_project_time_by_stage_report</field>
         <field name="groups_ids" eval="[(4, ref('project.group_project_manager'))]" />
+        <field name="domain">[('is_template', '=', False)]</field>
     </record>
 
     <!-- Set pivot view and arrange in order -->

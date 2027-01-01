@@ -54,3 +54,14 @@ class TestProjectProjectTemplate(TransactionCase):
         template_project.action_undo_convert_to_template()
         self.assertFalse(template_project.is_template, "The project should not be a template anymore after conversion")
         self.assertTrue(template_project.account_id, "Converting a template project with timesheets enabled into a regular project should create an analytic account")
+
+    def test_timesheets_hidden_on_project_template(self):
+        template_project = self.env["project.project"].create({
+            "name": "Template Project Timesheet",
+            "is_template": True,
+            "allow_timesheets": True,
+        })
+        for xml_id in ("hr_timesheet.project_embedded_action_timesheets", "hr_timesheet.project_embedded_action_timesheets_dashboard"):
+            with self.subTest(xml_id=xml_id):
+                action = self.env.ref(xml_id).with_context(active_id=template_project.id)
+                self.assertFalse(action.is_visible)

@@ -53,7 +53,6 @@ class ProjectProject(models.Model):
         check_company=True,
         compute="_compute_timesheet_product_id", store=True, readonly=False,
         default=_default_timesheet_product_id)
-    warning_employee_rate = fields.Boolean(compute='_compute_warning_employee_rate', compute_sudo=True, export_string_translation=False)
     partner_id = fields.Many2one(
         compute='_compute_partner_id', store=True, readonly=False)
     allocated_hours = fields.Float()
@@ -118,9 +117,6 @@ class ProjectProject(models.Model):
                 project.timesheet_product_id = False
             elif not project.timesheet_product_id:
                 project.timesheet_product_id = default_product
-
-    def _compute_warning_employee_rate(self):
-        self.warning_employee_rate = False
 
     @api.depends('sale_line_id')
     def _compute_partner_id(self):
