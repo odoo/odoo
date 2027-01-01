@@ -10,15 +10,6 @@ from odoo.addons.website_sale.controllers.delivery import Delivery as WebsiteSal
 from odoo.addons.website_sale.controllers.main import WebsiteSale
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 
-PROVIDER_DECIMALS_PATH = (
-    "odoo.addons.payment.models.payment_provider.PaymentProvider._get_currency_decimals"
-)
-
-
-def provider_decimals(provider, _currency):
-    """Mock the decimals of a provider record only, as providers do for specific currencies."""
-    return 3 if provider else 2
-
 
 @tagged("post_install", "-at_install")
 class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
@@ -107,12 +98,6 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
             "state": cls.user_demo.partner_id.state_id.code,
         }
         cls.rate_shipment_result = {"success": True, "price": 5.0, "warning_message": ""}
-        cls.express_provider = cls.env["payment.provider"].create({
-            "name": "Express Provider",
-            "code": "none",
-            "is_published": True,
-            "allow_express_checkout": True,
-        })
 
     def assert_partner_shipping_values(self, partner, shipping_values):
         for key, expected in shipping_values.items():
@@ -566,40 +551,37 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
             )
             self.assertEqual(result["adjusted_minor_amount"], expected_amount * 100)
 
-    def test_express_checkout_amount_uses_provider_decimals(self):
-        """Test that the amount of the express checkout form is converted with the decimals of the
-        provider.
-        """
-        with (
-            patch(PROVIDER_DECIMALS_PATH, autospec=True, side_effect=provider_decimals),
-            self.mock_request(sale_order_id=self.cart.id),
-        ):
-            payment_values = Cart()._get_express_shop_payment_values(self.cart)
+    def test_express_checkout_provider_is_found_when_cart_exceeds_its_maximum_amount(self):
+        """Test that the provider is still found if the cart changes once the form is displayed."""
+        provider = (
+            self
+            .env["payment.provider"]
+            .sudo()
+            .create({
+                "name": "Express Provider",
+                "code": "none",
+                "is_published": True,
+                "allow_express_checkout": True,
+                "maximum_amount": 1,
+            })
+        )
+        self.assertEqual(self.cart._get_express_checkout_provider(), provider)
 
-        self.assertEqual(payment_values["minor_amount"], round(self.cart.amount_total * 1000))
-
-    def test_express_checkout_amount_ignores_providers_of_other_websites(self):
-        """Test that the amount of the express checkout form is converted with the provider of the
-        form, not with a provider restricted to another website.
+    def test_express_checkout_provider_ignores_providers_of_other_websites(self):
+        """Test that the provider of the express checkout form is not restricted to another
+        website.
         """
+        provider_values = {"code": "none", "is_published": True, "allow_express_checkout": True}
+        provider = (
+            self
+            .env["payment.provider"]
+            .sudo()
+            .create({"name": "Express Provider", **provider_values})
+        )
         self.env["payment.provider"].sudo().create({
             "name": "Other Website Express Provider",
-            "code": "none",
-            "is_published": True,
-            "allow_express_checkout": True,
             "website_id": self.env["website"].sudo().create({"name": "Other Website"}).id,
-            "sequence": self.express_provider.sudo().sequence - 1,
+            "sequence": provider.sequence - 1,
+            **provider_values,
         })
-        with (
-            patch(
-                PROVIDER_DECIMALS_PATH,
-                autospec=True,
-                side_effect=lambda provider, _currency: (
-                    3 if provider == self.express_provider else 5
-                ),
-            ),
-            self.mock_request(sale_order_id=self.cart.id),
-        ):
-            amounts = WebsiteSale()._get_express_checkout_amounts(self.cart)
-
-        self.assertEqual(amounts["minor_amount"], round(self.cart.amount_total * 1000))
+        self.assertEqual(self.cart._get_express_checkout_provider(), provider)
