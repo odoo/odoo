@@ -338,6 +338,10 @@ class ResPartner(models.Model):
 
         return {
             'criteria': [{
-                'domain': [('peppol_eas', '=', peppol_eas), ('peppol_endpoint', '=', peppol_endpoint)],
+                'domain': [
+                    ('peppol_eas', '=', peppol_eas),
+                    ('peppol_endpoint', '=', peppol_endpoint),
+                    '|', ('is_company', '=', True), ('parent_id', '=', False),
+                ],
             }],
         }

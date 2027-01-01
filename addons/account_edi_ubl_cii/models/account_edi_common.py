@@ -1241,7 +1241,9 @@ class AccountEdiCommon(models.AbstractModel):
         return customer_vat == vat_to_compare
 
     def _import_check_retrieved_customer(self, collected_values):
-        """Check whether the retrieved customer matches the one described in the EDI document."""
+        """Check whether the retrieved customer matches the one described in the EDI document.
+        When its address differs from the sender's, it is replaced by the partner having the sender's address, if any.
+        """
         customer_values = collected_values['customer_values']
         logs = collected_values['logs']
         customer = customer_values['customer']
@@ -1250,12 +1252,15 @@ class AccountEdiCommon(models.AbstractModel):
 
         sender_eas = customer_values.get('sender_eas')
         sender_endpoint = customer_values.get('sender_endpoint')
+        partner_address = (customer.commercial_partner_id.peppol_eas, customer.commercial_partner_id.peppol_endpoint)
 
         if vat:
             country = self._import_retrieve_country(collected_values)
             if not customer.vat:
                 if self.env['res.partner']._run_vat_test(vat, country, True):
                     customer.vat = vat
+                    if all(partner_address):
+                        customer.commercial_partner_id.write({'peppol_eas': partner_address[0], 'peppol_endpoint': partner_address[1]})
             else:
                 country_mismatch = bool(country and customer.country_id and customer.country_id != country)
                 if country_mismatch or not self._check_customer_vat_match(customer, vat, collected_values):
@@ -1263,10 +1268,31 @@ class AccountEdiCommon(models.AbstractModel):
                     return False
 
         if sender_eas and sender_endpoint:
-            if not customer.commercial_partner_id.peppol_eas and not customer.commercial_partner_id.peppol_endpoint:
+            sender_address = f"{sender_eas}:{sender_endpoint}"
+            if not all(partner_address):
                 customer.commercial_partner_id.peppol_eas = sender_eas
                 customer.commercial_partner_id.peppol_endpoint = sender_endpoint
-            elif not self._check_customer_endpoint_match(customer, sender_eas, sender_endpoint):
+                logs.append(_(
+                    "The partner '%(partner)s' was completed with the sender address %(address)s.",
+                    partner=customer.commercial_partner_id.display_name,
+                    address=sender_address,
+                ))
+            elif partner_address != (sender_eas, sender_endpoint):
+                sender_values = {'peppol_eas': sender_eas, 'peppol_endpoint': sender_endpoint}
+                self.env['res.partner']._import_retrieve_customer(
+                    search_plan=[self.env['res.partner']._import_retrieve_customer_from_eas_endpoint],
+                    company=collected_values['company'],
+                    customer_values_list=[sender_values],
+                )
+                if sender_partner := sender_values.get('customer'):
+                    customer_values['customer'] = sender_partner
+                    collected_values['to_write']['partner_id'] = sender_partner.id
+                    logs.append(_(
+                        "The partner '%(partner)s' was retrieved through the sender address %(address)s.",
+                        partner=sender_partner.display_name,
+                        address=sender_address,
+                    ))
+                    return True
                 logs.append(_("Could not retrieve a partner corresponding to '%s' with the same endpoint. A new partner was created.", name))
                 return False
         return True
