@@ -411,6 +411,16 @@ export class PosDataPlugin extends Plugin {
         }
     }
 
+    synchronizeRecordInIndexedDB(record) {
+        const model = record.model.name;
+        // Dynamic models are stored by synchronizeLocalDataInIndexedDB, triggered by the update.
+        // Storing their raw values here would bypass the databaseTable conditions, and could
+        // keep a finalized order in the indexedDB with lines that are not stored anymore.
+        if (!this.opts.dynamicModels.includes(model)) {
+            this.synchronizeServerDataInIndexedDB({ [model]: [record.raw] });
+        }
+    }
+
     async getLocalDataFromIndexedDB(data = false) {
         // Used to retrieve models containing states from the indexedDB.
         // This method will load the records directly via loadData.
@@ -868,7 +878,7 @@ export class PosDataPlugin extends Plugin {
                         }
 
                         localRecord.update(formattedForUpdate, { omitUnknownField: true });
-                        this.synchronizeServerDataInIndexedDB({ [model]: [localRecord.raw] });
+                        this.synchronizeRecordInIndexedDB(localRecord);
                     } else {
                         nonExistentRecords.push(record);
                     }
@@ -898,7 +908,7 @@ export class PosDataPlugin extends Plugin {
                 const localRecord = this.models[model].get(ids[0]);
                 if (localRecord) {
                     localRecord.update(values, { omitUnknownField: true });
-                    this.synchronizeServerDataInIndexedDB({ [model]: [localRecord.raw] });
+                    this.synchronizeRecordInIndexedDB(localRecord);
                 }
             }
 
