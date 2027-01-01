@@ -354,6 +354,16 @@ class TestPartner(TransactionCaseWithUserDemo):
 
         self.assertEqual(child_contact.with_context(lang='fr_FR').display_name, 'Parent, Autre adresse')
 
+    def test_import_state_country_consistency(self):
+        """ On import, a state that does not belong to the imported country is
+        replaced by the state with the same code in that country. """
+        partner = self.env['res.partner'].with_context(import_file=True).create({
+            'name': 'Perth Office',
+            'country_id': self.env.ref('base.au').id,
+            'state_id': self.env.ref('base.state_us_48').id,  # Washington (WA), US
+        })
+        self.assertEqual(partner.state_id, self.env.ref('base.state_au_8'))  # Western Australia (WA)
+
 
 @tagged('res_partner')
 class TestPartnerAddressCompany(TransactionCase):
