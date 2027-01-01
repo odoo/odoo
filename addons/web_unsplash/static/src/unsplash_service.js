@@ -53,14 +53,15 @@ export const unsplashService = {
                         { xhr }
                     );
 
-                    if (attachments.error) {
+                    if (attachments.error || !attachments.length) {
                         file.hasError = true;
-                        file.errorMessage = attachments.error;
+                        file.errorMessage = attachments.error || _t("Failed to download image from Unsplash. Please try again.");
                     } else {
                         file.uploaded = true;
                         await onUploaded(attachments);
                     }
                     setTimeout(() => upload.deleteFile(file.id), AUTOCLOSE_DELAY);
+                    return !file.hasError;
                 } catch (error) {
                     file.hasError = true;
                     setTimeout(() => upload.deleteFile(file.id), AUTOCLOSE_DELAY);
