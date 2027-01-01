@@ -53,20 +53,20 @@ registry.category("web_tour.tours").add("test_validate_customer_info_error", {
         },
         {
             content: "Should show phone number invalid error message",
-            trigger: "div:contains('Phone number contains invalid characters!')",
+            trigger: "div:contains('Unable to parse 123+456+789')",
         },
         {
             trigger: "input[name=phone]",
-            run: "edit +886 123 456 789",
+            run: "edit +886 912 345 678",
         },
         {
             trigger: "input[name=parent_name]",
             run: "edit Test Company",
         },
-        // Invalid VAT
+        // Well-formed VAT, but unknown to ECPay
         {
             trigger: "input[name=vat]",
-            run: "edit 123456789",
+            run: "edit 23638776",
         },
         {
             content: "Continue Checkout",
@@ -100,7 +100,7 @@ registry.category("web_tour.tours").add("test_checkout_b2c_carrier", {
         },
         {
             trigger: "input[name=phone]",
-            run: "edit +886 123 456 789",
+            run: "edit +886 912 345 678",
         },
         {
             trigger: "input[name=email]",
@@ -176,7 +176,7 @@ registry.category("web_tour.tours").add("test_checkout_b2c_love_code", {
         },
         {
             trigger: "input[name=phone]",
-            run: "edit +886 123 456 789",
+            run: "edit +886 912 345 678",
         },
         {
             trigger: "input[name=email]",
@@ -248,7 +248,7 @@ registry.category("web_tour.tours").add("test_checkout_b2b", {
         },
         {
             trigger: "input[name=phone]",
-            run: "edit +886 123 456 789",
+            run: "edit +886 912 345 678",
         },
         {
             trigger: "input[name=email]",
@@ -303,7 +303,7 @@ registry.category("web_tour.tours").add("test_checkout_b2c_mobile_barcode", {
         },
         {
             trigger: "input[name=phone]",
-            run: "edit +886 123 456 789",
+            run: "edit +886 912 345 678",
         },
         {
             trigger: "input[name=email]",
@@ -349,7 +349,7 @@ registry.category("web_tour.tours").add("test_checkout_b2c_mobile_barcode", {
         // Valid mobile barcode, after the fix the l10n_tw_edi_carrier_type should remain "3"
         {
             content: "Validate Mobile Barcode",
-            trigger: "#validate_carrier_number",
+            trigger: "button[name='validate_carrier_number']",
             run: "click",
             expectUnloadPage: false,
         },

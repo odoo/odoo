@@ -57,12 +57,13 @@ class PoSOrder(models.Model):
             if len(self) > 1 and any(order.config_id.is_ecpay_enabled for order in self):
                 raise UserError(self.env._("With EcPay enabled, POS orders cannot be consolidated into one invoice."))
             vals.update({
-                'l10n_tw_edi_is_print': source_order.l10n_tw_edi_is_print,
                 'l10n_tw_edi_love_code': source_order.l10n_tw_edi_love_code,
                 'l10n_tw_edi_carrier_type': source_order.l10n_tw_edi_carrier_type,
                 'l10n_tw_edi_carrier_number': source_order.l10n_tw_edi_carrier_number,
                 'l10n_tw_edi_carrier_number_2': source_order.l10n_tw_edi_carrier_number_2,
             })
+            if source_order.l10n_tw_edi_is_print:  # Otherwise follow the preference of the customer
+                vals['l10n_tw_edi_is_print'] = True
             if source_order.refunded_order_id:
                 vals.update({
                     "l10n_tw_edi_ecpay_invoice_id": source_order.refunded_order_id.account_move.l10n_tw_edi_ecpay_invoice_id,

@@ -59,9 +59,10 @@ class SaleOrder(models.Model):
     def _compute_is_print(self):
         """ECPay always prints the invoices of companies."""
         for order in self:
-            order.l10n_tw_edi_is_print = (
-                order.partner_invoice_id.commercial_partner_id.is_company
-                and order.company_id._is_ecpay_enabled()
+            billing_partner = order.partner_invoice_id
+            order.l10n_tw_edi_is_print = order.company_id._is_ecpay_enabled() and (
+                billing_partner.commercial_partner_id.is_company
+                or billing_partner.l10n_tw_edi_require_paper_format
             )
 
     @api.depends("l10n_tw_edi_is_print", "l10n_tw_edi_carrier_type", "partner_id")
@@ -81,12 +82,14 @@ class SaleOrder(models.Model):
     @api.depends("partner_id")
     def _compute_l10n_tw_edi_so_ecpay_tab_invisible(self):
         for order in self:
-            order.l10n_tw_edi_so_ecpay_tab_invisible = order.partner_id.commercial_partner_id.is_company or not (
-                        order.company_id.country_id.code == 'TW' and order.company_id._is_ecpay_enabled())
+            order.l10n_tw_edi_so_ecpay_tab_invisible = (
+                order.partner_id.commercial_partner_id.is_company
+                or not order.company_id._is_ecpay_enabled()
+            )
 
     def _prepare_invoice(self):
         res = super()._prepare_invoice()
-        if self.company_id.country_id.code == 'TW' and self.company_id._is_ecpay_enabled():
+        if self.company_id._is_ecpay_enabled():
             res.update(
                 {
                     "l10n_tw_edi_is_print": self.l10n_tw_edi_is_print,
