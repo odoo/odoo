@@ -180,13 +180,27 @@ class WebsiteSaleL10nTW(WebsiteSale):
                 if not re.fullmatch(r'[\d]+', formatted_phone):
                     invalid_fields.add('phone')
                     error_messages.append(request.env._("Phone number contains invalid characters! It should be in the format: '+886 0997624293'."))
-            if address_values.get('parent_name'):  # B2B customer
-                if not address_values.get('vat'):
-                    missing_fields.add('vat')
+            current_partner = self.env['res.partner']._get_current_partner(**kwargs)
+            can_edit_vat = not current_partner or (
+                partner_sudo == current_partner and current_partner._is_main_contact()
+            )
+            is_company = bool(address_values.get('parent_name'))
+            country = self.env['res.country'].browse(address_values.get('country_id'))
+            # In Taiwan, a tax ID is enough to be invoiced as a company
+            if can_edit_vat and (is_company or country.code == 'TW'):
+                # `super` drops the tax ID when it can't be changed anymore
+                vat = address_values.get('vat', partner_sudo.vat)
                 company_sudo = self.env.website.sudo().company_id
-                if not self._is_valid_tax_id(address_values.get('vat'), company_sudo):
+                if not vat and is_company:
+                    missing_fields.add('vat')
+                    error_messages.append(self.env._("A Tax ID is required to invoice a company."))
+                elif (
+                    vat
+                    and vat != partner_sudo.vat
+                    and not self._is_valid_tax_id(vat, company_sudo)
+                ):
                     invalid_fields.add('vat')
-                    error_messages.append(request.env._("Please enter a valid Tax ID"))
+                    error_messages.append(self.env._("Please enter a valid Tax ID"))
 
         return invalid_fields, missing_fields, error_messages
 

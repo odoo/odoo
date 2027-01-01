@@ -97,17 +97,19 @@ class TestUi(HttpCase):
 
     def test_invalid_tax_id_does_not_create_company(self):
         customer = self._create_portal_customer()
-        for address_type, use_delivery_as_billing in (('billing', 'false'), ('delivery', 'true')):
+        for address_type, use_delivery_as_billing, parent_name in (
+            ('billing', 'false', "Unknown TW Company"),
+            ('delivery', 'true', "Unknown TW Company"),
+            ('billing', 'false', ""),
+        ):
             self._submit_address(
                 customer,
                 address_type=address_type,
                 use_delivery_as_billing=use_delivery_as_billing,
-                parent_name="Unknown TW Company",
+                parent_name=parent_name,
                 vat='23638776',
             )
-            self.assertFalse(
-                self.env['res.partner'].search([('name', '=', "Unknown TW Company")])
-            )
+            self.assertFalse(customer.commercial_partner_id.is_company)
 
     def test_paper_copy_follows_billing_address(self):
         customer = self.env['res.partner'].create({'name': "Customer"})
@@ -137,6 +139,21 @@ class TestUi(HttpCase):
         order.action_confirm()  # Portal locks some customer data after a first order
         self._submit_address(customer, l10n_tw_edi_require_paper_format='0')
         self.assertFalse(cart.l10n_tw_edi_is_print)
+
+    def test_company_customer_can_save_addresses_without_changing_the_tax_id(self):
+        company = self.env['res.partner'].create({
+            'name': "TW Company",
+            'is_company': True,
+            'country_id': self.env.ref('base.tw').id,
+            'vat': '23638777',
+        })
+        customer = self._create_portal_customer(parent_id=company.id)
+        self.env['sale.order'].create({'partner_id': customer.id}).action_confirm()
+        for partner_id in (customer.id, ''):  # Edit the main address, then add another one
+            feedback = self._submit_address(
+                customer, partner_id=partner_id, parent_name="TW Company", vat='23638777'
+            )
+            self.assertNotIn('vat', feedback.get('invalid_fields', []))
 
     # -------------------------------------------------------------------------
     # Patched methods
