@@ -1,5 +1,4 @@
-import { useLayoutEffect } from "@web/owl2/utils";
-import { Component, proxy, useProps, t } from "@odoo/owl";
+import { Component, proxy, useOnChange, useProps, t } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { Input } from "@point_of_sale/app/components/inputs/input/input";
@@ -22,11 +21,9 @@ export class MpesaTransactionPopup extends Component {
         });
         this.ui = this.pos.ui;
         this.tx = null;
-        useLayoutEffect(
-            () => {
-                this.updateTransactions();
-            },
-            () => [this.pos.lipaLastNotificationTime]
+        useOnChange(
+            () => [this.pos.lipaLastNotificationTime],
+            () => this.updateTransactions()
         );
     }
 
