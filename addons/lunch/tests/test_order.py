@@ -107,3 +107,27 @@ class TestOrder(TestsCommon):
 
         with self.assertRaises(ValidationError):
             order_ordered.action_reorder()
+
+    @common.users('cle-lunch-manager')
+    def test_order_not_merged_with_order_of_another_day(self):
+        """
+        Ordering a lunch for another day must not merge it into the order of
+        today for the same product.
+        """
+        self.env.user.last_lunch_location_id = self.location_office_1
+        order_values = {
+            'product_id': self.product_pizza.id,
+            'user_id': self.env.user.id,
+            'lunch_location_id': self.location_office_1.id,
+        }
+        order_today = self.env['lunch.order'].create(order_values)
+        order_today.action_order()
+
+        # 2021-02-01 is the Monday after the frozen date
+        order_monday = self.env['lunch.order'].create({**order_values, 'date': '2021-02-01'})
+        order_monday.action_order()
+
+        self.assertTrue(order_monday.active)
+        self.assertEqual(order_monday.state, 'ordered')
+        self.assertEqual(order_today.quantity, 1)
+        self.assertEqual(order_monday.quantity, 1)

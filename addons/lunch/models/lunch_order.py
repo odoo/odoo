@@ -196,6 +196,7 @@ class LunchOrder(models.Model):
                 matching_lines = self._find_matching_lines({
                     'user_id': values.get('user_id', line.user_id.id),
                     'product_id': values.get('product_id', line.product_id.id),
+                    'date': values.get('date', line.date),
                     'note': values.get('note', line.note or False),
                     'toppings': toppings,
                     'lunch_location_id': values.get('lunch_location_id', default_location_id),
