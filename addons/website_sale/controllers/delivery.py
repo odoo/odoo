@@ -206,7 +206,7 @@ class Delivery(WebsiteSale):
         ):
             order_sudo._set_delivery_method(cheapest_dm)
 
-        amount_without_delivery = order_sudo._compute_amount_total_without_delivery()
+        amount_without_delivery = order_sudo._get_amount_total_excluding_delivery()
 
         # Return the list of delivery methods available for the sales order.
         return {
