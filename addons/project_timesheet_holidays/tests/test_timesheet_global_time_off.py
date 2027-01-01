@@ -552,6 +552,44 @@ class TestTimesheetGlobalTimeOff(common.TransactionCase):
         self.assertEqual(len(holiday3.timesheet_ids), 5)
         self.assertEqual(sum(holiday3.timesheet_ids.mapped('unit_amount')), 40)
 
+    def test_personal_leave_calendar_change_does_not_duplicate_other_employee_timesheets(self):
+        """ Changing the calendar of an employee's time off must not regenerate or
+            duplicate the time off timesheets of other employees on overlapping dates.
+        """
+        employee_a, employee_b = self.full_time_employee, self.full_time_employee_2
+        leave_type = self.env['hr.leave.type'].create({
+            'name': 'Paid Time Off with timesheet',
+            'requires_allocation': 'no',
+            'timesheet_generate': True,
+            'timesheet_project_id': self.test_company.internal_project_id.id,
+            'timesheet_task_id': self.test_company.leave_timesheet_task_id.id,
+        })
+        HrLeave = self.env['hr.leave'].with_context(mail_create_nolog=True, mail_notrack=True)
+        leave_a = HrLeave.create({
+            'name': 'Leave A',
+            'employee_id': employee_a.id,
+            'holiday_status_id': leave_type.id,
+            'request_date_from': '2026-12-14',
+            'request_date_to': '2026-12-18',
+        })
+        leaves_b = HrLeave.create([{
+            'name': f'Leave B {day}',
+            'employee_id': employee_b.id,
+            'holiday_status_id': leave_type.id,
+            'request_date_from': day,
+            'request_date_to': day,
+        } for day in ('2026-12-16', '2026-12-18')])
+        (leave_a | leaves_b).action_validate()
+        timesheets_a = leave_a.timesheet_ids
+        self.assertEqual(len(timesheets_a), 5)
+
+        # Same write as hr_contract's `transfer_leaves_to` when B's new contract becomes running
+        self.env['resource.calendar.leaves'].search([('holiday_id', 'in', leaves_b.ids)]).write({
+            'calendar_id': self.part_time_calendar2.id,
+        })
+
+        self.assertEqual(len(leave_a.timesheet_ids), 5, "Employee A's time off timesheets must not be duplicated")
+
     def test_unlink_timesheet_with_global_time_off(self):
         leave_start = datetime(2025, 1, 1, 7, 0)
         leave_end = datetime(2025, 1, 1, 18, 0)
