@@ -17,8 +17,11 @@ class MrpBom(models.Model):
                 continue
             if any(bl.cost_share < 0 for bl in bom.bom_line_ids):
                 raise UserError(_("Components cost share have to be positive or equals to zero."))
+            lines = bom.bom_line_ids.filtered(
+                lambda bl: not float_is_zero(bl.product_qty, precision_rounding=bl.product_uom_id.rounding)
+            )
             for product in bom.product_tmpl_id.product_variant_ids:
-                total_variant_cost_share = sum(bom.bom_line_ids.filtered(lambda bl: not bl._skip_bom_line(product) and not float_is_zero(bl.product_qty, precision_rounding=bl.product_uom_id.rounding)).mapped('cost_share'))
+                total_variant_cost_share = sum(lines._skip_bom_line(product).mapped('cost_share'))
                 if float_round(total_variant_cost_share, precision_digits=2) not in [0, 100]:
                     raise UserError(_("The total cost share for a BoM's component have to be 100"))
         return res
@@ -45,9 +48,8 @@ class MrpBomLine(models.Model):
         cache = self.env.context.get('bom_cost_share_cache', {})
         variant_cache_key = (self.bom_id.id, product.id)
         if variant_cache_key not in cache:
-            variant_bom_lines = self.bom_id.bom_line_ids.filtered(
-                lambda bl: not bl._skip_bom_line(product)
-                and not float_is_zero(bl.product_qty, precision_rounding=bl.product_uom_id.rounding)
+            variant_bom_lines = self.bom_id.bom_line_ids._skip_bom_line(product).filtered(
+                lambda bl: not float_is_zero(bl.product_qty, precision_rounding=bl.product_uom_id.rounding)
             )
             cache[variant_cache_key] = (
                 len(variant_bom_lines),

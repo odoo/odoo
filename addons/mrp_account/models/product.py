@@ -95,10 +95,7 @@ class ProductProduct(models.Model):
                 opt.time_cycle * 100 / opt.workcenter_id.time_efficiency)
             total += (duration_expected / 60) * opt._total_cost_per_hour()
 
-        for line in bom.bom_line_ids:
-            if line._skip_bom_line(self):
-                continue
-
+        for line in bom.bom_line_ids._skip_bom_line(self):
             # Compute recursive if line has `child_line_ids`
             if line.child_bom_id and line.child_bom_id in boms_to_recompute:
                 child_total = line.product_id._compute_bom_price(line.child_bom_id, boms_to_recompute=boms_to_recompute)

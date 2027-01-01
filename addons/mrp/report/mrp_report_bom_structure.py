@@ -291,9 +291,7 @@ class ReportBomStructure(models.AbstractModel):
         components = []
         no_bom_lines = self.env['mrp.bom.line']
         line_quantities = {}
-        for line in bom.bom_line_ids:
-            if product and line._skip_bom_line(product):
-                continue
+        for line in bom.bom_line_ids._skip_bom_line(product):
             line_quantity = (current_quantity / (bom.product_qty or 1.0)) * line.product_qty
             line_quantities[line.id] = line_quantity
             if not line.child_bom_id:
@@ -304,9 +302,9 @@ class ReportBomStructure(models.AbstractModel):
         components_closest_forecasted = self._get_components_closest_forecasted(no_bom_lines, line_quantities, bom, product_info, product, ignore_stock)
         for component_index, line in enumerate(bom.bom_line_ids):
             new_index = f"{index}{component_index}"
-            if product and line._skip_bom_line(product):
+            if line.id not in line_quantities:
                 continue
-            line_quantity = line_quantities.get(line.id, 0.0)
+            line_quantity = line_quantities[line.id]
             if line.child_bom_id:
                 component = self._get_bom_data(line.child_bom_id, warehouse, line.product_id, line_quantity, bom_line=line, level=level + 1, parent_bom=bom,
                                                parent_product=product, index=new_index, product_info=product_info, ignore_stock=ignore_stock,
