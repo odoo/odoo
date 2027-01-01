@@ -97,7 +97,7 @@
                                                             t-as="product"
                                                             t-att-value="product.id"
                                                         >
-                                                            <t t-out="product.display_name"/>
+                                                            <t t-out="product.with_context(display_default_code=False).display_name"/>
                                                         </option>
                                                     </select>
                                                 </div>

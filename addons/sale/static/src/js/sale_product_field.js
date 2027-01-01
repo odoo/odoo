@@ -152,7 +152,11 @@ export class SaleOrderLineProductField extends ProductLabelSectionAndNoteField {
         if (this.translatedProductName && label.startsWith(this.translatedProductName)) {
             // Remove the translated name as it is already shown to the salesman on the SOL.
             label = label.slice(this.translatedProductName.length + 1);  // + "\n"
-        } else {
+        } else if (this.productName && label.startsWith(this.productName)) {
+            // Remove the product name as it is already shown to the salesman on the SOL, but keep
+            // it when the name doesn't start with it (e.g. in a reward description).
+            label = label.slice(this.productName.length).trim();
+        } else if (!this.productName || !label.includes(this.productName)) {
             label = super.label;
         }
         return label;
