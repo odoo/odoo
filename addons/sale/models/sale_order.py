@@ -1139,7 +1139,7 @@ class SaleOrder(models.Model):
 
         line_domain = Domain.custom(
             to_sql=lambda table: SQL("%s < %s", table.qty_delivered, table.product_uom_qty)
-        ) & Domain([("product_id.product_tmpl_id.type", "!=", "service")])
+        ) & Domain([("product_id.product_tmpl_id.type", "not in", ("service", "combo"))])
         return Domain("state", "=", "sale") & Domain("order_line", effective_operator, line_domain)
 
     def _compute_show_ship_button(self):
