@@ -33,6 +33,13 @@ class TestSelfOrderCommon(SelfOrderCommonTest):
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_tour(self_route, "self_order_is_open_consultation")
 
+        # The page is public, so it must not expose the token of the session
+        session = self.pos_config.current_session_id
+        session_token = session._ensure_access_token()
+        response = self.url_open(self_route)
+        self.assertIn('"pos_session": {"id": %d' % session.id, response.text)
+        self.assertNotIn(session_token, response.text)
+
     def test_self_order_pos_closed(self):
         """
         Verify than when the pos is closed and self ordering is set to mobile, consultation or kiosk,

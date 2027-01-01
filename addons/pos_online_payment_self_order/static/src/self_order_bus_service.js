@@ -8,15 +8,15 @@ patch(SelfOrderBus.prototype, {
         super.dispatch(...arguments);
 
         if (message.type === "ONLINE_PAYMENT_STATUS") {
-            this.ws_changeOnlinePaymentStatus(message.payload.status, message.payload.order);
+            this.ws_changeOnlinePaymentStatus(message.payload.status, message.payload.order_id);
         }
     },
-    ws_changeOnlinePaymentStatus(status, order) {
+    ws_changeOnlinePaymentStatus(status, orderId) {
         const currentOrder = this.selfOrder.currentOrder;
         this.selfOrder.onlinePaymentStatus = status;
         this.selfOrder.paymentError = status === "fail";
 
-        if (status === "success" && currentOrder.access_token === order.access_token) {
+        if (status === "success" && currentOrder.id === orderId) {
             this.selfOrder.finalizeOrder();
         }
     },
