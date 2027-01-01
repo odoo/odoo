@@ -24,6 +24,7 @@ const IMAGE_BUFFER_PADDING = 20;
  * @property {number} startIndex
  * @property {function} close
  * @property {boolean} [modal]
+ * @property {boolean} [readonly] whether the file is previewed from read-only content
  * @extends {Component<Props, Env>}
  */
 export class FileViewer extends Component {
@@ -36,6 +37,7 @@ export class FileViewer extends Component {
         modal: t.any().optional(true),
         onUnlink: t.function().optional(),
         canUnlink: t.function().optional(() => () => false),
+        readonly: t.boolean().optional(),
     });
 
     autofocusRef = signal.ref();
