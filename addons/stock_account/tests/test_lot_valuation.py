@@ -882,6 +882,46 @@ class TestLotValuation(TestStockValuationCommon):
         out_move = self._make_out_move(self.product1, 1, lot_ids=[self.lot1])
         self.assertEqual(out_move.stock_valuation_layer_ids[0].value, 0)
 
+    def test_out_move_lot_quantity_rounded_to_zero(self):
+        """ A lot whose delivered quantity rounds to 0 in the product UoM is not valued. """
+        uom_kg = self.env.ref('uom.product_uom_kgm')
+        uom_gram = self.env.ref('uom.product_uom_gram')
+        self.product1.write({'uom_id': uom_kg.id, 'uom_po_id': uom_kg.id})
+
+        def make_move(location, location_dest, picking_type, uom, qty_by_lot):
+            move = self.env['stock.move'].create({
+                'name': 'move',
+                'product_id': self.product1.id,
+                'location_id': location.id,
+                'location_dest_id': location_dest.id,
+                'product_uom': uom.id,
+                'product_uom_qty': sum(qty_by_lot.values()),
+                'price_unit': 10,
+                'picking_type_id': picking_type.id,
+            })
+            move._action_confirm()
+            move.move_line_ids.unlink()
+            move.move_line_ids = [Command.create({
+                'product_id': self.product1.id,
+                'location_id': location.id,
+                'location_dest_id': location_dest.id,
+                'product_uom_id': uom.id,
+                'quantity': qty,
+                'lot_id': lot.id,
+            }) for lot, qty in qty_by_lot.items()]
+            move.picked = True
+            move._action_done()
+            return move
+
+        make_move(self.supplier_location, self.stock_location, self.picking_type_in, uom_kg, {self.lot1: 10, self.lot2: 10})
+        # 10 g is 0.01 kg, 1.25 g rounds to 0 kg
+        out_move = make_move(self.stock_location, self.customer_location, self.picking_type_out, uom_gram, {self.lot1: 10, self.lot2: 1.25})
+
+        self.assertEqual(out_move.state, 'done')
+        self.assertRecordValues(out_move.stock_valuation_layer_ids, [
+            {'lot_id': self.lot1.id, 'quantity': -0.01, 'value': -0.1},
+        ])
+
     def test_enable_lot_valuation_multicompany(self):
         """ Enabling the lot valuation from a company should trigger the emptying and repleneshing
         valuation layers from all companies of the user """

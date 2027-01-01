@@ -258,6 +258,8 @@ class StockMove(models.Model):
             if move.product_id.lot_valuated:
                 vals = []
                 for lot_id, qty in quantities.items():
+                    if float_is_zero(qty, precision_rounding=move.product_id.uom_id.rounding):
+                        continue
                     out_vals = move.product_id._prepare_out_svl_vals(
                         qty,
                         move.company_id,
