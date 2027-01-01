@@ -80,8 +80,12 @@ class AccountEdiXmlPintAe(models.AbstractModel):
             vals['document_node']['cbc:InvoiceTypeCode']['_text'] = 389
         if not self._is_document(vals, 'invoice'):
             return
-        if vals['invoice'].l10n_ae_invoice_type == 'commercial':
-            vals['document_node']['cbc:InvoiceTypeCode']['_text'] = 480
+
+        # PINT AE only allows invoice type codes 380 and 480.
+        # https://docs.peppol.eu/poac/ae/v1.0.5/pint-ae/trn-invoice/rule/ibr-cl-01
+        vals['document_node']['cbc:InvoiceTypeCode']['_text'] = (
+            480 if vals['invoice'].l10n_ae_invoice_type == 'commercial' else 380
+        )
 
     def _get_document_type_code_vals(self, invoice, invoice_data):
         """ Type code of the embedded PDF, the same as the document's own. """
