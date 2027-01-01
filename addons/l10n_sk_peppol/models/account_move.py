@@ -17,3 +17,17 @@ class AccountMove(models.Model):
             ('partner_id.vat', '!=', False),
             ('l10n_sk_tdd_attachment_id', '=', False),
         ])
+
+    def _is_peppol_tax_reported(self):
+        # EXTENDS 'account_peppol'
+        self.ensure_one()
+        company = self.company_id
+        if company.peppol_eas != '0245' or not company.vat:
+            return super()._is_peppol_tax_reported()
+        partner = self.commercial_partner_id.with_company(company)
+        return (
+            self.is_sale_document()
+            and partner.peppol_eas == '0245'
+            and bool(partner.peppol_endpoint)
+            and partner.vat not in (False, '/')
+        )

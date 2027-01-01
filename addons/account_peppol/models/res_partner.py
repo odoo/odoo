@@ -170,7 +170,10 @@ class ResPartner(models.Model):
 
     @api.model
     def _peppol_lookup_participant_formats_accepted(self, edi_identification, formats):
-        """NAPTR DNS peppol participant lookup through Odoo's Peppol proxy"""
+        """NAPTR DNS peppol participant lookup through Odoo's Peppol proxy
+
+        :return: None if the participant is not on Peppol, an empty dict if the lookup failed (e.g. timeout)
+        """
         company = self.env.company
         if (edi_mode := company._get_peppol_edi_mode()) == 'demo':
             return
@@ -185,22 +188,23 @@ class ResPartner(models.Model):
             response = requests.get(endpoint, timeout=TIMEOUT)
         except requests.exceptions.RequestException as e:
             _logger.debug("failed to query peppol participant %s: %s", edi_identification, e)
-            return
+            return {}
 
         try:
             decoded_response = response.json()
         except ValueError:
             _logger.error('invalid JSON response %s when querying peppol participant %s', response.status_code, edi_identification)
-            return
+            return {}
 
         if error := decoded_response.get('error'):
             if error.get('code') != 'NOT_FOUND':
                 _logger.error('error when querying peppol participant %s: %s', edi_identification, error.get('message', 'unknown error'))
+                return {}
             return
 
         if not response.ok:
             _logger.error('unsuccessful response %s when querying peppol participant %s', response.status_code, edi_identification)
-            return
+            return {}
 
         return decoded_response.get('result')
 
@@ -300,6 +304,8 @@ class ResPartner(models.Model):
             self_partner._get_peppol_edi_format(),
         )
 
+        if old_value == 'not_valid' and new_value == 'not_verified':
+            return False  # a failed lookup doesn't mean that the customer joined Peppol
         if new_value != old_value:
             self_partner.sudo().peppol_verification_state = new_value
             self._log_verification_state_update(company, old_value, self_partner.peppol_verification_state)
@@ -324,6 +330,8 @@ class ResPartner(models.Model):
 
         if participant_info is None:
             return 'not_valid'
+        if not participant_info:
+            return 'not_verified'
 
         accepted_formats = {
             ubl_format
