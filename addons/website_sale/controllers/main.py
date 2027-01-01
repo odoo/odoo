@@ -1161,6 +1161,11 @@ class WebsiteSale(payment_portal.PaymentPortal):
             use_delivery_as_billing=use_delivery_as_billing,
             **query_params
         )
+        # Hide the express checkout placeholder name
+        if order_sudo.name in (partner_sudo.name or '') and partner_sudo._can_edit_name():
+            address_form_values['partner_sudo'] = partner_sudo.new(
+                {'name': False}, origin=partner_sudo
+            )
         return request.render('website_sale.address', address_form_values)
 
     def _prepare_address_form_values(

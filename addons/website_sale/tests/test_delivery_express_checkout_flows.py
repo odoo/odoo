@@ -2,6 +2,7 @@
 
 from unittest.mock import Mock, patch
 
+from lxml import html
 from werkzeug import urls
 
 from odoo.http import root
@@ -122,6 +123,12 @@ class TestWebsiteSaleDeliveryExpressCheckoutFlows(BaseUsersCommon, WebsiteSaleCo
                 "Partner's state should be within partner's country",
             )
 
+    def assertAddressFormName(self, partner, expected_name):
+        address_form = html.fromstring(self.url_open('/shop/checkout').content)
+        partner_id = address_form.xpath("//input[@name='partner_id']/@value")
+        self.assertEqual(partner_id, [str(partner.id)])
+        self.assertEqual(address_form.xpath("//input[@name='name']/@value"), expected_name)
+
     def test_express_checkout_takes_order_amount_without_delivery(self):
         """Test that the amount to pay does not include the delivery costs in express checkout."""
         amount_without_delivery = payment_utils.to_minor_currency_units(
@@ -137,6 +144,7 @@ class TestWebsiteSaleDeliveryExpressCheckoutFlows(BaseUsersCommon, WebsiteSaleCo
     def test_express_checkout_public_user_shipping_address_change(self):
         """ Test that when using express checkout as a public user and selecting a shipping address,
             a new partner is created if the partner of the SO is the public partner.
+            The placeholder name of that partner must not be prefilled in the address form.
         """
         session = self.authenticate(None, None)
         session['sale_order_id'] = self.sale_order.id
@@ -159,6 +167,11 @@ class TestWebsiteSaleDeliveryExpressCheckoutFlows(BaseUsersCommon, WebsiteSaleCo
                 new_partner,
                 self.express_checkout_anonymized_shipping_values,
             )
+
+        self.assertAddressFormName(new_partner, [])
+        # The name can't be changed once an order is confirmed, so it must be shown.
+        self._create_so(partner_id=new_partner.id).action_confirm()
+        self.assertAddressFormName(new_partner, [new_partner.name])
 
     def test_express_checkout_public_user_shipping_address_change_twice(self):
         """ Test that when using express checkout as a public user and selecting a shipping address
@@ -218,6 +231,7 @@ class TestWebsiteSaleDeliveryExpressCheckoutFlows(BaseUsersCommon, WebsiteSaleCo
         """ Test that when using express checkout as a registered user and selecting a new shipping
             address, a new partner is created if the partner of the SO or his children are different
             than the delivery information received.
+            The placeholder name of that partner must not be prefilled in the address form.
         """
         self.sale_order.partner_id = self.user_demo.partner_id.id
         session = self.authenticate(self.user_demo.login, self.user_demo.login)
@@ -242,6 +256,10 @@ class TestWebsiteSaleDeliveryExpressCheckoutFlows(BaseUsersCommon, WebsiteSaleCo
                 new_partner,
                 self.express_checkout_anonymized_shipping_values,
             )
+
+        self.assertAddressFormName(new_partner, [])
+        new_partner.name = "Express Checkout Partner"
+        self.assertAddressFormName(new_partner, [new_partner.name])
 
     def test_express_checkout_registered_user_new_shipping_address_change_twice(self):
         """ Test that when using express checkout as a registered user and selecting a new
