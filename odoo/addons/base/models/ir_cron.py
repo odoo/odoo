@@ -491,6 +491,8 @@ class IrCron(models.Model):
                     'cron_id': cron_id,
                     'cron_end_time': end_time,
                 })
+                # Translate in the user's language, without changing the context of the job
+                env.transaction.default_lang = env['res.users'].context_get().get('lang')
 
                 _logger.info("Job %r (%s) starting", cron_name, cron_id)
 

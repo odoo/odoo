@@ -335,7 +335,8 @@ class Environment(Mapping[str, "BaseModel"]):
         return lang
 
     def _(self, source: str | LazyGettext, *args, **kwargs) -> str:
-        """Translate the term using current environment's language.
+        """Translate the term using current environment's language, or the
+        default language of the transaction when it has none.
 
         Usage::
 
@@ -349,7 +350,7 @@ class Environment(Mapping[str, "BaseModel"]):
             (use either ``args`` or ``kwargs``, not both)
         :return: The translated string
         """
-        lang = self.lang or 'en_US'
+        lang = self.lang or self.transaction.default_lang or 'en_US'
         if isinstance(source, str):
             assert not (args and kwargs), "Use args or kwargs, not both"
             format_args = args or kwargs
@@ -583,7 +584,7 @@ class Transaction:
         '_Transaction__file_open_tmp_paths', '_recent_envs',
         '_registry_caches__', '_registry_invalidated', '_registry_sequence',
         '_state_stack__', '_weak_envs', '_wrote__',
-        'access_read', 'default_env',
+        'access_read', 'default_env', 'default_lang',
         'field_data', 'field_data_patches', 'field_dirty',
         'ormcaches__', 'protected', 'registry', 'tocompute',
     )
@@ -597,6 +598,8 @@ class Transaction:
 
         # default environment (for flushing)
         self.default_env: Environment | None = None
+        # language used by `env._()` when the environment has none
+        self.default_lang: str | None = None
         self._registry_invalidated: int = 0
         self._registry_sequence = registry.registry_sequence
         # detecting the point from where we started, copy of what is on the Registry
