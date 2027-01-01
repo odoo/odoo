@@ -840,6 +840,11 @@ class TestPointOfSaleFlow(TestPointOfSaleCommon):
             'session_id': current_session.id,
             'partner_id': self.partner1.id,
             'pricelist_id': self.partner1.property_product_pricelist.id,
+            # The order name can be set by an untrusted self-order guest and is
+            # copied into the invoice html narration, which the report renders
+            # as raw markup, so it must not carry live html (e.g. an <img>
+            # pointing at a protected /web/image binary).
+            'floating_order_name': '<img src="/web/image/hr.employee/1/id_card">',
             'lines': [(0, 0, {
                 'name': "OL/0001",
                 'product_id': self.product3.id,
@@ -887,6 +892,12 @@ class TestPointOfSaleFlow(TestPointOfSaleCommon):
 
         # I test that the total of the attached invoice is correct
         invoice = self.env['account.move'].browse(res['res_id'])
+        # The order name must be escaped, not rendered as live html.
+        self.assertEqual(
+            invoice.narration,
+            '<p>&lt;img src="/web/image/hr.employee/1/id_card"&gt;</p>',
+            "The order name must be kept as escaped text.",
+        )
         if invoice.state != 'posted':
             invoice.action_post()
         self.assertAlmostEqual(

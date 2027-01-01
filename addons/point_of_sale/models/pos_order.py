@@ -1,9 +1,8 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import logging
 import json
 from datetime import datetime
-from markupsafe import Markup
+from markupsafe import Markup, escape
 from itertools import groupby
 from collections import defaultdict
 from random import randrange
@@ -855,7 +854,10 @@ class PosOrder(models.Model):
             vals['invoice_cash_rounding_id'] = self.config_id.rounding_method.id
 
         if self.floating_order_name:
-            vals.update({'narration': self.floating_order_name})
+            # The order name is plain text that can be set from the untrusted
+            # self-order endpoint; escape it before it lands in the html
+            # narration field, which the invoice report renders as raw markup.
+            vals.update({'narration': escape(self.floating_order_name)})
         return vals
 
     def _prepare_product_aml_dict(self, base_line_vals, update_base_line_vals, rate, sign):
