@@ -39,8 +39,14 @@ class SaleAdvancePaymentInv(models.TransientModel):
             before creating the invoice.
         """
         if self.advance_payment_method == 'delivered' and self.invoicing_timesheet_enabled:
-            sale_orders.order_line._recompute_qty_to_invoice(
-                self.date_start_invoice_timesheet, self.date_end_invoice_timesheet)
+            if self.date_start_invoice_timesheet or self.date_end_invoice_timesheet:
+                sale_orders.order_line._recompute_qty_to_invoice(
+                    self.date_start_invoice_timesheet, self.date_end_invoice_timesheet)
+            else:
+                # A previous invoicing over a period may have left a stale quantity
+                sale_orders.order_line.filtered(
+                    lambda sol: sol.product_id and sol.product_id._is_delivered_timesheet()
+                )._compute_qty_to_invoice()
 
             return sale_orders.with_context(
                 timesheet_start_date=self.date_start_invoice_timesheet,

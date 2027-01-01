@@ -1338,7 +1338,8 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
     def test_invoice_remaining_qty_after_partial_invoice(self):
         """Invoicing part of a timesheet-delivered line, then invoicing again
         without a period, should bill the remaining delivered quantity even
-        though every timesheet is already linked to the first invoice."""
+        though every timesheet is already linked to the first invoice and a
+        period without timesheets was invoiced in between."""
         product = self.env['product.product'].create({
             'name': "Service delivered on timesheets",
             'list_price': 90,
@@ -1355,13 +1356,15 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
             'partner_id': partner.id,
             'order_line': [
                 Command.create({'product_id': product.id, 'product_uom_qty': 10.0}),
+                Command.create({'product_id': self.product_order_timesheet1.id, 'product_uom_qty': 3.0}),
             ],
         })
         sale_order.action_confirm()
-        sol = sale_order.order_line
+        sol, ordered_sol = sale_order.order_line
         task = sale_order.tasks_ids
         self.env['account.analytic.line'].create({
             'name': 'Test Line',
+            'date': '2026-06-15',
             'project_id': task.project_id.id,
             'task_id': task.id,
             'unit_amount': 10.0,
@@ -1376,8 +1379,12 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
             'advance_payment_method': 'delivered',
         })
         invoice = self.env['account.move'].browse(wizard.create_invoices()['res_id'])
-        invoice.invoice_line_ids.filtered(lambda line: line.sale_line_ids).quantity = 6.0
+        invoice.invoice_line_ids.filtered(lambda line: sol in line.sale_line_ids).quantity = 6.0
         invoice.action_post()
+
+        ordered_sol.product_uom_qty = 5.0
+        period_invoice = self._create_invoice_timesheet_over_period(sale_order, '2026-01-01', '2026-01-31')
+        self.assertEqual(period_invoice.invoice_line_ids.sale_line_ids, ordered_sol)
 
         wizard_2 = self.env['sale.advance.payment.inv'].with_context(context).create({
             'advance_payment_method': 'delivered',
