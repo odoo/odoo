@@ -401,6 +401,7 @@ TEXT_URL_REGEX = r'https?://[\w@:%.+&~#=/-]+(?:\?\S+)?'
 HTML_TAG_URL_REGEX = URL_REGEX + r'([^<>]*>([^<>]+)<\/)?'
 HTML_TAGS_REGEX = re.compile('<.*?>')
 HTML_NEWLINES_REGEX = re.compile('<(div|p|br|tr)[^>]*>|\n')
+HTML_DISPLAY_NONE_REGEX = re.compile(r'(?:^|;)\s*display\s*:\s*none\b', re.IGNORECASE)
 
 
 def validate_url(url):
@@ -458,12 +459,15 @@ def create_link(url, label):
     return f'<a href="{url}" target="_blank" rel="noreferrer noopener">{label}</a>'
 
 
-def html2plaintext(html, body_id=None, encoding='utf-8', include_references=True):
+def html2plaintext(html, body_id=None, encoding='utf-8', include_references=True, strip_hidden=False):
     """ From an HTML text, convert the HTML to plain text.
     If @param body_id is provided then this is the tag where the
     body (not necessarily <body>) starts.
     :param include_references: If False, numbered references and
         URLs for links and images will not be included.
+    :param strip_hidden: If True, <style> and <script> elements, comments
+        (e.g. Outlook-only copies of buttons) and elements with an inline
+        display:none style are removed from the body.
     """
     ## (c) Fry-IT, www.fry-it.com, 2007
     ## <peter@fry-it.com>
@@ -484,6 +488,12 @@ def html2plaintext(html, body_id=None, encoding='utf-8', include_references=True
         source = tree.xpath('//body')
     if len(source):
         tree = source[0]
+
+    if strip_hidden:
+        for node in tree.xpath('.//*[@style]'):
+            if HTML_DISPLAY_NONE_REGEX.search(node.get('style')):
+                node.tag = 'o_hidden'
+        etree.strip_elements(tree, etree.Comment, 'o_hidden', 'script', 'style', with_tail=False)
 
     url_index = []
     linkrefs = itertools.count(1)
