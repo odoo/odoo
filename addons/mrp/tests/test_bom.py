@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from datetime import timedelta
+from unittest.mock import patch
 
 from odoo import exceptions, Command, fields
 from odoo.api import UserError
 from odoo.tests import Form
 from odoo.addons.mrp.tests.common import TestMrpCommon
+from odoo.addons.product.models.product_product import ProductProduct
 from odoo.tests.common import HttpCase, tagged, freeze_time
 from odoo.tools import float_compare, float_round, float_repr
 
@@ -2953,6 +2955,84 @@ class TestBoM(TestMrpCommon):
         mo_form.bom_id = test_bom
         mo = mo_form.save()
         self.assertEqual(mo.workorder_ids.operation_id, kit_bom.operation_ids.filtered(lambda op: op.bom_product_template_attribute_value_ids == blue))
+
+    def test_unlink_or_archive_bom_variants(self):
+        """Variants referenced in MRP models with RESTRICT foreign keys should be
+        filtered out by `_filter_to_unlink` and archived directly without
+        triggering failing `unlink` attempts via dichotomy.
+        """
+        attr_size, attr_leg = self.env['product.attribute'].create([
+            {
+                'name': 'Test Size',
+                'value_ids': [Command.create({'name': 'S'}), Command.create({'name': 'M'})],
+            },
+            {
+                'name': 'Test Leg',
+                'value_ids': [
+                    Command.create({'name': 'Steel'}),
+                    Command.create({'name': 'Wood'}),
+                    Command.create({'name': 'Plastic'}),
+                ],
+            },
+        ])
+        size_s, size_m = attr_size.value_ids
+        leg_steel, leg_wood, leg_plastic = attr_leg.value_ids
+
+        template = self.env['product.template'].create({
+            'name': 'Configurable Panel',
+            'attribute_line_ids': [
+                Command.create({
+                    'attribute_id': attr_size.id,
+                    'value_ids': [Command.set([size_s.id, size_m.id])],
+                }),
+                Command.create({
+                    'attribute_id': attr_leg.id,
+                    'value_ids': [Command.set([leg_steel.id, leg_wood.id, leg_plastic.id])],
+                }),
+            ],
+        })
+        self.assertEqual(len(template.product_variant_ids), 6)
+
+        def get_variant(val1, val2):
+            return template.product_variant_ids.filtered(
+                lambda p: p.product_template_attribute_value_ids.product_attribute_value_id == (val1 | val2)
+            )
+
+        v_s_steel = get_variant(size_s, leg_steel)
+        v_s_wood = get_variant(size_s, leg_wood)
+        v_s_plastic = get_variant(size_s, leg_plastic)
+
+        finished_product = self.env['product.product'].create({'name': 'Finished Assembly'})
+        archived_bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': finished_product.product_tmpl_id.id,
+            'product_qty': 1.0,
+            'active': False,
+            'bom_line_ids': [Command.create({'product_id': v_s_steel.id, 'product_qty': 1.0})],
+            'byproduct_ids': [Command.create({'product_id': v_s_wood.id, 'product_qty': 1.0})],
+        })
+        self.assertFalse(archived_bom.active)
+
+        orig_unlink = ProductProduct.unlink
+        unlink_attempted_ids = set()
+
+        def spy_unlink(records):
+            unlink_attempted_ids.update(records.ids)
+            return orig_unlink(records)
+
+        size_line = template.attribute_line_ids.filtered(lambda line: line.attribute_id == attr_size)
+        with patch.object(ProductProduct, 'unlink', autospec=True, side_effect=spy_unlink):
+            size_line.write({'value_ids': [Command.unlink(size_s.id)]})
+
+        self.assertTrue(v_s_steel.exists())
+        self.assertFalse(v_s_steel.active)
+        self.assertTrue(v_s_wood.exists())
+        self.assertFalse(v_s_wood.active)
+        self.assertFalse(unlink_attempted_ids & {v_s_steel.id, v_s_wood.id})
+
+        self.assertFalse(v_s_plastic.exists())
+        self.assertIn(v_s_plastic.id, unlink_attempted_ids)
+        self.assertEqual(len(template.product_variant_ids), 3)
+
 
 @tagged('-at_install', 'post_install')
 class TestTourBoM(HttpCase):
