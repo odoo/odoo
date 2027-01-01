@@ -73,7 +73,13 @@ class PaymentPortal(payment_portal.PaymentPortal):
             "currency_id": currency.id,
             "sale_order_id": order_id,  # Include the SO to allow Subscriptions to tokenize the tx
         })
-        amount = amount or remaining_amount  # Express checkout doesn't forward the amount
+        if not amount:  # Express checkout doesn't forward the amount
+            amount = remaining_amount
+            # The provider may not support the order anymore, e.g. with the delivery costs added
+            if kwargs.get("provider_id") not in order_sudo._find_available_payment_providers().ids:
+                raise ValidationError(
+                    self.env._("The cart has been updated. Please refresh the page.")
+                )
 
         if currency.compare_amounts(amount, remaining_amount) > 0:
             raise ValidationError(self.env._("The cart has been updated. Please refresh the page."))

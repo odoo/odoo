@@ -1535,6 +1535,24 @@ class SaleOrder(models.Model):
 
         return dashboard_data
 
+    def _find_available_payment_providers(self, **kwargs):
+        """Return the payment providers available to pay the order in its current state."""
+        self.ensure_one()
+        return (
+            self
+            .env["payment.provider"]
+            .sudo()
+            ._find_available_providers(
+                self.company_id.id,
+                self.partner_id.id,
+                self.amount_to_pay - self.amount_paid,
+                currency_id=self.currency_id.id,
+                sale_order_id=self.id,
+                website_id=self.website_id.id,
+                **kwargs,
+            )
+        )
+
     def _allow_express_checkout(self):
         return True
 

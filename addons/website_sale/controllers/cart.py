@@ -436,6 +436,10 @@ class Cart(PaymentPortal):
                 )
             ),
         }
+        if order_sudo.amount_to_pay and not order_sudo._find_available_payment_providers(
+            is_express_checkout=True
+        ):
+            values.update(amount=0, minor_amount=0)  # Hide the express checkout form
         if with_cart_data:
             values["cart_data"] = order_sudo._get_cart_data()
         return values

@@ -1054,6 +1054,8 @@ class WebsiteSale(payment_portal.PaymentPortal):
         """
         if not order_sudo:
             return {}
+        if not order_sudo._find_available_payment_providers(is_express_checkout=True):
+            return {"amount": 0, "minor_amount": 0}  # Hide the express checkout form
         return {
             "amount": order_sudo.amount_total,
             "minor_amount": (
