@@ -221,6 +221,42 @@ class TestStockLot(StockGenerateCommon):
         self.assertEqual(move_line_vals[0]['lot_id']['id'], existing_lot.id)
         self.assertEqual(move_line_vals[0]['expiration_date'], existing_lot.expiration_date)
 
+    @freeze_time('2025-9-13')
+    def test_import_new_lots_with_expiration_date_use_existing_lots(self):
+        """ When the operation type allows to use existing lots, the imported lots are created
+        directly: the imported expiration dates must be kept on these new lots. """
+        product_lot = self.env['product.product'].create({
+            'name': 'Tracked by Lot Numbers',
+            'tracking': 'lot',
+            'is_storable': True,
+            'use_expiration_date': True,
+            'expiration_time': 10,
+        })
+        self.warehouse.in_type_id.use_existing_lots = True
+        supplier_location = self.env.ref('stock.stock_location_suppliers')
+        receipt_picking = self.env['stock.picking'].create({
+            'picking_type_id': self.warehouse.in_type_id.id,
+            'location_id': supplier_location.id,
+            'location_dest_id': self.warehouse.lot_stock_id.id,
+        })
+        action_context = {
+            'default_company_id': self.env.company.id,
+            'default_picking_id': receipt_picking.id,
+            'default_picking_type_id': self.warehouse.in_type_id.id,
+            'default_location_id': supplier_location.id,
+            'default_location_dest_id': self.warehouse.lot_stock_id.id,
+            'default_product_id': product_lot.id,
+            'default_tracking': 'lot',
+        }
+        move_line_vals = self.env['stock.move'].action_generate_lot_line_vals(
+            action_context, 'import', None, 0, 'lot1;10;2025-12-31\nlot2;7',
+        )
+        lots = self.env['stock.lot'].browse([vals['lot_id']['id'] for vals in move_line_vals])
+        self.assertEqual(lots.mapped('name'), ['lot1', 'lot2'])
+        self.assertEqual(move_line_vals[0]['expiration_date'], datetime(2025, 12, 31))
+        self.assertEqual(lots[0].expiration_date, datetime(2025, 12, 31))
+        self.assertEqual(move_line_vals[1]['expiration_date'], datetime(2025, 9, 23))
+
     @freeze_time('2023-04-17')
     def test_set_multiple_lot_name_with_expiration_date_05_wrong_given_date(self):
         """ This test ensure when the given dates aren't correctly written, the
