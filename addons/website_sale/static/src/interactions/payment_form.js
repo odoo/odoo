@@ -1,3 +1,5 @@
+import { useListener } from '@odoo/owl';
+import { location } from '@web/core/browser/browser';
 import { patch } from '@web/core/utils/patch';
 import { url, redirect } from "@web/core/utils/urls";
 
@@ -22,6 +24,10 @@ patch(PaymentForm.prototype, {
                 );
             }
         });
+        // The form rendered by the shop, e.g. its list of providers, depends on the cart amount
+        if (this.paymentContext.transactionRoute?.startsWith('/shop/payment/transaction/')) {
+            useListener(this.services.cart.bus, 'cart_amount_changed', () => location.reload());
+        }
     },
 
     start() {
