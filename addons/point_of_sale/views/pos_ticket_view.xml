@@ -4,7 +4,7 @@
     <!-- This is the "validation" screen. Recap the ticket info, warn the user to check/set his address and eventually set localization fields if needed. -->
     <template id="ticket_validation_screen" name="Need an invoice?">
         <t t-call="portal.portal_layout" no_breadcrumbs="True">
-            <div t-attf-class="row justify-content-md-center {{'' if user_is_connected and not has_order_partner else 'o_customer_address_fill'}}">
+            <div t-attf-class="row justify-content-md-center {{'' if self_invoicing_unavailable or (user_is_connected and not has_order_partner) else 'o_customer_address_fill'}}">
                 <form
                     class="address_autoformat"
                     method="post"
@@ -24,6 +24,7 @@
                                     <small class="text-muted mt-auto mb-1" t-out="pos_order.pos_reference"/>
                                 </div>
                                 <a
+                                    t-if="not self_invoicing_unavailable"
                                     role="button"
                                     class="ms-auto text-nowrap fw-bold"
                                     t-att-href="'/web/login?redirect=/pos/ticket/validate?access_token=%s' % access_token">
@@ -32,7 +33,7 @@
                             </div>
                             <hr class="mt-1 mb-0"/>
                         </div>
-                        <div class="row">
+                        <div t-if="not self_invoicing_unavailable" class="row">
                             <div class="col-12 fw-bold mt-2">
                                 Complete your information:
                             </div>
@@ -51,7 +52,15 @@
                                 <strong>Total:</strong> <t t-out="format_amount(env, pos_order.amount_total, pos_order.currency_id)"/>
                             </div>
                         </div>
-                        <t t-if="user_is_connected and not has_order_partner">
+                        <div
+                            t-if="self_invoicing_unavailable"
+                            name="self_invoicing_unavailable"
+                            class="alert alert-info"
+                            role="status"
+                        >
+                            Invoice not available. You can contact us for more info.
+                        </div>
+                        <t t-elif="user_is_connected and not has_order_partner">
                             <div class="row mt-4">
                                 <div class="col-12">
                                     <h4>Billing address:</h4>
@@ -128,7 +137,7 @@
                             </t>
                         </t>
                         <div id="get_my_invoice" class="mt-4">
-                            <button class="btn btn-primary" t-att-disabled="user_is_connected and not partner_address and not has_order_partner">Get my invoice</button>
+                            <button t-if="not self_invoicing_unavailable" class="btn btn-primary" t-att-disabled="user_is_connected and not partner_address and not has_order_partner">Get my invoice</button>
                         </div>
                     </div>
                 </form>

@@ -1815,6 +1815,11 @@ class PosOrder(models.Model):
             self.defer_invoice_pdf = False
         return self.account_move.action_invoice_download_pdf()
 
+    def _is_self_invoicing_allowed(self):
+        """Return whether the customer can invoice this order from the portal."""
+        self.ensure_one()
+        return True
+
     def action_pos_order_invoice(self):
         self.ensure_one()
         account_move = self.account_move

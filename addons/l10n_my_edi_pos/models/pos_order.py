@@ -88,6 +88,13 @@ class PosOrder(models.Model):
 
         return super()._process_order(order, existing_order)
 
+    def _is_self_invoicing_allowed(self):
+        # EXTENDS 'point_of_sale'
+        is_consolidated = (
+            self.company_id._l10n_my_edi_enabled() and self._get_active_consolidated_invoice()
+        )
+        return super()._is_self_invoicing_allowed() and not is_consolidated
+
     @api.model
     def _generate_pos_order_invoice(self):
         # EXTENDS 'point_of_sale'

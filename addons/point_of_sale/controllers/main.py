@@ -212,6 +212,16 @@ class PosController(PortalAccount):
         if pos_order.is_singly_invoiced:
             return request.redirect('/my/invoices/%s?access_token=%s' % (pos_order.account_move.id, pos_order.account_move._portal_ensure_token()))
 
+        if not pos_order._is_self_invoicing_allowed():
+            return request.render("point_of_sale.ticket_validation_screen", {
+                'self_invoicing_unavailable': True,
+                'required_fields': [],
+                'format_amount': format_amount,
+                'env': request.env,
+                'pos_order': pos_order,
+                'access_token': access_token,
+            })
+
         if not request.env['res.company']._with_locked_records(pos_order, allow_raising=False):
             return
 
