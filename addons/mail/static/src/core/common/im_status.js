@@ -142,7 +142,11 @@ export class ImStatus extends Component {
     }
 
     get colorClass() {
-        switch (this.persona.imStatusUI) {
+        return ImStatus.getColorClass(this.persona.imStatusUI);
+    }
+
+    static getColorClass(imStatus) {
+        switch (imStatus) {
             case "bot":
             case "online":
                 return "text-success";

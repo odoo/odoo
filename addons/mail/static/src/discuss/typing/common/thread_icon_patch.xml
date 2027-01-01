@@ -11,8 +11,8 @@
         </xpath>
     </t>
     <t t-name="mail.ThreadIcon.typing">
-        <div class="o-mail-ThreadIcon-typingContainer rounded-pill" t-att="attr">
-            <div class="o-mail-ThreadIcon-typingBg bg-success rounded-pill">
+        <div class="o-mail-ThreadIcon-typingContainer rounded-pill" t-att="attr" t-att-class="this.getImStatusColorClass(this.channel.otherTypingMembers[0].imStatusUI ?? 'online')">
+            <div class="o-mail-ThreadIcon-typingBg rounded-pill">
                 <Typing channel="this.channel" size="['sm', 'smaller'].includes(this.props.size) ? 'sm' : 'md'" displayText="false" />
             </div>
         </div>
