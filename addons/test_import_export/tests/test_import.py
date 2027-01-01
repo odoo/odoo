@@ -1618,6 +1618,48 @@ class test_failures(TransactionCase):
 
 
 @tagged('at_install', '-post_install')
+class TestBooleanFallbackImport(TransactionCase):
+    def test_import_boolean_fallback_preserves_valid_values(self):
+        csv_data = (
+            b"name,active\n"
+            b"Partner Yes,yes\n"
+            b"Partner No,no\n"
+            b"Partner Invalid,maybe\n"
+        )
+        import_wizard = self.env["base_import.import"].create({
+            "res_model": "res.partner",
+            "file": BinaryBytes(csv_data),
+            "file_type": "text/csv",
+        })
+        results = import_wizard.execute_import(
+            ["name", "active"],
+            ["Name", "Active"],
+            {
+                "has_headers": True,
+                "quoting": '"',
+                "separator": ",",
+                "fallback_values": {
+                    "active": {
+                        "fallback_value": "false",
+                        "field_model": "res.partner",
+                        "field_type": "boolean",
+                    },
+                },
+            },
+        )
+        self.assertFalse(results["messages"])
+        partners = self.env["res.partner"].with_context(active_test=False).browse(results["ids"])
+        self.assertEqual(
+            partners.mapped(lambda p: (p.name, p.active)),
+            [
+                ("Partner Yes", True),
+                ("Partner No", False),
+                ("Partner Invalid", False),
+            ],
+        )
+
+
+@tagged('at_install', '-post_install')
 class TestUrlImport(TransactionCase):
     def test_import_image_by_url_as_non_admin_user(self):
         img_buf = io.BytesIO()
