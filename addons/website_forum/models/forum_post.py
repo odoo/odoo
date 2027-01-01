@@ -961,6 +961,8 @@ class Post(models.Model):
                 ON union_tag_rel.forum_post_id = forum_post.id
                 OR union_tag_rel.forum_post_id = %(current_post_id)s
              WHERE id != %(current_post_id)s
+               AND forum_post.active
+               AND forum_post.state = 'active'
           GROUP BY forum_post.id
           ORDER BY similarity DESC,
                    forum_post.last_activity_date DESC

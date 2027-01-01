@@ -36,3 +36,18 @@ class TestForumPost(TestForumCommon):
         forum_posts.write({'tag_ids': forum_tags.ids})
         self.assertEqual(forum_posts[0]._get_related_posts(), forum_posts[1:6])
         self.assertEqual(forum_posts[-1]._get_related_posts(), forum_posts[:5])
+
+    def test_get_related_posts_visible_only(self):
+        """Test the method does not return deleted or not validated posts."""
+        tag = self.post.tag_ids
+        posts = self.env['forum.post'].create([{
+            'content': 'A post ...',
+            'forum_id': self.forum.id,
+            'name': f'Post {i}',
+            'tag_ids': tag.ids,
+        } for i in range(4)])
+        posts[1].active = False
+        posts[2].state = 'pending'
+        posts[3]._mark_as_offensive(self.env.ref('website_forum.reason_8').id)
+        self.env.flush_all()
+        self.assertEqual(self.post._get_related_posts(), posts[0])
