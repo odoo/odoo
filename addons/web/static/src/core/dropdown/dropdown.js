@@ -239,6 +239,7 @@ export class Dropdown extends Component {
                 return;
             }
 
+            event.preventDefault();
             event.stopPropagation();
             this.state.open();
         }
