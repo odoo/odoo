@@ -26,7 +26,7 @@
  * - https://developer.mozilla.org/en-US/docs/Web/API/VirtualKeyboard_API
  */
 
-import { throttleForAnimation } from "@web/core/utils/timing";
+import { useThrottleForAnimation } from "@web/core/utils/timing";
 import { onWillUnmount } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { isVirtualKeyboardSupported } from "@web/core/browser/feature_detection";
@@ -60,18 +60,18 @@ const viewport = {
 
 // Initialize viewport tracking
 if (typeof window !== "undefined") {
-    const throttledUpdate = throttleForAnimation(() => viewport.notifyListeners());
+    const notifyListeners = () => viewport.notifyListeners();
 
     if (browser.visualViewport) {
-        browser.visualViewport.addEventListener("resize", throttledUpdate);
+        browser.visualViewport.addEventListener("resize", notifyListeners);
     }
 
     if (isVirtualKeyboardSupported()) {
-        browser.navigator.virtualKeyboard.addEventListener("geometrychange", throttledUpdate);
+        browser.navigator.virtualKeyboard.addEventListener("geometrychange", notifyListeners);
     }
 
     // Fallback to window resize for browsers without VisualViewport or VirtualKeyboard
-    browser.addEventListener("resize", throttledUpdate);
+    browser.addEventListener("resize", notifyListeners);
 }
 
 /**
@@ -105,6 +105,6 @@ export function onViewportChange(callback) {
  * @param {Function} callback - Function to call when viewport changes
  */
 export function useViewportChange(callback) {
-    const removeListener = onViewportChange(callback);
+    const removeListener = onViewportChange(useThrottleForAnimation(callback));
     onWillUnmount(() => removeListener());
 }
