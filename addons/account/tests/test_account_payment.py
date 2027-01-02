@@ -909,3 +909,19 @@ class TestAccountPayment(AccountTestInvoicingCommon, MailCommon):
         payment.action_draft()
         with self.assertRaises(UserError):
             payment.amount = 300.0
+
+    def test_reset_payment_after_its_entry_was_reset(self):
+        """ A payment can be reset to draft after its journal entry was reset to draft from the entry form. """
+        payment = self.env['account.payment'].create({
+            'amount': 50.0,
+            'payment_type': 'outbound',
+            'partner_type': 'supplier',
+            'partner_id': self.partner_a.id,
+        })
+        payment.action_post()
+        payment.move_id.button_draft()
+
+        payment.action_draft()
+
+        self.assertEqual(payment.state, 'draft')
+        self.assertEqual(payment.move_id.state, 'draft')
