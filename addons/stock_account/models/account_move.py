@@ -60,7 +60,7 @@ class AccountMove(models.Model):
         # Unlink the COGS lines generated during the 'post' method.
         # In most cases it shouldn't be necessary since they should be unlinked with 'button_draft'.
         # However, since it can be called in RPC, better be safe.
-        self.mapped('line_ids').filtered(lambda line: line.display_type == 'cogs').unlink()
+        self._unlink_cogs_lines()
 
         self.line_ids.cogs_move_ids.filtered(lambda m: m.is_in or m.is_dropship)._set_value()
         return res

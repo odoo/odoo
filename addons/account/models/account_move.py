@@ -6093,6 +6093,10 @@ class AccountMove(models.Model):
 
         return self.env['account.move.line'].create(lines_vals_list)
 
+    def _unlink_cogs_lines(self):
+        """ Remove the COGS lines of the moves. """
+        self.line_ids.filtered(lambda line: line.display_type == 'cogs').unlink()
+
     def _get_cogs_common_vals(self, line):
         return {
             'name': line.name[:64] if line.name else '',
@@ -7053,7 +7057,7 @@ class AccountMove(models.Model):
         posted_moves._update_qty_available(reverse=True)
         self.state = 'draft'
         with self.env.protecting(self.env['account.move']._get_protected_vals({}, self)):
-            self.line_ids.filtered(lambda line: line.display_type == 'cogs').unlink()
+            self._unlink_cogs_lines()
         self.sending_data = False
 
         self._detach_attachments()

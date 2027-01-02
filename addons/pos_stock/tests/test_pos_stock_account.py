@@ -2,6 +2,7 @@
 
 import odoo
 from odoo.addons.pos_stock.tests.common import TestPosStockCommon
+from odoo.tests import new_test_user
 
 
 @odoo.tests.tagged('post_install', '-at_install')
@@ -287,6 +288,44 @@ class TestPoSStock(TestPosStockCommon):
         # the closing entry books one expense line per move, so the order and its refund each get one
         expense_account_move_lines = self.env['account.move.line'].search([('account_id', '=', self.expense_account.id), ('product_id', '=', False)])
         self.assertEqual(sum(expense_account_move_lines.mapped('balance')), 0.0, "Expense account should be 0.0")
+
+    def test_closing_entry_invoice_lines_without_stock_lines(self):
+        accountant = new_test_user(self.env, login='accountant', groups='account.group_account_manager')
+        customer = self.env['res.partner'].create({'name': 'Customer'})
+        self.open_new_session()
+        order_data = self.env['pos.order'].sync_from_ui([
+            self.create_ui_order_data([(self.product1, 3)]),
+            self.create_ui_order_data([(self.product2, 1)], customer=customer),
+        ])
+        self.pos_session.close_session_from_ui()
+        closing_move = self.pos_session.sale_move_ids
+
+        # Invoicing the second order after closing reverses its part of the closing entry
+        self.env['pos.order'].browse(order_data['pos.order'][1]['id']).action_pos_order_invoice()
+
+        def check_closing_lines():
+            self.assertEqual(closing_move.invoice_line_ids.account_id, self.sales_account)
+            self.assertRecordValues(
+                closing_move.line_ids.filtered(lambda line: line.account_id in self.expense_account | self.valuation_account).sorted('balance'),
+                [
+                    {'account_id': self.valuation_account.id, 'balance': -15.0},
+                    {'account_id': self.valuation_account.id, 'balance': -10.0},
+                    {'account_id': self.expense_account.id, 'balance': 10.0},
+                    {'account_id': self.expense_account.id, 'balance': 15.0},
+                ],
+            )
+
+        check_closing_lines()
+
+        accountant_move = closing_move.with_user(accountant)
+        accountant_move.button_draft()
+        accountant_move.action_post()
+        check_closing_lines()
+
+        accountant_move.button_cancel()
+        accountant_move.button_draft()
+        accountant_move.action_post()
+        check_closing_lines()
 
     def test_stock_duplicate_warehouse_with_PoS_operation_type(self):
         wh = self.env['stock.warehouse'].sudo().create({
