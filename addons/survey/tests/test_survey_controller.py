@@ -114,6 +114,29 @@ class TestSurveyController(common.TestSurveyCommon, HttpCase):
 
                 user_input.invalidate_recordset() # TDE note: necessary as lots of sudo in controllers messing with cache
 
+    def test_submit_route_not_started(self):
+        """ Check that the submit route refuses answers to an attempt that was not started,
+        as the time limit of the survey only runs from the start of the attempt. """
+        self.survey.questions_layout = 'one_page'
+        self.authenticate('user_emp', 'user_emp')
+        self._access_start(self.survey)
+        user_input = self.env['survey.user_input'].search([('survey_id', '=', self.survey.id)])
+        self.assertEqual(user_input.state, 'new')
+        post_data = {self.question_ft.id: 'My answer'}
+
+        response = self._access_submit(self.survey, user_input.access_token, post_data)
+        self.assertEqual(response.json()['result'][1], {'error': 'unauthorized'})
+        user_input.invalidate_recordset()
+        self.assertEqual(user_input.state, 'new')
+        self.assertFalse(user_input.user_input_line_ids)
+
+        self._access_begin(self.survey, user_input.access_token)
+        response = self._access_submit(self.survey, user_input.access_token, post_data)
+        self.assertNotIn('error', response.json()['result'][1])
+        user_input.invalidate_recordset()
+        self.assertEqual(user_input.state, 'done')
+        self.assertIn('My answer', user_input.user_input_line_ids.mapped('value_text_box'))
+
     def test_live_session_without_question(self):
         """Test that the live session ('Thank You' page) does not crash when no question is present."""
         survey = self.env['survey.survey'].with_user(self.survey_manager).create({
