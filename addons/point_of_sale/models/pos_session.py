@@ -1316,6 +1316,7 @@ class PosSession(models.Model):
             for lines in payment_to_receivable_lines.values()
         ]
 
+<<<<<<< 3a1351c62e5a58ca3b7485b1f0e58e53d872bf80
         # Reconcile invoice payments' receivable lines.
         for payment_method in combine_inv_payment_receivable_lines:
             lines = combine_inv_payment_receivable_lines[payment_method] | combine_invoice_receivable_lines.get(payment_method, self.env['account.move.line'])
@@ -1324,6 +1325,20 @@ class PosSession(models.Model):
         for payment in split_inv_payment_receivable_lines:
             lines = split_inv_payment_receivable_lines[payment] | split_invoice_receivable_lines.get(payment, self.env['account.move.line'])
             reconciliation_plan.append(lines.filtered(lambda line: not line.reconciled))
+||||||| 91ce698f645b4c22ae0f354b66034989d2d95d60
+            for payment in split_inv_payment_receivable_lines:
+                lines = split_inv_payment_receivable_lines[payment] | split_invoice_receivable_lines.get(payment, self.env['account.move.line'])
+                reconciliation_plan.append(lines.filtered(lambda line: not line.reconciled))
+=======
+            lines_to_payments = defaultdict(lambda: self.env['pos.payment'])
+            for payment, payment_line in split_inv_payment_receivable_lines.items():
+                lines_to_payments[payment_line] |= payment
+            for payment_line, payments in lines_to_payments.items():
+                lines = payment_line
+                for payment in payments:
+                    lines |= split_invoice_receivable_lines.get(payment, self.env['account.move.line'])
+                reconciliation_plan.append(lines.filtered(lambda line: not line.reconciled))
+>>>>>>> 085a72ec0f5511937f4fd8cf63d8632c6c62c69e
 
         if reconciliation_plan:
             self.env['account.move.line'].with_context(no_cash_basis=True)._reconcile_plan(reconciliation_plan)
