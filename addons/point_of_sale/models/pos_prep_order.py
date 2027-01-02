@@ -63,4 +63,5 @@ class PosPrepOrder(models.Model):
     # Used to override inside `pos_deposit`
     @api.model
     def _get_lines_to_prepare(self, order):
-        return order.lines
+        # The replacement of a printed order was already prepared as that order
+        return order.lines.browse() if order.replaced_order_id else order.lines

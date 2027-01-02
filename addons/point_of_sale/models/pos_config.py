@@ -1019,6 +1019,11 @@ class PosConfig(models.Model):
             self.lock_for_update()
             self.open_ui()
 
+    def _has_fiscal_registration(self):
+        """Overridden by localizations whose tax authority or fiscal device registers paid orders, so they can't be edited."""
+        self.ensure_one()
+        return False
+
     def open_ui(self):
         """Open the pos interface with config_id as an extra argument.
 

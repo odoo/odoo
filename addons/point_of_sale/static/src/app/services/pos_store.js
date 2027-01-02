@@ -1818,9 +1818,16 @@ export class PosStore extends WithLazyGetterTrap {
 
             try {
                 const serialized = order.serializeForORM({ keepCommands: true });
+                const isPaidAndPrinted = order.isPaidAndPrinted;
                 const data = await this.data.call("pos.order", "sync_from_ui", [[serialized]], {
                     context,
                 });
+                if (isPaidAndPrinted) {
+                    // The edit went to a copy: drop the edited payments and the added lines (e.g. tip), the original ones are reloaded from `data`
+                    [...order.payment_ids, ...order.lines.filter((line) => !line.isSynced)].forEach(
+                        (record) => this.data.localDeleteCascade(record)
+                    );
+                }
                 order.serializeForORM();
                 const missingRecords = await this.data.missingRecursive(data);
                 const newData = this.models.loadConnectedData(missingRecords);
@@ -2324,7 +2331,7 @@ export class PosStore extends WithLazyGetterTrap {
         });
     }
     canEditPayment(order) {
-        return !this.config.autoPrint && order.nb_print === 0 && order.state === "paid";
+        return order.canEditPayment && this.accessRight.canEditPayment;
     }
     openFinalizedOrders() {
         const order = this.getOrder();

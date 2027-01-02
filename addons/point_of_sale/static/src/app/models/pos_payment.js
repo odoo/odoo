@@ -63,6 +63,11 @@ export class PosPayment extends Base {
         return this.payment_method_id.useTerminal;
     }
 
+    // Can't be removed or changed while editing its paid order
+    get isLockedInPaidOrder() {
+        return Boolean(this.is_edit_locked) && this.pos_order_id?.state === "paid";
+    }
+
     get useQr() {
         return this.payment_method_id.useQr;
     }

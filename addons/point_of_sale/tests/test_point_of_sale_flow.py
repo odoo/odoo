@@ -9,7 +9,7 @@ from freezegun import freeze_time
 
 import odoo
 from odoo import fields
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 from odoo.tests import Form
 
@@ -1610,3 +1610,65 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.close_pos_session()
 
         self.assertEqual(digest.kpi_pos_total_value, 20.0)
+
+    def test_edit_payment_of_paid_order(self):
+        order = self.create_pos_order(
+            [[self.whiteboard_pen.product_variant_id]],
+            payments=[[self.bank_pm, 6], [self.cash_pm, 4]],
+        )
+        cash_payment = order.payment_ids.filtered(lambda p: p.payment_method_id == self.cash_pm)
+        terminal_payment = order.payment_ids - cash_payment
+        edit = [Command.update(cash_payment.id, {'payment_method_id': self.bank_pm.id})]
+
+        # Locked by a tax service: the edit of the PoS, also without a payment change, is ignored, the backend one raises
+        with patch.object(self.env.registry['pos.config'], '_has_fiscal_registration', lambda config: True):
+            for payment_ids in (edit, []):
+                self.env['pos.order'].sync_from_ui([{
+                    'uuid': order.uuid,
+                    'amount_return': 0,
+                    'lines': [],
+                    'partner_id': self.customer.id,
+                    'payment_ids': payment_ids,
+                }])
+            with self.assertRaises(UserError):
+                order.write({'payment_ids': edit})
+        self.assertFalse(order.partner_id)
+        self.assertEqual(cash_payment.payment_method_id, self.cash_pm)
+        self.assertFalse(order.refund_orders_count)
+
+        order.nb_print = 1
+        with patch.object(self.env.registry['pos.payment'], '_is_edit_locked', lambda payment: payment.payment_method_id == self.bank_pm):
+            # A provider payment can't be removed nor moved to another method, and its printed order can't be edited
+            for command in (Command.delete(terminal_payment.id), Command.update(terminal_payment.id, {'payment_method_id': self.cash_pm.id})):
+                with self.assertRaises(UserError):
+                    order.write({'payment_ids': [command]})
+            self.assertFalse(order.can_edit_payment)
+            # but the amount adjusted by a terminal for a tip added after payment is saved (then set back)
+            for amount in (7, 6):
+                self.env['pos.order'].sync_from_ui([{
+                    'uuid': order.uuid,
+                    'amount_return': 0,
+                    'lines': [],
+                    'payment_ids': [Command.update(terminal_payment.id, {'amount': amount})],
+                }])
+                self.assertRecordValues(order, [{'amount_paid': amount + 4}])
+
+        # Printed: the order is refunded, the edit and the other changes are applied on a copy
+        admin = self.env.ref('base.user_admin')
+        order.write({'user_id': admin.id, 'payment_ids': edit})
+        _order, refund, replacement = order.session_id.order_ids.sorted('id')
+        self.assertRecordValues(order | refund | replacement, [
+            {'state': 'paid', 'amount_paid': 10, 'user_id': self.env.uid, 'nb_print': 1, 'can_edit_payment': False, 'replaced_order_id': False, 'replacement_order_id': replacement.id},
+            {'state': 'paid', 'amount_paid': -10, 'user_id': self.env.uid, 'nb_print': 0, 'can_edit_payment': False, 'replaced_order_id': False, 'replacement_order_id': False},
+            {'state': 'paid', 'amount_paid': 10, 'user_id': admin.id, 'nb_print': 0, 'can_edit_payment': True, 'replaced_order_id': order.id, 'replacement_order_id': False},
+        ])
+        self.assertEqual(cash_payment.payment_method_id, self.cash_pm)
+        self.assertEqual(sorted(refund.payment_ids.mapped('amount')), [-6, -4])
+        self.assertEqual(replacement.payment_ids.payment_method_id, self.bank_pm)
+        # Already prepared as the printed order: the copy isn't sent to the kitchen again
+        self.assertFalse(self.env['pos.prep.order']._get_lines_to_prepare(replacement))
+
+        # Posted: the payments can't be edited anymore
+        self.close_pos_session()
+        with self.assertRaises(UserError):
+            replacement.write({'payment_ids': [Command.update(replacement.payment_ids[0].id, {'payment_method_id': self.cash_pm.id})]})
