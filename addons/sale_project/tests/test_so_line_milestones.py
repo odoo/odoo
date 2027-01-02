@@ -118,6 +118,12 @@ class TestSoLineMilestones(TestSaleCommon):
         self.milestone1.quantity_percentage = 0.75
         self.assertEqual(self.sol1.qty_delivered, 15.0, "Delivered quantity should update after a milestone's quantity is updated")
 
+    def test_milestone_delivered_quantity_at_date(self):
+        self.milestone1.is_reached = True
+        self.milestone1.reached_date = '2020-01-15'
+        self.assertEqual(self.sol1.with_context(accrual_entry_date='2020-01-14').qty_delivered_at_date, 0.0)
+        self.assertEqual(self.sol1.with_context(accrual_entry_date='2020-01-15').qty_delivered_at_date, 10.0)
+
     def test_remove_reached_milestone(self):
         self.milestone1.is_reached = True
         self.assertEqual(self.sol1.qty_delivered, 10.0, "Delivered quantity should start at 10")
