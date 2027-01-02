@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="survey.SurveyAnswerField">
+        <span t-out="this.formattedValue"/>
+        <t t-set="downloadUrl" t-value="this.getDownloadUrl()"/>
+        <a t-if="downloadUrl" t-att-href="downloadUrl" t-on-click.stop=""
+           class="oi ms-2" data-icon="download" title="Download" aria-label="Download"/>
+    </t>
+
+</templates>

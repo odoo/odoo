@@ -675,6 +675,28 @@ class Survey(http.Controller):
                     answers_no_comment = answers_no_comment[0]
         return answers_no_comment, comment
 
+    @http.route('/survey/upload_files', type='http', auth='public', website=True, sitemap=False)
+    def survey_upload_files(self, **post):
+        # Extract files from request
+        files = request.httprequest.files.getlist("files")
+
+        if not files:
+            return request.make_json_response({"error": "No files received"}, status=400)
+
+        if len(files) > 1:
+            return request.make_json_response({"error": "Only one file can be uploaded at a time"}, status=400)
+
+        file = files[0]
+        data = file.read()
+        attachment = request.env['ir.attachment'].sudo().create({
+            'name': file.filename,
+            'raw': data,
+        })
+
+        return request.make_json_response({
+            "attachment_id": attachment.id,
+        })
+
     # ------------------------------------------------------------
     # COMPLETED SURVEY ROUTES
     # ------------------------------------------------------------
