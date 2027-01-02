@@ -2,6 +2,9 @@
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import psycopg2.errors
+
+from odoo import SUPERUSER_ID, api
 from odoo.exceptions import UserError
 from odoo.tests import Form
 from odoo.tests.common import TransactionCase
@@ -579,3 +582,37 @@ class TestVariableResourceCalendar(TransactionCase):
         recurrency.exclude_occurence('2026-02-01')
 
         self.assertEqual(recurrency.date, date(2026, 2, 4), "recurrency.date should skip past the already-excluded days to the next real attendance")
+
+
+class TestVariableResourceCalendarConcurrency(TransactionCase):
+
+    def test_same_attendance_from_two_transactions(self):
+        """ When two transactions create the same attendance, only one is saved: the other one is refused by the
+        database, and gets the overlap error once it is retried. """
+        # The two transactions only see committed records, so this test commits on its own cursors and cleans up.
+        with self.registry.cursor() as cr:
+            calendar = api.Environment(cr, SUPERUSER_ID, {})['resource.calendar'].create({
+                'name': 'Test Concurrent Calendar',
+                'calendar_type': 'variable',
+                'attendance_ids': False,
+            })
+        self.addCleanup(self._delete_calendar, calendar.id)
+        vals = {'calendar_id': calendar.id, 'date': date(2026, 2, 2), 'hour_from': 8, 'hour_to': 12}
+
+        with self.registry.cursor() as late_cr:
+            late_env = api.Environment(late_cr, SUPERUSER_ID, {})
+            late_env['resource.calendar'].browse(calendar.id).name  # the transaction starts here
+
+            with self.registry.cursor() as cr:
+                api.Environment(cr, SUPERUSER_ID, {})['resource.calendar.attendance'].create(vals)
+
+            with self.assertRaises(psycopg2.errors.SerializationFailure):
+                late_env['resource.calendar.attendance'].create(vals)
+            late_cr.rollback()
+            with self.assertRaisesRegex(UserError, "Overlap of attendances"):
+                late_env['resource.calendar.attendance'].create(vals)
+            late_cr.rollback()
+
+    def _delete_calendar(self, calendar_id):
+        with self.registry.cursor() as cr:
+            api.Environment(cr, SUPERUSER_ID, {})['resource.calendar'].browse(calendar_id).unlink()
