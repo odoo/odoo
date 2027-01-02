@@ -408,6 +408,9 @@ export class FontTypePlugin extends Plugin {
     }
 
     updateFontTypeSelectorParams() {
+        if (this.dependencies.history.getIsPreviewing()) {
+            return;
+        }
         this.fontType.displayName = this.fontTypeName;
     }
 

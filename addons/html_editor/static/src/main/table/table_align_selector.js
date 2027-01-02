@@ -3,6 +3,7 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { getToolbarAriaLabel, toolbarButtonProps } from "@html_editor/main/toolbar/toolbar";
 import {
     useDropdownAutoVisibility,
+    useHorizontalToolbarDropdown,
     useKeyboardFocusTooltip,
     useToolbarDropdownFocus,
 } from "@html_editor/toolbar_dropdown_hook";
@@ -26,6 +27,7 @@ export class TableAlignSelector extends Component {
         this.items = this.props.getItems();
         this.state = proxy(this.props.getDisplay());
         this.menuRef = signal.ref();
+        this.navigationOptions = useHorizontalToolbarDropdown(this.menuRef);
         this.dropdown = useDropdownState();
         useToolbarDropdownFocus(this.dropdown, this.tableAlignSelector, this.menuRef);
         useDropdownAutoVisibility(this.env.overlayState, this.menuRef);

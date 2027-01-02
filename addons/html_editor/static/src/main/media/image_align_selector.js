@@ -1,6 +1,7 @@
 import { getToolbarAriaLabel, toolbarButtonProps } from "@html_editor/main/toolbar/toolbar";
 import {
     useDropdownAutoVisibility,
+    useHorizontalToolbarDropdown,
     useKeyboardFocusTooltip,
     useToolbarDropdownFocus,
     useToolbarDropdownPreview,
@@ -26,6 +27,7 @@ export class ImageAlignSelector extends Component {
     setup() {
         this.state = proxy(this.props.getDisplay());
         this.menuRef = signal.ref();
+        this.navigationOptions = useHorizontalToolbarDropdown(this.menuRef);
         this.dropdown = useDropdownState();
         useToolbarDropdownFocus(this.dropdown, this.imageAlignSelector, this.menuRef);
         useDropdownAutoVisibility(this.env.overlayState, this.menuRef);

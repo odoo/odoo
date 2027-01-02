@@ -338,6 +338,9 @@ export class FontSizePlugin extends Plugin {
     }
 
     updateFontSizeSelectorParams() {
+        if (this.dependencies.history.getIsPreviewing()) {
+            return;
+        }
         if (this.isTypingFontSize) {
             return;
         }

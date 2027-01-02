@@ -1,4 +1,5 @@
 import { proxy, untrack, useEffect, useListener } from "@odoo/owl";
+import { localization } from "@web/core/l10n/localization";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { Tooltip } from "@web/core/tooltip/tooltip";
 import { uniqueId } from "@web/core/utils/functions";
@@ -62,6 +63,34 @@ export function useToolbarDropdownFocus(dropdown, buttonRef, menuRef) {
         }
         menuEl.querySelector(".o-dropdown-item.active")?.focus();
     });
+}
+
+/**
+ * Makes the arrow keys follow the layout of a toolbar dropdown whose items are
+ * displayed on one row (e.g. the text alignments): Left and Right move the
+ * focus to the previous and next items (reversed in right-to-left languages),
+ * as Up and Down already do. The menu also gets the horizontal orientation, as
+ * a menu is vertical by default for assistive technologies.
+ *
+ * @param {() => HTMLElement | null} menuRef dropdown menu reference
+ * @returns {import("@web/core/navigation/navigation").NavigationOptions} the
+ *  navigation options to give to the dropdown
+ */
+export function useHorizontalToolbarDropdown(menuRef) {
+    useEffect(() => {
+        menuRef()?.setAttribute("aria-orientation", "horizontal");
+    });
+    const isRTL = () => localization.direction === "rtl";
+    return {
+        hotkeys: {
+            arrowleft: {
+                callback: (navigator) => (isRTL() ? navigator.next() : navigator.previous()),
+            },
+            arrowright: {
+                callback: (navigator) => (isRTL() ? navigator.previous() : navigator.next()),
+            },
+        },
+    };
 }
 
 /**
