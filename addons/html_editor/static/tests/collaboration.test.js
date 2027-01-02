@@ -42,6 +42,7 @@ import {
     deleteBackward,
     deleteForward,
     ensureDistinctHistoryCommit,
+    insertText,
     redo,
     undo,
 } from "./_helpers/user_actions";
@@ -169,6 +170,23 @@ describe("Conflict resolution", () => {
             contentAfter: "<p>de[c1}{c1]c[c2}{c2]c</p>",
         });
     });
+});
+test("should keep the text typed by peer 1 in a paragraph split by a table of peer 2", async () => {
+    const peerInfos = await setupMultiEditor({
+        peerIds: ["c1", "c2"],
+        contentBefore: "<p>ab<br>[c2}{c2]cd[c1}{c1]</p>",
+    });
+    execCommand(peerInfos.c2.editor, "insertTable", { cols: 1, rows: 1 });
+    mergePeersCommits(peerInfos);
+    // Typing a space merges the adjacent text nodes, so they must be the same
+    // for both peers.
+    await insertText(peerInfos.c1.editor, " ");
+    await insertText(peerInfos.c1.editor, "e");
+    await ensureDistinctHistoryCommit();
+    mergePeersCommits(peerInfos);
+    for (const { editor } of Object.values(peerInfos)) {
+        expect(editor.editable.lastChild).toHaveInnerHTML("cd e");
+    }
 });
 test("should not revert the commit of another peer", async () => {
     await testMultiEditor({
