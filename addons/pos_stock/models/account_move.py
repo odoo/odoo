@@ -22,11 +22,14 @@ class AccountMove(models.Model):
         # access to the invoice
         for order in self.sudo().pos_order_ids:
             for line in order.lines:
-                for lot in line.pack_lot_ids:
+                pack_lots_by_name = line.pack_lot_ids.grouped('lot_name')
+                sign = -1 if line.product_id.tracking == 'lot' and line.qty < 0 else 1
+                for lot_name, qty in line._get_qty_by_lot_name().items():
+                    lot = pack_lots_by_name[lot_name][:1]
                     stock_lot = self._get_stock_lot_from_pos_lot(lot)
                     lot_values.append({
                         'product_name': lot.product_id.name,
-                        'quantity': line.qty if lot.product_id.tracking == 'lot' else 1.0,
+                        'quantity': sign * qty,
                         'uom_name': line.product_uom_id.name,
                         'lot_name': lot.lot_name,
                         'pos_lot_id': lot.id,

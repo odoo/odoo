@@ -410,6 +410,12 @@ class PosOrder(models.Model):
     def is_refund_or_negative(self):
         return self.is_refund or self.amount_total < 0
 
+    @api.model
+    def _get_auto_assign_lot_sources(self):
+        """ Sources of the orders whose lots are assigned automatically when paid, as the
+        customer cannot enter them (see pos_stock). """
+        return []
+
     @api.depends('account_move')
     def _compute_invoice_status(self):
         for order in self:

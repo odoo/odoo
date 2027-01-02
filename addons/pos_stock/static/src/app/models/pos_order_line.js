@@ -1,6 +1,6 @@
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
-import { range } from "@web/core/utils/numbers";
+import { formatFloat, range } from "@web/core/utils/numbers";
 import { PosOrderline } from "@point_of_sale/app/models/pos_order_line";
 
 patch(PosOrderline.prototype, {
@@ -95,6 +95,12 @@ patch(PosOrderline.prototype, {
 
     hasValidProductLot() {
         const valid_product_lot = this.pack_lot_ids;
+        if (this.product_id.tracking === "lot" && valid_product_lot.length > 1) {
+            const lotsQty = [...this.getQtyByLotName().values()].reduce((sum, qty) => sum + qty, 0);
+            return this.models["decimal.precision"]
+                .find((dp) => dp.name === "Product Unit")
+                .equal(lotsQty, Math.abs(this.qty));
+        }
         const lotsRequired = this.product_id.tracking == "serial" ? Math.abs(this.qty) : 1;
         return lotsRequired === valid_product_lot.length;
     },
@@ -126,8 +132,63 @@ patch(PosOrderline.prototype, {
         });
     },
 
+    // Same rule as pos.order.line._get_qty_by_lot_name
+    getQtyByLotName() {
+        let qtyLeft = Math.abs(this.qty);
+        const qtyByLotName = new Map();
+        for (const packLot of this.pack_lot_ids) {
+            if (!packLot.lot_name) {
+                continue;
+            }
+            const lotQty = Math.min(
+                this.product_id.tracking === "serial" ? 1 : packLot.qty || qtyLeft,
+                qtyLeft
+            );
+            qtyByLotName.set(packLot.lot_name, (qtyByLotName.get(packLot.lot_name) || 0) + lotQty);
+            qtyLeft -= lotQty;
+        }
+        return qtyByLotName;
+    },
+
     get packLotLines() {
+        return this.getPackLotLines();
+    },
+
+    getPackLotLines({ showRefunded = false } = {}) {
         const trackingStr = this.product_id.tracking === "lot" ? _t("Lot") : _t("SN");
-        return this.pack_lot_ids?.map((l) => `${trackingStr} ${l.lot_name}`);
+        if (this.product_id.tracking !== "lot" || !(this.pack_lot_ids?.length > 1)) {
+            return this.pack_lot_ids?.map((l) => `${trackingStr} ${l.lot_name}`);
+        }
+        const refundedQtyByLotName = showRefunded ? this.getRefundedQtyByLotName() : new Map();
+        return [...this.getQtyByLotName()].map(([lotName, qty]) => {
+            const lotLine = `${trackingStr} ${lotName} × ${this.formatLotQty(qty)}`;
+            const refundedQty = refundedQtyByLotName.get(lotName);
+            if (!refundedQty) {
+                return lotLine;
+            }
+            return `${lotLine} ${_t("(%(qty)s refunded)", {
+                qty: this.formatLotQty(refundedQty),
+            })}`;
+        });
+    },
+
+    getRefundedQtyByLotName() {
+        const refundedQtyByLotName = new Map();
+        for (const refundLine of this.refund_orderline_ids || []) {
+            if (refundLine.order_id?.state === "cancel") {
+                continue;
+            }
+            for (const [lotName, qty] of refundLine.getQtyByLotName()) {
+                refundedQtyByLotName.set(lotName, (refundedQtyByLotName.get(lotName) || 0) + qty);
+            }
+        }
+        return refundedQtyByLotName;
+    },
+
+    formatLotQty(qty) {
+        const { digits } = this.models["decimal.precision"].find(
+            (dp) => dp.name === "Product Unit"
+        );
+        return formatFloat(qty, { digits: [69, digits], trailingZeros: false });
     },
 });

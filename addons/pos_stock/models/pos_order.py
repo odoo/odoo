@@ -1,4 +1,9 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from collections import defaultdict
+
 from odoo import api, fields, models
+from odoo.tools import formatLang
 
 
 class PosOrder(models.Model):
@@ -16,6 +21,14 @@ class PosOrder(models.Model):
         for order in self:
             order.picking_count = len(order.picking_ids)
             order.failed_pickings = bool(order.picking_ids.filtered(lambda p: p.state != 'done'))
+
+    def write(self, vals):
+        if vals.get('state') == 'paid':
+            for order in self:
+                if order.source not in order._get_auto_assign_lot_sources() or order.state != 'draft':
+                    continue
+                order._assign_self_order_lots()
+        return super().write(vals)
 
     def read_pos_data(self, data, config):
         pos_data = super().read_pos_data(data, config)
@@ -117,3 +130,91 @@ class PosOrder(models.Model):
     def get_stock_reports_to_print(self):
         self.ensure_one()
         return self.picking_ids._get_autoprint_report_actions()
+
+    def _assign_self_order_lots(self):
+        self.ensure_one()
+        picking_type = self.config_id.picking_type_id
+        if not picking_type.use_existing_lots:
+            return
+        lines = self.lines.filtered(
+            lambda l: l.product_id.tracking in ('lot', 'serial')
+            and not l.pack_lot_ids
+            and l.product_id.uom_id.compare(l._get_qty_to_move(), 0) > 0
+        )
+        if not lines:
+            return
+
+        location = picking_type.default_location_src_id
+        promised_qty = self._get_self_order_promised_lot_qty(lines.product_id, location)
+        # sudo: a PoS user without stock rights can pay a mobile order (stock.lot is stock users only);
+        # only reads availability, the lots end up on the order's own lines
+        Quant = self.env['stock.quant'].sudo()
+        lot_vals = []
+        for product, product_lines in lines.grouped('product_id').items():
+            uom = product.uom_id
+            product_quants = Quant
+            if 'use_expiration_date' in product._fields and product.use_expiration_date:
+                product_quants = Quant.with_context(with_expiration=fields.Datetime.now())
+            free_qty_by_lot = {}
+            for quant in product_quants._gather(product, location).filtered('lot_id'):
+                free_qty_by_lot.setdefault(quant.lot_id, -promised_qty[product.id, quant.lot_id.name])
+                free_qty_by_lot[quant.lot_id] += quant.available_quantity
+
+            for line in product_lines:
+                qty_left = line._get_qty_to_move()
+                for lot, free_qty in free_qty_by_lot.items():
+                    if uom.compare(qty_left, 0) <= 0:
+                        break
+                    lot_qty = min(qty_left, 1 if product.tracking == 'serial' else free_qty)
+                    if uom.compare(lot_qty, 0) <= 0 or uom.compare(free_qty, lot_qty) < 0:
+                        continue
+                    lot_vals.append({'pos_order_line_id': line.id, 'lot_name': lot.name, 'qty': lot_qty})
+                    free_qty_by_lot[lot] -= lot_qty
+                    qty_left -= lot_qty
+        self.env['pos.pack.operation.lot'].create(lot_vals)
+        self._log_self_order_missing_lots(lines)
+
+    def _log_self_order_missing_lots(self, lines):
+        self.ensure_one()
+        missing_qty = defaultdict(float)
+        for line in lines:
+            qty_to_move = line._get_qty_to_move()
+            if line.product_id.uom_id.compare(qty_to_move, 0) <= 0:
+                continue
+            missing_qty[line.product_id] += qty_to_move - sum(line._get_qty_by_lot_name().values())
+        messages = [
+            self.env._(
+                "%(qty)s %(uom)s of %(product)s",
+                qty=formatLang(self.env, qty, dp='Product Unit'),
+                uom=product.uom_id.name,
+                product=product.display_name,
+            )
+            for product, qty in missing_qty.items()
+            if product.uom_id.compare(qty, 0) > 0
+        ]
+        if messages:
+            self.message_post(body=self.env._(
+                "Not enough lots or serial numbers in stock. These quantities will be delivered in a backorder:%(quantities)s",
+                quantities=self._markup_list_message(messages),
+            ))
+
+    def _get_self_order_promised_lot_qty(self, products, location):
+        self.ensure_one()
+        # With stock updated at closing, the lots of paid orders are not reserved until their
+        # session closes: count those of every open session taking from the same location
+        # (e.g. a kiosk and the cashier PoS), so they are not given twice.
+        pending_pack_lots = self.env['pos.pack.operation.lot'].search([
+            ('order_id', '!=', self.id),
+            ('order_id.state', 'not in', ('draft', 'cancel')),
+            ('order_id.picking_ids', '=', False),
+            ('order_id.session_id.state', '!=', 'closed'),
+            ('order_id.session_id.update_stock_at_closing', '=', True),
+            ('order_id.picking_type_id.default_location_src_id', '=', location.id),
+            ('product_id', 'in', products.ids),
+        ])
+        promised_qty = defaultdict(float)
+        for line in pending_pack_lots.pos_order_line_id:
+            sign = 1 if line._get_qty_to_move() > 0 else -1
+            for lot_name, qty in line._get_qty_by_lot_name().items():
+                promised_qty[line.product_id.id, lot_name] += sign * qty
+        return promised_qty
