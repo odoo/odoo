@@ -4,6 +4,7 @@ from . import (
     test_barcode,
     test_common,
     test_import_files,
+    test_import_variants,
     test_name,
     test_pricelist,
     test_pricelist_auto_creation,
