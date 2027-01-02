@@ -28,7 +28,6 @@ class SpreadsheetMixin(models.AbstractModel):
     )
     spreadsheet_data = fields.Text(compute='_compute_spreadsheet_data', inverse='_inverse_spreadsheet_data')
     spreadsheet_file_name = fields.Char(compute='_compute_spreadsheet_file_name')
-    thumbnail = fields.Binary()
 
     @api.constrains("spreadsheet_binary_data")
     def _check_spreadsheet_data(self):
