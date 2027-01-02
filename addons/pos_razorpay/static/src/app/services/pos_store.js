@@ -30,29 +30,36 @@ patch(PosStore.prototype, {
                 const razorpayPaymentlines = paymentIds.filter(
                     (pi) => pi.payment_method_id.payment_provider === "razorpay"
                 );
+                // Terminal refund lines stay pending until sent, out of the remaining due: count
+                // what is allocated here instead
+                let due = currentOrder.remainingDue;
                 razorpayPaymentlines.forEach((pi) => {
-                    const currentDue = currentOrder.remainingDue;
-                    if (currentDue < 0) {
+                    if (due < 0) {
                         const result = currentOrder.addPaymentline(pi.payment_method_id);
                         if (!result.status) {
                             return false;
                         }
 
-                        result.data.setAmount(-Math.min(Math.abs(currentDue), pi.amount));
+                        const amount = -Math.min(Math.abs(due), pi.amount);
+                        result.data.setAmount(amount);
                         result.data.updateRefundPaymentLine(pi);
+                        due -= amount;
                     }
                 });
-                if (currentOrder.remainingDue < 0) {
+                if (due < 0) {
                     paymentIds.forEach((pi) => {
-                        const currentDue = currentOrder.remainingDue;
                         if (
-                            currentDue < 0 &&
+                            due < 0 &&
                             pi.payment_method_id &&
                             pi.payment_method_id.payment_provider !== "razorpay"
                         ) {
-                            currentOrder
-                                .addPaymentline(pi.payment_method_id)
-                                .setAmount(-Math.min(Math.abs(currentDue), pi.amount));
+                            const result = currentOrder.addPaymentline(pi.payment_method_id);
+                            if (!result.status) {
+                                return;
+                            }
+                            const amount = -Math.min(Math.abs(due), pi.amount);
+                            result.data.setAmount(amount);
+                            due -= amount;
                         }
                     });
                 }

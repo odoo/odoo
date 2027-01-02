@@ -15,7 +15,7 @@ test("viva app payment blocked by a payment in progress on another order", async
     viva.payment_method_type = "terminal";
 
     const otherOrder = await getFilledOrder(store);
-    createPaymentLine(store, otherOrder, viva, { payment_status: "waitingCard" });
+    createPaymentLine(store, otherOrder, viva, { payment_status: "waiting_card" });
     const order = await getFilledOrder(store);
     const comp = await mountWithCleanup(PaymentScreen, {
         props: { orderUuid: order.uuid },
@@ -27,5 +27,7 @@ test("viva app payment blocked by a payment in progress on another order", async
 
     await comp.addNewPaymentLine(viva);
     expect(order.payment_ids).toHaveLength(0);
-    expect(dialogs.map((d) => d.body)).toEqual(["This payment method is currently in use."]);
+    expect(dialogs.map((d) => d.body)).toEqual([
+        `This payment method is currently in use in order ${otherOrder.getName()}.`,
+    ]);
 });

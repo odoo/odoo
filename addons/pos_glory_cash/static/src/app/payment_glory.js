@@ -116,7 +116,7 @@ export class PaymentGlory extends PaymentInterface {
         );
 
         return gloryPaymentLines.find((line) =>
-            ["waiting", "waitingCancel"].includes(line.payment_status)
+            ["waiting", "waiting_cancel"].includes(line.payment_status)
         );
     }
 
@@ -147,7 +147,7 @@ export class PaymentGlory extends PaymentInterface {
             return false;
         }
 
-        if (this.paymentLine.amount < 0 && this.pos.accessRight.loggedCashier._role !== "manager") {
+        if (this.paymentLine.isRefund && this.pos.accessRight.loggedCashier._role !== "manager") {
             this.showError(_t("Only managers can withdraw cash from the cash machine."));
             return false;
         }
