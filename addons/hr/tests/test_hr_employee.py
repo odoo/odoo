@@ -981,6 +981,22 @@ class TestHrEmployee(TestHrCommon):
             lambda e: e.activity_ids.filtered(lambda a: a.technical_usage == 'hr_expiring_work_permit'))
         self.assertEqual(reminded.mapped('name'), ['French', 'Stateless'])
 
+    @freeze_time('2026-01-01')
+    def test_expiring_contract_reminder_is_in_language_of_the_responsible(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        responsible = new_test_user(self.env, 'hr_fr', groups='hr.group_hr_user', lang='fr_FR')
+        employee = self.env['hr.employee'].create({
+            'name': 'Jeanne',
+            'hr_responsible_id': responsible.id,
+            'contract_date_start': date(2025, 1, 1),
+            'contract_date_end': date(2026, 1, 3),
+        })
+        self.env['hr.employee'].notify_expiring_contract_work_permit()
+        reminder = employee.activity_ids.filtered(
+            lambda a: a.technical_usage == 'hr_expiring_contract'
+        )
+        self.assertEqual(reminder.summary, "Le contrat de Jeanne arrive à expiration.")
+
     @freeze_time('2025-12-01 09-00-00')
     def test_presence_state_groupby(self):
         present_user_a, present_user_b, absent_user = self.env['res.users'].create([
