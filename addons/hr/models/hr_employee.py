@@ -1605,7 +1605,24 @@ class HrEmployee(models.Model):
         """
         if self.browse().has_access('read'):
             return super().fetch(field_names)
+        self._fetch_from_public(field_names)
 
+    def _compute_field_value(self, field):
+        """Read the non-stored fields inherited from ``hr.version`` from ``hr.employee.public``
+        for users without read access.
+
+        Those fields (e.g. ``job_title``, ``department_id``) are computed from
+        ``version_id``, that such users cannot read: like in :meth:`fetch`, their
+        public values are copied into the cache (an ``AccessError`` is raised for
+        the fields not available on ``hr.employee.public``).
+        """
+        if field.inherited and all(self._ids) and not self.env['hr.version'].has_access('read'):
+            # HACK: fill the cache of the employee with the values of hr.employee.public
+            self._fetch_from_public([field.name])
+            return
+        super()._compute_field_value(field)
+
+    def _fetch_from_public(self, field_names):
         # HACK: retrieve publicly available values from hr.employee.public and
         # copy them to the cache of self; non-public data will be missing from
         # cache, and interpreted as an access error
@@ -1624,21 +1641,6 @@ class HrEmployee(models.Model):
                     or private_field.inherited and private_field.inherited_field.model_name == 'hr.version'):
                 public.mapped(field_name)
         self._copy_cache_from(public, field_names)
-
-    def _compute_field_value(self, field):
-        """Read the non-stored fields inherited from ``hr.version`` from ``hr.employee.public``
-        for users without read access.
-
-        Those fields (e.g. ``job_title``, ``department_id``) are computed from
-        ``version_id``, that such users cannot read: like in :meth:`fetch`, their
-        public values are copied into the cache (an ``AccessError`` is raised for
-        the fields not available on ``hr.employee.public``).
-        """
-        if field.inherited and all(self._ids) and not self.browse().has_access('read'):
-            # HACK: fill the cache of the employee with the values of hr.employee.public
-            self.fetch([field.name])
-            return
-        super()._compute_field_value(field)
 
     def _access_domain(self, operation):
         """Grant read access to all employees when the ``hr.mixin`` context marker is set.

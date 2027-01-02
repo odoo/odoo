@@ -1036,6 +1036,37 @@ class TestHrEmployee(TestHrCommon):
         with self.assertRaises(AccessError):
             self.env['hr.employee'].with_user(internal_user).search([('private_email', '!=', False)])
 
+    def test_read_public_inherited_fields_without_access_to_hr_version(self):
+        """Users with read access to hr.employee but not to hr.version can read
+        the public fields inherited from the version."""
+        group = self.env['res.groups'].create({'name': 'Employee readonly'})
+        self.env['ir.access'].create({
+            'name': 'Read employees',
+            'model_id': self.env['ir.model']._get_id('hr.employee'),
+            'group_id': group.id,
+            'operation': 'r',
+        })
+        job = self.env['hr.job'].create({'name': 'Public job with read on employee'})
+        department = self.env['hr.department'].create({'name': 'Public Department'})
+        employee = self.env['hr.employee'].create({
+            'name': 'Public Employee',
+            'job_id': job.id,
+            'job_title': 'Public Job Title',
+            'department_id': department.id,
+            'private_email': 'private@example.com',
+        })
+        internal_user = new_test_user(self.env, login='internal_user', groups='base.group_user')
+        internal_user.group_ids += group
+        self.env.invalidate_all()
+        employee_as_user = self.env['hr.employee'].with_user(internal_user).search([('id', '=', employee.id)])
+
+        # Employee as reading access on hr.employee
+        self.assertTrue(self.env['hr.employee'].with_user(internal_user).has_access('read'))
+        # But no on hr.version
+        self.assertFalse(self.env['hr.version'].with_user(internal_user).has_access('read'))
+        # Inherited field from version are accessible on read
+        self.assertEqual(employee_as_user.job_title, 'Public Job Title')
+
 
 @tagged('-at_install', 'post_install')
 class TestHrEmployeeLinks(HttpCase):
