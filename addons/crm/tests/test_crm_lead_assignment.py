@@ -431,6 +431,43 @@ class TestLeadAssign(TestLeadAssignCommon):
             "Assignment quota: 45 max ignoring existing daily lead -> 2"
         )
 
+    def test_assign_quota_small_capacity(self):
+        """ A capacity below 15 leads on 30 days is less than half a lead a day. The member still
+        receives leads, one a day, until that capacity is reached. """
+        member = self.sales_team_1_m1
+        for capacity, quota in [(0, 0), (1, 1), (14, 1), (15, 1), (44, 1), (45, 2)]:
+            member.assignment_max = capacity
+            self.assertEqual(member._get_assignment_quota(), quota, f"Capacity of {capacity}")
+            self.assertEqual(member._get_assignment_quota(True), quota, f"Capacity of {capacity}")
+
+        # one lead received today, two older ones
+        leads = self._create_leads_batch(
+            lead_type='lead', user_ids=[self.user_sales_leads.id], probabilities=[10], count=3)
+        leads.flush_recordset()
+        leads[1:].date_open = fields.Datetime.now() - timedelta(days=10)
+        member.invalidate_model(['lead_month_count', 'lead_day_count'])
+        self.assertEqual((member.lead_day_count, member.lead_month_count), (1, 3))
+
+        for capacity, quota, forced_quota in [(4, 0, 1), (3, -1, 0), (2, -1, 0), (15, 0, 1)]:
+            member.assignment_max = capacity
+            self.assertEqual(member._get_assignment_quota(), quota, f"Capacity of {capacity}")
+            self.assertEqual(member._get_assignment_quota(True), forced_quota, f"Capacity of {capacity}")
+
+    def test_assign_small_capacity(self):
+        """ Members with a small capacity get leads from the assignment, and stop at that capacity. """
+        self.sales_team_1_m1.assignment_max = 2
+        self.sales_team_1_m2.assignment_optout = True
+        self.sales_team_1_m3.assignment_optout = True
+        leads = self._create_leads_batch(lead_type='lead', user_ids=[False], probabilities=[30], count=5)
+        leads.team_id = self.sales_team_1
+        leads.flush_recordset()
+
+        received = []
+        for _dummy in range(4):
+            self.sales_team_1._action_assign_leads(force_quota=True)
+            received.append(len(leads.filtered(lambda lead: lead.user_id == self.user_sales_leads)))
+        self.assertEqual(received, [1, 2, 2, 2])
+
     def test_assign_specific_won_lost(self):
         """ Test leads taken into account in assign process: won, lost, stage
         configuration. """
