@@ -1136,6 +1136,7 @@ export class SearchModel extends EventBus {
                     if (
                         searchItem.isProperty &&
                         searchItem.definitionRecordId === definitionRecordId &&
+                        searchItem.propertyFieldName === field.name &&
                         ["groupBy", "dateGroupBy"].includes(searchItem.type) &&
                         !groupNames.includes(searchItem.name)
                     ) {
