@@ -321,23 +321,28 @@ class StockMove(models.Model):
         for company, moves in self.grouped('company_id').items():
             extra_value_by_product = defaultdict(float)
             extra_qty_by_product = defaultdict(float)
+            in_moves_by_product = defaultdict(lambda: self.env['stock.move'])
 
             for move in moves:
                 move = move.with_company(company.id)
                 # Incoming moves
                 if move.is_in:
+                    if move.product_id.lot_valuated and any(not ml.lot_id for ml in move.move_line_ids):
+                        raise UserError(self.env._(
+                            "A lot/serial number is required for product '%s' as it has lot valuation enabled.",
+                            move.product_id.display_name))
+                    new_value = move.sudo()._get_value()
+                    if self.env.context.get('std_price_skip_unchanged') and new_value == move.value:
+                        continue
                     products_to_recompute.add(move.product_id.id)
                     if move.product_id.lot_valuated:
-                        if any(not ml.lot_id for ml in move.move_line_ids):
-                            raise UserError(self.env._(
-                                "A lot/serial number is required for product '%s' as it has lot valuation enabled.",
-                                move.product_id.display_name))
                         lots_to_recompute.update(move.move_line_ids.lot_id.ids)
-                    move.value = move.sudo()._get_value()
+                    move.value = new_value
                     if self.env.context.get('std_price_incremental_recompute') and move.product_id.is_storable:
                         # fast path: add extra_value/extra_qty to standard price (only realtime)
                         extra_value_by_product[move.product_id] += move.value
                         extra_qty_by_product[move.product_id] += move._get_valued_qty()
+                        in_moves_by_product[move.product_id] |= move
                     continue
                 # Outgoing moves
                 if not move._is_out():
@@ -364,6 +369,28 @@ class StockMove(models.Model):
                     fifo_qty_processed[move.product_id] += valued_qty
                 else:
                     move.value = move.product_id.standard_price * move._get_valued_qty()
+
+            # Receipts of a same product validated together are averaged one by one, like the history replay does
+            for product, in_moves in in_moves_by_product.items():
+                added_qty = extra_qty_by_product[product]
+                if len(in_moves) < 2 or product.uom_id.is_zero(added_qty):
+                    continue
+                final_qty = product.sudo().with_context(
+                    allowed_company_ids=company.ids,
+                )._with_valuation_context().qty_available
+                qty = final_qty - added_qty
+                if product.uom_id.compare(qty, 0) > 0 and product.uom_id.compare(final_qty, 0) > 0:
+                    continue
+                price = product.standard_price
+                for in_move in in_moves.sorted(lambda m: (m.date, m.id)):
+                    in_qty = in_move._get_valued_qty()
+                    new_qty = qty + in_qty
+                    if product.uom_id.compare(qty, 0) > 0 and product.uom_id.compare(new_qty, 0) > 0:
+                        price = (qty * price + in_move.value) / new_qty
+                    elif not product.uom_id.is_zero(in_qty):
+                        price = in_move.value / in_qty
+                    qty = new_qty
+                extra_value_by_product[product] = price * added_qty
 
             # Recompute the standard price
             self.env['product.product'].browse(products_to_recompute).with_company(company)._update_standard_price(
