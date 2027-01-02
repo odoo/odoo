@@ -1,5 +1,7 @@
 from unittest.mock import patch
 
+from freezegun import freeze_time
+
 from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import tagged
@@ -157,3 +159,16 @@ class TestTbaiUserErrors(TestEsEdiTbaiCommonGipuzkoa):
 
         self.assertEqual(self.invoice_to_send.l10n_es_tbai_state, 'sent')
         self.assertEqual(credit_note.l10n_es_tbai_state, 'sent')
+
+    @freeze_time('2026-01-01')
+    def test_general_certificate_fallback(self):
+        company = self.company_data['company']
+        self.certificate.scope = 'general'
+        self.assertEqual(company.l10n_es_tbai_certificate_id, self.certificate, "Without TBAI certificate, the general one is used")
+
+        expired_tbai_certificate = self.certificate.copy({'scope': 'tbai'})
+        expired_tbai_certificate.date_end = '2025-01-01'
+        self.assertFalse(company.l10n_es_tbai_certificate_id, "An expired TBAI certificate is not replaced by the general one")
+
+        tbai_certificate = self.certificate.copy({'scope': 'tbai'})
+        self.assertEqual(company.l10n_es_tbai_certificate_id, tbai_certificate, "A valid TBAI certificate has priority over the general one")
