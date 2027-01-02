@@ -1,5 +1,6 @@
+import { NO_BACKGROUND_EFFECT } from "@mail/core/common/settings_model";
 import { fields, Record } from "@mail/model/export";
-import { BlurManager } from "@mail/discuss/call/common/blur_manager";
+import { BackgroundEffectManager } from "@mail/discuss/call/common/background_effect_manager";
 import { BusPlugin } from "@bus/services/bus_plugin";
 import { PresencePlugin } from "@bus/services/presence_plugin";
 import { DiscussP2PPlugin } from "@mail/discuss/call/common/discuss_p2p_plugin";
@@ -591,7 +592,7 @@ export class Rtc extends Record {
         this.soundEffects = undefined;
         this.linkVoiceActivationDebounce = debounce(this.linkVoiceActivation, 500);
         this.upgradeConnectionDebounce = debounce(this._upgradeConnection, 15000, true);
-        this.blurManager = undefined;
+        this.backgroundEffectManager = undefined;
     }
 
     start() {
@@ -680,8 +681,8 @@ export class Rtc extends Record {
             { initialRun: false }
         );
         this.onChange(
-            () => [this.store.settings.useBlur],
-            function onChangeUseBlur() {
+            () => [this.store.settings.hasBackgroundEffect],
+            function onChangeHasBackgroundEffect() {
                 if (this.isSendingCamera) {
                     this.toggleVideo("camera", { force: true });
                 }
@@ -689,11 +690,11 @@ export class Rtc extends Record {
             { initialRun: false }
         );
         this.onChange(
-            () => [this.store.settings.edgeBlurAmount, this.store.settings.backgroundBlurAmount],
-            function onChangeBlurAmounts(edgeBlurAmount, backgroundBlurAmount) {
-                if (this.blurManager) {
-                    this.blurManager.edgeBlur = edgeBlurAmount;
-                    this.blurManager.backgroundBlur = backgroundBlurAmount;
+            () => [this.store.settings.edgeBlurAmount, this.store.settings.backgroundEffect],
+            function onChangeBackgroundEffect(edgeBlurAmount, backgroundEffect) {
+                if (this.backgroundEffectManager) {
+                    this.backgroundEffectManager.edgeBlur = edgeBlurAmount;
+                    this.backgroundEffectManager.setBackgroundEffect(backgroundEffect);
                 }
             },
             { immediate: true, initialRun: false }
@@ -2360,6 +2361,7 @@ export class Rtc extends Record {
         };
         this.audioContext = undefined;
         this._p2pRecoveryCount = 0;
+        this.cameraRequestId++;
         this.micRequestId++;
         this.micMuteToRestore = undefined;
         this.cancelPttMutedWarningTimeout();
@@ -2379,9 +2381,9 @@ export class Rtc extends Record {
         this.sourceCameraStream = null;
         closeStream(this.sourceScreenStream);
         this.sourceScreenStream = null;
-        if (this.blurManager) {
-            this.blurManager.close();
-            this.blurManager = undefined;
+        if (this.backgroundEffectManager) {
+            this.backgroundEffectManager.close();
+            this.backgroundEffectManager = undefined;
         }
         this.update({
             audioTrack: undefined,
@@ -2472,14 +2474,14 @@ export class Rtc extends Record {
     }
 
     /**
-     * Applies blur effect to a video stream using BlurManager.
+     * Applies the background effect to a video stream using BackgroundEffectManager.
      *
      * @param {MediaStream} videoStream - input video stream.
-     * @returns {BlurManager} - BlurManager instance.
+     * @returns {BackgroundEffectManager} - BackgroundEffectManager instance.
      */
-    applyBlurEffect(videoStream) {
-        return new BlurManager(videoStream, {
-            backgroundBlur: this.store.settings.backgroundBlurAmount,
+    applyBackgroundEffect(videoStream) {
+        return new BackgroundEffectManager(videoStream, {
+            backgroundEffect: this.store.settings.backgroundEffect,
             edgeBlur: this.store.settings.edgeBlurAmount,
         });
     }
@@ -2630,9 +2632,9 @@ export class Rtc extends Record {
             if (type === "screen") {
                 this.soundEffects.play("screen-sharing");
             }
-            if (type === "camera" && this.blurManager) {
-                this.blurManager.close();
-                this.blurManager = undefined;
+            if (type === "camera" && this.backgroundEffectManager) {
+                this.backgroundEffectManager.close();
+                this.backgroundEffectManager = undefined;
             }
             stopVideo();
             return;
@@ -2708,26 +2710,26 @@ export class Rtc extends Record {
                 }
             }
         }
-        if (this.store.settings.useBlur && type === "camera") {
-            this.blurManager?.close();
-            this.blurManager = undefined;
-            let blurManager;
+        if (this.store.settings.hasBackgroundEffect && type === "camera") {
+            this.backgroundEffectManager?.close();
+            this.backgroundEffectManager = undefined;
+            let backgroundEffectManager;
             try {
-                blurManager = this.applyBlurEffect(sourceStream);
-                this.blurManager = blurManager;
-                const blurredStream = await blurManager.stream;
-                outputTrack = blurredStream.getVideoTracks()[0];
+                backgroundEffectManager = this.applyBackgroundEffect(sourceStream);
+                this.backgroundEffectManager = backgroundEffectManager;
+                const backgroundEffectStream = await backgroundEffectManager.stream;
+                outputTrack = backgroundEffectStream.getVideoTracks()[0];
             } catch (_e) {
                 if (cameraRequestId === this.cameraRequestId) {
                     this.notification.add(_e.message, { type: "warning" });
-                    this.store.settings.useBlur = false;
+                    this.store.settings.backgroundEffect = NO_BACKGROUND_EFFECT;
                 }
                 outputTrack = sourceStream.getVideoTracks()[0];
             }
             if (cameraRequestId !== this.cameraRequestId) {
-                blurManager?.close();
-                if (toRaw(this.blurManager) === blurManager) {
-                    this.blurManager = undefined;
+                backgroundEffectManager?.close();
+                if (toRaw(this.backgroundEffectManager) === backgroundEffectManager) {
+                    this.backgroundEffectManager = undefined;
                 }
                 // a reused source stream is still owned by the current camera
                 if (sourceStream !== this.sourceCameraStream) {
@@ -2735,9 +2737,9 @@ export class Rtc extends Record {
                 }
                 return false;
             }
-        } else if (!this.store.settings.useBlur && type === "camera") {
-            this.blurManager?.close();
-            this.blurManager = undefined;
+        } else if (!this.store.settings.hasBackgroundEffect && type === "camera") {
+            this.backgroundEffectManager?.close();
+            this.backgroundEffectManager = undefined;
         }
         switch (type) {
             case "camera": {

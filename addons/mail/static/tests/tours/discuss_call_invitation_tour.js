@@ -51,7 +51,7 @@ registry.category("web_tour.tours").add("discuss_call_invitation.js", {
                 run: "click",
             },
             {
-                trigger: "span:contains('Blur background')",
+                trigger: "span:text('Background Effects')",
             },
             {
                 trigger: ".o-discuss-CallInvitation button[title='Hide camera preview']",

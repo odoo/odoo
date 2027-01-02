@@ -1,0 +1,26 @@
+.o-discuss-BackgroundEffects-grid {
+    grid-template-columns: repeat(auto-fill, minmax(var(--o-discuss-BackgroundEffects-tileWidth, 5.5rem), 1fr));
+}
+
+.o-discuss-BackgroundEffects-tile {
+    min-height: var(--o-discuss-BackgroundEffects-tileHeight, 4.5rem);
+}
+
+.o-discuss-BackgroundEffects-remove {
+    width: 1.25rem;
+    height: 1.25rem;
+    opacity: 0;
+    transform: translate(30%, -30%);
+
+    .o-discuss-BackgroundEffects-item:is(:hover, :focus-within) & {
+        opacity: 1;
+    }
+
+    @media (hover: none) {
+        opacity: 1;
+    }
+}
+
+.o-discuss-BackgroundEffects-upload {
+    border-style: dashed !important;
+}

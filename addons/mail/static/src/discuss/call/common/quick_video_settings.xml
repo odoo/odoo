@@ -4,19 +4,13 @@
     <t t-name="discuss.QuickVideoSettings">
         <t t-set="rowClass" t-value="this.ancestors.inMeetingView ? 'o-gap-2_5 o-px-2_5 py-2 rounded-4 fs-6' : 'gap-2 px-2 o-py-1_5 rounded-3 o-fs-small'"/>
         <t t-set="iconClass" t-value="this.ancestors.inMeetingView ? 'fs-3' : 'o-fs-small'"/>
+        <t t-set="menuClass" t-value="this.store.discussDropdownMenuClass(this.ancestors) + ' o-discuss-CallActionList-menu border-0 shadow' + (this.ancestors.inMeetingView ? ' o-inMeetingView mx-3' : ' mx-2')"/>
         <div class="o-discuss-QuickVideoSettings d-flex flex-column" t-att-class="{ 'gap-1': this.ancestors.inMeetingView }">
-            <DeviceSelect icon="'videocam'" kind="'videoinput'" label.translate="Camera" menuClass="this.store.discussDropdownMenuClass(this.ancestors) + ' o-discuss-CallActionList-menu border-0 shadow' + (this.ancestors.inMeetingView ? ' o-inMeetingView mx-3' : ' mx-2')"/>
+            <DeviceSelect icon="'videocam'" kind="'videoinput'" label.translate="Camera" menuClass="menuClass"/>
             <button t-if="this.canSwitchCamera" class="btn d-flex align-items-center border-0 lh-sm text-start" t-att-class="rowClass" t-on-click="() => this.rtc.toggleCameraFacingMode()" aria-label="Switch Camera">
                 <i class="oi opacity-75" t-att-class="iconClass" data-icon="refresh"/>
                 <span class="fw-medium flex-grow-1">Switch Camera</span>
             </button>
-            <div t-if="!this.isBrowserSafari()" class="btn d-flex align-items-center border-0 lh-sm text-start" t-att-class="rowClass" t-on-click="() => this.store.settings.useBlur = !this.store.settings.useBlur">
-                <i class="oi opacity-75" t-att-class="iconClass" data-icon="grain"/>
-                <span class="fw-medium flex-grow-1 text-truncate">Blur Background</span>
-                <div class="form-check form-switch d-flex align-items-center mb-0 ps-0">
-                    <input class="form-check-input mx-0 mt-0" type="checkbox" role="switch" t-att-checked="this.store.settings?.useBlur ? 'checked' : ''"/>
-                </div>
-            </div>
             <div class="btn d-flex align-items-center border-0 lh-sm text-start" t-att-class="rowClass" t-on-click="() => this.store.settings.useCameraMirror = !this.store.settings.useCameraMirror">
                 <i class="oi opacity-75" t-att-class="iconClass" data-icon="swap_horiz" role="img" aria-hidden="true"/>
                 <span class="fw-medium flex-grow-1 text-truncate">Mirror Camera</span>
@@ -24,6 +18,18 @@
                     <input class="form-check-input mx-0 mt-0" type="checkbox" role="switch" t-att-checked="this.store.settings.useCameraMirror"/>
                 </div>
             </div>
+            <Dropdown menuClass="menuClass" openOnMouseEnter="false" position="this.ancestors.inPip ? 'top-start' : 'right-middle'">
+                <button class="btn o-dropdown-no-caret d-flex align-items-center border-0 lh-sm text-start" t-att-class="rowClass">
+                    <i class="oi opacity-75" t-att-class="iconClass" data-icon="grain" role="img" aria-hidden="true"/>
+                    <span class="fw-medium flex-grow-1">Background Effects</span>
+                    <i class="oi opacity-75 me-n1" t-att-class="this.ancestors.inMeetingView ? 'fs-3' : 'fs-5'" data-icon="chevron_forward" role="img" aria-hidden="true"/>
+                </button>
+                <t t-set-slot="content">
+                    <div class="o-discuss-QuickVideoSettings-backgroundEffects p-2">
+                        <BackgroundEffects/>
+                    </div>
+                </t>
+            </Dropdown>
             <t t-if="!this.ancestors.inPip">
                 <hr t-att-class="this.ancestors.inMeetingView ? 'o-mx-2_5 my-2' : 'mx-2 my-1'"/>
                 <button class="btn d-flex align-items-center border-0 lh-sm text-start" t-att-class="rowClass" t-on-click="this.onClickVideoSettings">
