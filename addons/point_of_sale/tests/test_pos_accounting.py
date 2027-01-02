@@ -2589,11 +2589,28 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         })
         self.assertEqual(new_bank_pm.outstanding_account_id, outstanding_receipts)
 
-        # With accounting installed, account.payment does not fall back to a default outstanding account
-        self.startPatcher(patch.object(self.env.registry['account.move'], '_get_invoice_in_payment_state', return_value='in_payment'))
         self.bank_pm.outstanding_account_id = False
         method_lines = self.bank_journal.inbound_payment_method_line_ids | self.bank_journal.outbound_payment_method_line_ids
         method_lines.payment_account_id = False
+
+        # Without accounting, account.payment falls back to a default outstanding account, refunds included
+        session = self.open_pos_session()
+        self.create_pos_order(
+            payment_method=[[self.bank_pm, {'amount': 10.6}]],
+            products=[[self.product_6, {}]],
+        )
+        self.create_pos_order(
+            payment_method=[[self.bank_pm, {'amount': -10.6}]],
+            products=[[self.product_6, {'qty': -1}]],
+            extra_data={'is_refund': True},
+        )
+        self.close_session()
+        payments = self.env['account.payment'].search([('pos_session_id', '=', session.id)])
+        self.assertEqual(sorted(payments.mapped('payment_type')), ['inbound', 'outbound'])
+        self.assertTrue(all(payments.mapped('move_id')))
+
+        # With accounting installed, account.payment does not fall back to a default outstanding account
+        self.startPatcher(patch.object(self.env.registry['account.move'], '_get_invoice_in_payment_state', return_value='in_payment'))
         session = self.open_pos_session()
         self.create_pos_order(
             payment_method=[[self.bank_pm, {'amount': 10.6}]],
