@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- This is the "validation" screen. Recap the ticket info, warn the user to check/set his address and eventually set localization fields if needed. -->
+    <!-- Recap the ticket, and let the customer check or fill their billing information -->
     <template id="ticket_validation_screen" name="Need an invoice?">
         <t t-call="portal.portal_layout" no_breadcrumbs="True">
-            <div class="row justify-content-md-center o_customer_address_fill">
+            <t t-set="show_address_form" t-value="is_self_invoicing_allowed and not partner"/>
+            <div
+                t-attf-class="row justify-content-md-center {{'o_customer_address_fill' if show_address_form else ''}}"
+            >
                 <form
-                    class="address_autoformat"
+                    name="address_form"
+                    action="/pos/ticket/get_invoice"
                     method="post"
-                    onsubmit="this.querySelector('#get_my_invoice > button').setAttribute('disabled', 'disabled')"
-                    t-att-action="'/pos/ticket/validate'"
+                    class="address_autoformat"
                     t-att-data-company-country-code="res_company.country_id.code"
                     t-att-data-default-required-fields="','.join(required_fields)"
-                    target="_self"
+                    data-submit-url="/pos/ticket/get_invoice"
+                    onsubmit="this.querySelector('#save_address').disabled = true"
                 >
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <input type="hidden" name="access_token" t-att-value="access_token"/>
@@ -24,6 +28,7 @@
                                     <small class="text-muted mt-auto mb-1" t-out="pos_order.pos_reference"/>
                                 </div>
                                 <a
+                                    t-if="show_address_form"
                                     role="button"
                                     class="ms-auto text-nowrap fw-bold"
                                     t-att-href="'/web/login?redirect=/pos/ticket/validate?access_token=%s' % access_token">
@@ -32,7 +37,7 @@
                             </div>
                             <hr class="mt-1 mb-0"/>
                         </div>
-                        <div class="row">
+                        <div t-if="show_address_form" class="row">
                             <div class="col-12 fw-bold mt-2">
                                 Complete your information:
                             </div>
@@ -51,84 +56,67 @@
                                 <strong>Total:</strong> <t t-out="format_amount(env, pos_order.amount_total, pos_order.currency_id)"/>
                             </div>
                         </div>
-                        <t t-if="user_is_connected and not has_order_partner">
-                            <div class="row mt-4">
-                                <div class="col-12">
-                                    <h4>Billing address:</h4>
+                        <div
+                            t-if="not is_self_invoicing_allowed"
+                            name="self_invoicing_unavailable"
+                            class="alert alert-info"
+                            role="status"
+                        >
+                            Invoice not available. You can contact us for more info.
+                        </div>
+                        <t t-elif="partner">
+                            <h4 class="mt-4">Billing address:</h4>
+                            <div
+                                t-if="missing_address_messages"
+                                class="alert alert-danger"
+                                role="alert"
+                            >
+                                <div
+                                    t-foreach="missing_address_messages"
+                                    t-as="message"
+                                    t-out="message"
+                                />
+                            </div>
+                            <div name="billing_address" class="card o_address_card">
+                                <div class="card-body d-flex justify-content-between gap-2">
+                                    <div
+                                        t-out="partner"
+                                        t-options="{
+                                            'widget': 'contact',
+                                            'fields': ['name', 'address', 'vat'],
+                                            'no_marker': True,
+                                            'no_tag_br': True,
+                                        }"
+                                    />
+                                    <a
+                                        t-if="address_url"
+                                        role="button"
+                                        t-att-href="address_url"
+                                        class="btn btn-sm btn-link"
+                                    >
+                                        <i class="oi oi-filled" data-icon="edit" aria-hidden="true"/> Edit
+                                    </a>
                                 </div>
                             </div>
-                            <div t-if="error_message" class="alert alert-danger" role="alert">
-                                <div class="col-lg-12">
-                                    <t t-foreach="error_message" t-as="err"><t t-out="err"/><br /></t>
-                                </div>
-                            </div>
-                            <t t-if="not partner_address">
-                                Your address is missing or incomplete. <br/>
-                                Please make sure to <a t-att-href="address_url" class="fw-bolder">fill all relevant information</a> before continuing.
-                            </t>
-                            <t t-else="">
-                                <div class="row">
-                                    <div class="col-12">
-                                        <t t-out="partner.name"/>
-                                        <t t-if="partner.parent_name">
-                                            , <t t-out="partner.parent_name"/>
-                                        </t><br />
-                                        <t id="partner_vat" t-if="partner.vat">
-                                            <t t-out="partner.vat" /><br />
-                                        </t>
-                                        <t t-out="partner_address"/> <a role="button" t-att-href="address_url" class="btn btn-sm btn-link"><i class="oi oi-filled" data-icon="edit"/> Edit</a>
-                                    </div>
-                                </div>
-                            </t>
-                            <t t-if="partner_required_fields">
-                                <div class="row mt-4">
-                                    <div class="col-12">
-                                        <h4>Additional required user information:</h4>
-                                        <t t-set="required_fields" t-value="partner_required_fields"/>
-                                        <t t-set="field_prefix" t-value="'partner_'"/>
-                                        <t t-call="account.portal_invoice_required_fields_form"/>
-                                    </div>
-                                </div>
-                            </t>
-                            <t t-if="invoice_required_fields">
-                                <div class="row mt-4">
-                                    <div class="col-12">
-                                        <h4>Additional required invoicing information:</h4>
-                                        <t t-set="required_fields" t-value="invoice_required_fields"/>
-                                        <t t-set="field_prefix" t-value="'invoice_'"/>
-                                        <t t-call="account.portal_invoice_required_fields_form"/>
-                                    </div>
-                                </div>
-                            </t>
                         </t>
                         <t t-else="">
+                            <div id="errors"/> <!-- for js -->
                             <div class="row portal_details">
                                 <div class="col-lg-12">
-                                    <div class="row">
+                                    <div name="address_details" class="row">
                                         <t t-call="portal.address_form_fields"/>
-                                        <t t-if="partner_required_fields">
-                                            <t t-set="required_fields" t-value="partner_required_fields"/>
-                                            <t t-set="field_prefix" t-value="'partner_'"/>
-                                            <t t-call="account.portal_invoice_required_fields_form"/>
-                                        </t>
                                     </div>
                                 </div>
                             </div>
-                            <t t-if="invoice_required_fields">
-                                <div class="row mt-4">
-                                    <div class="col-12">
-                                        <div class="row">
-                                            <h4>Additional required information:</h4>
-                                            <t t-set="required_fields" t-value="invoice_required_fields"/>
-                                            <t t-set="field_prefix" t-value="'invoice_'"/>
-                                            <t t-call="account.portal_invoice_required_fields_form"/>
-                                        </div>
-                                    </div>
-                                </div>
-                            </t>
                         </t>
-                        <div id="get_my_invoice" class="mt-4">
-                            <button class="btn btn-primary" t-att-disabled="user_is_connected and not partner_address and not has_order_partner">Get my invoice</button>
+                        <div t-if="is_self_invoicing_allowed" id="get_my_invoice" class="mt-4">
+                            <button
+                                id="save_address"
+                                class="btn btn-primary"
+                                t-att-disabled="bool(missing_address_messages)"
+                            >
+                                Get my invoice
+                            </button>
                         </div>
                     </div>
                 </form>

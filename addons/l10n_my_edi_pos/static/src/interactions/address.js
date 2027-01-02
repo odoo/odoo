@@ -66,10 +66,7 @@ patch(CustomerAddress.prototype, {
                 nameInput.value = "";
             }
 
-            const errorBlock = this.el.querySelector(".o_portal_address_error");
-            if (errorBlock) {
-                errorBlock.style.display = "none";
-            }
+            this.errorsDiv.replaceChildren();
         }
 
         if (radio.value === "person") {

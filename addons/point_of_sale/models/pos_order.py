@@ -1616,6 +1616,10 @@ class PosOrder(models.Model):
 
         return line_ids_commands
 
+    def _get_invoice_address(self, partner):
+        """Return the address on which the orders are invoiced for the given customer."""
+        return partner.browse(partner.address_get(['invoice'])['invoice'])
+
     def _prepare_invoice_vals(self):
         """We have orders filtered by company > config > partners >
         fiscal_positions so it won't make any issue when we access user,
@@ -1667,7 +1671,7 @@ class PosOrder(models.Model):
             'ref': ref,
             'journal_id': self.config_id.journal_id.id,
             'move_type': move_type,
-            'partner_id': self.partner_id.address_get(['invoice'])['invoice'],
+            'partner_id': self._get_invoice_address(self.partner_id).id,
             'partner_shipping_id': self.partner_id.address_get(['delivery'])['delivery'],
             'partner_bank_id': self._get_partner_bank_id(),
             'currency_id': self.currency_id.id,
@@ -1814,6 +1818,11 @@ class PosOrder(models.Model):
             self.account_move.with_context(skip_invoice_sync=True)._generate_and_send()
             self.defer_invoice_pdf = False
         return self.account_move.action_invoice_download_pdf()
+
+    def _is_self_invoicing_allowed(self):
+        """Return whether the customer can invoice this order from the portal."""
+        self.ensure_one()
+        return self.company_id._is_pos_self_invoicing_allowed()
 
     def action_pos_order_invoice(self):
         self.ensure_one()

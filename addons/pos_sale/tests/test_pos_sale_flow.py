@@ -1785,6 +1785,31 @@ class TestPoSSalePayment(PoSSaleSyncCommon, TestPointOfSaleHttpCommon, PaymentCo
         so, _, invoice = _settled_invoice(client_order_ref=False)
         self.assertEqual(invoice.ref, so.name)
 
+    def test_settled_so_is_invoiced_to_its_invoice_address(self):
+        self.main_pos_config.open_ui()
+        product = self.desk_pad.product_variant_id
+        partner, payer = self.env['res.partner'].create([{'name': 'Customer'}, {'name': 'Payer'}])
+        so = self.env['sale.order'].sudo().create({
+            'partner_id': partner.id,
+            'partner_invoice_id': payer.id,
+            'order_line': [Command.create({'product_id': product.id})],
+        })
+        pos_order = self.env['pos.order'].create({
+            'session_id': self.main_pos_config.current_session_id.id,
+            'partner_id': partner.id,
+            'lines': [Command.create({
+                'product_id': product.id,
+                'price_subtotal': product.lst_price,
+                'price_subtotal_incl': product.lst_price,
+                'sale_order_origin_id': so.id,
+            })],
+            'amount_total': product.lst_price,
+            'amount_tax': 0.0,
+            'amount_paid': 0.0,
+            'amount_return': 0.0,
+        })
+        self.assertEqual(pos_order._prepare_invoice_vals()['partner_id'], payer.id)
+
     def test_consolidated_invoice_mixed_pos_and_so_orders(self):
         self.main_pos_config.open_ui()
         product = self.desk_pad.product_variant_id

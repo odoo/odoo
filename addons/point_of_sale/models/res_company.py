@@ -42,6 +42,11 @@ class ResCompany(models.Model):
             'account_fiscal_country_id', 'street2',
         ]
 
+    def _is_pos_self_invoicing_allowed(self):
+        """Return whether customers can invoice their own orders from the portal."""
+        self.ensure_one()
+        return self.account_fiscal_country_id.code not in ('AR', 'PE')
+
     def write(self, vals):
         if 'nomenclature_id' not in vals:
             return super().write(vals)
