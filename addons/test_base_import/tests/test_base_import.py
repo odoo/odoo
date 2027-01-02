@@ -965,6 +965,22 @@ g,g@example.com
         partners_3 = self.env['res.partner'].search([]) - (partners_before | partners_1 | partners_2)
         self.assertEqual(partners_3.mapped('name'), ['d', 'e', 'f', 'g'])
 
+        # images are only downloaded for the current batch, o2m rows included
+        import_wizard.file = b"""name,child_ids/name,child_ids/image_1920
+h,h1,https://example.com/h1.png
+,h2,https://example.com/h2.png
+i,i1,https://example.com/i1.png
+"""
+        fields = ['name', 'child_ids/name', 'child_ids/image_1920']
+        with unittest.mock.patch.object(type(import_wizard), '_import_image_by_url', return_value='') as download:
+            results = import_wizard.execute_import(fields, [], {**opts, 'limit': 1})
+            self.assertEqual([call.args[0] for call in download.call_args_list], [
+                'https://example.com/h1.png', 'https://example.com/h2.png',
+            ])
+            download.reset_mock()
+            import_wizard.execute_import(fields, [], {**opts, 'limit': 1, 'skip': results['nextrow']})
+            self.assertEqual([call.args[0] for call in download.call_args_list], ['https://example.com/i1.png'])
+
 
 class TestImageImport(TransactionCase):
     webp = base64.b64decode(
