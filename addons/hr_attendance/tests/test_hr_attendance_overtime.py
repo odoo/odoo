@@ -261,6 +261,44 @@ class TestHrAttendanceOvertime(HttpCase):
                 }])
                 self.assertEqual(self.employee.total_overtime, validated_hours)
 
+    def test_weekly_overtime_approval_on_overnight_attendance(self):
+        self.company.attendance_overtime_validation = 'by_manager'
+        self.company.resource_calendar_id.tz = 'UTC'
+        self.ruleset.rule_ids.write({
+            'quantity_period': 'week',
+            'expected_hours_from_contract': False,
+            'expected_hours': 6,
+        })
+        Attendance = self.env['hr.attendance'].with_user(self.user)
+        overnight_attendance = Attendance.create({
+            'employee_id': self.employee.id,
+            'check_in': datetime(2021, 1, 3, 23),
+            'check_out': datetime(2021, 1, 4, 9, 40),
+        })
+        self.assertAlmostEqual(overnight_attendance.overtime_hours, 3 + 40 / 60, places=4)
+        overnight_attendance.linked_overtime_ids.manual_duration = 20 / 60
+        overnight_attendance.action_approve_overtime()
+        self.assertEqual(overnight_attendance.overtime_status, 'approved')
+        self.assertAlmostEqual(overnight_attendance.validated_overtime_hours, 20 / 60)
+
+        for check_in_day, create_open in ((4, False), (5, True)):
+            with self.subTest(create_open=create_open):
+                check_out = datetime(2021, 1, check_in_day + 1, 4)
+                next_attendance = Attendance.create({
+                    'employee_id': self.employee.id,
+                    'check_in': datetime(2021, 1, check_in_day, 22),
+                    'check_out': False if create_open else check_out,
+                })
+                if create_open:
+                    next_attendance.check_out = check_out
+
+                self.assertEqual(next_attendance.overtime_hours, 6)
+                self.assertEqual(next_attendance.overtime_status, 'to_approve')
+                self.assertAlmostEqual(overnight_attendance.overtime_hours, 3 + 40 / 60, places=4)
+                self.assertAlmostEqual(overnight_attendance.linked_overtime_ids.manual_duration, 20 / 60)
+                self.assertEqual(overnight_attendance.overtime_status, 'approved')
+                self.assertAlmostEqual(overnight_attendance.validated_overtime_hours, 20 / 60)
+
     def test_simple_overtime(self):
         checkin_am = self.env['hr.attendance'].create({
             'employee_id': self.employee.id,
