@@ -44,6 +44,23 @@ class TestTaxesComputation(TestTaxCommon):
         )
         self._run_js_tests()
 
+    def test_taxes_shared_between_groups(self):
+        tax_percent = self.percent_tax(5.0)
+        tax_group1 = self.group_of_taxes(tax_percent)
+        tax_group2 = self.group_of_taxes(tax_percent)
+        self.assert_taxes_computation(
+            tax_group1 | tax_group2,
+            100.0,
+            {
+                'total_included': 105.0,
+                'total_excluded': 100.0,
+                'taxes_data': (
+                    (100.0, 5.0),
+                ),
+            },
+        )
+        self._run_js_tests()
+
     def test_taxes_filtering(self):
         tax_percent_1 = self.percent_tax(10.0)
         tax_percent_2 = self.percent_tax(20.0)

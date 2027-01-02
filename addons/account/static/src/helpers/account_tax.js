@@ -57,19 +57,21 @@ export const accountTaxHelpers = {
          }
 
          const group_per_tax = {};
-         const sorted_taxes = [];
+         const sorted_taxes = new Map();
          for (const tax of sort_key(taxes)) {
              if (tax.amount_type === "group") {
                  const children = sort_key(tax.children_tax_ids);
                  for (const child of children) {
                      group_per_tax[child.id] = tax;
-                     sorted_taxes.push(child);
+                     if (!sorted_taxes.has(child.id)) {
+                         sorted_taxes.set(child.id, child);
+                     }
                  }
-             } else {
-                 sorted_taxes.push(tax);
+             } else if (!sorted_taxes.has(tax.id)) {
+                 sorted_taxes.set(tax.id, tax);
              }
          }
-         return { sorted_taxes, group_per_tax };
+         return { sorted_taxes: [...sorted_taxes.values()], group_per_tax };
      },
 
     /**
