@@ -206,6 +206,27 @@ test("reset caret color to default when format is removed with a collapsed curso
     expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(255, 0, 0)");
 });
 
+test("caret should stay visible when format is removed in a block with a transparent text", async () => {
+    // E.g. the headings of a website, when their color is a gradient.
+    defineStyle(`
+        h1 {
+            color: transparent;
+            caret-color: var(--oe-caret-color, rgb(0, 0, 255));
+        }
+        h1 font {
+            caret-color: var(--oe-caret-color, auto);
+        }
+    `);
+    const { editor } = await setupEditor(
+        '<h1><font style="color: rgb(255, 0, 0);">a[]b</font></h1>'
+    );
+    const selection = editor.shared.selection.getEditableSelection();
+    const fontEl = closestElement(selection.anchorNode);
+    expect(fontEl).toHaveStyle("caret-color: rgb(255, 0, 0)");
+    execCommand(editor, "removeFormat");
+    expect(fontEl).toHaveStyle("caret-color: rgb(0, 0, 255)");
+});
+
 test("caret color should be preserved when deleting a colored text", async () => {
     const { editor, el } = await setupEditor(
         '<p><font style="color: rgb(255, 0, 0);">ab[]</font></p>'

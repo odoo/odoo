@@ -2437,6 +2437,206 @@ $o-offcanvas-horizontal-width: var(--Offcanvas-horizontal-width, #{$o-offcanvas-
     }
 };
 
+// Returns whether at least one color preset has a gradient for the given type
+// of button ('primary' or 'secondary'). This avoids generating useless rules on
+// websites which do not use any.
+@function o-has-btn-gradient($type) {
+    @for $index from 1 through 5 {
+        @if o-website-value('o-cc#{$index}-btn-#{$type}-gradient') {
+            @return true;
+        }
+    }
+    @return false;
+}
+
+// Fills a button with the gradient a color preset defines for the given type of
+// button. It must be included right after the `button-variant` of that preset,
+// as the solid color is still what defines the color of the text.
+@mixin o-btn-gradient($index, $type) {
+    $-key: 'o-cc#{$index}-btn-#{$type}';
+    $-gradient: o-website-value('#{$-key}-gradient');
+    $-border: o-color('#{$-key}-border');
+    $-hover-gradient: none;
+    $-active-gradient: none;
+
+    @if $-gradient {
+        // `button-variant` mixes a solid color with black if its text is light,
+        // or with white if it is dark, when the button is hovered or pressed.
+        // SCSS cannot do it for a gradient: draw a transparent layer of black or
+        // white over it instead, which gives the same result. Unlike a `filter`,
+        // this does not alter the text.
+        $-shade: color-contrast(o-color($-key) or map-get($theme-colors, $type)) == $color-contrast-light;
+        $-hover-layer: if($-shade, rgba(black, $btn-hover-bg-shade-amount / 100%), rgba(white, $btn-hover-bg-tint-amount / 100%));
+        $-active-layer: if($-shade, rgba(black, $btn-active-bg-shade-amount / 100%), rgba(white, $btn-active-bg-tint-amount / 100%));
+        $-hover-gradient: linear-gradient($-hover-layer, $-hover-layer), $-gradient;
+        $-active-gradient: linear-gradient($-active-layer, $-active-layer), $-gradient;
+    }
+
+    // Presets without gradient explicitly remove it: the same button can also
+    // match the rule of another preset which has one (e.g. a card inside a
+    // section with a different preset).
+    --btn-gradient: #{$-gradient or none};
+    --btn-hover-gradient: #{$-hover-gradient};
+    --btn-active-gradient: #{$-active-gradient};
+    background-image: var(--btn-gradient);
+    // Prevent the gradient from repeating under a transparent border.
+    background-origin: border-box;
+
+    &:hover, &:focus-visible {
+        background-image: var(--btn-hover-gradient);
+    }
+    &:active, &.active, &.show {
+        background-image: var(--btn-active-gradient);
+    }
+
+    @if $-gradient {
+        @each $-state in ('', 'hover-', 'active-', 'disabled-') {
+            // The solid color must not be visible through a gradient which is
+            // partially transparent.
+            --btn-#{$-state}bg: transparent;
+            // A gradient cannot be used as a border color. Every state is reset
+            // as Bootstrap darkens the border on hover, even a transparent one,
+            // which draws a dark line around the gradient.
+            @if not $-border or alpha($-border) == 0 {
+                --btn-#{$-state}border-color: transparent;
+            }
+        }
+    }
+}
+
+// Same as `o-btn-gradient` but for outline buttons, which are only filled while
+// they are used (hovered, focused, pressed), like with solid colors.
+@mixin o-btn-outline-gradient($index, $type) {
+    --btn-gradient: #{o-website-value('o-cc#{$index}-btn-#{$type}-gradient') or none};
+
+    &:hover, &:focus-visible, &:active, &.active, &.show {
+        background-image: var(--btn-gradient);
+        background-origin: border-box;
+    }
+}
+
+// Returns whether at least one color preset has a gradient for its headings.
+// This avoids generating useless rules on websites which do not use any.
+@function o-has-heading-gradient() {
+    @for $index from 1 through 5 {
+        @each $-element in ('headings', 'h2', 'h3', 'h4', 'h5', 'h6') {
+            @if o-website-value('o-cc#{$index}-#{$-element}-gradient') {
+                @return true;
+            }
+        }
+    }
+    @return false;
+}
+
+// Returns the given margin of a heading, reduced by the space which is added
+// around the headings with a gradient (see `o-heading-gradient`).
+@function o-heading-margin($margin) {
+    @if not o-has-heading-gradient() {
+        @return $margin;
+    }
+    @return calc(#{if($margin == 0, 0px, $margin)} - var(--o-heading-extra-space, 0px));
+}
+
+// Colors a heading with a gradient or, if there is none, with a solid color.
+@mixin o-heading-gradient($gradient, $color) {
+    @if $gradient {
+        // Browsers do not print backgrounds by default: headings would be blank.
+        @media screen {
+            --o-heading-gradient: #{$gradient};
+            --o-heading-color: #{$color or $body-color};
+            // The gradient is drawn behind a transparent text. This does not use
+            // `-webkit-text-fill-color`, as everything which has its own color in
+            // the heading (link, button...) would become transparent too.
+            background-image: var(--o-heading-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            // The text cursor would be transparent too. The editor sets the first
+            // variable when the next typed character will have another color.
+            caret-color: var(--oe-caret-color, var(--o-heading-color));
+
+            // The gradient must be as wide as the text: a short heading would
+            // otherwise only show the beginning of it. As the box no longer takes
+            // the full width, it has to be aligned like the text it contains.
+            width: fit-content;
+            margin-inline: var(--o-heading-align, 0);
+
+            // The gradient cannot be drawn outside of the box, which cuts the
+            // bottom of letters like "g" or "p" if the line height is small. This
+            // space is removed from the margins (see `o-heading-margin`).
+            --o-heading-extra-space: #{'max(0px, (1.3em - 1lh) / 2)'};
+            padding-block: var(--o-heading-extra-space);
+
+            &:where([class*="m-"], [class*="mt-"], [class*="mb-"], [class*="my-"], [class*="p-"], [class*="pt-"], [class*="pb-"], [class*="py-"], [class*="title"]) {
+                // The margins or paddings of those headings are set by another
+                // rule (e.g. `.mb-0`, `.card-title`): they cannot be reduced.
+                --o-heading-extra-space: 0px;
+            }
+            &:where([class*="flex"], [class*="border"], .s_social_media_title) {
+                // The size of those boxes is used by their layout or is visible.
+                width: auto;
+            }
+            &:where([dir="ltr"] [dir="rtl"], [dir="rtl"] [dir="ltr"]) {
+                // The direction of a heading only moves the text inside its box.
+                // If it is not the one of the page, the box has to be moved too.
+                margin-inline: var(--o-heading-align-switched, 0 auto);
+            }
+            &:where(:has(.o_text_highlight)) {
+                // The drawings of the highlights go behind the text of the whole
+                // heading (see `.o_text_highlight` in website.scss).
+                isolation: isolate;
+                --o-heading-highlight-isolation: auto;
+            }
+        }
+    } @else {
+        // Cancel the gradient of the preset in which this one is nested, or the
+        // one of the main headings for a level which has its own color.
+        --o-heading-gradient: none;
+        --o-heading-color: currentcolor;
+        --o-heading-highlight-isolation: isolate;
+        isolation: auto;
+        background-image: none;
+        color: $color or inherit;
+    }
+}
+
+// Colors all the headings of a color preset. Like solid colors, a level which
+// does not have its own color uses the one of the main headings.
+@mixin o-preset-headings-gradient($index, $in-preset: true) {
+    // Those headings keep their solid color, as the gradient uses their box: they
+    // would lose their background (card, popover, `bg-*`, translate mode) or their
+    // padding (badge, dropdown), the button of an accordion would shrink to its
+    // text, and the placeholder of an empty heading would be hidden.
+    $-filter: ':where(:not(.accordion-header, .badge, .card-header, .dropdown-header, .popover-header, [class*="bg-"], [data-oe-translation-state], .o-we-hint))';
+
+    // The `.h1` to `.h6` classes are not colored on other elements than headings,
+    // as they are also used on buttons, badges or whole blocks. This is why this
+    // uses `:is()`: Bootstrap extends the rules of `h1` to `.h1`. On a heading,
+    // like for solid colors, the class defines the level (e.g. `<h1 class="h3">`).
+    $-headings: ':is(h1, h2, h3, h4, h5, h6)';
+
+    // Outside of the presets, card titles do not use the solid color of
+    // "Headings": they must not get its gradient either. The `.card-title` rule
+    // of website.scss removes it, but the second selector below is stronger if
+    // the title also has a level class (e.g. `<h2 class="card-title h5">`).
+    $-main-filter: if($in-preset, '', ':where(:not(.card-title))');
+
+    #{$-headings}#{$-filter},
+    #{$-headings}:is(.h1, .h2, .h3, .h4, .h5, .h6)#{$-filter}#{$-main-filter} {
+        @include o-heading-gradient(o-website-value('o-cc#{$index}-headings-gradient'), o-color('o-cc#{$index}-headings'));
+    }
+    @for $-level from 2 through 6 {
+        $-key: 'o-cc#{$index}-h#{$-level}';
+        $-gradient: o-website-value('#{$-key}-gradient');
+        @if $-gradient or o-color($-key) {
+            :is(h#{$-level})#{$-filter},
+            #{$-headings}:is(.h#{$-level})#{$-filter} {
+                @include o-heading-gradient($-gradient, o-color($-key));
+            }
+        }
+    }
+}
+
 // Replaces 'NULL' string values in a map by the sass null value (this is useful
 // as a "hack" to allow users to define null values in their custom palette as
 // normal null values are immediately removed to act as "removing the user custo

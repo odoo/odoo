@@ -89,6 +89,9 @@ export class ButtonStyleOption extends BaseOptionComponent {
         const propertiesToCopy = [
             "background-color",
             "background-image",
+            // Without it, the gradient of the theme buttons is repeated under
+            // their transparent border in the preview.
+            "background-origin",
             "border",
             "color",
             "font-family",
@@ -204,9 +207,15 @@ export class ButtonStyleAction extends BuilderAction {
                 if (computedStyle.borderStyle === "none") {
                     el.style.borderStyle = "solid";
                 }
+                // The gradient of the theme buttons goes under their border.
+                // Without this, switching to custom would repeat the gradient
+                // there, drawing a line of the wrong color around the button.
+                if (computedStyle.backgroundImage !== "none") {
+                    el.style.backgroundOrigin = computedStyle.backgroundOrigin;
+                }
             });
         } else {
-            for (const prop of styleProps) {
+            for (const prop of [...styleProps, "backgroundOrigin"]) {
                 el.style[prop] = "";
             }
         }
