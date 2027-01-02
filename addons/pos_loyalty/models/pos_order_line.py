@@ -56,6 +56,9 @@ class PosOrderLine(models.Model):
     def _has_discount(self):
         return super()._has_discount() or (self.is_reward_line and self.reward_id.reward_type == 'discount')
 
+    def _is_discount_line(self):
+        return super()._is_discount_line() or (self.is_reward_line and self.reward_id.reward_type == 'discount')
+
     def _get_discount_amount_for_report(self):
         if self.is_reward_line:
             return abs(self.price_subtotal_incl)

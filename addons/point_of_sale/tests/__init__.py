@@ -14,3 +14,4 @@ from . import test_pos_data
 from . import test_pos_order
 from . import test_pos_report
 from . import test_pos_ui_products
+from . import test_pos_snapshot

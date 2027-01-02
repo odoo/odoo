@@ -24,13 +24,15 @@ from odoo.tools import (
     frozendict,
 )
 
+from .pos_snapshot import snapshot
+
 _logger = logging.getLogger(__name__)
 TRACKING_NUMBER_SEQUENCE_CODE = 'pos.order.tracking.number'
 
 
 class PosOrder(models.Model):
     _name = 'pos.order'
-    _inherit = ["portal.mixin", "pos.bus.mixin", "pos.order.receipt", "pos.load.mixin", "mail.thread"]
+    _inherit = ["portal.mixin", "pos.bus.mixin", "pos.order.receipt", "pos.load.mixin", "mail.thread", "pos.snapshot.mixin"]
     _description = "Point of Sale Order"
     _order = "date_order desc, name desc, id desc"
     _mailing_enabled = True
@@ -491,11 +493,17 @@ class PosOrder(models.Model):
     def _onchange_amount_all(self):
         self._compute_prices()
 
-    def _get_order_tax_totals(self):
+    def _get_tax_base_lines(self):
+        """Lines of the order with their rounded tax details."""
         self.ensure_one()
         base_lines = self.lines._prepare_base_lines_for_taxes_computation()
         self.env['account.tax']._add_tax_details_in_base_lines(base_lines, self.company_id)
         self.env['account.tax']._round_base_lines_tax_details(base_lines, self.company_id)
+        return base_lines
+
+    def _get_order_tax_totals(self):
+        self.ensure_one()
+        base_lines = self._get_tax_base_lines()
 
         cash_rounding = None
         payment_methods = self.payment_ids
@@ -549,6 +557,37 @@ class PosOrder(models.Model):
         # Cancel orders before deletion to trigger notifications and keep the UI in sync
         if order_to_cancel:
             order_to_cancel.action_pos_order_cancel()
+
+    @snapshot(version=1)
+    def _snapshot_taxes(self):
+        """Tax and base amounts of sales and refunds, per tax."""
+        AccountTax = self.env['account.tax']
+        orders = self.filtered(lambda order: order.state in ('paid', 'done'))
+        refunds = orders.filtered(lambda order: order.is_refund_or_negative())
+        result = {}
+        for kind, kind_orders in (('sale', orders - refunds), ('refund', refunds)):
+            base_lines = [line for order in kind_orders for line in order._get_tax_base_lines()]
+            tax_details = AccountTax._aggregate_base_lines_tax_details(
+                base_lines, lambda _line, tax_data: tax_data['tax'].id if tax_data else 0,
+            )
+            result[kind] = {
+                str(tax_id): [values['tax_amount_currency'], values['base_amount_currency']]
+                for tax_id, values in AccountTax._aggregate_base_lines_aggregated_values(tax_details).items()
+            }
+            result[f'{kind}_base'] = sum(
+                line['tax_details']['total_excluded_currency'] + line['tax_details']['delta_total_excluded_currency']
+                for line in base_lines
+            )
+        return result
+
+    @snapshot(version=1)
+    def _snapshot_discounts(self):
+        """Number and amount of discounts on paid orders."""
+        lines = self.lines.filtered(lambda line: line.order_id.state in ('paid', 'done') and line._has_discount())
+        return {
+            'count': len(lines),
+            'amount': sum(line._get_discount_amount_for_report() for line in lines),
+        }
 
     @api.model_create_multi
     def create(self, vals_list):

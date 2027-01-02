@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import logging
+from collections import defaultdict
 from datetime import timedelta
 
 from markupsafe import Markup
@@ -517,6 +518,7 @@ class PosSession(models.Model):
             'state': 'closed',
             'stop_at': self.stop_at or fields.Datetime.now(),
         })
+        self.env['pos.snapshot']._enqueue(self)
         self._get_closed_orders().write({'state': 'done'})
         self.env.flush_all()  # ensure sale.report is up to date
         return {'status': True}
@@ -561,17 +563,9 @@ class PosSession(models.Model):
             raise AccessError(_("You don't have the access rights to get the point of sale closing control data."))
         self.ensure_one()
         orders = self._get_order_for_session_closing()
-        payments = orders.payment_ids.filtered(lambda p: p.payment_method_id.type != "pay_later")
         cash_pm = self.config_id._get_cash_payment_method()
-        cash_payments = payments.filtered_domain([
-            ('payment_method_id', '=', cash_pm.id),
-            ('pos_order_id.is_singly_invoiced', '=', False),
-            ('pos_order_id.is_globally_invoiced', '=', False),
-        ])
-        cash_payments_summary = sum(cash_payments.mapped('amount'))
         non_cash_payment_method_ids = self.payment_method_ids - cash_pm
         non_cash_payments_grouped_by_method_id = {pm: orders.payment_ids.filtered(lambda p: p.payment_method_id == pm) for pm in non_cash_payment_method_ids}
-        ending_cash_balance = self.sudo().bank_statement_id.balance_end or 0
         cash_in_out_list = self.get_cash_in_out_list()
         opening_amount = self.config_id._get_opening_balance()
 
@@ -583,9 +577,9 @@ class PosSession(models.Model):
             'opening_notes': self.opening_notes or "",
             'default_cash_details': {
                 'name': cash_pm.name,
-                'amount': self.currency_id.round(ending_cash_balance + cash_payments_summary),
+                'amount': self._get_expected_cash(self._get_cash_moves()[self.id, cash_pm.journal_id.id]),
                 'opening': opening_amount,
-                'payment_amount': self.currency_id.round(cash_payments_summary),
+                'payment_amount': self._get_pending_cash_amount(),
                 'moves': cash_in_out_list,
                 'id': cash_pm.id,
                 'editable': True,
@@ -602,6 +596,91 @@ class PosSession(models.Model):
             'is_manager': self.env.user.has_group("point_of_sale.group_pos_manager"),
             'amount_authorized_diff': self.config_id.amount_authorized_diff if self.config_id.set_maximum_difference else None,
         }
+
+    def _get_payment_control_data(self):
+        """Expected, counted and difference amounts per session and payment method, in the session currency."""
+        payment_groups = self.env['pos.payment']._read_group(
+            self._get_captured_payments_domain(),
+            ['session_id', 'payment_method_id'],
+            ['amount:sum'],
+        )
+        paid_amounts = {(session, method): amount for session, method, amount in payment_groups}
+        # A session still has cash to count when no orders were paid in cash.
+        for session in self:
+            if cash_method := session.config_id._get_cash_payment_method():
+                paid_amounts.setdefault((session, cash_method), 0.0)
+
+        cash_moves_by_session = self._get_cash_moves()
+        result = {}
+        for (session, method), paid_amount in paid_amounts.items():
+            cash_moves = cash_moves_by_session[session.id, method.journal_id.id]
+            expected = session._get_expected_cash(cash_moves) if method.type == 'cash' else paid_amount
+            difference = session._get_counting_difference(method, cash_moves)
+            result[session, method] = {
+                'expected': expected,
+                'counted': None if difference is None else expected + difference,
+                'difference': difference,
+            }
+        return result
+
+    def _get_expected_cash(self, cash_moves):
+        """Cash that should be in the drawer, before the counting difference."""
+        self.ensure_one()
+        if self.state == 'closed':
+            cash_moves -= self._get_cash_difference_move(cash_moves)
+            amount = self.opening_balance + sum(cash_moves.mapped('amount'))
+        else:
+            amount = self.sudo().bank_statement_id.balance_end + self._get_pending_cash_amount()
+        return self.currency_id.round(amount)
+
+    def _get_pending_cash_payments(self):
+        """Cash payments added to the cash statement only at closing, unlike the invoiced ones."""
+        self.ensure_one()
+        cash_method = self.config_id._get_cash_payment_method()
+        non_invoiced_orders, _invoiced_orders = self._get_invoiced_and_non_invoiced_orders()
+        return non_invoiced_orders.payment_ids.filtered(lambda payment: payment.payment_method_id == cash_method)
+
+    def _get_pending_cash_amount(self):
+        return self.currency_id.round(sum(self._get_pending_cash_payments().mapped('amount')))
+
+    def _get_cash_moves(self):
+        """Cash moves per session and journal, including the one booking the counting difference."""
+        # POS users can only read accounting entries linked to an order.
+        cash_moves = self.env['account.bank.statement.line'].sudo().search_fetch(
+            [('pos_session_id', 'in', self.ids)],
+            ['amount', 'move_id', 'payment_ref', 'pos_session_id', 'journal_id'],
+            order='id',
+        )
+        return defaultdict(
+            cash_moves.browse,
+            cash_moves.grouped(lambda move: (move.pos_session_id.id, move.journal_id.id)),
+        )
+
+    def _get_cash_difference_move(self, cash_moves):
+        """Cash move booking the counting difference, always the last one of a closed session."""
+        last_move = cash_moves[-1:]
+        journal = last_move.journal_id
+        difference_accounts = journal.profit_account_id | journal.loss_account_id
+        is_difference = self.state == 'closed' and difference_accounts & last_move.move_id.line_ids.account_id
+        return last_move if is_difference else last_move.browse()
+
+    def _get_counting_difference(self, payment_method, cash_moves):
+        """Difference booked at closing for a payment method, or None when nothing was counted."""
+        self.ensure_one()
+        # The cashier only counts cash and bank, when closing the session.
+        if self.state != 'closed' or payment_method.type not in ('cash', 'bank'):
+            return None
+        if payment_method.type == 'cash':
+            return self._get_cash_difference_move(cash_moves).amount
+
+        # Correction moves have no link to their payment method, so match them by journal and method name.
+        journal = payment_method.journal_id
+        names = {payment_method.with_context(lang=lang).name for lang, _name in self.env['res.lang'].get_installed()}
+        correction_move = self.sudo().correction_move_ids.filtered(
+            lambda move: move.journal_id == journal and names.intersection(move.line_ids.mapped('name')),
+        )[:1]
+        is_loss = journal.loss_account_id in correction_move.line_ids.account_id
+        return -correction_move.amount_total if is_loss else correction_move.amount_total
 
     def show_linked_account_move(self):
         self.ensure_one()
@@ -773,18 +852,6 @@ class PosSession(models.Model):
         absl.unlink()
         self.log_partner_message(partner_id, action, "CASH_IN_OUT_UNLINK")
 
-    def _get_invoice_total_list(self):
-        invoice_list = []
-        for order in self.order_ids.filtered(lambda o: o.is_singly_invoiced):
-            invoice = {
-                'total': order.account_move.amount_total_signed,
-                'name': order.account_move.name,
-                'order_ref': order.pos_reference,
-            }
-            invoice_list.append(invoice)
-
-        return invoice_list
-
     def _get_cash_move_session(self):
         self.ensure_one()
         if self.state not in ('closing_control', 'closed'):
@@ -794,12 +861,6 @@ class PosSession(models.Model):
             ('config_id', '=', self.config_id.id),
         ], limit=1)
         return open_session or self
-
-    def _get_total_invoice(self):
-        amount = 0
-        for order in self.order_ids.filtered(lambda o: o.is_singly_invoiced):
-            amount += order.amount_paid
-        return amount
 
     def log_partner_message(self, partner_id, action, message_type):
         if message_type == 'ACTION_CANCELLED':
@@ -1315,3 +1376,14 @@ class PosSession(models.Model):
                     'display_type': 'rounding',
                 })]
         return move
+
+    def action_pos_sales_detail_report(self):
+        self.ensure_one()
+        action = self.env['ir.actions.client']._for_xml_id('point_of_sale.action_pos_sales_detail')
+        action['context'] = {
+            'report_id': self.env.ref('point_of_sale.pos_sales_detail_report').id,
+            'default_filters': {'session_id': self.id},
+            'ignore_session': True,
+            'hidden_filters': ['date_range', 'config_ids', 'session_id'],
+        }
+        return action
