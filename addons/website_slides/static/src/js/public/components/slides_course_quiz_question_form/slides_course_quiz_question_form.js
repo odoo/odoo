@@ -61,11 +61,12 @@ export class WebsiteSlidesCourseQuizQuestionForm extends Component {
         this.question.sequence = parseInt(this.sequenceRef().textContent);
     }
 
-    onIsCorrectClick(answer, isCorrect) {
+    onIsCorrectClick(answer) {
+        const wasCorrect = answer.isCorrect;
         for (const answer of this.state.answerLines) {
             answer.isCorrect = false;
         }
-        answer.isCorrect = isCorrect;
+        answer.isCorrect = !wasCorrect;
     }
 
     /**
@@ -158,7 +159,9 @@ export class WebsiteSlidesCourseQuizQuestionForm extends Component {
                 answers.push({
                     sequence: sequence++,
                     text_value: value,
-                    is_correct: answerEl.querySelector("input[type=radio]").checked,
+                    is_correct: answerEl.querySelector(
+                        ".o_wslides_js_quiz_is_correct[aria-pressed=true]"
+                    ),
                     comment: answerEl
                         .querySelector(".o_wslides_js_quiz_answer_comment input[type=text]")
                         .value.trim(),

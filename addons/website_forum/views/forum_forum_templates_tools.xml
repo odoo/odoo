@@ -17,7 +17,7 @@
 <template id="link_button">
     <form t-attf-method="#{form_method or 'POST'}" t-att-action="url" t-attf-class="#{form_classes}">
         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-        <button t-if="label" t-attf-class="#{('oi ' + icon + icon_class) if icon and not label else ''} #{ 'dropdown-item ps-3' if inDropdown else 'btn'} #{classes}#{ ' karma_required text-muted' if karma > 0 else ''}" t-attf-data-karma="#{karma}" t-att-title="title">
+        <button t-if="label" t-att-role="'menuitem' if inDropdown else None" t-attf-class="#{('oi ' + icon + icon_class) if icon and not label else ''} #{ 'dropdown-item ps-3' if inDropdown else 'btn'} #{classes}#{ ' karma_required text-muted' if karma > 0 else ''}" t-attf-data-karma="#{karma}" t-att-title="title">
             <i t-if="icon and label" t-attf-class="oi oi-fw #{icon_class} #{ 'me-1' if inDropdown else ''}" t-attf-data-icon="#{icon}" role="img" aria-hidden="true"/>
             <t t-out="label"/>
         </button>

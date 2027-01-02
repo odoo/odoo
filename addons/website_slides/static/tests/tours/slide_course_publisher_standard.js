@@ -210,7 +210,7 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         },
         {
             content: "eLearning: click on Add Tag",
-            trigger: ":iframe a.o_wslides_js_channel_tag_add",
+            trigger: ":iframe button.o_wslides_js_channel_tag_add",
             run: "click",
         },
         {
@@ -229,7 +229,7 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         },
         {
             content: "eLearning: add existing course tag",
-            trigger: ':iframe footer.modal-footer a:contains("Add")',
+            trigger: ':iframe footer.modal-footer button:contains("Add")',
             run: "click",
         },
         {
@@ -242,7 +242,7 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         },
         {
             content: "eLearning: click on Add Tag",
-            trigger: ":iframe a.o_wslides_js_channel_tag_add",
+            trigger: ":iframe button.o_wslides_js_channel_tag_add",
             run: "click",
         },
         {
@@ -276,7 +276,7 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         },
         {
             content: "eLearning: add new course tag",
-            trigger: ':iframe footer.modal-footer a:contains("Add")',
+            trigger: ':iframe footer.modal-footer button:contains("Add")',
             run: "click",
         },
         {
@@ -285,7 +285,7 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         },
         {
             content: "eLearning: click on Add Section",
-            trigger: ":iframe a.o_wslides_js_slide_section_add",
+            trigger: ":iframe button.o_wslides_js_slide_section_add",
             run: "click",
         },
         {
@@ -306,7 +306,7 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         {
             content: "eLearning: click on add content for section Introduction",
             trigger:
-                ":iframe div.o_wslides_slide_list_category_header:contains(Introduction) a:contains(Add Content)",
+                ":iframe div.o_wslides_slide_list_category_header:contains(Introduction) button:contains(Add Content)",
             run: "click",
         },
         {
@@ -355,7 +355,7 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         {
             content: "eLearning: click on add content for section Introduction",
             trigger:
-                ":iframe div.o_wslides_slide_list_category_header:contains(Introduction) a:contains(Add Content)",
+                ":iframe div.o_wslides_slide_list_category_header:contains(Introduction) button:contains(Add Content)",
             run: "click",
         },
         {
@@ -424,7 +424,7 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         {
             content: "eLearning: click on add content for section Introduction",
             trigger:
-                ":iframe div.o_wslides_slide_list_category_header:contains(Introduction) a:contains(Add Content)",
+                ":iframe div.o_wslides_slide_list_category_header:contains(Introduction) button:contains(Add Content)",
             run: "click",
         },
         {
