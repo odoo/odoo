@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="mail.MessagingMenu-navigation" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o-mail-MessagingMenu-tab')]" position="before">
+            <t t-if="this.store.self_user">
+                <a
+                    href="/my/home"
+                    class="o-portal_discuss-MessagingMenu-home o-navigable btn d-flex flex-column align-items-center w-100 flex-shrink-0 p-1 border-0"
+                    title="My Account"
+                    aria-label="My Account"
+                >
+                    <i class="oi rounded-5 px-3 py-2 fs-5 text-bg-primary" data-icon="home" role="img" aria-hidden="true"/>
+                </a>
+                <hr class="flex-shrink-0 mx-2 my-0"/>
+            </t>
+        </xpath>
+    </t>
+</templates>

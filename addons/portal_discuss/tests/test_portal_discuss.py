@@ -17,3 +17,8 @@ class TestPortalDiscuss(HttpCaseWithUserPortal):
         response = self.url_open(f"/my/conversations/{channel.id}")
         self.assertEqual(response.status_code, 200)
         self.assertURLEqual(response.url, f"/discuss/channel/{channel.id}")
+
+    def test_home_link_as_portal(self):
+        admin = self.env.ref("base.user_admin")
+        self.env["discuss.channel"].with_user(admin)._get_or_create_chat(self.partner_portal.ids)
+        self.start_tour("/my/home", "portal_discuss_home_link_tour", login="portal")
