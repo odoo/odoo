@@ -14,7 +14,7 @@
                                     <t t-set="isSelectedCategory" t-value="category === this.topSelectedCategory"/>
                                     <button t-on-click="() => this.selectCategory(category)" role="button" class="category_btn btn d-flex flex-column align-items-center p-0 border-0" t-att-class="{'mt-auto': side_layout and category_first, 'mb-auto': side_layout and category_last}" t-att-data-category-pill="category.id">
                                         <img class="d-none d-kiosk-p-block mb-2 rounded-4 object-fit-cover transition-base" style="height: 110px; width: 110px;" t-attf-src="/web/image/pos.category/#{category.id}/image_128?unique=#{category.write_date}" draggable="false"/>
-                                        <div class="fw-medium rounded-pill px-3 py-1 d-flex align-items-center" t-att-class="{'text-bg-primary btn border-0': isSelectedCategory, 'text-nowrap': !side_layout}" >
+                                        <div class="fw-medium rounded-3 px-3 py-1 border border-2 d-flex align-items-center" t-att-class="{'bg-primary-subtle text-primary border-primary': isSelectedCategory, 'border-transparent': !isSelectedCategory, 'text-nowrap': !side_layout}" >
                                            <span class="fw-medium" t-att-class="{'text-center': side_layout}" t-out="category.name" />
                                         </div>
                                     </button>

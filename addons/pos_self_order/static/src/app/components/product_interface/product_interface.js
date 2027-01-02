@@ -27,11 +27,6 @@ export class ProductInterface extends Component {
     }
 
     getImageUrl() {
-        const variant = this.props.productVariant;
-        const product = this.props.productTemplate;
-        if (variant) {
-            return `/web/image/product.product/${variant.id}/image_512?unique=${variant.write_date}-${product.write_date}`;
-        }
-        return `/web/image/product.template/${product.id}/image_512?unique=${product.write_date}`;
+        return (this.props.productVariant || this.props.productTemplate).selfImageUrl;
     }
 }

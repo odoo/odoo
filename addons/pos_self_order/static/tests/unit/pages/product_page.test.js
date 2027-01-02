@@ -185,6 +185,9 @@ describe("getProductPrice with variants", () => {
 test("product image follows the selected variant", async () => {
     const store = await setupSelfPosEnv();
     const productTemplate = store.models["product.template"].get(101);
+    for (const variant of productTemplate.product_variant_ids) {
+        variant.image_128 = true;
+    }
     const comp = await mountWithCleanup(ProductPage, { props: { productTemplate } });
     const productInterface = findComponent(comp, (c) => c instanceof ProductInterface);
 
@@ -199,11 +202,13 @@ test("product image and price stay those of the template until a variant is sele
     const store = await setupSelfPosEnv();
     const models = store.models;
     const productTemplate = models["product.template"].get(103);
+    productTemplate.image_128 = true;
     models["product.attribute"].get(101).create_variant = "always";
     const [sizeM, standard] = models["product.template.attribute.value"].readMany([102, 103]);
     models["product.product"].get(105).update({
         product_template_attribute_value_ids: [sizeM, standard],
         product_template_variant_value_ids: [sizeM, standard],
+        image_128: true,
     });
     const comp = await mountWithCleanup(ProductPage, { props: { productTemplate } });
     const productInterface = findComponent(comp, (c) => c instanceof ProductInterface);
