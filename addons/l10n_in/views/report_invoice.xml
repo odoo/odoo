@@ -41,6 +41,12 @@
             <td t-if="o.company_id.account_fiscal_country_id.code == 'IN' and o.company_id.l10n_in_is_gst_registered"></td>
         </xpath>
 
+        <td name="account_invoice_line_name_grouped_desktop" position="after">
+            <td t-if="o.company_id.account_fiscal_country_id.code == 'IN' and o.company_id.l10n_in_is_gst_registered">
+              <span t-if="grouped_line.get('l10n_in_hsn_code')" t-out="grouped_line['l10n_in_hsn_code']"></span>
+            </td>
+        </td>
+
         <xpath expr="//div[@id='qrcode_info']" position="attributes">
             <attribute name="t-if" add="o.company_id.account_fiscal_country_id.code != 'IN'" separator="and"/>
         </xpath>
