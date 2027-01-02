@@ -5,16 +5,15 @@ class AccountJournal(models.Model):
     _inherit = 'account.journal'
 
     def _l10n_eg_is_pos_journal(self):
+        """ Only the closing journals: the invoices of the orders are in a regular sales
+        journal, often the main one, which needs e-invoicing.
+        """
         self.ensure_one()
         if self.env['ir.module.module']._get('point_of_sale').state != 'installed':
             return False
         # sudo: accountants without a PoS group can't read pos.config.
         return self.env['pos.config'].sudo().with_context(active_test=False).search_count(  # noqa: OLS03001
-            [
-                '|',
-                ('journal_id', '=', self.id),
-                ('closing_journal_id', '=', self.id),
-            ],
+            [('closing_journal_id', '=', self.id)],
             limit=1,
         )
 

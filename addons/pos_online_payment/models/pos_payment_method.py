@@ -168,7 +168,7 @@ class PosPaymentMethod(models.Model):
         )
         transfer_move = self.env["account.move"].sudo().create({
             "move_type": "entry",
-            "journal_id": session.config_id.journal_id.id,
+            "journal_id": session.config_id.closing_journal_id.id,
             "ref": ref,
             "line_ids": [
                 Command.create({

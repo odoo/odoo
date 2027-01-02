@@ -26,7 +26,7 @@ class PosConfig(models.Model):
     _check_company_auto = True
 
     def _default_sale_journal(self):
-        return self.env['account.journal']._ensure_company_account_journal()
+        return self.env['account.journal']._get_pos_invoice_journal()
 
     def _default_closing_journal(self):
         return self.env['account.journal']._ensure_company_closing_journal()
@@ -74,7 +74,7 @@ class PosConfig(models.Model):
         'account.journal', string='Point of Sale Journal',
         domain=[('type', '=', 'sale')],
         check_company=True,
-        help="Journal used for customer invoices and refunds credit notes. ",
+        help="Journal used for the invoices of the orders and their credit notes.",
         default=_default_sale_journal,
         ondelete='restrict')
     closing_journal_id = fields.Many2one(
@@ -82,7 +82,7 @@ class PosConfig(models.Model):
         domain=[('type', '=', 'sale')],
         required=True,
         check_company=True,
-        help="Journal used specifically for PoS session closing and reverse entries",
+        help="Journal used for the session closing entries and the other Point of Sale entries that are not invoices.",
         compute='_compute_closing_journal_id', store=True, readonly=False, precompute=True,
         ondelete='restrict')
     default_partner_id = fields.Many2one(
@@ -1179,7 +1179,7 @@ class PosConfig(models.Model):
     def _create_journal_and_payment_methods(self, cash_ref=None, cash_journal_vals=None):
         """This should only be called at creation of a new pos.config."""
 
-        journal = self.env['account.journal']._ensure_company_account_journal()
+        journal = self.env['account.journal']._get_pos_invoice_journal()
         payment_methods = self.env['pos.payment.method']
 
         # create cash payment method per config

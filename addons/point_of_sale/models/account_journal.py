@@ -44,24 +44,30 @@ class AccountJournal(models.Model):
         )
 
     @api.model
-    def _ensure_company_account_journal(self):
-        return self._ensure_pos_journal('POSS', _('Point of Sale'))
+    def _get_pos_invoice_journal(self):
+        """ Return the default journal for the invoices of the PoS orders: the Sales journal
+        created with the chart of accounts, or else the first sales journal of the company.
+        """
+        main_journal = self.env['account.chart.template'].ref('sale', raise_if_not_found=False)
+        if main_journal and main_journal.active and main_journal.type == 'sale':
+            return main_journal
+        return self.search([
+            *self._check_company_domain(self.env.company),
+            ('type', '=', 'sale'),
+            ('code', '!=', 'POSC'),
+        ], limit=1)
 
     @api.model
     def _ensure_company_closing_journal(self):
-        return self._ensure_pos_journal('POSC', _('Point of Sale Closing'))
-
-    @api.model
-    def _ensure_pos_journal(self, code, name):
         journal = self.search([
-            ('code', '=', code),
+            ('code', '=', 'POSC'),
             ('type', '=', 'sale'),
             ('company_id', '=', self.env.company.id),
         ], limit=1)
         if not journal:
             journal = self.create({
-                'name': name,
-                'code': code,
+                'name': _('Point of Sale Closing'),
+                'code': 'POSC',
                 'type': 'sale',
                 'company_id': self.env.company.id,
             })

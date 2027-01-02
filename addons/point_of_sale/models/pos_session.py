@@ -362,7 +362,7 @@ class PosSession(models.Model):
     def _check_start_date(self):
         for record in self:
             journal = record.config_id.journal_id
-            company = journal.company_id
+            company = record.config_id.company_id
             start_date = record.start_at.date()
             violated_lock_dates = company._get_violated_lock_dates(start_date, True, journal)
             if violated_lock_dates:
@@ -1020,13 +1020,11 @@ class PosSession(models.Model):
             return self.env['account.move']
 
         refund = orders[0].is_refund_or_negative()  # All orders are refunds or not
-        AccountJournal = self.env['account.journal'].with_company(
-            self.company_id,
-        )
-        journal = AccountJournal._ensure_company_account_journal()
-        config_journal = self.config_id.journal_id
-        if self.config_id.journal_id != journal and config_journal.type != 'sale':
-            self.config_id.journal_id = journal
+        if self.config_id.journal_id.type != 'sale':
+            # Orders is empty or not a sales journal: use the default one, if the company has any
+            invoice_journal = self.env['account.journal'].with_company(self.company_id)._get_pos_invoice_journal()
+            if invoice_journal:
+                self.config_id.journal_id = invoice_journal
 
         payment_methods = orders.payment_ids.payment_method_id
         cash_payment_method = payment_methods.filtered(
