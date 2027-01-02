@@ -129,10 +129,6 @@
                             <t t-set="colspan_count" t-value="colspan_count + 1"/>
                             Unit Price
                         </th>
-                        <th name="th_discount" t-if="display_discount" class="text-end">
-                            <t t-set="colspan_count" t-value="colspan_count + 1"/>
-                            <span>Disc.%</span>
-                        </th>
                         <th name="th_taxes" t-if="display_taxes" class="text-end">
                             <t t-set="colspan_count" t-value="colspan_count + 1"/>
                             <span>Taxes</span>
@@ -328,21 +324,29 @@
                                 </td>
                                 <td name="td_product_priceunit" class="text-end text-nowrap">
                                     <span
-                                        t-if="not collapse_prices and line.discount &lt; 0"
-                                        t-out="(1 - line.discount / 100.0) * line.price_unit"
-                                        t-options='{"widget": "float", "decimal_precision": "Product Price"}'
+                                        t-if="not collapse_prices and line.discount"
+                                        t-out="line._get_discounted_price()"
+                                        t-options='{"widget": "float", "min_precision": 2}'
+                                        style="display: block;"
                                     />
                                     <span
-                                        t-elif="not collapse_prices"
+                                        t-if="not collapse_prices and line.discount &gt;= 0"
                                         t-field="line.price_unit"
+                                        t-att-style="line.discount &gt; 0 and 'text-decoration: line-through; text-muted;' or None"
+                                        t-att-class="line.discount &gt; 0 and 'text-muted' or ''"
+                                        t-options='{"widget": "float", "decimal_precision": "Product Price"}'
                                     >
                                         25.00
                                     </span>
-                                </td>
-                                <td t-if="display_discount" name="td_product_discount" class="text-end">
                                     <t t-if="not collapse_prices">
-                                        <!-- ! Always check collapse_prices separately; keep discount condition below for XPath -->
-                                        <span t-if="line.discount > 0" t-field="line.discount">-</span>
+                                    <!-- ! Always check collapse_prices separately; keep discount condition below for XPath -->
+                                        <span
+                                            t-if="line.discount &gt; 0"
+                                            style="color: #198754; font-weight: 500; font-size: 85%;"
+                                            class="ms-1"
+                                        >
+                                            −<t t-out="((line.discount % 1) and '%s' or '%d') % line.discount"/>%
+                                        </span>
                                     </t>
                                 </td>
                                 <t t-set="taxes" t-value="', '.join(tax.tax_label for tax in line.tax_ids if tax.tax_label)"/>
