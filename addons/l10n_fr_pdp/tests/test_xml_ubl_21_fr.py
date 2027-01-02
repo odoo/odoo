@@ -162,9 +162,6 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         self._assert_invoice_ubl_file(credit_note, "ubl_21_fr_out_credit_note")
 
     def test_export_invoice_partner_fr_b2g(self):
-        if self.env['ir.module.module']._get('l10n_fr_facturx_chorus_pro').state != 'installed':
-            self.skipTest("'l10n_fr_facturx_chorus_pro' is not installed")
-
         self.partner_a.peppol_supported_documents = [CPRO_INVOICE_IDENTIFIER]
         self.assertTrue(self.env['account.edi.xml.ubl_21_fr']._pdp_is_b2g(self.partner_a))
 
