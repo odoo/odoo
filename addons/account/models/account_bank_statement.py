@@ -228,7 +228,8 @@ class AccountBankStatement(models.Model):
         if len(self) == 1:
             self.is_valid = self._get_statement_validity()
         else:
-            invalids = self.filtered(lambda s: s.id in self._get_invalid_statement_ids())
+            invalid_ids = set(self._get_invalid_statement_ids())
+            invalids = self.filtered(lambda s: s.id in invalid_ids)
             invalids.is_valid = False
             (self - invalids).is_valid = True
 
