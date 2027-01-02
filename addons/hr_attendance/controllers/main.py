@@ -36,7 +36,8 @@ class HrAttendance(http.Controller):
 
         :param employee: ``hr.employee``, may be empty
         :param bool include_attendance_details: also read ``break_duration``, ``can_edit``,
-            ``in_location`` and ``out_location`` of today's attendances
+            ``in_location``, ``out_location`` of today's attendances, and ``month_summary``
+            for the totals of the current month.
         :param bool include_attendance_settings: add the company settings
             (``display_systray``, ``device_tracking_enabled``, ``capture_check_in_image``,
             ``has_attendance_check_in_ability``)
@@ -67,6 +68,8 @@ class HrAttendance(http.Controller):
                 'last_check_in': employee.last_check_in,
                 'attendance_state': employee.attendance_state,
             }
+            if include_attendance_details and employee:
+                response['month_summary'] = employee._get_current_month_attendance_summary()
             if include_attendance_settings:
                 company = employee.company_id or employee.env.company
                 response.update({

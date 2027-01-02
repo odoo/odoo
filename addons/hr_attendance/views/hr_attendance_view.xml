@@ -140,9 +140,9 @@
                 <field name="check_in" decoration-danger="state == 'draft' and in_mode == 'manual'"/>
                 <field name="check_out" options="{}" decoration-danger="state == 'draft' and out_mode == 'manual'"/>
                 <field name="break_duration" widget="float_time" optional="show"/>
-                <field name="worked_hours" string="Hours" widget="float_time" decoration-danger="overtime_hours != 0"/>
-                <field name="expected_hours" widget="float_time" optional="show"/>
-                <field name="overtime_hours" widget="float_time" optional="show"/>
+                <field name="worked_hours" string="Hours" widget="float_time" decoration-danger="overtime_hours != 0" sum="Total Hours"/>
+                <field name="expected_hours" widget="float_time" optional="show" sum="Total Expected Hours"/>
+                <field name="overtime_hours" widget="float_time" optional="show" sum="Total Overtime"/>
                 <field name="state" widget="badge" invisible="not check_out"
                        decoration-success="state == 'validated'"
                        decoration-warning="state == 'draft'"

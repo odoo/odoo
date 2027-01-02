@@ -198,6 +198,31 @@ export class ActivityMenu extends Component {
         };
     }
 
+    get monthSummary() {
+        const summary = this.state.employee?.month_summary;
+        if (!summary) {
+            return null;
+        }
+        const overtime = summary.overtime;
+        const progress =
+            summary.expected > 0 ? Math.round((summary.worked / summary.expected) * 100) : null;
+        return {
+            // the month in the employee's timezone, not the browser's
+            monthLabel: DateTime.fromObject({ month: summary.month }).toLocaleString({
+                month: "long",
+            }),
+            isFullyFlexible: summary.is_fully_flexible,
+            workedDisplay: formatFloatTime(summary.worked, { numeric: true }),
+            expectedDisplay: formatFloatTime(summary.expected, { numeric: true }),
+            overtime,
+            overtimeDisplay: `${overtime > 0 ? "+" : ""}${formatFloatTime(overtime, { numeric: true })}`,
+            overtimeValidatedDisplay: formatFloatTime(summary.overtime_validated, { numeric: true }),
+            overtimeDraftDisplay: formatFloatTime(summary.overtime_draft, { numeric: true }),
+            progress,
+            progressWidth: Math.min(progress ?? 0, 100),
+        };
+    }
+
     async openMyAttendances() {
         this.dropdown.close();
         await this.action.doAction("hr_attendance.hr_attendance_my_action", { clearBreadcrumbs: true });
