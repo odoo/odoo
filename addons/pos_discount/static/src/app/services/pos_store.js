@@ -102,6 +102,10 @@ patch(PosStore.prototype, {
         );
         let lastDiscountLine = null;
         for (const baseLine of globalDiscountBaseLines) {
+            if (order.isRefund || order.preset_id?.is_return) {
+                baseLine.quantity = -baseLine.quantity;
+                baseLine.price_unit = -baseLine.price_unit;
+            }
             const extra_tax_data = accountTaxHelpers.export_base_line_extra_tax_data(baseLine);
             extra_tax_data.discount_percentage = percent;
 
@@ -111,6 +115,7 @@ patch(PosStore.prototype, {
             if (existingLine) {
                 existingLine.extra_tax_data = extra_tax_data;
                 existingLine.price_unit = baseLine.price_unit;
+                existingLine.qty = baseLine.quantity;
                 delete discountLinesMap[key];
             } else {
                 lastDiscountLine = await this.addLineToOrder(
