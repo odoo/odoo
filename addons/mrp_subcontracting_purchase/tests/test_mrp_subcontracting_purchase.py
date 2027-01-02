@@ -444,6 +444,35 @@ class MrpSubcontractingPurchaseTest(TestAccountSubcontractingFlows):
         self.assertEqual(self.finished2.qty_available, 7.0)
         self.assertEqual(po.order_line.qty_received, 10.0)
 
+    def test_purchase_and_return_of_return_chain(self):
+        """
+        Receive 10 x a subcontracted product P, return 3 x P, return that return
+        and return it again. Every return of a return is a new shipment, so the
+        received quantity must alternate along the whole chain.
+        """
+        po = self.env['purchase.order'].create({
+            'partner_id': self.subcontractor_partner1.id,
+            'order_line': [Command.create({
+                'product_id': self.finished2.id,
+                'product_uom_qty': 10,
+                'price_unit': 1,
+            })],
+        })
+        po.button_confirm()
+
+        picking = po.picking_ids
+        picking.move_ids.quantity = 10
+        picking.move_ids.picked = True
+        picking.button_validate()
+        self.assertEqual(po.order_line.qty_received, 10.0)
+
+        for expected_qty_received in (7.0, 10.0, 7.0):
+            picking = picking._create_return()
+            picking.move_ids.product_uom_qty = 3
+            picking.button_validate()
+            self.assertEqual(picking.state, 'done')
+            self.assertEqual(po.order_line.qty_received, expected_qty_received)
+
     def test_purchase_receipt_uses_partner_subcontracting_location(self):
         """
         When the subcontractor partner has its own subcontracting location,
