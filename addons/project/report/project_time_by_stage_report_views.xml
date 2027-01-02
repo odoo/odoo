@@ -28,7 +28,7 @@
                         ('date_deadline', '&gt;=', 'today'),
                         ('date_deadline', '&lt;', 'today +1d'),
                     ]"/>
-                    <filter name="deadline_past_due" string="Overdue" domain="[('date_deadline', '&lt;', 'today')]"/>
+                    <filter name="deadline_past_due" string="Late" domain="[('deadline_status', '=', 'late')]"/>
                 </filter>
                 <separator/>
                 <filter string="Open" name="open_tasks" domain="[('is_closed', '=', False)]"/>
