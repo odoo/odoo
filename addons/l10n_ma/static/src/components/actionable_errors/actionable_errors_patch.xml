@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-inherit="account.ActionableErrors" t-inherit-mode="extension">
+        <xpath expr="//div[@role='alert']/div" position="before">
+            <button t-if="error_value.dismiss_call"
+                    type="button"
+                    class="btn-close float-end m-1"
+                    title="Dismiss"
+                    aria-label="Dismiss"
+                    t-on-click="() => this.dismiss(error_value)"/>
+        </xpath>
+    </t>
+</templates>

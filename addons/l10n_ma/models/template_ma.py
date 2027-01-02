@@ -37,6 +37,7 @@ class AccountChartTemplate(models.AbstractModel):
                 'payable_account_id': 'pcg_44111',
                 'tax_exigibility': 'True',
                 'account_stock_valuation_id': 'pcg_31211',
+                'withholding_tax_base_account_id': 'pcg_44971',
             },
         }
 
@@ -71,6 +72,12 @@ class AccountChartTemplate(models.AbstractModel):
                 'account_stock_variation_id': 'pcg_61241',
             },
         }
+
+    def _withholding_tax_get_demo_account_ref(self, template_code):
+        # Skip the generic 2% demo withholding tax: the chart has its own withholding taxes, set by the bills.
+        if template_code == 'ma':
+            return None
+        return super()._withholding_tax_get_demo_account_ref(template_code)
 
     def _post_load_data(self, template_code, company, template_data):
         super()._post_load_data(template_code, company, template_data)
