@@ -380,10 +380,17 @@ class ProductProduct(models.Model):
         return last_in
 
     def _with_valuation_context(self):
-        valued_locations = self.env['stock.location'].with_context(active_test=False).search(
-            [('is_valued_internal', '=', True)]
-        )
-        return self.with_context(location=valued_locations.ids, owners=[False, self.env.company.partner_id.id], strict=True)
+        cache = self.env.cr.cache.setdefault('valued_location_ids_context', {})
+        key = frozenset(self.env.context.get('allowed_company_ids'))
+
+        if key not in cache:
+            valued_location_ids = self.env['stock.location'].with_context(active_test=False).search_fetch(
+                [('is_valued_internal', '=', True)],
+                field_names=['id']
+            ).ids
+            cache[key] = valued_location_ids
+
+        return self.with_context(location=cache[key], owners=[False, self.env.company.partner_id.id], strict=True)
 
     def _get_remaining_moves(self):
         moves_qty_by_product = {}
