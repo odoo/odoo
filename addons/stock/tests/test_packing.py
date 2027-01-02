@@ -1599,7 +1599,7 @@ class TestPacking(TestPackingCommon):
         """
         Test that the package selection is correct when using the least_package_strategy:
         - Pack 1 -> 10 unit, PAck 2 -> 10 unit, Pack 3 -> 20 unit
-        - SO 1 -> 20 unit, SO 2 -> 10 unit, SO 3 -> 10 unit
+        - SO 1 -> 20 unit, SO 2 -> 10 unit, SO 3 -> 10 unit, SO 2 and SO 3 confirmed together
         SO 1 should be in Pack 3, SO 2 in Pack 1 and SO 3 in Pack 2
         """
         product = self.env['product.product'].create({
@@ -1676,8 +1676,6 @@ class TestPacking(TestPackingCommon):
             'location_id': self.stock_location.id,
             'location_dest_id': self.customer_location.id,
         })
-        picking_02.action_confirm()
-        self.assertEqual(move_02.move_line_ids.result_package_id, pack_1)
 
         picking_03 = self.env['stock.picking'].create({
             'picking_type_id': self.env.ref('stock.picking_type_out').id,
@@ -1693,7 +1691,8 @@ class TestPacking(TestPackingCommon):
             'location_id': self.stock_location.id,
             'location_dest_id': self.customer_location.id,
         })
-        picking_03.action_confirm()
+        (picking_02 | picking_03).action_confirm()
+        self.assertEqual(move_02.move_line_ids.result_package_id, pack_1)
         self.assertEqual(move_03.move_line_ids.result_package_id, pack_2)
 
     def test_change_package_location(self):
