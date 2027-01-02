@@ -27,12 +27,30 @@ export async function clickOpenRegister() {
 }
 
 export async function clickLoginButton() {
-    if (!document.querySelector(".login-overlay .select-cashier")) {
-        await clickOpenRegister();
-    }
     await contains(".login-overlay .select-cashier").click();
     await animationFrame();
     await waitFor(".modal");
+}
+
+export async function enterLoginPin(pin) {
+    for (const digit of pin.toString().split("")) {
+        await contains(`.login-overlay .o_pos_hr_pin_pad button[value="${digit}"]`).click();
+        await animationFrame();
+    }
+}
+
+export async function confirmLoginPin() {
+    await contains(".login-overlay .o_pos_hr_pin_confirm").click();
+    await animationFrame();
+}
+
+export function loginPinValue() {
+    return document.querySelector(".login-overlay .screen-login input").value;
+}
+
+export async function clickBackend() {
+    await contains(".login-overlay .select-logout").click();
+    await animationFrame();
 }
 
 export async function clickCashierName() {
@@ -94,9 +112,9 @@ export async function login(name, pin = false) {
     await clickLoginButton();
     await selectCashierInPopup(name);
     if (pin) {
-        await enterPin(pin);
+        await enterLoginPin(pin);
+        await confirmLoginPin();
     }
-    await animationFrame();
 }
 
 export async function switchCashier(name, pin = false) {

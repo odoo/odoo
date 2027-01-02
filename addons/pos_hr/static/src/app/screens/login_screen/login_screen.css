@@ -1,0 +1,61 @@
+.o_pos_hr_login_card .select-cashier {
+    flex-basis: 0;
+    min-width: 0;
+}
+
+/* Label raised on the top-left border, as on the Odoo login page */
+.o_pos_hr_pin_field.form-floating {
+    > .form-control:focus,
+    > .form-control:not(:placeholder-shown) {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+
+    > label {
+        top: 50%;
+        left: 0.75rem;
+        height: auto;
+        padding: 0 0.25rem;
+        border: 0;
+        line-height: 1.25;
+        transform: translateY(-50%);
+        transform-origin: left center;
+        transition: top 0.1s ease-in-out, transform 0.1s ease-in-out;
+    }
+
+    > .form-control:focus ~ label,
+    > .form-control:not(:placeholder-shown) ~ label {
+        top: 0;
+        background-color: var(--body-bg);
+        border-radius: var(--border-radius);
+        transform: translateY(-50%) scale(0.85);
+
+        &::after {
+            content: none;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .o_pos_hr_pin_requested {
+        animation: o_pos_hr_shake 0.4s;
+    }
+}
+
+@keyframes o_pos_hr_shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    20%, 60% {
+        transform: translateX(-6px);
+    }
+    40%, 80% {
+        transform: translateX(6px);
+    }
+}
+
+.o_pos_hr_pin_confirm {
+    --bg: var(--primary);
+    --hover-bg: var(--primary);
+    color: var(--white);
+}
