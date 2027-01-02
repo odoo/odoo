@@ -4,6 +4,7 @@
 from collections import defaultdict
 
 from odoo import api, fields, models
+from odoo.fields import Domain
 from odoo.tools import format_date
 
 from .project_task import CLOSED_STATES
@@ -129,7 +130,17 @@ class ProjectMilestone(models.Model):
                 milestone_mapping[old_milestone.id] = new_milestone.id
         return new_milestones
 
+<<<<<<< 36a8f1f49284dd2a642133b279c0259c30c50c6d
     @api.depends_context('formatted_display_name')
+||||||| d3749329e3b89f47732970e3c02e5f8e8f37b910
+=======
+    @api.model
+    def name_search(self, name='', domain=None, operator='ilike', limit=100):
+        if self.env.context.get('import_file') and (project_id := self.env.context.get('default_project_id')):
+            domain = Domain.AND([domain or [], [('project_id', '=', project_id)]])
+        return super().name_search(name, domain, operator, limit)
+
+>>>>>>> 7b156914468271c784e9b451a289c80a2a530b02
     def _compute_display_name(self):
         super()._compute_display_name()
         if not self.env.context.get('display_milestone_deadline'):
