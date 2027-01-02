@@ -14,3 +14,7 @@ class ResCurrency(models.Model):
     @api.model
     def _load_pos_data_fields(self, config):
         return ['id', 'name', 'symbol', 'position', 'rounding', 'rate', 'decimal_places', 'iso_numeric']
+
+    @api.model
+    def load_pos_data_force_loading(self):
+        return True
