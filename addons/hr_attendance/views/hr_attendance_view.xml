@@ -232,10 +232,10 @@
             <form string="Employee attendances" duplicate="false">
                 <header>
                     <button name="action_validate" string="Approve" type="object"
-                            class="btn-primary"
+                            class="btn-primary" close="1"
                             invisible="state != 'draft' or not check_out or not is_manager or not id"
                             groups="hr_attendance.group_hr_attendance_officer"/>
-                    <button name="action_refuse" string="Refuse" type="object"
+                    <button name="action_refuse" string="Refuse" type="object" close="1"
                             invisible="state not in ('draft', 'validated') or not is_manager or not id"
                             groups="hr_attendance.group_hr_attendance_officer"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,validated"
@@ -577,7 +577,7 @@
         <field name="domain">[('employee_id.user_id', '=', uid)]</field>
         <field name="search_view_id" ref="hr_attendance_view_filter"/>
         <!-- The help comes from the help view of the attendances (hr_attendance_view_help), which welcomes the employee. -->
-        <field name="context">{"my_attendances": True}</field>
+        <field name="context">{"my_attendances": True, "search_default_check_in_filter": "this_month"}</field>
     </record>
 
     <record id="hr_attendance_reporting" model="ir.actions.act_window">
@@ -595,15 +595,6 @@
                 The attendance reporting of your employees will be displayed here.
             </p>
         </field>
-    </record>
-
-    <record id="hr_attendance_action_to_review" model="ir.actions.server">
-        <field name="name">To Review</field>
-        <field name="path">attendances-to-review</field>
-        <field name="model_id" ref="hr_attendance.model_hr_attendance"/>
-        <field name="group_ids" eval="[(4, ref('hr_attendance.group_hr_attendance_officer'))]"/>
-        <field name="state">code</field>
-        <field name="code">action = model._get_to_review_action()</field>
     </record>
 
     <record id="hr_attendance_action_greeting_message" model="ir.actions.client">
@@ -641,9 +632,7 @@
 
     <menuitem id="menu_hr_attendance_view_dashboard" name="Overview" action="hr_attendance_action" parent="menu_hr_attendance_root" sequence="1" groups="hr_attendance.group_hr_attendance_officer"/>
 
-    <menuitem id="menu_hr_attendance_management_list" name="To Review" action="hr_attendance_action_to_review" parent="menu_hr_attendance_root" sequence="2" groups="hr_attendance.group_hr_attendance_officer"/>
-
-    <menuitem id="menu_hr_attendance_my_attendances" name="My Attendances" action="hr_attendance_my_action" parent="menu_hr_attendance_root" sequence="4" groups="hr_attendance.group_hr_attendance_own,hr_attendance.group_hr_attendance_officer"/>
+    <menuitem id="menu_hr_attendance_my_attendances" name="My Attendances" action="hr_attendance_my_action" parent="menu_hr_attendance_root" sequence="4" groups="hr_attendance.group_hr_attendance_own"/>
 
     <menuitem
         id="menu_hr_attendance_reporting"
@@ -659,7 +648,7 @@
         parent="menu_hr_attendance_reporting"
         sequence="10"/>
 
-    <menuitem id="menu_hr_attendance_configuration" name="Configuration" parent="menu_hr_attendance_root" sequence="99" groups="hr_attendance.group_hr_attendance_user"/>
+    <menuitem id="menu_hr_attendance_configuration" name="Configuration" parent="menu_hr_attendance_root" sequence="99" groups="hr_attendance.group_hr_attendance_manager"/>
 
     <menuitem id="menu_hr_attendance_kiosk" name="Kiosk" parent="menu_hr_attendance_configuration" sequence="30" groups="hr_attendance.group_hr_attendance_user">
         <menuitem id="menu_hr_attendance_onboarding" name="Onboarding" action="action_try_kiosk" sequence="10" groups="hr.group_hr_user"/>

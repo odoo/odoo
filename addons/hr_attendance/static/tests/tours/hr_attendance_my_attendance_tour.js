@@ -10,6 +10,11 @@ registry.category("web_tour.tours").add("hr_attendance_my_attendance_tour", {
             run: "click",
         },
         {
+            content: "Only this month's attendances are shown by default: remove the filter to see the older ones",
+            trigger: ".o_searchview_facet:contains(Date) .o_facet_remove",
+            run: "click",
+        },
+        {
             content: "On desktop, the app opens my attendances, listed without the counters and without the check in panel: open the last one",
             trigger: "body:not(:has(.att_container)) .o_list_view:not(:has(.o_attendance_dashboard)) .o_data_row:first-child .o_data_cell",
             run: "click",

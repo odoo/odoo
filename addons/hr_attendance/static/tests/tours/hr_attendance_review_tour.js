@@ -37,15 +37,21 @@ registry.category("web_tour.tours").add("hr_attendance_review_tour", {
             trigger: ".o_breadcrumb:contains(Overview)",
         },
         {
-            content: "Open the attendances to review",
-            trigger: "[data-menu-xmlid='hr_attendance.menu_hr_attendance_management_list']",
+            content: "Switch to the list",
+            trigger: "button.o_switch_view.o_list",
             run: "click",
         },
         {
-            trigger: ".o_breadcrumb:contains(To Review)",
+            content: "Ungroup the attendances",
+            trigger: ".o_list_view .o_searchview_facet:has([data-icon='stacks']) .o_facet_remove",
+            run: "click",
         },
         {
-            content: "The same counters as on the overview, To Review selected",
+            content: "Open the attendances to review",
+            trigger: ".o_list_view:not(:has(.o_searchview_facet [data-icon='stacks'])) .o_attendance_kpi[name='to_review']",
+            run: "click",
+        },
+        {
             trigger: ".o_attendance_kpi[name='to_review'][aria-pressed='true']",
         },
         {
@@ -73,7 +79,7 @@ registry.category("web_tour.tours").add("hr_attendance_review_tour", {
         },
         {
             content: "Back to the list",
-            trigger: ".o_breadcrumb .breadcrumb-item a:contains(To Review)",
+            trigger: ".o_breadcrumb .breadcrumb-item a:contains(Overview)",
             run: "click",
         },
         ...filterWithCounter("early_check_out", "Tour Early Employee"),

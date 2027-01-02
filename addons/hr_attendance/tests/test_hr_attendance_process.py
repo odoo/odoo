@@ -1456,14 +1456,31 @@ class TestAttendanceValidation(TransactionCase):
         self.assertEqual(counts['at_work'], 0)
         self.employee.active = True
 
-        # To Review opens the dashboard action, filtered, under its own URL
-        to_review = self.env['hr.attendance'].with_user(officer)._get_to_review_action()
-        self.assertEqual(to_review['id'], self.env.ref('hr_attendance.hr_attendance_action').id)
-        self.assertEqual(to_review['name'], 'To Review')
-        self.assertEqual(to_review['display_name'], 'To Review')
-        self.assertEqual(to_review['context'], {'search_default_state_draft': 1})
-        self.assertEqual(to_review['views'][0][1], 'list')
-        self.assertNotIn('path', to_review)
+    def test_menus_by_rights(self):
+        """The menus follow the Attendances right, and the approval of other employees."""
+        administrator = new_test_user(self.env, login='att_menu_administrator', groups='base.group_user,hr_attendance.group_hr_attendance_manager')
+        manager = new_test_user(self.env, login='att_menu_manager', groups='base.group_user,hr_attendance.group_hr_attendance_user')
+        approver_user = new_test_user(self.env, login='att_menu_approver_user', groups='base.group_user,hr_attendance.group_hr_attendance_own')
+        approver_no_right = new_test_user(self.env, login='att_menu_approver_no_right', groups='base.group_user')
+        user = new_test_user(self.env, login='att_menu_user', groups='base.group_user,hr_attendance.group_hr_attendance_own')
+        self.env['hr.employee'].create([
+            {'name': 'Approved by a user', 'attendance_manager_id': approver_user.id},
+            {'name': 'Approved without right', 'attendance_manager_id': approver_no_right.id},
+        ])
+        menus = {
+            name: self.env.ref(f'hr_attendance.menu_hr_attendance_{name}').id
+            for name in ('view_dashboard', 'my_attendances', 'reporting', 'configuration')
+        }
+        for menu_user, visible_menus in (
+            (administrator, {'view_dashboard', 'my_attendances', 'reporting', 'configuration'}),
+            (manager, {'view_dashboard', 'my_attendances', 'reporting'}),
+            (approver_user, {'view_dashboard', 'my_attendances', 'reporting'}),
+            (approver_no_right, {'view_dashboard', 'reporting'}),
+            (user, {'my_attendances'}),
+        ):
+            with self.subTest(user=menu_user.login):
+                visible_ids = self.env['ir.ui.menu'].with_user(menu_user)._visible_menu_ids()
+                self.assertEqual({name for name, menu_id in menus.items() if menu_id in visible_ids}, visible_menus)
 
     @freeze_time('2024-01-03 06:00:00')
     def test_overtime_timezones(self):
