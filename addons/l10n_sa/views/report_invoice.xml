@@ -37,13 +37,13 @@
             <attribute name="t-if">o.move_type == 'out_invoice' and o.state == 'posted' and not o.debit_origin_id</attribute>
         </xpath>
         <xpath expr="//t[@name='draft_invoice_title_ar']/.." position="attributes">
-            <attribute name="t-elif">o.move_type == 'out_invoice' and o.state == 'posted' and not o.debit_origin_id</attribute>
+            <attribute name="t-elif">o.move_type == 'out_invoice' and o.state == 'draft' and not o.debit_origin_id</attribute>
         </xpath>
         <xpath expr="//t[@name='invoice_title_en']/.." position="attributes">
             <attribute name="t-if">o.move_type == 'out_invoice' and o.state == 'posted' and not o.debit_origin_id</attribute>
         </xpath>
         <xpath expr="//t[@name='draft_invoice_title_en']/.." position="attributes">
-            <attribute name="t-elif">o.move_type == 'out_invoice' and o.state == 'posted' and not o.debit_origin_id</attribute>
+            <attribute name="t-elif">o.move_type == 'out_invoice' and o.state == 'draft' and not o.debit_origin_id</attribute>
         </xpath>
         <xpath expr="//t[@name='invoice_title']/.." position="after">
             <span t-elif="o.move_type == 'out_invoice' and o.debit_origin_id">
