@@ -2380,3 +2380,26 @@ class TestReports(TestReportsCommon):
         self.assertEqual(picking.move_ids.forecasted_location_id, self.wh_2.lot_stock_id)
         self.assertEqual(self.product.with_context(warehouse_id=wh_1.id).incoming_qty, 0)
         self.assertEqual(self.product.with_context(warehouse_id=self.wh_2.id).incoming_qty, 1)
+
+    def test_forecast_availability_unsaved_quantity(self):
+        """ Forecast status of a move is updated as soon as its quantity is changed, before saving.
+        """
+        self.env['stock.quant']._update_available_quantity(self.product, self.stock_location, 100)
+        delivery = self.env['stock.picking'].create({
+            'partner_id': self.partner.id,
+            'picking_type_id': self.picking_type_out.id,
+            'move_ids': [Command.create({
+                'product_id': self.product.id,
+                'product_uom_qty': 100,
+                'location_id': self.stock_location.id,
+                'location_dest_id': self.env.ref('stock.stock_location_customers').id,
+            })],
+        })
+        delivery.action_confirm()
+        self.assertEqual(delivery.move_ids.state, 'assigned')
+
+        with Form(delivery, view='stock.view_picking_form') as delivery_form:
+            with delivery_form.move_ids.edit(0) as move_form:
+                move_form.quantity = 55
+                self.assertEqual(move_form.forecast_availability, 100)
+        self.assertEqual(delivery.move_ids.forecast_availability, 100)
