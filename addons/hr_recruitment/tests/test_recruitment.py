@@ -509,13 +509,15 @@ class TestRecruitment(TransactionCase):
             'email_from': 'applicant@example.com',
             'partner_phone': '123456789',
         })
-        self.assertEqual(applicant.partner_id.email, 'applicant@example.com', "Email should have been set on the partner.")
-        self.assertEqual(applicant.partner_id.phone, '123456789', "Phone should have been set on the partner.")
+        partner = applicant.partner_id
+        self.assertEqual(partner.email, 'applicant@example.com', "Email should have been set on the partner.")
+        self.assertEqual(partner.phone, '123456789', "Phone should have been set on the partner.")
 
         applicant.email_from = 'applicant_diff@example.com'
-        self.assertEqual(applicant.partner_id.email, 'applicant_diff@example.com', "Email should have been updated on the partner.")
+        self.assertEqual(applicant.partner_id.email, 'applicant_diff@example.com', "The partner of the new email should have been linked.")
+        self.assertEqual(partner.email, 'applicant@example.com', "The previous partner should not have been updated.")
         applicant.partner_phone = '987654321'
-        self.assertEqual(applicant.partner_id.phone, '987654321', "Phone should have been updated on the partner.")
+        self.assertEqual(applicant.partner_id.phone, '123456789', "Phone should not have been updated on the partner.")
 
     def test_send_mail_when_refuse_applicant(self):
         mail_template = self.env['mail.template'].create({
