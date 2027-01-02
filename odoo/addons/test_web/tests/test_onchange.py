@@ -428,7 +428,7 @@ class TestOnchange(SavepointCaseWithUserDemo):
         Foo = self.env['test_orm.foo']
         fields_spec = Foo._get_fields_spec()
         self.assertTrue(type(Foo).value1.change_default)
-        self.assertIn('value1', Foo._onchange_methods)
+        self.assertIn('value1', Foo._onchange_methods__)
 
         # create a user-defined default based on 'value1'
         self.env['ir.default'].set('test_orm.foo', 'value2', 666, condition='value1=42')

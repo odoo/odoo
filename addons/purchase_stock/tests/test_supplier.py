@@ -1,5 +1,6 @@
 from odoo.addons.stock.tests.common import TestStockCommon
 from odoo.tests import tagged
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -80,7 +81,7 @@ class TestSupplier(TestStockCommon):
             'supplier': vendor,
         }
 
-        procurement = self.env['stock.rule'].Procurement(
+        procurement = Procurement(
             product,
             0.1,
             product.uom_id,

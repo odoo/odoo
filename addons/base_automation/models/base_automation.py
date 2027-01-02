@@ -1068,14 +1068,14 @@ class BaseAutomation(models.Model):
                 # register an onchange method for the automation_rule
                 method = make_onchange(automation_rule.id)
                 for field in automation_rule.on_change_field_ids:
-                    Model._onchange_methods[field.name].append(method)
+                    Model._onchange_methods__[field.name].append(method)
 
             if automation_rule.model_id.is_mail_thread and automation_rule.trigger in MAIL_TRIGGERS:
                 patch(Model, "message_post", make_message_post())
 
     def _unregister_hook(self):
         """ Remove the patches installed by _register_hook() """
-        NAMES = ['create', 'write', '_compute_field_value', 'unlink', '_onchange_methods', "message_post"]
+        NAMES = ['create', 'write', '_compute_field_value', 'unlink', '_onchange_methods__', "message_post"]
         for Model in self.env.registry.values():
             for name in NAMES:
                 try:

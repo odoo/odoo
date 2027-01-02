@@ -2,13 +2,14 @@
 
 from odoo import api, fields, models, _
 from odoo.fields import Domain
+from odoo.tools import frozendict
 
 
 class CalendarAlarm(models.Model):
     _name = 'calendar.alarm'
     _description = 'Event Alarm'
 
-    _interval_selection = {'minutes': 'Minutes', 'hours': 'Hours', 'days': 'Days'}
+    _interval_selection = frozendict({'minutes': 'Minutes', 'hours': 'Hours', 'days': 'Days'})
 
     name = fields.Char('Name', translate=True, required=True)
     alarm_type = fields.Selection(

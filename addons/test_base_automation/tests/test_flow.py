@@ -839,7 +839,7 @@ if env.context.get('old_values', None):  # on write
     def test_120_on_change(self):
         Model = self.env.get(self.lead_model.model)
         lead_name_field = self.env['ir.model.fields']._get(self.lead_model.model, "name")
-        self.assertEqual(lead_name_field.name in Model._onchange_methods, False)
+        self.assertEqual(lead_name_field.name in Model._onchange_methods__, False)
         create_automation(
             self,
             model_id=self.lead_model.id,
@@ -857,7 +857,7 @@ action = {
             """,
             },
         )
-        self.assertEqual(lead_name_field.name in Model._onchange_methods, True)
+        self.assertEqual(lead_name_field.name in Model._onchange_methods__, True)
 
         with Form(self.env[self.lead_model.model]) as f:
             self.assertEqual(f.priority, False)

@@ -12,6 +12,7 @@ from odoo.tests.common import TransactionCase
 from odoo.tools import format_date
 from odoo.tools.date_utils import add
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 @tagged('post_install', '-at_install')
@@ -651,7 +652,7 @@ class TestReorderingRule(TransactionCase):
             [("product_id", "=", product.id)])
         self.assertFalse(po_line)
         self.env["stock.rule"].run(
-            [self.env["stock.rule"].Procurement(
+            [Procurement(
                 product, 100, uom_unit,
                 warehouse.lot_stock_id, "Test default vendor", "/",
                 self.env.company,
@@ -675,7 +676,7 @@ class TestReorderingRule(TransactionCase):
             [("product_id", "=", product.id)])
         self.assertFalse(po_line)
         self.env["stock.rule"].run(
-            [self.env["stock.rule"].Procurement(
+            [Procurement(
                 product, 100, uom_unit,
                 warehouse.lot_stock_id, "Test default vendor", "/",
                 self.env.company,
@@ -752,7 +753,7 @@ class TestReorderingRule(TransactionCase):
             "name": "Customer",
             "lang": "fr_FR"
         })
-        procurement = self.env["stock.rule"].Procurement(
+        procurement = Procurement(
                 product, 100, uom_unit,
                 customer.property_stock_customer,
                 "Test default vendor",
@@ -1398,7 +1399,7 @@ class TestReorderingRule(TransactionCase):
             [("product_id", "=", self.product_01.id)])
         self.assertFalse(po_line)
         self.env["stock.rule"].run(
-            [self.env["stock.rule"].Procurement(
+            [Procurement(
                 self.product_01, 100, self.product_01.uom_id,
                 warehouse.lot_stock_id, "Test default vendor", "/",
                 self.env.company,
@@ -1496,7 +1497,7 @@ class TestReorderingRule(TransactionCase):
         buy_product.route_ids = [Command.link(mto_route.id)]
         reference = self.env['stock.reference'].create({'name': 'test_backorder_mto_buy'})
         self.env["stock.rule"].run(
-            [self.env['stock.rule'].Procurement(
+            [Procurement(
                 buy_product, 100, buy_product.uom_id,
                 self.env.ref('stock.stock_location_customers'), "Test mto buy", "/",
                 self.env.company,

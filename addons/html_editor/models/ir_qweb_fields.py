@@ -28,6 +28,8 @@ from odoo.tools.json import scriptsafe as json_safe
 from odoo.tools.misc import file_open, get_lang, babel_locale_parse
 
 REMOTE_CONNECTION_TIMEOUT = 2.5
+LOCAL_URL_RE = re.compile(r'/(?P<module>[^]]+)/static/(?P<rest>.+)')
+REDIRECT_URL_RE = re.compile(r'\/web\/image\/\d+-redirect\/')
 
 logger = logging.getLogger(__name__)
 
@@ -360,9 +362,6 @@ class IrQwebFieldImage(models.AbstractModel):
     _description = 'Qweb Field Image'
     _inherit = ['ir.qweb.field.image']
 
-    local_url_re = re.compile(r'^/(?P<module>[^]]+)/static/(?P<rest>.+)$')
-    redirect_url_re = re.compile(r'\/web\/image\/\d+-redirect\/')
-
     @api.model
     def from_html(self, model, field, element):
         if element.find('img') is None:
@@ -385,17 +384,17 @@ class IrQwebFieldImage(models.AbstractModel):
                 oid = query.get('id', fragments[4])
                 field = query.get('field', fragments[5])
             item = self.env[model].browse(int(oid))
-            if self.redirect_url_re.match(url_object.path):
+            if REDIRECT_URL_RE.match(url_object.path):
                 return self.load_remote_url(item.url)
             return item[field]
 
-        if self.local_url_re.match(url_object.path):
+        if LOCAL_URL_RE.fullmatch(url_object.path):
             return self.load_local_url(url)
 
         return self.load_remote_url(url)
 
     def load_local_url(self, url):
-        match = self.local_url_re.match(urlsplit(url).path)
+        match = LOCAL_URL_RE.fullmatch(urlsplit(url).path)
         rest = match.group('rest')
 
         path = os.path.join(

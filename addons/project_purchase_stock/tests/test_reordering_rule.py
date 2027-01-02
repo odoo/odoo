@@ -3,6 +3,7 @@
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 from odoo import Command
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 @tagged('post_install', '-at_install')
@@ -29,7 +30,7 @@ class TestReorderingRuleProjectPurchase(TransactionCase):
 
         ref = self.env["stock.reference"].create({'name': 'Test mto buy procurement'})
         # 1. First procurement → creates a PO with no project
-        self.env["stock.rule"].run([self.env['stock.rule'].Procurement(
+        self.env["stock.rule"].run([Procurement(
             buy_product, 1, buy_product.uom_id,
             self.env.ref('stock.stock_location_customers'),
             "Test mto buy", "/", self.env.company,
@@ -39,7 +40,7 @@ class TestReorderingRuleProjectPurchase(TransactionCase):
         self.assertEqual(len(po), 1, "Expected exactly one purchase order after first procurement")
         # 2. Add a project to the first PO → next procurement should not reuse it
         po.project_id = self.env['project.project'].create({'name': 'Test Project'})
-        self.env["stock.rule"].run([self.env['stock.rule'].Procurement(
+        self.env["stock.rule"].run([Procurement(
             buy_product, 1, buy_product.uom_id,
             self.env.ref('stock.stock_location_customers'),
             "Test mto buy", "/", self.env.company,
@@ -53,7 +54,7 @@ class TestReorderingRuleProjectPurchase(TransactionCase):
         self.assertEqual(second_po.order_line.product_uom_qty, 1)
 
         # 3. Another procurement without project → should reuse the second PO
-        self.env["stock.rule"].run([self.env['stock.rule'].Procurement(
+        self.env["stock.rule"].run([Procurement(
             buy_product, 1, buy_product.uom_id,
             self.env.ref('stock.stock_location_customers'),
             "Test mto buy", "/", self.env.company,

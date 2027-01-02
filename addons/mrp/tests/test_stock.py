@@ -3,6 +3,7 @@
 from . import common
 from odoo import Command
 from odoo.tests import Form
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 class TestWarehouseMrp(common.TestMrpCommon):
@@ -133,7 +134,7 @@ class TestWarehouseMrp(common.TestMrpCommon):
 
         # Create a procurement to resupply the Stock, taking from the Freezer.
         self.env['stock.rule'].run([
-            self.env['stock.rule'].Procurement(
+            Procurement(
                 self.product_4,
                 5.0,
                 self.product_4.uom_id,
@@ -177,7 +178,7 @@ class TestWarehouseMrp(common.TestMrpCommon):
         warehouse_2.resupply_route_ids.rule_ids.procure_method = 'make_to_order'
 
         self.env['stock.rule'].run([
-            self.env['stock.rule'].Procurement(
+            Procurement(
                 self.product_6,
                 5.0,
                 self.product_6.uom_id,

@@ -5,6 +5,7 @@ from datetime import timedelta
 from odoo import fields, Command
 from odoo.tests import tagged, Form
 from odoo.addons.purchase_stock.tests.common import PurchaseTestCommon
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -242,7 +243,7 @@ class TestPurchaseOldRules(PurchaseTestCommon):
         rule_delay = sum(warehouse.reception_route_id.rule_ids.mapped('delay'))
         date_planned = fields.Datetime.now() + timedelta(days=10)
         # Create procurement order of product_1
-        self.env['stock.rule'].run([self.env['stock.rule'].Procurement(
+        self.env['stock.rule'].run([Procurement(
             self.product, 5.000, self.uom, warehouse.lot_stock_id, 'Test scheduler for RFQ', '/', self.env.company,
             {
                 'warehouse_id': warehouse,

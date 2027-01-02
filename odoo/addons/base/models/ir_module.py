@@ -83,7 +83,7 @@ class IrModuleCategory(models.Model):
     _order = 'sequence, name, id'
     _allow_sudo_commands = False
     _clear_cache_name = 'groups'
-    _clear_cache_on_fields = {'name', 'sequence'}
+    _clear_cache_on_fields = ('name', 'sequence')
 
     name = fields.Char(string='Name', required=True, translate=True)
     parent_id = fields.Many2one('ir.module.category', string='Parent Application', index=True)

@@ -153,10 +153,10 @@ class TestInitDescendants(BaseCase):
         # child -> delegated uses delegation (_inherits).
         # Extending base therefore affects all four models.
         self.model_hierarchy = {
-            'base': SimpleNamespace(_name='base', _inherit_children=['parent'], _inherits_children=[]),
-            'parent': SimpleNamespace(_name='parent', _inherit_children=['child'], _inherits_children=[]),
-            'child': SimpleNamespace(_name='child', _inherit_children=[], _inherits_children=['delegated']),
-            'delegated': SimpleNamespace(_name='delegated', _inherit_children=[], _inherits_children=[]),
+            'base': SimpleNamespace(_name='base', _inherit_children__=['parent'], _inherits_children__=[]),
+            'parent': SimpleNamespace(_name='parent', _inherit_children__=['child'], _inherits_children__=[]),
+            'child': SimpleNamespace(_name='child', _inherit_children__=[], _inherits_children__=['delegated']),
+            'delegated': SimpleNamespace(_name='delegated', _inherit_children__=[], _inherits_children__=[]),
         }
 
     def _add_extension(self, model_name='base', **attributes):

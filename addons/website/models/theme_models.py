@@ -216,7 +216,7 @@ class ThemeUtils(models.AbstractModel):
     _description = 'Theme Utils'
     _auto = False
 
-    _header_templates = [
+    _header_templates = (
         'website.template_header_hamburger',
         'website.template_header_vertical',
         'website.template_header_sidebar',
@@ -229,8 +229,8 @@ class ThemeUtils(models.AbstractModel):
         'website.template_header_sales_four',
         # Default one, keep it last
         'website.template_header_default',
-    ]
-    _footer_templates = [
+    )
+    _footer_templates = (
         'website.template_footer_descriptive',
         'website.template_footer_centered',
         'website.template_footer_links',
@@ -244,31 +244,31 @@ class ThemeUtils(models.AbstractModel):
         'website.template_footer_mega_cards',
         # Default one, keep it last
         'website.footer_custom',
-    ]
+    )
 
     # Templates managing the header content width.
-    _header_width_templates = [
+    _header_width_templates = (
         'website.header_width_small',
         'website.header_width_full',
-    ]
+    )
 
     # Templates managing header and footer options that are not mutually
     # exclusive.
     # Active by default.
-    _header_footer_active_option_templates = [
+    _header_footer_active_option_templates = (
         # Header
         'website.option_header_brand_logo',
         'website.header_text_element',
         'website.header_search_box',
         'website.header_call_to_action',
-    ]
+    )
     # Unactive by default.
-    _header_footer_unactive_option_templates = [
+    _header_footer_unactive_option_templates = (
         # Header
         'website.header_social_links',
         # Footer
         'website.footer_no_copyright',
-    ]
+    )
 
     def _post_copy(self, mod):
         # Call specific theme post copy
