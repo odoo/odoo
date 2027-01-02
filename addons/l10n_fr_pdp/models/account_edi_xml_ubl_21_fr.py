@@ -306,6 +306,8 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         # Create the partner with the sender identifier of the envelope, so that responses can be sent back.
         partner_create_values = super()._import_prepare_missing_customer_create_values(collected_values)
         customer_values = collected_values['customer_values']
+        if siret := customer_values.get('siret'):
+            partner_create_values['company_registry'] = siret
         if (sender_eas := customer_values.get('sender_eas')) and (sender_endpoint := customer_values.get('sender_endpoint')):
             partner_create_values['peppol_eas'] = sender_eas
             partner_create_values['peppol_endpoint'] = sender_endpoint
@@ -313,6 +315,7 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
 
     def _import_ubl_retrieve_customer_search_plan(self, collected_values):
         return [
+            self.env['res.partner']._import_retrieve_customer_from_vat_eas_endpoint_siret,
             self.env['res.partner']._import_retrieve_customer_from_siret,
             *super()._import_ubl_retrieve_customer_search_plan(collected_values),
         ]

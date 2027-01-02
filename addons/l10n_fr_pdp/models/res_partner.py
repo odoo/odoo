@@ -7,6 +7,7 @@ from urllib import parse
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.fields import Domain
 
 from odoo.addons.l10n_fr_pdp.models.account_edi_xml_ubl_21_fr import CPRO_INVOICE_IDENTIFIER
 from odoo.addons.l10n_fr_pdp.tools.demo_utils import handle_demo
@@ -134,6 +135,20 @@ class ResPartner(models.Model):
     def _import_retrieve_customer_from_siret(self, customer_values):
         if siret := customer_values.get('siret'):
             return {'criteria': [{'domain': [('company_registry', '=', siret)]}]}
+
+    @api.model
+    def _import_retrieve_customer_from_vat_eas_endpoint_siret(self, customer_values):
+        criteria_vat_eas = self._import_retrieve_customer_from_vat_eas_endpoint(customer_values)
+        criteria_siret = self._import_retrieve_customer_from_siret(customer_values)
+
+        if criteria_vat_eas and criteria_siret:
+            return {
+                'criteria': [{
+                    'domain': Domain.AND([criteria_vat_eas['criteria'][0].get('domain'), criteria_siret['criteria'][0].get('domain')]),
+                }],
+            }
+        else:
+            return
 
     def _get_suggested_pdp_identifier(self):
         self.ensure_one()

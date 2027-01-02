@@ -7,6 +7,7 @@ from odoo.exceptions import ValidationError
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import EAS_MAPPING, DEPRECATED_PEPPOL_EAS
 from odoo.addons.account.models.company import PEPPOL_DEFAULT_COUNTRIES
 from odoo.tools import single_email_re
+from odoo.fields import Domain
 
 
 PEPPOL_ENDPOINT_INVALIDCHARS_RE = re.compile(r'[^a-zA-Z\d\-._~]')
@@ -368,3 +369,17 @@ class ResPartner(models.Model):
                 'domain': [('peppol_eas', '=', peppol_eas), ('peppol_endpoint', '=', peppol_endpoint)],
             }],
         }
+
+    @api.model
+    def _import_retrieve_customer_from_vat_eas_endpoint(self, customer_values):
+        criteria_eas = self._import_retrieve_customer_from_eas_endpoint(customer_values)
+        criteria_vat = self._import_retrieve_customer_from_vat(customer_values)
+
+        if criteria_eas and criteria_vat:
+            return {
+                'criteria': [{
+                    'domain': Domain.AND([criteria_eas['criteria'][0].get('domain'), criteria_vat['criteria'][0].get('domain')]),
+                }],
+            }
+        else:
+            return
