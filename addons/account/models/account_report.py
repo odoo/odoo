@@ -76,7 +76,12 @@ class AccountReport(models.Model):
     column_ids = fields.One2many(string="Columns", comodel_name='account.report.column', inverse_name='report_id')
     root_report_id = fields.Many2one(string="Root Report", comodel_name='account.report', index='btree_not_null', help="The report this report is a variant of.")
     variant_report_ids = fields.One2many(string="Variants", comodel_name='account.report', inverse_name='root_report_id')
-    section_report_ids = fields.Many2many(string="Sections", comodel_name='account.report', relation="account_report_section_rel", column1="main_report_id", column2="sub_report_id")
+    section_line_ids = fields.One2many(string="Section Lines", comodel_name='account.report.section.line', inverse_name='report_id', copy=True)
+    # Derived from the section lines, and still writable to add or remove sections without caring about their layout
+    section_report_ids = fields.Many2many(
+        string="Sections", comodel_name='account.report', relation="account_report_section_rel", column1="main_report_id", column2="sub_report_id",
+        compute='_compute_section_report_ids', inverse='_inverse_section_report_ids', store=True, readonly=False,
+    )
     section_main_report_ids = fields.Many2many(string="Section Of", comodel_name='account.report', relation="account_report_section_rel", column1="sub_report_id", column2="main_report_id")
     use_sections = fields.Boolean(
         string="Composite Report",
@@ -258,6 +263,22 @@ class AccountReport(models.Model):
             elif not report.availability_condition:
                 report.availability_condition = 'always'
 
+    @api.depends('section_line_ids.section_report_id')
+    def _compute_section_report_ids(self):
+        for report in self:
+            report.section_report_ids = report.section_line_ids.section_report_id
+
+    def _inverse_section_report_ids(self):
+        for report in self:
+            section_lines = report.section_line_ids.filtered('section_report_id')
+            # Inactive sections aren't part of the written value, but stay in the report
+            removed_lines = section_lines.filtered(lambda line: line.section_report_id.active and line.section_report_id not in report.section_report_ids)
+            removed_lines.unlink()
+            report.section_line_ids = [
+                Command.create({'section_report_id': section.id, 'sequence': section.sequence})
+                for section in report.section_report_ids - (section_lines - removed_lines).section_report_id
+            ]
+
     @api.depends('section_report_ids')
     def _compute_use_sections(self):
         for report in self:
@@ -284,7 +305,7 @@ class AccountReport(models.Model):
                       'The parent must always come first.', line=line.name, parent_line=line.parent_id.name))
             previous_lines |= line
 
-    @api.constrains('section_report_ids')
+    @api.constrains('section_report_ids', 'section_line_ids')
     def _validate_section_report_ids(self):
         for record in self:
             if any(section.section_report_ids for section in record.section_report_ids):
@@ -400,6 +421,38 @@ class AccountReport(models.Model):
                 report.display_name = report.name + (f' ({report.country_id.code})' if report.country_id else '')
             else:
                 report.display_name = False
+
+
+class AccountReportSectionLine(models.Model):
+    _name = 'account.report.section.line'
+    _description = "Accounting Report Section Line"
+    _order = 'sequence, id'
+
+    report_id = fields.Many2one(string="Composite Report", comodel_name='account.report', required=True, index=True, ondelete='cascade')
+    sequence = fields.Integer(string="Sequence")
+    line_type = fields.Selection(
+        string="Type",
+        selection=[('group', "Group"), ('section', "Section")],
+        required=True,
+        default='section',
+        help="A group only titles the sections following it, while a section opens a report.",
+    )
+    name = fields.Char(string="Group", translate=True)
+    section_report_id = fields.Many2one(string="Section", comodel_name='account.report', ondelete='cascade')
+
+    _group_name_required = models.Constraint(
+        "CHECK(line_type != 'group' OR name IS NOT NULL)",
+        "A group needs a name.",
+    )
+    _section_report_required = models.Constraint(
+        "CHECK((line_type = 'section') = (section_report_id IS NOT NULL))",
+        "A section needs a report, and only sections can have one.",
+    )
+
+    @api.depends('line_type', 'name', 'section_report_id')
+    def _compute_display_name(self):
+        for line in self:
+            line.display_name = line.name if line.line_type == 'group' else line.section_report_id.display_name
 
 
 class AccountReportLine(models.Model):
