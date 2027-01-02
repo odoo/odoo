@@ -6,6 +6,7 @@ import {
     getPreviewIframeDocument,
     replacePreviewIframeLogo,
     scalePreviewIframe,
+    scalePreviewIframeOnceImagesLoaded,
 } from "@website/client_actions/configurator/preview_iframe";
 
 export function usePagePreviews() {
@@ -40,7 +41,7 @@ export function usePagePreviews() {
             }
             replacePreviewIframeLogo(iframe, state.logo);
             iframe.parentElement.classList.add("o_preview_loaded");
-            scalePreviewIframe(iframe);
+            scalePreviewIframeOnceImagesLoaded(iframe);
         },
     };
 }

@@ -120,3 +120,18 @@ export function scalePreviewIframe(iframe) {
     iframe.style.setProperty("transform-origin", "top left");
     iframe.style.setProperty("flex", "0 0 auto", "important");
 }
+
+export async function scalePreviewIframeOnceImagesLoaded(iframe) {
+    scalePreviewIframe(iframe);
+    // Lazy images have min-height: 1px until loaded, even when the load event
+    // already reports them as complete, so the first measurement is too short.
+    const iframeDoc = getPreviewIframeDocument(iframe);
+    if (!iframeDoc) {
+        return;
+    }
+    for (const img of iframeDoc.querySelectorAll('img[loading="lazy"]')) {
+        img.loading = "eager";
+    }
+    await Promise.all([...iframeDoc.images].map((img) => img.decode().catch(() => {})));
+    scalePreviewIframe(iframe);
+}
