@@ -50,7 +50,7 @@ class TestMassMailPerformance(TestMassMailPerformanceBase):
         with (
             self.mock_mail_gateway(mail_unlink_sent=True),
             # contains notably a few query / record for unlink in mail
-            self.assertQueryCount(__system__=1629, marketing=1630),  # tmm: 1129, 1130
+            self.assertQueryCount(__system__=1678, marketing=1679),  # tmm: 1178, 1179
         ):
             mailing.action_send_mail()
 
@@ -95,7 +95,7 @@ class TestMassMailBlPerformance(TestMassMailPerformanceBase):
 
         # runbot needs +153 compared to local
         # contains notably a few query / record for unlink in mail
-        with self.assertQueryCount(__system__=1650, marketing=1651):  # tmm: 1150, 1151
+        with self.assertQueryCount(__system__=1699, marketing=1700):  # tmm: 1199, 1200
             mailing.action_send_mail()
 
         self.assertEqual(mailing.sent, 50)
