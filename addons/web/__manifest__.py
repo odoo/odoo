@@ -149,6 +149,7 @@ This module provides the core of the Odoo Web Client.
             'web/static/src/polyfills/promise.js',
             'web/static/src/module_loader.js',
             'web/static/src/polyfills/set.js',
+            'web/static/src/polyfills/iterator.js',
             'web/static/src/polyfills/map.js',
             'web/static/src/session.js',
             'web/static/src/core/browser/cookie.js',
@@ -350,6 +351,7 @@ This module provides the core of the Odoo Web Client.
         'web._assets_core': [
             # module loader
             'web/static/src/module_loader.js',
+            'web/static/src/polyfills/iterator.js',
             # libs
             'web/static/lib/luxon/luxon.js',
             'web/static/src/libs/luxon.js',
@@ -441,6 +443,7 @@ This module provides the core of the Odoo Web Client.
             ('include', 'web.assets_backend_lazy'),
 
             'web/static/src/polyfills/set.js',
+            'web/static/src/polyfills/iterator.js',
             'web/static/src/public/**/*.js',
             ("remove", 'web/static/src/public/public_root.js'),
             ("remove", 'web/static/src/public/public_root_instance.js'),
