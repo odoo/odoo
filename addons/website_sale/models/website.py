@@ -774,7 +774,12 @@ class Website(models.Model):
             pricelist_sudo = self.env.user.partner_id.property_product_pricelist
             available_pricelists = self.get_pricelist_available()
             if available_pricelists and pricelist_sudo not in available_pricelists:
-                pricelist_sudo = available_pricelists[0].sudo()
+                # A pricelist requiring a promotional code is never chosen by default: if there is
+                # no other one, keep the pricelist as if none was available.
+                pricelist_sudo = (
+                    available_pricelists.filtered(lambda pl: not pl._requires_promo_code())[:1].sudo()
+                    or pricelist_sudo
+                )
 
         request.session[PRICELIST_SESSION_CACHE_KEY] = pricelist_sudo.id
 
