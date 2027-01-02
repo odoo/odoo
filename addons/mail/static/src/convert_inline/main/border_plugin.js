@@ -88,7 +88,10 @@ export class BorderPlugin extends Plugin {
         rules.require("border-color", {
             when: ({ referenceNode }) => this.hasVisibleBorder(referenceNode),
             how: ({ referenceNode }) => ({
-                propertyValue: this.getStylePropertyValue(referenceNode, "border-color"),
+                propertyValue: this.getStylePropertyValue(referenceNode, "border-color").replace(
+                    /rgba\([^)]*\)/g,
+                    (color) => this.getOpaqueColor(color, referenceNode, true)
+                ),
             }),
         });
     }
@@ -108,7 +111,10 @@ export class BorderPlugin extends Plugin {
         for (const side of DIRECTION_VARIANTS) {
             for (const feature of CONTOUR_VARIANTS) {
                 const propertyName = `border-${side}-${feature}`;
-                const propertyValue = computedStyle.getPropertyValue(propertyName);
+                let propertyValue = computedStyle.getPropertyValue(propertyName);
+                if (feature === "color") {
+                    propertyValue = this.getOpaqueColor(propertyValue, referenceNode, true);
+                }
                 if (propertyValue) {
                     styleInfo.setProperty(propertyName, propertyValue);
                 }

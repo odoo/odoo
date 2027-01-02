@@ -29,6 +29,7 @@ export class ColorSelector extends Component {
         cssVarColorPrefix: t.string().optional(""),
         onClose: t.function(),
         useDefaultThemeColors: t.boolean().optional(true),
+        noTransparency: t.boolean().optional(false),
     });
 
     colorSelectorBtn = signal.ref();
@@ -67,6 +68,7 @@ export class ColorSelector extends Component {
                 enabledTabs: this.props.enabledTabs,
                 cssVarColorPrefix: this.props.cssVarColorPrefix,
                 useDefaultThemeColors: this.props.useDefaultThemeColors,
+                noTransparency: this.props.noTransparency,
                 onEscape: () => this.colorSelectorBtn()?.focus(),
             },
             {

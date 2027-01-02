@@ -172,8 +172,11 @@ export class MsoPlugin extends Plugin {
         if (isCSSColorTransparent(color)) {
             return null;
         }
-        // TODO EGGMAIL: handle more ancestors for transparency composition?
-        const { red, green, blue, opacity } = computeCompositeColor([color, "rgb(255, 255, 255)"]);
+        // White if there is an image or a gradient behind
+        const { red, green, blue, opacity } = computeCompositeColor([
+            this.getOpaqueColor(color, referenceNode.parentElement),
+            "rgb(255, 255, 255)",
+        ]);
         return {
             color: convertRgbaToCSSColor(red, green, blue, opacity).substring(0, 7),
         };
@@ -193,7 +196,7 @@ export class MsoPlugin extends Plugin {
                 break;
             }
         }
-        color = rgbaToHex(color).substring(0, 7);
+        color = rgbaToHex(this.getOpaqueColor(color, referenceNode, true)).substring(0, 7);
         return {
             width,
             color,

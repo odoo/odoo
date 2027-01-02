@@ -40,7 +40,11 @@ export class FilterContentPlugin extends Plugin {
             this.isPositionAbsolute.bind(this),
         ],
         reference_node_tag_name_processors: this.defineEffectiveTagName.bind(this),
-        fix_raw_style_values_handlers: this.fixTextDecorationLine.bind(this),
+        fix_raw_style_values_handlers: [
+            // Before a handler replaces the property (e.g. border-inline)
+            withSequence(1, this.fixTranslucentColor.bind(this)),
+            this.fixTextDecorationLine.bind(this),
+        ],
     };
 
     analyzeParentMergeability(defaultEmailNodeArguments, { referenceNode, parentEmailNode }) {
@@ -229,6 +233,34 @@ export class FilterContentPlugin extends Plugin {
         const fixedStyleInfo = new StyleInfo();
         fixedStyleInfo.set("text-decoration", propertyInfo);
         styleInfo.merge(fixedStyleInfo, { index });
+        return true;
+    }
+
+    fixTranslucentColor({ element, propertyName, propertyInfo, styleInfo }) {
+        if (!/^(color|background(-color)?|border(-.*)?)$/.test(propertyName)) {
+            return false;
+        }
+        if (/gradient\(|url\(/.test(propertyInfo.value)) {
+            return false;
+        }
+        // A background is seen over the parent, a text or a border over the element
+        const backdrop = propertyName.startsWith("background") ? element.parentElement : element;
+        // A client that ignores a transparent border color draws the border
+        const isBorder = propertyName.startsWith("border");
+        const colors = isBorder ? /rgba\([^)]*\)|\btransparent\b/g : /rgba\([^)]*\)/g;
+        propertyInfo.value = propertyInfo.value.replace(colors, (color) => {
+            const rgba = color === "transparent" ? "rgba(0, 0, 0, 0)" : color;
+            const opaque = this.getOpaqueColor(rgba, backdrop, isBorder);
+            // Keep the value as written if there is nothing to blend it with
+            return opaque === rgba ? color : opaque;
+        });
+        if (propertyName.startsWith("background") && !styleInfo.has("color")) {
+            // The inherited text color was blended over another background
+            const color = this.getStylePropertyValue(element, "color");
+            if (color.startsWith("rgba")) {
+                styleInfo.setProperty("color", this.getOpaqueColor(color, element));
+            }
+        }
         return true;
     }
 
