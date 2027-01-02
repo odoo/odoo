@@ -38,7 +38,7 @@ class ResPartnerBank(models.Model):
     )
     holder_name = fields.Char(
         string="Holder Name",
-        help="Account holder name in case it is different than the name of the partner.",
+        help="Name of the account holder as registered at the bank, if different from the contact's name.",
         compute='_compute_account_holder_name',
         readonly=False, store=True,
     )
