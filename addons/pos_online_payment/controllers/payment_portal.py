@@ -247,6 +247,10 @@ class PaymentPortal(payment_portal.PaymentPortal):
         kwargs.pop('pos_order_id', None) # _create_transaction kwargs keys must be different than custom_create_values keys
 
         tx_sudo = self._create_transaction(**kwargs)
+        # Some providers require a last name, which the customer cannot correct once the order is sent:
+        # repeat a single-word name as the last name.
+        if tx_sudo.partner_name and len(tx_sudo.partner_name.split()) == 1:
+            tx_sudo.partner_name = f"{tx_sudo.partner_name} {tx_sudo.partner_name}"
         tx_sudo.landing_route = PaymentPortal._get_landing_route(pos_order_sudo.id, access_token, exit_route=exit_route, tx_id=tx_sudo.id)
 
         return tx_sudo._get_processing_values()
