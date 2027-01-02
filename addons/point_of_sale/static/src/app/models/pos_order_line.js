@@ -375,6 +375,10 @@ export class PosOrderline extends PosOrderlineAccounting {
         return this.product_id.standard_price * this.qty;
     }
 
+    canBeSplit() {
+        return !this.isServiceFeeLine();
+    }
+
     isTipLine() {
         const tipProduct = this.config.tip_product_id;
         return tipProduct && this.product_id.id === tipProduct.id;
