@@ -60,6 +60,20 @@ def migrate(cr, version):
                             rep_line.tag_ids = [Command.link(tag_id) for tag_id in tag_ids]
 
         if new_taxes:
+            # The IGIC purchase services 0% tax used to be named "0% S", which clashes on the unique tax name
+            # constraint with `account_tax_template_p_iva0_s_sc` (created below): rename it as in its template.
+            igic_xmlid = "account_tax_template_igic_sop_0_s"
+            igic_tax = ChartTemplate.ref(igic_xmlid, raise_if_not_found=False)
+            if igic_tax and igic_xmlid in all_tax_data:
+                # Only rename the languages still holding the old name, to keep the names customized by the user
+                new_name = all_tax_data[igic_xmlid]["name"]
+                langs = ["en_US", *(lang for lang, _name in env["res.lang"].get_installed() if lang != "en_US")]
+                if translations := {
+                    lang: new_name
+                    for lang in langs
+                    if igic_tax.with_context(lang=lang).name == "0% S"
+                }:
+                    igic_tax.update_field_translations("name", translations)
             # Create the tax groups, fiscal positions and taxes referenced by the new taxes first
             for model_name, dependency_xmlids in dependencies.items():
                 if model_name != 'account.tax':
