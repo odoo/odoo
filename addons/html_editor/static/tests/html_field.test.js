@@ -1829,6 +1829,42 @@ test("edit and save a html field in collaborative should keep the same wysiwyg",
     expect.verifySteps(["web_save"]);
 });
 
+test("saving after switching tabs with unsaved changes should send the history id known by the server", async () => {
+    Partner._records = [{ id: 1, txt: `<p data-last-history-commits="1">first</p>` }];
+    onRpc("partner", "web_save", ({ args }) => {
+        expect(args[1].txt).toMatch(/data-last-history-commits="1,/);
+        expect.step("web_save");
+    });
+    onRpc("/html_editor/get_ice_servers", () => []);
+    onRpc("/html_editor/bus_broadcast", () => ({ id: 10 }));
+
+    await mountView({
+        type: "form",
+        resId: 1,
+        resModel: "partner",
+        arch: `
+            <form>
+                <notebook>
+                    <page string="html" name="html">
+                        <field name="txt" widget="html" options="{'collaborative': true}"/>
+                    </page>
+                    <page string="empty" name="empty"/>
+                </notebook>
+            </form>`,
+    });
+
+    setSelectionInHtmlField();
+    await insertText(htmlEditor, "a");
+    await contains(".o_notebook_headers .nav-link[name='empty']").click();
+    expect(".odoo-editor-editable").toHaveCount(0);
+
+    await contains(".o_notebook_headers .nav-link[name='html']").click();
+    setSelectionInHtmlField();
+    await insertText(htmlEditor, "b");
+    await clickSave();
+    expect.verifySteps(["web_save"]);
+});
+
 test("deleting a record with a collaborative html field should not broadcast without peers", async () => {
     onRpc("/html_editor/get_ice_servers", () => []);
     onRpc("/html_editor/bus_broadcast", () => expect.step("bus_broadcast"));
