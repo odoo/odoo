@@ -128,8 +128,11 @@ function needsScrollToCenter(el) {
         return false;
     }
     const { height, top } = el.getBoundingClientRect();
+    const paddingTop = parseFloat(getComputedStyle(scrollable).scrollPaddingTop) || 0;
     const center =
-        scrollable.getBoundingClientRect().top + scrollable.clientTop + scrollable.clientHeight / 2;
+        scrollable.getBoundingClientRect().top +
+        scrollable.clientTop +
+        (scrollable.clientHeight + paddingTop) / 2;
     const target = clamp(
         scrollable.scrollTop + top + height / 2 - center,
         0,
