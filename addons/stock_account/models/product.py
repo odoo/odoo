@@ -676,7 +676,11 @@ class ProductProduct(models.Model):
 
         # Arbitrary limit as we can't guess how many moves correspond to the qty_available, but avoid fetching all moves at the same time.
         initial_limit = 100
-        moves_in = self.env['stock.move'].search(moves_domain, order='date desc, id desc', limit=initial_limit)
+        fifo_moves_by_lot = self.env.context.get('fifo_moves_by_lot')
+        if lot and fifo_moves_by_lot is not None:
+            moves_in = fifo_moves_by_lot.get(lot.id, self.env['stock.move']).with_env(self.env)
+        else:
+            moves_in = self.env['stock.move'].search(moves_domain, order='date desc, id desc', limit=initial_limit)
 
         remaining_qty_on_first_stack_move = 0
         current_offset = 0

@@ -615,20 +615,61 @@ class TestLotValuation(TestStockValuationCommon):
         self.assertEqual(self.lot1.standard_price, 12)
 
     def test_fifo_lot_valuated(self):
-        """ Check that the lots standard_price are correctly computed
-        when the product is fifo, the moves include multiple lots and they
-        have different values
+        """ Check that the lots standard_price and total_value are correctly computed
+        when the product is fifo, the moves include multiple lots (twice the same one
+        on a move) and they have different values
         """
         self.product.categ_id = self.category_fifo
+        now = fields.Datetime.now()
         # 20 in lot1 @ 100, 20 in lot3 @100
-        self._make_in_move(self.product, 40, 100, lot_ids=[self.lot1, self.lot3])
-        # 5 in lot1 @ 10, 5 in lot2 @ 10, 5 in lot3 @ 10
-        self._make_in_move(self.product, 15, 10, lot_ids=[self.lot1, self.lot2, self.lot3])
-        # lot1 standard price should be : 20 * 100 (from move1) + 5 * 10 (from move 2) / 25 = 2050 / 25 = 82
-        self.assertEqual(self.lot1.standard_price, 82)
+        with freeze_time(now - timedelta(days=2)):
+            self._make_in_move(self.product, 40, 100, lot_ids=[self.lot1, self.lot3])
+        # 10 in lot1 (2 lines) @ 10, 5 in lot2 @ 10, 5 in lot3 @ 10
+        self._make_in_move(self.product, 20, 10, lot_ids=[self.lot1, self.lot1, self.lot2, self.lot3])
+        # lot1 standard price should be : 20 * 100 (from move1) + 10 * 10 (from move 2) / 30 = 2100 / 30 = 70
+        self.assertEqual(self.lot1.standard_price, 70)
         self.assertEqual(self.lot2.standard_price, 10)
-        # product's standard price should be 4150 / 55 = 75.45
-        self.assertAlmostEqual(self.product.standard_price, 75.45, places=2)
+        # product's standard price should be 4200 / 60 = 70
+        self.assertAlmostEqual(self.product.standard_price, 70, places=2)
+        self.assertEqual(self.lot1.total_value, 2100)
+        self.assertEqual(self.lot2.total_value, 50)
+        self.assertEqual(self.lot3.total_value, 2050)
+        # before the second receipt, only the first one is valued
+        self.assertEqual(self.lot1.with_context(to_date=now - timedelta(days=1)).total_value, 2000)
+        self.assertEqual(self.product.with_context(to_date=now - timedelta(days=1)).total_value, 4000)
+        lots = self.lot1 | self.lot2 | self.lot3
+        self.env.invalidate_all()
+        with self.assertQueryCount(15):
+            lots.mapped('total_value')
+
+    def test_fifo_lot_valuated_paging(self):
+        """ Check that a lot's fifo stack pages past its 100 most recent incoming moves """
+        self.product.categ_id = self.category_fifo
+        # 101 receipts of 1 unit in lot1, the oldest @ 10 and the 100 others @ 20
+        moves = self.env['stock.move'].create([{
+            'product_id': self.product.id,
+            'location_id': self.supplier_location.id,
+            'location_dest_id': self.stock_location.id,
+            'product_uom': self.uom.id,
+            'product_uom_qty': 1,
+            'picking_type_id': self.picking_type_in.id,
+            'price_unit': price,
+            'value_manual': price,
+        } for price in [10] + [20] * 100])
+        moves._action_confirm(merge=False)
+        moves.move_line_ids.unlink()
+        self.env['stock.move.line'].create([{
+            'move_id': move.id,
+            'location_id': self.supplier_location.id,
+            'location_dest_id': self.stock_location.id,
+            'quantity': 1,
+            'product_id': self.product.id,
+            'lot_id': self.lot1.id,
+        } for move in moves])
+        moves.picked = True
+        moves._action_done()
+        # the oldest receipt is only found by paging, without it the missing unit is valued @ 20
+        self.assertEqual(self.lot1.total_value, 2010)
 
     def test_fifo_remaining_qty_by_lot(self):
         """
