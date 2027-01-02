@@ -561,6 +561,23 @@ class TestCRMPLS(TransactionCase):
         self.assertEqual(Date.to_string(res_config_new.predictive_lead_scoring_start_date),
             str_date_8_days_ago, "If config param is not a valid date, date in settings should be set to 8 days before today")
 
+    def test_pls_start_date_malformed(self):
+        # A malformed PLS start date should not prevent lead creation.
+        set_param = self.env['ir.config_parameter'].sudo().set_param
+        Lead = self.env['crm.lead']
+
+        set_param("crm.pls_start_date", "not-a-date")
+        with self.assertLogs('odoo.addons.crm.models.crm_lead', level='WARNING'):
+            self.assertFalse(Lead._pls_get_safe_start_date())
+            lead = Lead.create({
+                'name': 'Malformed PLS start date',
+                'team_id': self.pls_team.id,
+            })
+        self.assertTrue(lead.exists())
+
+        set_param("crm.pls_start_date", "2021-10-10")
+        self.assertEqual(Lead._pls_get_safe_start_date(), "2021-10-10")
+
     def test_pls_no_share_stage(self):
         """ We test here the situation where all stages are team specific, as there is
             a current limitation (can be seen in _pls_get_won_lost_total_count) regarding
