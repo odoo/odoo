@@ -53,11 +53,11 @@ registry.category("web_tour.tours").add("discuss_configuration_tour", {
             trigger: "input[title='Voice detection sensitivity']",
         },
         {
-            trigger: "label[aria-label='Enable Push-to-talk']",
+            trigger: ".o-discuss-CallSettings-voiceModeButton:text('Push-to-talk')",
             run: "click",
         },
         {
-            trigger: "span:text('Click the button below to register a new shortcut.')",
+            trigger: "button[aria-label='Register new shortcut']:text('Change')",
         },
         {
             trigger: "input[title='Delay after releasing push-to-talk']",

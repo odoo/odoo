@@ -857,17 +857,32 @@ export class Rtc extends Record {
         this.isScreenTrackPaused = paused;
     }
 
-    setPttReleaseTimeout(duration = PTT_RELEASE_DURATION) {
-        const releaseDelay = this.localSession?.isMute
-            ? duration
-            : Math.max(this.store.settings.voiceActiveDuration || 0, duration);
+    /**
+     * Returns how long push-to-talk stays active after the key is released.
+     *
+     * @param {Object} [options]
+     * @param {number} [options.duration] minimum delay in ms, used as is while muted
+     * @param {boolean} [options.isMute]
+     * @returns {number} delay in ms
+     */
+    getPttReleaseDelay({
+        duration = PTT_RELEASE_DURATION,
+        isMute = this.localSession?.isMute,
+    } = {}) {
+        if (isMute) {
+            return duration;
+        }
+        return Math.max(this.store.settings.voiceActiveDuration || 0, duration);
+    }
+
+    setPttReleaseTimeout(duration) {
         this.pttReleaseTimeout = window.setTimeout(() => {
             this.cancelPttMutedWarningTimeout();
             this.setTalking(false);
             if (!this.localSession?.isMute) {
                 this.soundEffects.play("ptt-release");
             }
-        }, releaseDelay);
+        }, this.getPttReleaseDelay({ duration }));
     }
 
     onPushToTalk() {
