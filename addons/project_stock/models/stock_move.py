@@ -14,3 +14,10 @@ class StockMove(models.Model):
         for move in self:
             if move.picking_id:
                 move.project_id = move.picking_id.project_id
+
+    def _get_new_picking_values(self):
+        vals = super()._get_new_picking_values()
+        project = self.move_orig_ids.picking_id.project_id
+        if len(project) == 1:
+            vals['project_id'] = project.id
+        return vals
