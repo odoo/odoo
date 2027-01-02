@@ -46,9 +46,9 @@ class TestAccountMoveDE(AccountTestInvoicingCommon):
             'invoice_line_ids': [Command.create({'product_id': self.product_a.id})],
         })
         expected_lines_vals = [
-            {'balance': -200.0, 'amount_currency': -1000.0},
-            {'balance': -38.0, 'amount_currency': -190.0},
-            {'balance': 238.0, 'amount_currency': 1190.0},
+            {'balance': -1000.0, 'amount_currency': -5000.0},
+            {'balance': -190.0, 'amount_currency': -950.0},
+            {'balance': 1190.0, 'amount_currency': 5950.0},
         ]
         self.assertRecordValues(move.line_ids, expected_lines_vals)
         move.action_post()
