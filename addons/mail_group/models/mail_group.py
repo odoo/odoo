@@ -4,7 +4,7 @@
 import json
 import logging
 import lxml
-
+import urllib.parse
 from ast import literal_eval
 from datetime import datetime
 from dateutil import relativedelta
@@ -443,7 +443,7 @@ class MailGroup(models.Model):
                     continue
 
                 # SMTP headers related to the subscription
-                email_url_encoded = urls.url_quote(email_member)
+                email_url_encoded = urllib.parse.quote(email_member)
                 unsubscribe_url = self._get_email_unsubscribe_url(email_member_normalized)
 
                 headers = {
