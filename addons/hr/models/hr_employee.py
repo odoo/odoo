@@ -1180,16 +1180,20 @@ class HrEmployee(models.Model):
         # HACK: retrieve publicly available values from hr.employee.public and
         # copy them to the cache of self; non-public data will be missing from
         # cache, and interpreted as an access error
+        # the cache of a translated field gives the values of all languages
+        # (a dict) with prefetch_langs only
+        self_raw = self.with_context(prefetch_langs=True)
         for fname in field_names:
-            public_field = public._fields[fname]
-            # only copy the values that are in cache: get_values() skips the
-            # missing ones, which would misalign values with self's ids
-            missing_ids = set(self.env.cache.get_missing_ids(public, public_field))
-            cached = public.browse(id_ for id_ in public._ids if id_ not in missing_ids) if missing_ids else public
-            values = self.env.cache.get_values(cached, public_field)
-            if self._fields[fname].translate:
-                values = [(value.copy() if value else None) for value in values]
-            self.env.cache.update_raw(self.browse(cached._ids), self._fields[fname], values)
+            field = self._fields[fname]
+            cache = public._fields[fname]._get_cache(self_raw.env)
+            # only copy the values that are in cache, each to the record of the same id
+            for record, recordp in zip(self_raw, public):
+                if recordp.id not in cache:
+                    continue
+                value = cache[recordp.id]
+                if field.translate:
+                    value = None if value is None else value.copy()
+                field._update_cache(record, value)
 
     @api.model
     def notify_expiring_contract_work_permit(self):
