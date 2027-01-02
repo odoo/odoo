@@ -210,7 +210,7 @@ export class PaymentScreen extends Component {
 
         const result = this.currentOrder.addPaymentline(paymentMethod, args);
         if (result.status) {
-            this.numberBuffer.set(result.data.amount.toString());
+            this.numberBuffer.set(result.data.amount_currency.toString());
             if (!this.isRefundOrder && paymentMethod.useBankQrCode) {
                 const newPaymentLine = this.paymentLines.at(-1);
                 this.sendPaymentRequest(newPaymentLine);
