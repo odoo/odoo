@@ -466,6 +466,91 @@ test("popover repositions when content changes", async () => {
     await expect.waitForSteps(["onPositioned"]);
 });
 
+test("fixed position popover stays within viewport when content grows", async () => {
+    const { clientWidth, clientHeight } = document.documentElement;
+    defineStyle("#popover { width: 100px; height: 50px; }");
+    await mountWithCleanup(/* xml */ `
+        <div class="popover-target" style="position: fixed; left: ${clientWidth - 200}px; top: ${clientHeight - 100}px; width: 20px; height: 20px;" />
+    `);
+
+    await mountPopover({
+        props: {
+            close: () => {},
+            target: queryOne(".popover-target"),
+            position: "right",
+            fixedPosition: true,
+            component: Content,
+            onPositioned() {
+                expect.step("onPositioned");
+            },
+        },
+    });
+    expect.verifySteps(["onPositioned"]);
+
+    const initialRect = queryRect(".o_popover");
+    const contentEl = queryOne("#popover");
+
+    // Growing while still inside the viewport does not move the popover.
+    Object.assign(contentEl.style, { width: "120px", height: "60px" });
+    await animationFrame();
+    const fitRect = queryRect(".o_popover");
+    expect(fitRect.top).toBe(initialRect.top);
+    expect(fitRect.left).toBe(initialRect.left);
+
+    // Growing past the viewport edges shifts just enough to stay inside.
+    Object.assign(contentEl.style, { width: "250px", height: "250px" });
+    await animationFrame();
+    const overflowRect = queryRect(".o_popover");
+    expect(overflowRect.top).toBeLessThan(initialRect.top);
+    expect(overflowRect.left).toBeLessThan(initialRect.left);
+    expect(Math.round(overflowRect.bottom)).toBe(clientHeight);
+    expect(Math.round(overflowRect.right)).toBe(clientWidth);
+
+    // Growing taller than the viewport clamps top to 0 (never negative).
+    contentEl.style.height = `${clientHeight + 100}px`;
+    await animationFrame();
+    expect(Math.round(queryRect(".o_popover").top)).toBe(0);
+    expect.verifySteps([]);
+});
+
+test("fixed position popover clamps after opening animation", async () => {
+    let resolveAnimation;
+    patchWithCleanup(Popover.prototype, {
+        animate() {
+            return { finished: new Promise((resolve) => (resolveAnimation = resolve)) };
+        },
+    });
+
+    const { clientWidth, clientHeight } = document.documentElement;
+    defineStyle("#popover { width: 100px; height: 50px; }");
+    await mountWithCleanup(/* xml */ `
+        <div class="popover-target" style="position: fixed; left: ${clientWidth - 200}px; top: ${clientHeight - 100}px; width: 20px; height: 20px;" />
+    `);
+
+    await mountPopover({
+        props: {
+            close: () => {},
+            target: queryOne(".popover-target"),
+            position: "right",
+            fixedPosition: true,
+            animation: true,
+            component: Content,
+        },
+    });
+
+    // Grow while the opening animation is still running, then finish it.
+    Object.assign(queryOne("#popover").style, { width: "250px", height: "250px" });
+    await animationFrame();
+    expect(queryRect(".o_popover").bottom).toBeGreaterThan(clientHeight);
+    expect(queryRect(".o_popover").right).toBeGreaterThan(clientWidth);
+
+    resolveAnimation();
+    await animationFrame();
+    const rect = queryRect(".o_popover");
+    expect(Math.round(rect.bottom)).toBe(clientHeight);
+    expect(Math.round(rect.right)).toBe(clientWidth);
+});
+
 test("arrow follows target and can get sucked", async () => {
     const containerRef = signal.ref();
     const targetRef = signal.ref();
