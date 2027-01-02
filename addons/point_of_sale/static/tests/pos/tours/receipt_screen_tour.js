@@ -19,6 +19,7 @@ registry.category("web_tour.tours").add("ReceiptScreenTour", {
             // press close button in receipt screen
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
+            Dialog.isNot(),
             OfflineUtil.setOfflineMode(),
             // ensure that even after refreshing the page while being offline all data is correctly reloaded
             refresh(),
