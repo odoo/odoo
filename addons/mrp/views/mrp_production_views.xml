@@ -73,8 +73,8 @@
                     <field name="reservation_state" optional="hide" decoration-danger="reservation_state == 'confirmed'" decoration-success="reservation_state == 'assigned'"/>
                     <field name="product_qty" sum="Total Qty" string="Quantity" readonly="1" optional="show"/>
                     <field name="uom_id" readonly="1" options="{'no_open':True,'no_create':True}" groups="uom.group_uom" widget="many2one_uom" optional="show"/>
-                    <field name="duration_expected" invisible="duration_expected == 0" groups="mrp.group_mrp_routings" widget="float_time" options="{'unit': 'minutes', 'show_seconds': True}" sum="Total expected duration" optional="hide"/>
-                    <field name="duration" invisible="duration == 0" groups="mrp.group_mrp_routings" widget="float_time" options="{'unit': 'minutes', 'show_seconds': True}" sum="Total real duration" optional="hide"/>
+                    <field name="duration_expected" invisible="duration_expected == 0" groups="mrp.group_mrp_routings" widget="duration" options="{'unit': 'minutes', 'show_seconds': True}" sum="Total expected duration" optional="hide"/>
+                    <field name="duration" invisible="duration == 0" groups="mrp.group_mrp_routings" widget="duration" options="{'unit': 'minutes', 'show_seconds': True}" sum="Total real duration" optional="hide"/>
                     <field name="company_id" readonly="1" groups="base.group_multi_company" optional="show"/>
                     <field name="state"
                            decoration-success="state in ('done', 'to_close')"
@@ -120,8 +120,8 @@
                     <field name="reservation_state" optional="hide" decoration-danger="reservation_state == 'confirmed'" decoration-success="reservation_state == 'assigned'"/>
                     <field name="product_qty" sum="Total Qty" string="Quantity" readonly="1" optional="show"/>
                     <field name="uom_id" readonly="1" options="{'no_open':True,'no_create':True}" groups="uom.group_uom" widget="many2one_uom" optional="show"/>
-                    <field name="duration_expected" invisible="duration_expected == 0" groups="mrp.group_mrp_routings" widget="float_time" options="{'unit': 'minutes'}" sum="Total expected duration" optional="hide"/>
-                    <field name="duration" invisible="duration == 0" groups="mrp.group_mrp_routings" widget="float_time" options="{'unit': 'minutes'}" sum="Total real duration" optional="hide"/>
+                    <field name="duration_expected" invisible="duration_expected == 0" groups="mrp.group_mrp_routings" widget="duration" options="{'unit': 'minutes'}" sum="Total expected duration" optional="hide"/>
+                    <field name="duration" invisible="duration == 0" groups="mrp.group_mrp_routings" widget="duration" options="{'unit': 'minutes'}" sum="Total real duration" optional="hide"/>
                     <field name="company_id" readonly="1" groups="base.group_multi_company" optional="show"/>
                     <field name="state"
                         decoration-success="state in ('done', 'to_close')"
@@ -695,7 +695,7 @@
                                     </div>
                                     <div t-if="record.workorder_ids.raw_value.length &amp;&amp; !['done', 'cancel'].includes(record.state.raw_value)" class="d-flex text-nowrap overflow-hidden text-overflow-ellipsis">
                                         <i class="oi mx-1 mt-1" data-icon="hourglass_bottom" role="img" title="Remaining Time"/>
-                                        <field name="remaining_time" widget="float_time" options="{'unit': 'minutes'}"/>
+                                        <field name="remaining_time" widget="duration" options="{'unit': 'minutes'}"/>
                                     </div>
                                     <div t-if="['confirmed', 'progress'].includes(record.state.raw_value)" class="d-flex text-nowrap overflow-hidden text-overflow-ellipsis"
                                         t-att-class="{'text-success': record.reservation_state.raw_value == 'assigned' || record.components_availability_state.raw_value == 'available', 'text-warning': record.reservation_state.raw_value != 'assigned' &amp;&amp; ['expected', 'available'].includes(record.components_availability_state.raw_value), 'text-danger': record.reservation_state.raw_value != 'assigned' &amp;&amp; ['late', 'unavailable'].includes(record.components_availability_state.raw_value)}">

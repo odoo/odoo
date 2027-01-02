@@ -181,13 +181,13 @@
                                                     </t>
                                                     <t t-elif="leave_unit == 'hour'">
                                                         <span class="mx-1">-</span>
-                                                        <field name="request_hour_from" widget="float_time_selection"/>
+                                                        <field name="request_hour_from" widget="time"/>
                                                         <span class="mx-1">–</span>
                                                         <t t-if="!same_day">
                                                             <t t-out="luxon.DateTime.fromISO(record.request_date_to.raw_value).toLocaleString({ month: 'short', day: 'numeric'})"/>
                                                             <span class="mx-1">-</span>
                                                         </t>
-                                                        <field name="request_hour_to" widget="float_time_selection"/>
+                                                        <field name="request_hour_to" widget="time"/>
                                                     </t>
                                                 </div>
                                                 <field name="work_entry_type_id" widget="many2one_work_entry_type" class="text-muted" options="{'no_open': true}"/>
@@ -269,13 +269,13 @@
                                             </t>
                                             <t t-elif="leave_unit == 'hour'">
                                                 <span class="mx-1">-</span>
-                                                <field name="request_hour_from" widget="float_time_selection"/>
+                                                <field name="request_hour_from" widget="time"/>
                                                 <span class="mx-1">–</span>
                                                 <t t-if="!same_day">
                                                     <span class="text-nowrap" t-out="luxon.DateTime.fromISO(record.request_date_to.raw_value).toLocaleString({ month: 'short', day: 'numeric'})"/>
                                                     <span class="mx-1">-</span>
                                                 </t>
-                                                <field name="request_hour_to" widget="float_time_selection"/>
+                                                <field name="request_hour_to" widget="time"/>
                                             </t>
                                     </div>
                                 </div>
@@ -460,7 +460,7 @@
                                     <field name="time_rule_time_range" nolabel="1" readonly="1" class="text-muted"
                                            invisible="not time_rule_time_range"/>
                                     <div class="d-flex gap-2" invisible="work_entry_type_request_unit == 'half_day' and not last_several_days">
-                                        <field name="number_of_hours" widget="float_time" nolabel="1"
+                                        <field name="number_of_hours" widget="duration" nolabel="1"
                                                readonly="state != 'confirm' or work_entry_type_request_unit != 'hour'"
                                                invisible="work_entry_type_request_unit != 'hour'"/>
                                         <field name="number_of_days" readonly="1" nolabel="1"

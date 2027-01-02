@@ -139,10 +139,10 @@
                        column_invisible="context.get('my_attendances')"/>
                 <field name="check_in" decoration-danger="state == 'draft' and in_mode == 'manual'"/>
                 <field name="check_out" options="{}" decoration-danger="state == 'draft' and out_mode == 'manual'"/>
-                <field name="break_duration" widget="float_time" optional="show"/>
-                <field name="worked_hours" string="Hours" widget="float_time" decoration-danger="overtime_hours != 0"/>
-                <field name="expected_hours" widget="float_time" optional="show"/>
-                <field name="overtime_hours" widget="float_time" optional="show"/>
+                <field name="break_duration" widget="duration" optional="show"/>
+                <field name="worked_hours" string="Hours" widget="duration" decoration-danger="overtime_hours != 0"/>
+                <field name="expected_hours" widget="duration" optional="show"/>
+                <field name="overtime_hours" widget="duration" optional="show"/>
                 <field name="state" widget="badge" invisible="not check_out"
                        decoration-success="state == 'validated'"
                        decoration-warning="state == 'draft'"
@@ -215,7 +215,7 @@
                                     <span class="text-muted">Now</span>
                                 </div>
                             </div>
-                            <field name="worked_hours" widget="float_time" invisible="not check_out"
+                            <field name="worked_hours" widget="duration" invisible="not check_out"
                                    decoration-danger="overtime_hours != 0"/>
                         </div>
                     </t>
@@ -283,14 +283,14 @@
                                 <field name="resource_calendar_id" groups="hr_attendance.group_hr_attendance_officer"/>
                             </group>
                             <group col="2" name="group_worked_hours">
-                                <field name="worked_hours" string="Worked Time" widget="float_time"
+                                <field name="worked_hours" string="Worked Time" widget="duration"
                                        groups="hr_attendance.group_hr_attendance_officer"/>
-                                <field name="expected_hours" widget="float_time"
+                                <field name="expected_hours" widget="duration"
                                        groups="hr_attendance.group_hr_attendance_officer"/>
-                                <field name="overtime_hours" widget="float_time"
+                                <field name="overtime_hours" widget="duration"
                                        decoration-danger="overtime_hours != 0"
                                        groups="hr_attendance.group_hr_attendance_officer"/>
-                                <field name="break_duration" widget="float_time" readonly="not can_edit"/>
+                                <field name="break_duration" widget="duration" readonly="not can_edit"/>
                             </group>
                         </group>
                         <notebook groups="hr_attendance.group_hr_attendance_officer">
@@ -463,7 +463,7 @@
         <field name="arch" type="xml">
             <graph string="Worked Hours" type="line" stacked="0" sample="1">
                 <field name="check_in" interval="day" type="row"/>
-                <field name="worked_hours" type="measure" widget="float_time"/>
+                <field name="worked_hours" type="measure" widget="duration"/>
             </graph>
         </field>
     </record>
@@ -487,9 +487,9 @@
             <pivot string="Worked Hours">
                 <field name="employee_id" type="row"/>
                 <field name="check_in" type="col" interval="month"/>
-                <field name="worked_hours" type="measure" widget="float_time"/>
-                <field name="expected_hours" type="measure" widget="float_time"/>
-                <field name="overtime_hours" type="measure" widget="float_time"/>
+                <field name="worked_hours" type="measure" widget="duration"/>
+                <field name="expected_hours" type="measure" widget="duration"/>
+                <field name="overtime_hours" type="measure" widget="duration"/>
             </pivot>
         </field>
     </record>

@@ -147,7 +147,7 @@
                                          invisible="survey_type == 'live_session'">
                                         <field name="is_time_limited" nolabel="1"/>
                                         <div invisible="not is_time_limited">
-                                            <field name="time_limit" widget="float_time" options="{'unit': 'minutes'}" nolabel="1" class="oe_inline"/>
+                                            <field name="time_limit" widget="duration" options="{'unit': 'minutes'}" nolabel="1" class="oe_inline"/>
                                         </div>
                                     </div>
                                     <!-- Scoring -->
@@ -288,7 +288,7 @@
                     icon="trophy" icon_class="oi-filled" title="Certification" aria-label="Certification"
                     invisible="not certification"/>
                 <field name="user_id" widget="many2one_avatar_user"/>
-                <field name="answer_duration_avg" widget="float_time"/>
+                <field name="answer_duration_avg" widget="duration"/>
                 <field name="answer_count"/>
                 <field name="answer_done_count" optional="hide"/>
                 <field name="success_count" optional="hide"/>
@@ -342,7 +342,7 @@
                             </div>
                             <t t-if="!selection_mode">
                                 <div t-if="!isGrouped" class="d-flex flex-column">
-                                    <field name="answer_duration_avg" widget="float_time" class="fw-bold fs-4"/>
+                                    <field name="answer_duration_avg" widget="duration" class="fw-bold fs-4"/>
                                     <span class="text-muted">Average Duration</span>
                                 </div>
                                 <a t-if="!isGrouped" type="object" name="action_survey_user_input" class="d-flex flex-column">

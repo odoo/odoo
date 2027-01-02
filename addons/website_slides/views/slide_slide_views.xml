@@ -128,7 +128,7 @@
                                         <field name="user_id" string="Responsible" domain="[('share', '=', False)]" widget="many2one_avatar"/>
                                         <label for="completion_time"/>
                                         <div>
-                                            <field name="completion_time" widget="float_time" class="oe_inline"/>
+                                            <field name="completion_time" widget="duration" class="oe_inline"/>
                                             <span> hours</span>
                                         </div>
                                         <field name="slide_resource_downloadable" invisible="slide_category != 'document' or source_type != 'local_file'"/>
@@ -242,7 +242,7 @@
                                         <field name="slide_category"/>
                                     </span>
                                     <span class="d-flex align-items-center">
-                                        <i class="oi me-2" data-icon="schedule" aria-label="Duration" role="img" title="Duration"/><field name="completion_time" widget="float_time"/>
+                                        <i class="oi me-2" data-icon="schedule" aria-label="Duration" role="img" title="Duration"/><field name="completion_time" widget="duration"/>
                                     </span>
                                     <span>
                                         <i class="oi me-2" data-icon="help" aria-label="Number of Questions" role="img" title="Number of Questions"/><field name="questions_count"/>
@@ -270,7 +270,7 @@
                     <field name="user_id" widget="many2one_avatar_user"/>
                     <field name="is_published"/>
                     <field name="published_date" readonly="1"/>
-                    <field name="completion_time" sum="Total" readonly="1" widget="float_time"/>
+                    <field name="completion_time" sum="Total" readonly="1" widget="duration"/>
                 </list>
             </field>
         </record>
@@ -288,7 +288,7 @@
                     <field name="published_date"/>
                     <field name="total_views" string="# Views" sum="Total Views"/>
                     <field name="questions_count" string="# Questions" sum="Total Questions"/>
-                    <field name="completion_time" sum="Total Duration" widget="float_time"/>
+                    <field name="completion_time" sum="Total Duration" widget="duration"/>
                 </list>
             </field>
         </record>

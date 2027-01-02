@@ -25,12 +25,12 @@ export class ResourceCalendarAttendance extends models.ServerModel {
             <form>
                 <field name="duration_based" invisible="1"/>
                 <group>
-                    <field string="Duration" name="duration_hours" widget="float_time"/>
+                    <field string="Duration" name="duration_hours" widget="duration"/>
                     <label string="Time" for="hour_from"/>
                     <span class="d-flex align-items-baseline gap-2">
-                        <field name="hour_from" nolabel="1" class="o_hr_narrow_field" widget="float_time"/>
+                        <field name="hour_from" nolabel="1" class="o_hr_narrow_field" widget="time"/>
                         <i class="oi" data-icon="east" title="to"/>
-                        <field name="hour_to" nolabel="1" class="o_hr_narrow_field" widget="float_time"/>
+                        <field name="hour_to" nolabel="1" class="o_hr_narrow_field" widget="time" options="{'allow_end_of_day': True}"/>
                     </span>
                     <field name="recurrency" widget="boolean_toggle" options="{'autosave': False}"/>
                     <label for="recurrency_interval" string="Repeat every" invisible="not recurrency"/>

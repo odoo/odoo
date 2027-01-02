@@ -1,8 +1,8 @@
 import { registry } from "@web/core/registry";
 import {_t} from "@web/core/l10n/translation";
-import { FloatTimeField } from "@web/views/fields/float_time/float_time_field";
+import { DurationField } from "@web/views/fields/duration/duration_field";
 
-export class TimeHourField extends FloatTimeField {
+export class TimeHourField extends DurationField {
     get formattedValue() {
         const unitAmount = super.formattedValue;
         const [hourStr, minuteStr] = unitAmount.split(":");

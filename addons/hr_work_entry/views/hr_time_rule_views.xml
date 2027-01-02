@@ -45,13 +45,13 @@
                                     <span class="d-flex gap-1 align-items-baseline">
                                         <field name="threshold_operator" nolabel="1"
                                             class="o_hr_narrow_field me-2" invisible="not working_hours_mode"/>
-                                        <field name="expected_hours" widget="float_time" nolabel="1" style="width:8ch"
+                                        <field name="expected_hours" widget="duration" nolabel="1" style="width:8ch"
                                             invisible="calendar_source"/>
                                         <field name="working_hours_mode" nolabel="1" style="width:25ch"/>
                                         <span class="text-muted ms-1" invisible="not calendar_source">·  ±</span>
-                                        <field name="employer_tolerance" widget="float_time" nolabel="1" style="width:8ch"
+                                        <field name="employer_tolerance" widget="duration" nolabel="1" style="width:8ch"
                                             invisible="not calendar_source or threshold_operator == 'less_than'"/>
-                                        <field name="employee_tolerance" widget="float_time" nolabel="1" style="width:8ch"
+                                        <field name="employee_tolerance" widget="duration" nolabel="1" style="width:8ch"
                                             invisible="not calendar_source or threshold_operator != 'less_than'"/>
                                     </span>
                                     <span class="d-flex gap-3">
@@ -91,9 +91,9 @@
                                     </div>
                                     <div class="d-flex gap-1 align-items-baseline mt-1">
                                         <span class="text-muted me-2">from</span>
-                                        <field name="timing_start" widget="float_time" nolabel="1" style="width:8ch"/>
+                                        <field name="timing_start" widget="time" nolabel="1" style="width:8ch"/>
                                         <span class="text-muted ms-2 me-2">to</span>
-                                        <field name="timing_stop" widget="float_time" nolabel="1" style="width:8ch"/>
+                                        <field name="timing_stop" widget="time" options="{'allow_end_of_day': True}" nolabel="1" style="width:8ch"/>
                                         <span class="text-muted ms-2">hours</span>
                                     </div>
                                 </div>

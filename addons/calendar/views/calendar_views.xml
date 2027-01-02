@@ -103,7 +103,7 @@
                 <field name="name" string="Subject" decoration-bf="1" readonly="recurrency"/>
                 <field name="start" string="Start Date" readonly="1"/>
                 <field name="stop" string="End Date" readonly="1"/>
-                <field name="duration" widget="float_time" readonly="1"/>
+                <field name="duration" widget="duration" readonly="1"/>
                 <field name="user_id" widget="many2one_avatar_user" readonly="recurrency"/>
                 <field name="partner_ids" widget="many2many_tags" readonly="recurrency" optional="show" width="250px"/>
                 <field name="alarm_ids" widget="many2many_tags" optional="hide" readonly="recurrency"/>
@@ -164,7 +164,7 @@
                             <field name="unavailable_partner_ids" invisible="1" /> <!-- this field will be used in many2many_attendees widget -->
                             <label for="duration"/>
                             <div class="d-flex gap-2">
-                                <field name="duration" class="oe_inline" widget="float_time" string="Duration" invisible="allday" readonly="(id and recurrency) or not user_can_edit"/>
+                                <field name="duration" class="oe_inline" widget="duration" string="Duration" invisible="allday" readonly="(id and recurrency) or not user_can_edit"/>
                                 <span invisible="allday"> or </span>
                                 <div class="d-flex flex-nowrap gap-2">
                                     <label for="allday" string="All Day" class="text-nowrap"/>

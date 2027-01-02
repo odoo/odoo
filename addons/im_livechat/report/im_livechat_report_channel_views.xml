@@ -8,10 +8,10 @@
             <field name="arch" type="xml">
                 <pivot js_class="im_livechat.report_channel_pivot" string="Live Chat Support Statistics" sample="1" display_quantity="1">
                     <field name="has_call" type="measure" invisible="1"/>
-                    <field name="call_duration_hour" type="measure" widget="float_time" options="{'show_seconds': true}"/>
+                    <field name="call_duration_hour" type="measure" widget="duration" options="{'show_seconds': true}"/>
                     <field name="partner_id" type="row"/>
                     <field name="percentage_of_calls" type="measure" widget="percentage"/>
-                    <field name="time_to_answer" string="Response Time" type="measure" widget="float_time" options="{'show_seconds': true}"/>
+                    <field name="time_to_answer" string="Response Time" type="measure" widget="duration" options="{'show_seconds': true}"/>
                     <field name="duration" type="measure"/>
                     <field name="rating_percentage" type="measure"/>
                     <field name="number_of_calls" string="# of calls" type="measure" widget="integer"/>
@@ -35,7 +35,7 @@
                     <field name="lang_id" optional="show"/>
                     <field name="session_expertise_ids" string="Expertise" widget="many2many_tags" optional="show"/>
                     <field name="livechat_channel_id" optional="hide"/>
-                    <field name="duration" string="Duration" widget="float_time" optional="show" options="{'unit': 'minutes', 'show_seconds': true}"/>
+                    <field name="duration" string="Duration" widget="duration" optional="show" options="{'unit': 'minutes', 'show_seconds': true}"/>
                     <field name="nbr_message" string="Messages" optional="show"/>
                     <field name="rating" string="Rating"
                         decoration-danger="rating == '1'"
@@ -60,7 +60,7 @@
             <field name="model">im_livechat.report.channel</field>
             <field name="arch" type="xml">
                 <graph js_class="im_livechat.channel_report_graph_views" string="Live Chat Support Statistics" type="line" stacked="1" sample="1">
-                    <field name="call_duration_hour" type="measure" widget="float_time"/>
+                    <field name="call_duration_hour" type="measure" widget="duration"/>
                     <field name="has_call" invisible="1"/>
                     <field name="percentage_of_calls" type="measure" widget="percentage"/>
                     <field name="start_date" interval="day"/>
