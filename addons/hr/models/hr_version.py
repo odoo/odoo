@@ -337,6 +337,7 @@ class HrVersion(models.Model):
         :meth:`_compute_work_location_id`), the work address follows the work location, or becomes the one of
         ``company`` when it was the one of the old company, the working schedule is replaced by the one of
         ``company`` and the timezone becomes the one of ``company``. Single version only.
+        The manager and the coach not in ``company`` are emptied as well.
 
         :param company: the new company
         :type company: res.company
@@ -345,7 +346,8 @@ class HrVersion(models.Model):
         self.ensure_one()
         values = {'company_id': company.id}
         for field_name, field in self._fields.items():
-            if field.type == 'many2one' and field.check_company and self[field_name] \
+            if field.type == 'many2one' and (field.check_company or field_name in ('parent_id', 'coach_id')) \
+                    and self[field_name] \
                     and not self[field_name].filtered_domain(self[field_name]._check_company_domain(company)):
                 values[field_name] = False
         work_location = self.work_location_id
