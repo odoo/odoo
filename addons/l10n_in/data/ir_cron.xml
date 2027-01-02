@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_l10n_in_fetch_pan_legal_name" model="ir.cron">
+        <field name="name">India: Fetch Name as per PAN</field>
+        <field name="model_id" ref="model_l10n_in_pan_entity"/>
+        <field name="code">model._cron_fetch_legal_name()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

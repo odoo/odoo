@@ -11,8 +11,9 @@
                 <sheet>
                     <group>
                         <group>
-                            <field name="name" help="Permanent Account Number"/>
+                            <field name="pan_number" help="Permanent Account Number"/>
                             <field name="type"/>
+                            <field name="legal_name" help="Name of the PAN holder as registered with the Income Tax Department"/>
                             <field name="partner_ids" widget="many2many_tags_avatar" options="{'no_create': True}"/>
                             <field name="tds_deduction" required="1"/>
                             <field name="tds_certificate"
@@ -36,7 +37,8 @@
         <field name="model">l10n_in.pan.entity</field>
         <field name="arch" type="xml">
             <list string="PAN Entity">
-                <field name="name"/>
+                <field name="pan_number"/>
+                <field name="legal_name"/>
                 <field name="type"/>
                 <field name="partner_ids" widget="many2many_tags_avatar" options="{'no_create': True}"/>
             </list>

@@ -46,6 +46,11 @@ class ResPartner(models.Model):
              " specified transactions, correspondence, and so on.\n"
              "Thus, PAN acts as an identifier for the person with the tax department."
     )
+    l10n_in_pan_legal_name = fields.Char(
+        string="Name as per PAN",
+        compute='_compute_l10n_in_pan_legal_name',
+        inverse='_inverse_l10n_in_pan_legal_name',
+    )
 
     display_pan_warning = fields.Boolean(string="Display pan warning", compute="_compute_display_pan_warning")
     l10n_in_gst_state_warning = fields.Char(compute="_compute_l10n_in_gst_state_warning")
@@ -78,10 +83,15 @@ class ResPartner(models.Model):
             else:
                 partner.l10n_in_gst_state_warning = False
 
+    @api.depends('l10n_in_pan_entity_id', 'l10n_in_pan_entity_id.legal_name')
+    def _compute_l10n_in_pan_legal_name(self):
+        for partner in self:
+            partner.l10n_in_pan_legal_name = (partner.l10n_in_pan_entity_id and partner.l10n_in_pan_entity_id.legal_name) or False
+
     @api.depends('l10n_in_pan_entity_id')
     def _compute_display_pan_warning(self):
         for partner in self:
-            partner.display_pan_warning = partner.vat and partner.l10n_in_pan_entity_id and partner.l10n_in_pan_entity_id.name != partner.vat[2:12]
+            partner.display_pan_warning = partner.vat and partner.l10n_in_pan_entity_id and partner.l10n_in_pan_entity_id.pan_number != partner.vat[2:12]
 
     @api.depends('company_id.l10n_in_gst_registration_type', 'company_id.l10n_in_gstin_status_feature')
     def _compute_l10n_in_gst_registered_and_status(self):
@@ -95,6 +105,15 @@ class ResPartner(models.Model):
         for partner in self:
             if partner.country_code == 'IN':
                 partner.ref_company_ids._update_l10n_in_gst_registration_type()
+                if 'import_file' not in self.env.context and partner.has_vat:
+                    partner._set_l10n_in_pan_tan_from_vat()
+
+    def _inverse_l10n_in_pan_legal_name(self):
+        if 'import_file' in self.env.context:
+            return
+        for partner in self:
+            if partner.l10n_in_pan_entity_id:
+                partner.l10n_in_pan_entity_id.legal_name = partner.l10n_in_pan_legal_name
 
     @api.onchange('vat')
     def _onchange_l10n_in_gst_status(self):
@@ -122,23 +141,30 @@ class ResPartner(models.Model):
                     )
                 )
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        res = super().create(vals_list)
-        if 'import_file' in self.env.context:
-            return res
-        for partner in res.filtered(lambda p: p.country_code == 'IN' and p.vat and p.check_vat_in(p.vat)):
-            partner._set_l10n_in_pan_tan_from_vat()
-        return res
-
     def write(self, vals):
         res = super().write(vals)
-        if 'import_file' in self.env.context:
-            return res
-        if vals.get('vat') or vals.get('country_id'):
-            for partner in self.filtered(lambda p: p.country_code == 'IN' and p.vat and p.check_vat_in(p.vat)):
-                partner._set_l10n_in_pan_tan_from_vat()
+        if vals.get('l10n_in_pan_entity_id') and 'import_file' not in self.env.context:
+            self._l10n_in_request_pan_legal_name()
         return res
+
+    def _l10n_in_has_gstin_of_pan(self, pan_entity):
+        self.ensure_one()
+        return (
+            self.country_code == 'IN'
+            and self.has_vat
+            and self.vat[2:12].upper() == pan_entity.pan_number
+        )
+
+    def _l10n_in_request_pan_legal_name(self):
+        """ Flag the PAN entities to fetch their legal name in the background. Only called when a partner
+        gets a GSTIN or a PAN entity, the only moments new information becomes available. """
+        if self.env.context.get('install_mode') or 'iap.autocomplete.api' not in self.env:
+            return
+        partners = self.filtered(lambda p: p.l10n_in_pan_entity_id and p._l10n_in_has_gstin_of_pan(p.l10n_in_pan_entity_id))
+        if pans := partners.l10n_in_pan_entity_id.filtered(lambda pan: not pan.legal_name and not pan.legal_name_sync_pending):
+            pans.legal_name_sync_pending = True
+            if cron := self.env.ref('l10n_in.ir_cron_l10n_in_fetch_pan_legal_name', raise_if_not_found=False):
+                cron._trigger()
 
     def _set_l10n_in_pan_tan_from_vat(self):
         self.ensure_one()
@@ -150,10 +176,10 @@ class ResPartner(models.Model):
 
     def _l10n_in_search_create_pan_entity_from_vat(self, vat):
         pan_number = vat[2:12].upper()
-        pan_entity = self.env['l10n_in.pan.entity'].search([('name', '=', pan_number)], limit=1)
+        pan_entity = self.env['l10n_in.pan.entity'].search([('pan_number', '=', pan_number)], limit=1)
         if not pan_entity:
             context = clean_context(self.env.context)
-            pan_entity = self.env['l10n_in.pan.entity'].with_context(context).create({'name': pan_number})
+            pan_entity = self.env['l10n_in.pan.entity'].with_context(context).create({'pan_number': pan_number})
         return pan_entity
 
     def action_l10n_in_verify_gstin_status(self):
@@ -251,7 +277,7 @@ class ResPartner(models.Model):
             state_id = self.env['res.country.state'].search([('l10n_in_tin', '=', self.vat[:2])], limit=1)
             if state_id:
                 self.state_id = state_id
-            pan_entity = self.env['l10n_in.pan.entity'].search([('name', '=', self.vat[2:12])], limit=1)
+            pan_entity = self.env['l10n_in.pan.entity'].search([('pan_number', '=', self.vat[2:12])], limit=1)
             if pan_entity:
                 self.l10n_in_pan_entity_id = pan_entity.id
 
