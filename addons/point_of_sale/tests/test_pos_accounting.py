@@ -292,6 +292,51 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         self.assertEqual(closing_data['default_cash_details']['amount'], 25.81)
         self.assertEqual(closing_data['default_cash_details']['payment_amount'], 25.81)
 
+    def test_closing_bank_payments_without_order(self):
+        """ Bank payments of the session linked to no order (e.g. a customer
+        invoice settled from the PoS) are part of the expected amount.
+        """
+        session = self.open_pos_session()
+        self.create_pos_order(
+            payment_method=[[self.bank_pm, {'amount': 10.6}]],
+            products=[[self.product_6, {}]],
+        )
+        self.create_pos_order(
+            payment_method=[[self.bank_pm, {'amount': 10.6}]],
+            products=[[self.product_6, {}]],
+            extra_data={'partner_id': self.partner_1.id, 'to_invoice': True},
+        )
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_1.id,
+            'invoice_line_ids': [Command.create({'name': 'Invoice', 'price_unit': 7, 'tax_ids': False})],
+        })
+        invoice.action_post()
+        receivable = self.partner_1.property_account_receivable_id
+        payment_line = self.bank_pm._create_payment_line(session, 7, receivable, "Customer payment", self.partner_1)
+        (payment_line | invoice.line_ids.filtered(lambda line: line.display_type == 'payment_term')).reconcile()
+        self.bank_pm._create_payment_line(session, -2, receivable, "Customer refund", self.partner_1)
+
+        # Customer account part settled in the session that created the invoice
+        order = self.create_pos_order(
+            payment_method=[[self.bank_pm, {'amount': 4.6}], [self.customer_pm, {'amount': 6}]],
+            products=[[self.product_6, {}]],
+            extra_data={'partner_id': self.partner_1.id, 'to_invoice': True},
+        )
+        payment_line = self.bank_pm._create_payment_line(session, 6, receivable, "Customer payment", self.partner_1)
+        (payment_line | order.account_move.line_ids.filtered(
+            lambda line: line.display_type == 'payment_term' and not line.reconciled,
+        )).reconcile()
+
+        closing_data = session.get_closing_control_data()
+        bank_details = next(pm for pm in closing_data['non_cash_payment_methods'] if pm['id'] == self.bank_pm.id)
+        self.assertEqual(bank_details['amount'], 36.8)
+        self.assertEqual(bank_details['number'], 6)
+
+        session.close_session_from_ui({self.cash_pm.id: 0, self.bank_pm.id: 36.8})
+        self.assertEqual(session.state, 'closed')
+        self.assertFalse(session.correction_move_ids)
+
     def test_invoiced_order_are_on_partner_receivable_account(self):
         session = self.open_pos_session()
         order = self.create_pos_order(
