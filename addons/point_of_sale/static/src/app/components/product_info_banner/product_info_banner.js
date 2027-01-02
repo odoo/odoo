@@ -1,5 +1,4 @@
-import { useLayoutEffect } from "@web/owl2/utils";
-import { Component, onWillUnmount, proxy, useProps, t } from "@odoo/owl";
+import { Component, onWillDestroy, proxy, useOnChange, useProps, t } from "@odoo/owl";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
 import { AccordionItem } from "@point_of_sale/app/components/accordion_item/accordion_item";
@@ -47,15 +46,15 @@ export class ProductInfoBanner extends Component {
             }
         }, 500);
 
-        useLayoutEffect(
-            () => {
+        useOnChange(
+            () => [this.props.product],
+            (product) => {
                 if (this.props.productTemplate) {
-                    debouncedFetchStocks(this.props.product, this.props.productTemplate);
+                    debouncedFetchStocks(product, this.props.productTemplate);
                 }
-            },
-            () => [this.props.product]
+            }
         );
-        onWillUnmount(() => debouncedFetchStocks.cancel());
+        onWillDestroy(() => debouncedFetchStocks.cancel());
     }
 
     updateState(productInfo) {
