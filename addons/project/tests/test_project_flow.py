@@ -1,3 +1,5 @@
+import base64
+
 from .test_project_base import TestProjectCommon
 from odoo import Command
 from odoo.addons.mail.tests.common import MailCase
@@ -536,3 +538,17 @@ class TestProjectFlow(TestProjectCommon, MailCase):
         with Form(task) as task_form:
             task_form.project_id = project
         self.assertEqual(task.partner_id, self.partner_1)
+
+    def test_task_cover_image_from_posted_attachment(self):
+        """ The first image posted on a task without a cover becomes its cover. """
+        self.assertFalse(self.task_1.displayed_image_id)
+        png = base64.b64decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+        )
+        message = self.task_1.message_post(
+            body='Screenshot of the issue',
+            attachments=[('notes.txt', b'Some notes'), ('screenshot.png', png)],
+        )
+        image = message.attachment_ids.filtered(lambda a: a.name == 'screenshot.png')
+        self.assertEqual(image.mimetype, 'image/png')
+        self.assertEqual(self.task_1.displayed_image_id, image)
