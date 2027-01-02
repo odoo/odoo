@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="web.SearchBarMenu">
-        <SearchBarDropdown menuClass="'o_search_bar_menu d-flex flex-wrap flex-lg-nowrap align-items-stretch start-50 translate-middle-x w-100 w-md-auto mx-md-auto mt-2 p-0'"
+        <SearchBarDropdown menuClass="'o_search_bar_menu d-flex d-lg-grid flex-wrap align-items-stretch start-50 translate-middle-x w-100 w-md-auto mx-md-auto mt-2 p-0'"
                 position="'bottom-end'"
                 state="this.props.dropdownState"
                 t-if="this.env.searchModel.searchMenuTypes.size"
