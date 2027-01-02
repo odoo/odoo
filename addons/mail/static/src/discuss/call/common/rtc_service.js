@@ -1244,7 +1244,13 @@ export class Rtc extends Record {
             toRaw(session)._raw,
             param2
         );
+<<<<<<< 4b220ed4248906a74b7036b6c4a1a483369d0dd9
         if (!this.logs) {
+||||||| 8cbf39884b28b9f362c815fbfba4ff26229cde2f
+        if (!this.state.logs) {
+=======
+        if (!this.state.logs?.entriesBySessionId) {
+>>>>>>> a00bc32036c72b9fb939ba908769b006e13cdcfa
             return;
         }
         let sessionEntry = this.logs.entriesBySessionId[session.id];

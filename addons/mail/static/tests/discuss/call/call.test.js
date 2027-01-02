@@ -2175,6 +2175,7 @@ test("camera turns on without blur when the blur model fails", async () => {
     await click("button[title='Turn camera on']");
     await waitFor(".o_notification:has(:text('Background blur could not be loaded'))");
     await waitFor("button[title='Stop camera']");
+<<<<<<< 4b220ed4248906a74b7036b6c4a1a483369d0dd9
     await expect.waitForSteps(["warn: Blur model unavailable", "blur model closed"]);
 });
 
@@ -2214,4 +2215,46 @@ test("meeting chat shows pinned messages button when pinned message is not loade
     await contains(".o-mail-Meeting .o-mail-Message", { text: "Pinned message", count: 0 });
     await click(".o-mail-ActionPanel-header button[title='Pinned Messages']");
     await contains(".o-discuss-PinnedMessagesPanel .o-mail-Message:has(:text('Pinned message'))");
+||||||| 8cbf39884b28b9f362c815fbfba4ff26229cde2f
+    await waitForSteps(["warn: Blur model unavailable", "blur model closed"]);
+=======
+    await expect.waitForSteps(["warn: Blur model unavailable", "blur model closed"]);
+});
+
+test("another member leaving a call before we join removes their card when logRtc is enabled", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Bob" });
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const memberId = pyEnv["discuss.channel.member"].create({
+        channel_id: channelId,
+        partner_id: partnerId,
+    });
+    const rtcSessionId = pyEnv["discuss.channel.rtc.session"].create({
+        channel_id: channelId,
+        channel_member_id: memberId,
+    });
+    pyEnv["discuss.channel"].write([channelId], {
+        rtc_session_ids: [rtcSessionId],
+    });
+
+    const env = await start();
+    env.services["discuss.rtc"].store.settings.logRtc = true;
+    await openDiscuss(channelId);
+    await contains(".o-discuss-CallParticipantCard");
+
+    pyEnv["bus.bus"]._sendone(
+        pyEnv["discuss.channel"].search_read([["id", "=", channelId]])[0],
+        "mail.record/insert",
+        {
+            "discuss.channel": [
+                {
+                    id: channelId,
+                    rtc_session_ids: [["DELETE", rtcSessionId]],
+                },
+            ],
+        }
+    );
+
+    await contains(".o-discuss-CallParticipantCard", { count: 0 });
+>>>>>>> a00bc32036c72b9fb939ba908769b006e13cdcfa
 });
