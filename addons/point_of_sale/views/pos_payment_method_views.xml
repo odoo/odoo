@@ -19,6 +19,7 @@
                     </div>
                     <group>
                         <field name="type" widget="radio" options="{'horizontal': True}" readonly="open_session_ids" />
+                        <field name="split_transactions" invisible="type == 'pay_later'" readonly="open_session_ids" />
                     </group>
                     <group name="Payment methods">
                         <group>
@@ -61,6 +62,7 @@
                 <field name="type" column_invisible="True"/> <!-- drives invisible/required of the journal and account columns -->
                 <field name="sequence" widget="handle"/>
                 <field name="name" />
+                <field name="split_transactions" optional="hide" invisible="type == 'pay_later'" />
                 <field name="journal_id" required="type != 'pay_later'" />
                 <field name="outstanding_account_id" groups="account.group_account_readonly" optional="hide" invisible="type != 'bank'" />
                 <field name="receivable_account_id" groups="account.group_account_readonly" optional="hide" invisible="type == 'pay_later'" />

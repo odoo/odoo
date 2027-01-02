@@ -14,6 +14,7 @@ export class PosPaymentMethod extends models.ServerModel {
             "payment_method_type",
             "default_qr",
             "currency_ids",
+            "split_transactions",
         ];
     }
 
@@ -51,6 +52,7 @@ export class PosPaymentMethod extends models.ServerModel {
             payment_method_type: "none",
             default_qr: false,
             currency_ids: [1],
+            split_transactions: false,
             write_date: "2025-01-01 10:00:00",
         },
         {
@@ -63,6 +65,7 @@ export class PosPaymentMethod extends models.ServerModel {
             payment_method_type: "none",
             default_qr: false,
             currency_ids: [],
+            split_transactions: true,
             write_date: "2025-01-01 10:00:00",
         },
         {
@@ -75,6 +78,7 @@ export class PosPaymentMethod extends models.ServerModel {
             payment_method_type: "none",
             default_qr: false,
             currency_ids: [1],
+            split_transactions: false,
             write_date: "2025-01-01 10:00:00",
         },
     ];
