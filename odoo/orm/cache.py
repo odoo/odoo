@@ -9,6 +9,7 @@ import functools
 import logging
 import signal
 import sys
+import tempfile
 import threading
 import time
 import typing
@@ -219,27 +220,37 @@ def log_ormcache_stats(sig=None, frame=None):    # noqa: ARG001 (arguments are t
             # browse the values in cache
             registries = Registry.registries.snapshot
             class_slots = {}
+            timestamp = time.strftime('%Y%m%d_%H%M%S')
             for i, (dbname, registry) in enumerate(registries.items(), start=1):
                 if not check_continue_logging():
                     return
                 _logger.info("Processing database %s (%d/%d)", dbname, i, len(registries))
                 db_cache_stats = cache_stats[dbname]
                 db_cache_usage = cache_usage[dbname]
-                for cache_name, (_seq, cache) in registry.registry_caches__.items():
-                    cache_total_size = 0
-                    for cache_key, cache_value in cache.snapshot.items():
-                        method = cache_key[1]
-                        stats = db_cache_stats.get(method)
-                        if stats is None:
-                            stats = db_cache_stats[method] = StatsLine(method, _COUNTERS[dbname, method])
-                        stats.nb_entries += 1
-                        if not show_size:
-                            continue
-                        size = get_cache_size((cache_key, cache_value), cache_info=method.__qualname__, class_slots=class_slots)
-                        cache_total_size += size
-                        stats.sz_entries_sum += size
-                        stats.sz_entries_max = max(stats.sz_entries_max, size)
-                    db_cache_usage.append((cache_name, len(cache), cache.count, cache_total_size))
+                with tempfile.NamedTemporaryFile(
+                    'w', encoding='utf-8', delete=False, suffix='.tsv',
+                    prefix=f'{timestamp}_ormcache_keys_{dbname}_',
+                ) as dump_file:
+                    dump_file.write('cache\trank\tsize\tmodel\tmethod\tkey\n')
+                    for cache_name, (_seq, cache) in registry.registry_caches__.items():
+                        cache_total_size = 0
+                        # rank 0 is the most recently used entry
+                        for rank, (cache_key, cache_value) in enumerate(reversed(cache.snapshot.items())):
+                            method = cache_key[1]
+                            stats = db_cache_stats.get(method)
+                            if stats is None:
+                                stats = db_cache_stats[method] = StatsLine(method, _COUNTERS[dbname, method])
+                            stats.nb_entries += 1
+                            size = ''
+                            if show_size:
+                                size = get_cache_size((cache_key, cache_value), cache_info=method.__qualname__, class_slots=class_slots)
+                                cache_total_size += size
+                                stats.sz_entries_sum += size
+                                stats.sz_entries_max = max(stats.sz_entries_max, size)
+                            # cache_key is (model name, method, *args)
+                            dump_file.write(f'{cache_name}\t{rank}\t{size}\t{cache_key[0]}\t{method.__qualname__}\t{cache_key[2:]!r}\n')
+                        db_cache_usage.append((cache_name, len(cache), cache.count, cache_total_size))
+                _logger.info("ORM cache keys of database %s dumped to %s", dbname, dump_file.name)
 
             # add counters that have no values in cache
             for (dbname, method), counter in _COUNTERS.copy().items():  # copy to avoid concurrent modification
