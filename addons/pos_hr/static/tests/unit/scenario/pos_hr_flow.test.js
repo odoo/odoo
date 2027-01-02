@@ -1,15 +1,46 @@
+/* global Sha1 */
+
 import { expect, test } from "@odoo/hoot";
-import { animationFrame, waitFor } from "@odoo/hoot-dom";
-import { contains, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { animationFrame, waitFor, waitForNone, waitUntil } from "@odoo/hoot-dom";
+import { contains, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { user } from "@web/core/user";
+import { patch } from "@web/core/utils/patch";
 import { session } from "@web/session";
 import { createTestProduct } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
+import { PosConfig } from "@point_of_sale/../tests/unit/data/pos_config.data";
+import { HrEmployee } from "@pos_hr/../tests/unit/data/hr_employee.data";
 import * as PosUiUtils from "@point_of_sale/../tests/unit/ui_utils";
 import * as HrUiUtils from "@pos_hr/../tests/unit/ui_utils";
 
 const Utils = { ...PosUiUtils, ...HrUiUtils };
 
 definePosModels();
+
+/**
+ * User 2 opened the session. The two test managers are only listed after "More...".
+ */
+function setupBackendCashiers() {
+    const pins = { 3: "2580", 7: "5651", 8: "5652" };
+    // Manager linked to another user than the one that opened the session
+    HrEmployee._records.find((employee) => employee.id === 2).user_id = 3;
+    HrEmployee._records.push(
+        { id: 7, name: "Test Manager 1", user_id: 2 },
+        { id: 8, name: "Test Manager 2" }
+    );
+    for (const config of PosConfig._records) {
+        config.manager_employee_ids = [2, 7, 8];
+    }
+    patch(HrEmployee.prototype, {
+        _load_pos_data_read(records) {
+            const employees = super._load_pos_data_read(records);
+            for (const employee of employees) {
+                employee._pin = pins[employee.id] ? Sha1.hash(pins[employee.id]) : false;
+            }
+            return employees;
+        },
+    });
+}
 
 test("PosHrTour: wrong pin, cashier rights and per-employee orders", async () => {
     const store = await Utils.setupAndMountPosHrApp();
@@ -281,4 +312,104 @@ test("test_switch_cashier_with_badge: scanning a badge switches the cashier", as
         expect(Utils.ticketRowContains(1, "Employee2")).toBe(true);
         expect(Utils.ticketRowContains(2, "A Little Guy")).toBe(true);
     }
+});
+
+test("login screen: only the cashier linked to the connected user can go to the backend", async () => {
+    setupBackendCashiers();
+    const store = await Utils.setupAndMountPosHrApp();
+    store.session.state = "opening_control";
+    let redirected = false;
+    patch(store, {
+        redirectToBackend() {
+            redirected = true;
+        },
+    });
+    patch(store.notification, {
+        add: (message, { type }) => expect.step(`notification ${type}`),
+    });
+    onRpc("pos.session", "delete_opening_control_session", () => {
+        expect.step("delete_opening_control_session");
+        return { status: "success" };
+    });
+    const goToBackendAs = async (name, pin) => {
+        expect(".login-overlay .select-logout").toHaveText("Backend");
+        await Utils.clickBackend();
+        await waitFor(".modal .cashier-selection-item");
+        await Utils.selectCashierInPopup(name);
+        if (pin) {
+            await Utils.enterPin(pin);
+        }
+    };
+    const expectRefused = async (name, pin) => {
+        await goToBackendAs(name, pin);
+        await expect.waitForSteps(["notification danger"]);
+        await waitForNone(".modal");
+        expect(Utils.loginScreenIsShown()).toBe(true);
+        expect(redirected).toBe(false);
+    };
+
+    // Connected user is the one that opened the session
+    expect(store.session.user_id.id).toBe(2);
+    store.user = store.models["res.users"].get(2);
+    // Manager linked to another user
+    await expectRefused("Administrator");
+    // Cashier linked to another user
+    await expectRefused("Employee1", "2580");
+    // Cashier without user
+    await expectRefused("Employee2");
+    // Manager without user
+    await expectRefused("Test Manager 2", "5652");
+
+    // Manager that opened the session, but is not the connected user
+    store.user = store.models["res.users"].get(3);
+    await expectRefused("Test Manager 1", "5651");
+
+    // Manager that opened the session and is the connected user
+    store.user = store.models["res.users"].get(2);
+    await goToBackendAs("Test Manager 1", "5651");
+    await expect.waitForSteps(["delete_opening_control_session"]);
+    await waitUntil(() => redirected);
+});
+
+test("menu: only the cashier linked to the connected user can go to the backend", async () => {
+    setupBackendCashiers();
+    const store = await Utils.setupAndMountPosHrApp();
+    patch(store, { redirectToBackend: () => expect.step("redirectToBackend") });
+    const expectBackendOption = async (visible) => {
+        await waitFor(".product-screen");
+        await Utils.openMenu();
+        expect(Utils.hasMenuOption("Close Register")).toBe(true);
+        expect(Utils.hasMenuOption("Backend")).toBe(visible);
+        await Utils.closeMenu();
+    };
+
+    // Connected user is not the one that opened the session
+    expect(store.session.user_id.id).toBe(2);
+    patch(user, { userId: 3 });
+    await Utils.login("Employee1", "2580");
+    await expectBackendOption(true);
+    await Utils.switchCashier("Test Manager 1", "5651");
+    await expectBackendOption(false);
+
+    // Connected user is the one that opened the session
+    patch(user, { userId: 2 });
+    // Manager linked to another user
+    await Utils.switchCashier("Administrator");
+    await expectBackendOption(false);
+    // Cashier linked to another user
+    await Utils.switchCashier("Employee1", "2580");
+    await expectBackendOption(false);
+    // Cashier without user
+    await Utils.switchCashier("Employee2");
+    await expectBackendOption(false);
+    // Manager without user
+    await Utils.switchCashier("Test Manager 2", "5652");
+    await expectBackendOption(false);
+    // Manager that opened the session
+    await Utils.switchCashier("Test Manager 1", "5651");
+    await expectBackendOption(true);
+
+    await Utils.openMenu();
+    await Utils.clickMenuOption("Backend");
+    await expect.waitForSteps(["redirectToBackend"]);
 });
