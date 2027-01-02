@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import logging
+from datetime import timedelta
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
@@ -85,6 +87,34 @@ class TestProjectTaskType(TestProjectCommon):
             self.stage_created.user_id,
             "user_id should be reset if a project is set on the current stage",
         )
+
+    def test_periodic_rating_only_sent_to_open_tasks_in_stage(self):
+        """ The periodic rating request is only sent for the open tasks that are in the periodic stage. """
+        rating_values = {
+            'project_ids': self.project_goats.ids,
+            'rating_active': True,
+            'rating_template_id': self.env.ref('project.rating_project_request_email_template').id,
+        }
+        periodic_stage, reached_stage = self.env['project.task.type'].create([
+            {**rating_values, 'name': 'Ongoing', 'rating_status': 'periodic', 'rating_status_period': 'daily'},
+            {**rating_values, 'name': 'Delivered', 'rating_status': 'stage'},
+        ])
+        periodic_stage.rating_request_deadline = fields.Datetime.now() - timedelta(days=1)
+        task_values = {'project_id': self.project_goats.id, 'partner_id': self.partner_2.id}
+        tasks = self.env['project.task'].create([
+            {**task_values, 'name': 'Open task in the periodic stage', 'stage_id': periodic_stage.id},
+            {**task_values, 'name': 'Closed task in the periodic stage', 'stage_id': periodic_stage.id, 'state': '1_done'},
+            {**task_values, 'name': 'Open task in another stage', 'stage_id': reached_stage.id},
+        ])
+
+        with self.enter_registry_test_mode():
+            self.env.ref('project.ir_cron_rating_project').method_direct_trigger()
+
+        ratings = self.env['rating.rating'].search([
+            ('res_model', '=', 'project.task'),
+            ('res_id', 'in', tasks.ids),
+        ])
+        self.assertEqual(ratings.mapped('res_id'), tasks[0].ids)
 
 
 # `at_install` on purpose, the security of `project` is tested without the ACLs and rules of `project_todo`
