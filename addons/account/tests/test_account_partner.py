@@ -31,6 +31,28 @@ class TestAccountPartner(AccountTestInvoicingCommon):
         self.env.invalidate_all()
         self.assertEqual(partner.days_sales_outstanding, 50)
 
+    def test_total_invoiced(self):
+        """ total_invoiced, read from the untaxed amounts of the invoices, is the total of the invoice analysis: with a
+        cash rounding line, a refund of a contact and a draft invoice left out. """
+        partner = self.env['res.partner'].create({'name': 'Total Invoiced Customer'})
+        contact = self.env['res.partner'].create({'name': 'Contact', 'parent_id': partner.id})
+        rounded = self.init_invoice('out_invoice', partner, '2023-01-01', amounts=[1000.42], taxes=self.tax_sale_a)
+        rounded.invoice_cash_rounding_id = self.cash_rounding_a
+        rounded.action_post()
+        self.assertTrue(rounded.line_ids.filtered(lambda line: line.display_type == 'rounding'))
+        self.assertNotAlmostEqual(rounded.amount_untaxed_signed, 1000.42)
+        self.init_invoice('out_refund', contact, '2023-01-02', amounts=[200], post=True)
+        self.init_invoice('out_invoice', partner, '2023-01-03', amounts=[50])
+
+        [[analysis_total]] = self.env['account.invoice.report']._read_group([
+            ('partner_id', 'in', (partner | contact).ids),
+            ('state', 'not in', ['draft', 'cancel']),
+            ('move_type', 'in', ('out_invoice', 'out_refund')),
+        ], aggregates=['price_subtotal:sum'])
+        self.assertAlmostEqual(analysis_total, 800.42)
+        self.assertAlmostEqual(partner.total_invoiced, 800.42)
+        self.assertAlmostEqual(contact.total_invoiced, -200)
+
     def test_account_move_count(self):
         self.env['account.move'].create([
             {
