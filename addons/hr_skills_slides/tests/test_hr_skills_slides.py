@@ -62,13 +62,13 @@ class TestHrSkillsSlides(TransactionCase):
         does not repost any message on the employee's chatter.
         """
 
-        with RecordCapturer(self.env['mail.message'], []) as capture:
+        with RecordCapturer(self.env['mail.message'].sudo(), []) as capture:
             channel = self.env['slide.channel'].create({
                 'name': 'Test Channel 1',
                 'enroll': 'public',
                 'user_id': self.user.id,
             })
-        enroll_message = capture.records.filtered(lambda m: m.model == 'hr.employee')
+        enroll_message = capture.records.with_env(self.env).filtered(lambda m: m.model == 'hr.employee')
         self.assertEqual(enroll_message.res_id, self.employee.id)
         self.assertIn('subscribed to the course', enroll_message.body)
         self.assertIn(self.user.partner_id, channel.partner_ids)
@@ -83,13 +83,13 @@ class TestHrSkillsSlides(TransactionCase):
         }])
         enroll_group.all_user_ids |= new_user
         already_enrolled = channel.partner_ids
-        with RecordCapturer(self.env['mail.message'], []) as capture:
+        with RecordCapturer(self.env['mail.message'].sudo(), []) as capture:
             # self.user.partner_id is already an active 'joined' member: no enroll message.
             # The new employee is not enrolled yet: an enroll message should be posted for them.
             channel.enroll_group_ids = enroll_group
 
         newly_enrolled_users = (channel.partner_ids - already_enrolled).mapped('user_ids')
-        messages = capture.records.filtered(lambda m: m.model == 'hr.employee')
+        messages = capture.records.with_env(self.env).filtered(lambda m: m.model == 'hr.employee')
         self.assertTrue(messages)
         self.assertIn(new_user, newly_enrolled_users)
         self.assertIn(new_employee.id, messages.mapped('res_id'))

@@ -329,7 +329,7 @@ class MockEmail(common.BaseCase, MockSmtplibCase):
             )
         if add_to_lst:
             replying_to = f'{replying_to},{",".join(add_to_lst)}'
-        with RecordCapturer(self.env['mail.message']) as capture_messages, \
+        with RecordCapturer(self.env['mail.message'].sudo()) as capture_messages, \
              self.mock_mail_gateway():
             self._gateway_mail_reply(
                 template, email=email,
@@ -339,13 +339,13 @@ class MockEmail(common.BaseCase, MockSmtplibCase):
                 debug_log=debug_log,
                 target_model=target_model,
             )
-        return capture_messages.records
+        return capture_messages.records.with_env(self.env)
 
     def gateway_mail_reply_last_email(self, template, force_email_to=False, debug_log=False):
         """ Tool to automatically reply to last outgoing mail. """
         self.assertEqual(len(self._mails), 1)
         email = self._mails[0]  # keep out of mock, otherwise _mails is rewritten
-        with RecordCapturer(self.env['mail.message']) as capture_messages, \
+        with RecordCapturer(self.env['mail.message'].sudo()) as capture_messages, \
              self.mock_mail_gateway():
             self._gateway_mail_reply(
                 template, email=email,
