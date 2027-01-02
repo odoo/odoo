@@ -2016,7 +2016,7 @@ class Request:
         """
         return NotFound(description)
 
-    def redirect(self, location, code=303, local=True):
+    def redirect(self, location, code=303, local=True) -> _Response:
         # compatibility, Werkzeug support URL as location
         if isinstance(location, URL):
             location = location.to_url()
