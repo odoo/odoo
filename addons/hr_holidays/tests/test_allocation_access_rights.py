@@ -137,6 +137,21 @@ class TestAccessRightsSimpleUser(TestAllocationRights):
         )
         self.assertEqual(allocation.activity_ids.user_id, self.user_hrmanager)
 
+    def test_allocations_approved_at_creation(self):
+        """ The allocations an officer creates together are approved at once, without an approval activity """
+        employees = self.employee_emp | self.employee_hruser
+        employees.hr_responsible_id = self.user_hrmanager
+        allocations = self.env['hr.leave.allocation'].with_user(self.user_hrmanager).create([{
+            'name': 'Allocation by an officer',
+            'employee_id': employee.id,
+            'work_entry_type_id': self.lt_validation_hr.id,
+            'number_of_days': 5,
+        } for employee in employees])
+        self.assertEqual(allocations.mapped('state'), ['validate', 'validate'])
+        self.assertFalse(allocations.activity_ids)
+        for allocation in allocations:
+            self.assertIn(self.user_hrmanager.partner_id, allocation.message_partner_ids)
+
     def test_simple_user_reset_to_draft(self):
         """ A simple user can reset to draft only his own allocation """
         values = {

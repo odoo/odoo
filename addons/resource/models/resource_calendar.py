@@ -606,37 +606,36 @@ class ResourceCalendar(models.Model):
             ('date_to', '>=', start_dt.astimezone(UTC).replace(tzinfo=None)),
         ]
 
+        # A leave of a resource only concerns that resource, a global leave concerns all of them
+        slots = [
+            (tz, resource)
+            for tz, resources in resources_per_tz.items()
+            for resource in chain(resources, (self.env['resource.resource'],) if self else ())
+        ]
+        slots_by_resource_id = defaultdict(list)
+        for tz, resource in slots:
+            slots_by_resource_id[resource.id].append((tz, resource))
+        bounds_per_tz = {tz: (start_dt.astimezone(tz), end_dt.astimezone(tz)) for tz in resources_per_tz}
+
         # retrieve leave intervals in (start_dt, end_dt)
         result = defaultdict(list)
-        tz_dates = {}
         all_leaves = self.env['resource.calendar.leaves'].search(domain)
         for leave in all_leaves:
             leave_resource = leave.resource_id
             leave_company = leave.company_id
-            leave_date_from = leave.date_from
-            leave_date_to = leave.date_to
-            for tz, resources in resources_per_tz.items():
-                for resource in chain(resources, (self.env['resource.resource'],) if self else ()):
-                    if leave_resource.id not in [False, resource.id]:
+            intervals_per_tz = {}
+            for tz, resource in slots_by_resource_id[leave_resource.id] if leave_resource else slots:
+                if not leave_resource and resource:
+                    if resource.company_id and leave_company and resource.company_id != leave_company:
                         continue
-                    if not leave_resource and resource:
-                        if resource.company_id and leave_company and resource.company_id != leave_company:
-                            continue
-                    if (tz, start_dt) in tz_dates:
-                        start = tz_dates[tz, start_dt]
-                    else:
-                        start = start_dt.astimezone(tz)
-                        tz_dates[tz, start_dt] = start
-                    if (tz, end_dt) in tz_dates:
-                        end = tz_dates[tz, end_dt]
-                    else:
-                        end = end_dt.astimezone(tz)
-                        tz_dates[tz, end_dt] = end
-                    dt0 = leave_date_from.astimezone(tz)
-                    dt1 = leave_date_to.astimezone(tz)
+                if tz not in intervals_per_tz:
+                    start, end = bounds_per_tz[tz]
+                    dt0 = leave.date_from.astimezone(tz)
+                    dt1 = leave.date_to.astimezone(tz)
                     if leave_resource and leave_resource._is_flexible():
                         dt0, dt1 = self._handle_flexible_leave_interval(dt0, dt1, leave)
-                    result[resource.id].append((max(start, dt0), min(end, dt1), leave))
+                    intervals_per_tz[tz] = (max(start, dt0), min(end, dt1), leave)
+                result[resource.id].append(intervals_per_tz[tz])
         return {r.id: Intervals(result[r.id], keep_distinct=True) for r in all_resources}
 
     def _work_intervals_batch(self, start_dt, end_dt, resources_per_tz=None, domain=None, compute_leaves=True):
@@ -1130,27 +1129,33 @@ class ResourceCalendar(models.Model):
         self.ensure_one()
         result = defaultdict(lambda: self.env['resource.calendar.attendance'])
 
-        domain_fixed = Domain([('date', '=', False)])
-        domain_variable_recurrency = Domain([
-            ('recurrency', '=', True),
-            ('date', '<=', date_to),
-            ('recurrency_until', '>=', date_from),
-        ])
-        domain_variable_adhoc = Domain([
-            ('recurrency', '=', False),
-            ('date', '>=', date_from),
-            ('date', '<=', date_to),
-        ])
-        domain_to_fetch = Domain.AND([
-            domain or Domain.TRUE,
-            Domain.OR([
-                domain_fixed,
-                domain_variable_recurrency,
-                domain_variable_adhoc,
-            ]),
-            Domain('calendar_id', '=', self.id),
-        ])
-        attendances = self.env["resource.calendar.attendance"].search_fetch(domain_to_fetch)
+        if self.id and self.calendar_type != 'variable':
+            # The few lines of a weekly schedule are read once, a variable schedule can hold years of dated lines
+            attendances = self.attendance_ids._filter_between_dates(date_from, date_to).sorted()
+            if domain:
+                attendances = attendances.filtered_domain(domain)
+        else:
+            domain_fixed = Domain([('date', '=', False)])
+            domain_variable_recurrency = Domain([
+                ('recurrency', '=', True),
+                ('date', '<=', date_to),
+                ('recurrency_until', '>=', date_from),
+            ])
+            domain_variable_adhoc = Domain([
+                ('recurrency', '=', False),
+                ('date', '>=', date_from),
+                ('date', '<=', date_to),
+            ])
+            domain_to_fetch = Domain.AND([
+                domain or Domain.TRUE,
+                Domain.OR([
+                    domain_fixed,
+                    domain_variable_recurrency,
+                    domain_variable_adhoc,
+                ]),
+                Domain('calendar_id', '=', self.id),
+            ])
+            attendances = self.env["resource.calendar.attendance"].search_fetch(domain_to_fetch)
         recurrent_attendances = attendances.filtered("recurrency")
         ad_hoc_attendances = (attendances - recurrent_attendances).grouped(lambda a: a.date or a.dayofweek)
         for day in rrule(DAILY, date_from, until=date_to):
