@@ -12,6 +12,16 @@ class AccountMoveSend(models.AbstractModel):
             return super()._get_default_sending_method(move)
         return 'email'
 
+    def _hook_invoice_document_before_pdf_report_render(self, invoice, invoice_data):
+        # EXTENDS 'account_edi_ubl_cii'
+        if invoice_data.get('invoice_edi_format') == 'ubl_21_fr':
+            attachments = self._get_ubl_available_attachments(
+                invoice_data.get('mail_attachments_widget'),
+                invoice_data['invoice_edi_format'],
+            )[0]
+            invoice = invoice.with_context(ubl_21_fr_extra_attachment_filenames=attachments.mapped('name'))
+        return super()._hook_invoice_document_before_pdf_report_render(invoice, invoice_data)
+
     # -------------------------------------------------------------------------
     # SENDING METHODS
     # -------------------------------------------------------------------------
