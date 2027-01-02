@@ -686,6 +686,32 @@ class StockQuant(models.Model):
         else:
             self.user_id = self.env.user.id
 
+    def action_open_label_layout(self):
+        view = self.env.ref('stock.stock_quant_label_layout_form')
+        return {
+            'name': self.env._('Choose Labels Layout'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.quant.label.layout',
+            'views': [(view.id, 'form')],
+            'target': 'new',
+            'context': {
+                'default_quant_ids': self.ids,
+            },
+        }
+
+    def action_open_label_type(self):
+        if self.env.user.has_group('stock.group_production_lot') and self.lot_id:
+            view = self.env.ref('stock.picking_label_type_form')
+            return {
+                'name': self.env._('Choose Type of Labels To Print'),
+                'type': 'ir.actions.act_window',
+                'res_model': 'picking.label.type',
+                'views': [(view.id, 'form')],
+                'target': 'new',
+                'context': {'default_quant_ids': self.ids},
+            }
+        return self.action_open_label_layout()
+
     @api.depends('location_id', 'lot_id', 'package_id', 'owner_id')
     def _compute_display_name(self):
         """name that will be displayed in the detailed operation"""
