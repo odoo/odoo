@@ -2809,6 +2809,16 @@ class TestStockValuation(TestStockValuationCommon):
         self.assertEqual(self.product_avco.qty_available, -10)
         self.assertEqual(self.product_avco.standard_price, 10)
 
+    def test_dropship_price_unit_dated_vendor_price(self):
+        """ A dropship without purchase line is valued at the vendor price, which has a start date. """
+        self.product_avco.seller_ids = [Command.create({
+            'partner_id': self.vendor.id,
+            'price': 20,
+            'date_start': Date.today() - timedelta(days=1),
+        })]
+        move = self._make_dropship_move(self.product_avco, 1)
+        self.assertEqual(move._get_price_unit_delivery(), 20)
+
     def test_avco_adjusted_valuation_updates_unit_cost_correctly(self):
         """Ensure that for AVCO products, adjusting the total valuation recomputes
         the unit cost correctly.
