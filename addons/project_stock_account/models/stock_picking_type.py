@@ -16,4 +16,4 @@ class StockPickingType(models.Model):
     @api.depends('code')
     def _compute_analytic_costs(self):
         for picking_type in self:
-            picking_type.analytic_costs = False
+            picking_type.analytic_costs = picking_type.code in ('incoming', 'outgoing')
