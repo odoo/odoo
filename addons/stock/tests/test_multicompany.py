@@ -2,11 +2,14 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from json import loads
 
+from lxml import etree
+
 from odoo import Command
 
 from odoo.fields import Domain
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, TransactionCase
+from odoo.tools.safe_eval import expr_eval
 
 
 class TestMultiCompany(TransactionCase):
@@ -318,6 +321,35 @@ class TestMultiCompany(TransactionCase):
             'company_id': self.company_b.id,
         })
         self.assertTrue(lot_b)
+
+    def test_picking_lot_ids_domain(self):
+        """ The serial numbers column of a transfer only offers the lots of the
+            transfer's company or without company, also when the user has both
+            companies allowed.
+        """
+        product = self.env['product.product'].create({
+            'type': 'consu',
+            'is_storable': True,
+            'tracking': 'serial',
+            'name': 'Cross-Company Product',
+        })
+        lot_a, lot_b, lot_no_company = self.env['stock.lot'].create([
+            {'name': 'SN1', 'product_id': product.id, 'company_id': self.company_a.id},
+            {'name': 'SN1', 'product_id': product.id, 'company_id': self.company_b.id},
+            {'name': 'SN2', 'product_id': product.id, 'company_id': False},
+        ])
+        self.user_b.group_ids += self.env.ref('stock.group_production_lot')
+        env_b = self.env(user=self.user_b, context={'allowed_company_ids': (self.company_b | self.company_a).ids})
+        arch = env_b['stock.picking'].get_views([(False, 'form')])['views']['form']['arch']
+        lot_ids_node = etree.fromstring(arch).xpath("//field[@name='move_ids']//field[@name='lot_ids']")[0]
+        domain = expr_eval(
+            lot_ids_node.get('domain')
+            .replace("'=',product_id)", f"'=',{product.id})")
+            .replace('[company_id,', f'[{self.company_b.id},'),
+        )
+        lots = env_b['stock.lot'].search(domain)
+        self.assertNotIn(lot_a, lots)
+        self.assertEqual(lots, lot_b | lot_no_company)
 
     def test_orderpoint_1(self):
         """As a user of company A, create an orderpoint for company B. Check itsn't possible to
