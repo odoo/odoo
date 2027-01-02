@@ -1,8 +1,27 @@
 /* global Prism */
+import { loadBundle } from "@web/core/assets";
+import { cookie } from "@web/core/browser/cookie";
 import { fillEmpty } from "@html_editor/utils/dom";
 import { descendants, lastLeaf } from "@html_editor/utils/dom_traversal";
 
 export const DEFAULT_LANGUAGE_ID = "plaintext";
+
+/**
+ * Load the Prism library in the given document, unless it is already available
+ * there. This avoids a useless fetch, which would fail when offline.
+ *
+ * @param {Document} [targetDoc = document]
+ * @returns {Promise<void>}
+ */
+export const loadPrism = async (targetDoc = document) => {
+    if (targetDoc.defaultView?.Prism) {
+        return;
+    }
+    await loadBundle(
+        `html_editor.assets_prism${cookie.get("color_scheme") === "dark" ? "_dark" : ""}`,
+        { targetDoc }
+    );
+};
 
 /**
  * Replace newlines in the given `element` with the appropriate number of line
@@ -55,7 +74,9 @@ export const getPreValue = (pre) => {
         .replace(
             /&(amp|lt|gt|#x27|quot|#x60|nbsp);/g,
             (_, entity) =>
-                ({ amp: "&", lt: "<", gt: ">", "#x27": "'", quot: '"', "#x60": "`", nbsp: " " }[entity])
+                ({ amp: "&", lt: "<", gt: ">", "#x27": "'", quot: '"', "#x60": "`", nbsp: " " }[
+                    entity
+                ])
         );
     if (hasTrailingBr && text.endsWith("\n")) {
         text = text.slice(0, -1);

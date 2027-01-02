@@ -13,6 +13,7 @@ export class ImageCropPlugin extends Plugin {
         user_commands: [
             {
                 id: "cropImage",
+                isAvailableOffline: false,
                 run: this.openCropImage.bind(this),
                 description: _t("Crop image"),
                 icon: "crop",

@@ -26,6 +26,7 @@
                                 t-att-title="button.description"
                                 t-att-aria-label="button.description"
                                 t-att-name="button.id"
+                                t-att-data-available-offline="button.isAvailableOffline !== false ? '' : false"
                                 t-on-click="(ev) => this.onButtonClick(button, ev)"
                             >
                                 <t t-if="button.icon">

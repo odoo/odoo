@@ -1,3 +1,5 @@
+import { usePlugin } from "@odoo/owl";
+import { OfflinePlugin } from "@web/core/offline/offline_plugin";
 import { Plugin } from "@html_editor/plugin";
 
 /**
@@ -14,12 +16,16 @@ export class MediaUrlPastePlugin extends Plugin {
         paste_url_overrides: this.openPowerboxOnUrlPaste.bind(this),
         on_history_commit_undone_handlers: this.closePowerBox.bind(this),
     };
+    offline = usePlugin(OfflinePlugin);
 
     /**
      * @param {string} text
      * @param {string} url
      */
     openPowerboxOnUrlPaste(text, url) {
+        if (this.offline.isOffline()) {
+            return;
+        }
         const commands = this.getResource("paste_media_url_command_providers")
             .map((provider) => provider(url))
             .filter(Boolean);

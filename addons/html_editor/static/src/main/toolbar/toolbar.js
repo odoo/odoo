@@ -20,6 +20,7 @@ const genericButtonSchema = {
     iconClass: t.string().optional(),
     id: t.string(),
     isActive: t.boolean().optional(),
+    isAvailableOffline: t.boolean().optional(),
     isDisabled: t.boolean(),
     opensUi: t.boolean().optional(),
     run: t.function(),
@@ -240,7 +241,7 @@ export function composeToolbarButton(userCommand, toolbarItem, shortcuts) {
     const description = toolbarItem.description || userCommand.description;
     const shortcut = shortcuts.find(({ commandId }) => commandId === toolbarItem.commandId);
     return {
-        ...pick(userCommand, "icon", "iconClass"),
+        ...pick(userCommand, "icon", "iconClass", "isAvailableOffline"),
         ...omit(toolbarItem, "commandId", "commandParams"),
         hotkey: userCommand.hotkey ?? shortcut?.hotkey,
         run: () => userCommand.run(toolbarItem.commandParams),

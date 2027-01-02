@@ -1,3 +1,5 @@
+import { usePlugin } from "@odoo/owl";
+import { OfflinePlugin } from "@web/core/offline/offline_plugin";
 import { Plugin } from "@html_editor/plugin";
 import { _t } from "@web/core/l10n/translation";
 import { renderToElement } from "@web/core/utils/render";
@@ -13,6 +15,7 @@ export class EmbeddedWhiteboardPlugin extends Plugin {
         user_commands: [
             {
                 id: "embedWhiteboard",
+                isAvailableOffline: false,
                 title: _t("Embed whiteboard"),
                 description: _t("Embed a whiteboard or a diagram"),
                 iconClass: "o_embed_whiteboard_icon",
@@ -112,6 +115,7 @@ export class EmbeddedWhiteboardPlugin extends Plugin {
             },
         ],
     };
+    offline = usePlugin(OfflinePlugin);
 
     setup() {
         this.overlay = this.dependencies.overlay.createOverlay(WhiteboardPopover, {
@@ -125,7 +129,7 @@ export class EmbeddedWhiteboardPlugin extends Plugin {
      * @param {string} url
      */
     openPowerboxOnUrlPaste(text, url) {
-        if (!url || !this.config.allowWhiteboard) {
+        if (!url || !this.config.allowWhiteboard || this.offline.isOffline()) {
             return;
         }
         const providerProps = this.getResource("whiteboard_embedded_props_providers")

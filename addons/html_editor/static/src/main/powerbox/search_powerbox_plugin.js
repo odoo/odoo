@@ -125,7 +125,7 @@ export class SearchPowerboxPlugin extends Plugin {
         }
         this.offset = selection.startOffset - 1;
         this.enabledCommands = this.dependencies.powerbox.getAvailablePowerboxCommands();
-        this.dependencies.powerbox.openPowerbox({
+        this.shouldUpdate = this.dependencies.powerbox.openPowerbox({
             commands: this.enabledCommands,
             categories: this.categories,
             onApplyCommand: (command, context) => {
@@ -137,6 +137,5 @@ export class SearchPowerboxPlugin extends Plugin {
                 this.powerButtonAnchorEl = false;
             },
         });
-        this.shouldUpdate = true;
     }
 }

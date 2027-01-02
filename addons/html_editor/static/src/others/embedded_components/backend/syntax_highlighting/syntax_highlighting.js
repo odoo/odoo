@@ -4,11 +4,10 @@ import {
     useEmbeddedState,
 } from "@html_editor/others/embedded_component_utils";
 import { Component, onWillStart, signal, types as t, useEffect, useProps } from "@odoo/owl";
-import { loadBundle } from "@web/core/assets";
-import { cookie } from "@web/core/browser/cookie";
 import {
     getPreValue,
     highlightPre,
+    loadPrism,
 } from "../../core/syntax_highlighting/syntax_highlighting_utils";
 import { CodeToolbar } from "./code_toolbar";
 import { nodeSize } from "@html_editor/utils/position";
@@ -50,10 +49,7 @@ export class EmbeddedSyntaxHighlightingComponent extends Component {
      * in tests.
      */
     loadPrism() {
-        return loadBundle(
-            `html_editor.assets_prism${cookie.get("color_scheme") === "dark" ? "_dark" : ""}`,
-            { targetDoc: this.props.host.ownerDocument }
-        );
+        return loadPrism(this.props.host.ownerDocument);
     }
 
     /**

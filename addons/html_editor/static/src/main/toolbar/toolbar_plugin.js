@@ -49,6 +49,7 @@ import { removeStyle } from "@html_editor/utils/dom";
  *   Only define it for toggle buttons: its presence sets `aria-pressed` on the button.
  * @property {(selection: EditorSelection, nodes: Node[]) => boolean} [isDisabled]
  * @property {boolean} [opensUi] The button opens some UI (dialog, popover...) that takes the focus
+ * @property {boolean} [isAvailableOffline] ? *
  *
  * @typedef {Object} ToolbarComponentItem
  * Adds a custom component to the toolbar.
@@ -573,7 +574,8 @@ export class ToolbarPlugin extends Plugin {
                                           "icon",
                                           "iconClass",
                                           "text",
-                                          "opensUi"
+                                          "opensUi",
+                                          "isAvailableOffline"
                                       ),
                                       // Buttons without `isActive` are not toggle buttons:
                                       // keep it undefined so that no `aria-pressed` is set.
