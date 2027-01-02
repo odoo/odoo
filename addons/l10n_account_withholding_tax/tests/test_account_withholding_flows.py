@@ -345,6 +345,26 @@ class TestL10nAccountWithholdingTaxesFlows(TestTaxCommon, AnalyticCommon):
             {'balance': -250.0,      'currency_id': foreign_curr.id,     'amount_currency': -500.0},
         ])
 
+    def test_withholding_tax_custom_currency_rate(self):
+        """ The withholding lines use the rate of the payment (2.5), not the one of the invoice (2.0). """
+        withholding_tax = self.percent_tax(-1, is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        invoice = self._create_invoice_one_line(price_unit=1000.0, tax_ids=withholding_tax, currency_id=self.foreign_currency, post=True)
+        self.assertEqual(invoice.invoice_currency_rate, 2.0)
+
+        # At the invoice rate, the withholding line would be 10 -> 5.0 and the base lines 1000 -> 500.0.
+        payment = self._register_payment(invoice, exchange_rate=2.5)
+        self.assertRecordValues(payment.move_id.line_ids, [
+            # Liquidity line:
+            {'amount_currency': 990.0,      'balance': 396.0},
+            # Receivable line:
+            {'amount_currency': -1000.0,    'balance': -400.0},
+            # withholding line:
+            {'amount_currency': 10.0,       'balance': 4.0},
+            # base lines:
+            {'amount_currency': 1000.0,     'balance': 400.0},
+            {'amount_currency': -1000.0,    'balance': -400.0},
+        ])
+
     def test_withholding_tax_default_tax_on_product(self):
         """
         Simply test that an invoice having a product with a default withholding tax will cause
