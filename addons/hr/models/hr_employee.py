@@ -1800,6 +1800,11 @@ class HrEmployee(models.Model):
         for employee_private, employee_public in zip(self, self.env['hr.employee.public'].browse(self.ids)):
             employee_private.display_name = employee_public.display_name
 
+    def _has_display_name_access(self):
+        """The users who can read the public profiles of the employees see their names, see
+        :meth:`_compute_display_name`."""
+        return super()._has_display_name_access() or self.env['hr.employee.public'].browse(self.ids).has_access('read')
+
     @api.model
     def _search_display_name(self, operator, value):
         domain = super()._search_display_name(operator, value)
