@@ -271,6 +271,8 @@ test("Can join an existing reaction of a pinned message (mobile)", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    // dropdown requires an extra delay before click (because handler is registered in useEffect)
+    await contains(".o-mail-ChatWindow-moreActions:text('general')");
     await click(".o-mail-ChatWindow-moreActions");
     await click(".o-dropdown-item:text('Pinned Messages')");
     await contains(".o-discuss-PinnedMessagesPanel .o-mail-MessageReaction:contains('👍 1')");
