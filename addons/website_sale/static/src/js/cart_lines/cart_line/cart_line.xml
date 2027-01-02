@@ -281,14 +281,10 @@
                     level="this.props.alert_level"
                     classes="'d-none d-md-block pe-1 align-self-center'"
                 />
-                <input
-                    type="text"
-                    class="js_quantity form-control quantity p-0 shadow-none w-auto border-0 text-start text-md-end"
-                    t-att-value="this.state.quantity"
-                    t-attf-name="cart-quantity-{{this.props.id}}{{ isMobile ? '-mobile' : ''}}"
-                    readonly="True"
-                    aria-label="Quantity"
-                />
+                <span class="js_quantity quantity align-self-center text-body-tertiary">
+                    <span class="visually-hidden">Quantity: </span>
+                    <t t-out="this.state.quantity"/>
+                </span>
                 <t
                     t-if="this.props.alert_message"
                     t-call="website_sale.AlertInline"
