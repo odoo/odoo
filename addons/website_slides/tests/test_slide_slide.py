@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import psycopg2
+from unittest.mock import MagicMock, patch
 
 from odoo.addons.website_slides.tests import common as slides_common
 from odoo.tests.common import tagged, users
@@ -194,3 +195,41 @@ class TestVideoFromURL(slides_common.SlidesCase):
                     })
                     self.assertEqual('vimeo', slide.video_source_type)
                     self.assertEqual(vimeo_id, slide.vimeo_id)
+
+    @users('user_officer')
+    def test_fetch_external_metadata_as_officer(self):
+        """ The Google API key is restricted to administrators but must still be
+        sent to Google when an eLearning officer fetches Google Drive / YouTube
+        metadata. """
+        website = self.env.ref('base.default_website')
+        website.sudo().website_slide_google_app_key = 'test-google-key'
+        requested_params = []
+
+        def _mock_requests_get(url, timeout=None, params=None):
+            requested_params.append(params)
+            response = MagicMock()
+            if 'youtube' in url:
+                response.json.return_value = {'items': [{'contentDetails': {'duration': 'PT2M'}}]}
+            else:
+                response.json.return_value = {'title': 'Fetched Document'}
+            return response
+
+        Slide = self.env['slide.slide'].with_context(website_id=website.id)
+        with patch('odoo.addons.website_slides.models.slide_slide.requests.get', new=_mock_requests_get):
+            document = Slide.new({
+                'channel_id': self.channel.id,
+                'slide_category': 'document',
+                'source_type': 'external',
+                'document_google_url': 'https://drive.google.com/file/d/1qU5nHVNbz_r84P_IS5kDzoCuC1h5ZAZR/view',
+            })
+            document._on_change_url()
+            video = Slide.new({
+                'channel_id': self.channel.id,
+                'slide_category': 'video',
+                'video_url': 'https://www.youtube.com/watch?v=W0JQcpGLSFw',
+            })
+            video._on_change_url()
+
+        self.assertEqual(document.name, 'Fetched Document')
+        self.assertEqual(video.slide_type, 'youtube_video')
+        self.assertEqual([params.get('key') for params in requested_params], ['test-google-key'] * 2)
