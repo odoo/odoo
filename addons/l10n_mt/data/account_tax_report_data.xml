@@ -215,6 +215,22 @@
                             </record>
                         </field>
                     </record>
+                    <record id="tax_report_line_III_21" model="account.report.line">
+                        <field name="name">Taxable Services at 12%</field>
+                        <field name="code">mt_III_21</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_III_21_tag_column1" model="account.report.expression">
+                                <field name="label">tax_base</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">III.21_base</field>
+                            </record>
+                            <record id="tax_report_line_III_21_tag_column2" model="account.report.expression">
+                                <field name="label">tax_amount</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">III.21_tax</field>
+                            </record>
+                        </field>
+                    </record>
                     <record id="tax_report_line_III_3" model="account.report.line">
                         <field name="name">Taxable Goods/Services at 5%</field>
                         <field name="code">mt_III_3</field>
@@ -260,12 +276,12 @@
                             <record id="tax_report_line_III_6_tag_column1" model="account.report.expression">
                                 <field name="label">tax_base</field>
                                 <field name="engine">aggregation</field>
-                                <field name="formula">mt_III_1.tax_base + mt_III_2.tax_base + mt_III_3.tax_base + mt_III_4.tax_base + mt_III_5.tax_base</field>
+                                <field name="formula">mt_III_1.tax_base + mt_III_2.tax_base + mt_III_21.tax_base + mt_III_3.tax_base + mt_III_4.tax_base + mt_III_5.tax_base</field>
                             </record>
                             <record id="tax_report_line_III_6_tag_column2" model="account.report.expression">
                                 <field name="label">tax_amount</field>
                                 <field name="engine">aggregation</field>
-                                <field name="formula">mt_III_1.tax_amount + mt_III_2.tax_amount + mt_III_3.tax_amount</field>
+                                <field name="formula">mt_III_1.tax_amount + mt_III_2.tax_amount + mt_III_21.tax_amount + mt_III_3.tax_amount</field>
                             </record>
                         </field>
                     </record>
@@ -366,6 +382,22 @@
                             </record>
                         </field>
                     </record>
+                    <record id="tax_report_line_IV_61" model="account.report.line">
+                        <field name="name">Services and overheads at 12%</field>
+                        <field name="code">mt_IV_61</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_IV_61_tag_column1" model="account.report.expression">
+                                <field name="label">tax_base</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">IV.61_base</field>
+                            </record>
+                            <record id="tax_report_line_IV_61_tag_column2" model="account.report.expression">
+                                <field name="label">tax_amount</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">IV.61_tax</field>
+                            </record>
+                        </field>
+                    </record>
                     <record id="tax_report_line_IV_7" model="account.report.line">
                         <field name="name">Exempt without Credit</field>
                         <field name="code">mt_IV_7</field>
@@ -389,12 +421,12 @@
                             <record id="tax_report_line_IV_8_tag_column1" model="account.report.expression">
                                 <field name="label">tax_base</field>
                                 <field name="engine">aggregation</field>
-                                <field name="formula">mt_IV_1.tax_base + mt_IV_2.tax_base + mt_IV_3.tax_base + mt_IV_4.tax_base + mt_IV_5.tax_base + mt_IV_6.tax_base + mt_IV_7.tax_base</field>
+                                <field name="formula">mt_IV_1.tax_base + mt_IV_2.tax_base + mt_IV_3.tax_base + mt_IV_4.tax_base + mt_IV_5.tax_base + mt_IV_6.tax_base + mt_IV_61.tax_base + mt_IV_7.tax_base</field>
                             </record>
                             <record id="tax_report_line_IV_8_tag_column2" model="account.report.expression">
                                 <field name="label">tax_amount</field>
                                 <field name="engine">aggregation</field>
-                                <field name="formula">mt_IV_1.tax_amount + mt_IV_2.tax_amount + mt_IV_4.tax_amount + mt_IV_5.tax_amount + mt_IV_6.tax_amount + mt_IV_7.tax_amount</field>
+                                <field name="formula">mt_IV_1.tax_amount + mt_IV_2.tax_amount + mt_IV_4.tax_amount + mt_IV_5.tax_amount + mt_IV_6.tax_amount + mt_IV_61.tax_amount + mt_IV_7.tax_amount</field>
                             </record>
                         </field>
                     </record>
