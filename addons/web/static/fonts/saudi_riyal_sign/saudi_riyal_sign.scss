@@ -1,0 +1,11 @@
+// Saudi Riyal Sign (U+20C1), subset of Noto Naskh Arabic v2.021.
+// Too recent (Unicode 17) to rely on the fonts installed on the user's system.
+@each $-type, $-weight in ('Regular': 400, 'Bold': 700) {
+    @font-face {
+        font-family: 'Odoo Saudi Riyal Sign';
+        src: url('./SaudiRiyalSign-#{$-type}.woff2') format('woff2');
+        font-weight: $-weight;
+        font-style: normal;
+        unicode-range: U+20C1;
+    }
+}

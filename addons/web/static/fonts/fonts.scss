@@ -120,3 +120,19 @@ $google-font-path: './google';
 @include google-font-pair('Playball', $italic: false, $font-weights: (
     'Regular': 400,
 ));
+
+// ------------------------------------------------------------------
+// Saudi Riyal Sign (U+20C1)
+// ------------------------------------------------------------------
+// Added to each report font, as wkhtmltopdf does not fall back to the next font.
+@each $-font in ('Lato', 'Roboto', 'Open_Sans', 'Montserrat', 'Oswald', 'Raleway', 'Tajawal', 'Noto_Sans_Mono') {
+    @each $-type, $-weight in ('Regular': 400, 'Bold': 700) {
+        @font-face {
+            font-family: $-font;
+            src: url('./saudi_riyal_sign/SaudiRiyalSign-#{$-type}.ttf') format('truetype');
+            font-weight: $-weight;
+            font-style: normal;
+            unicode-range: U+20C1;
+        }
+    }
+}
