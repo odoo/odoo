@@ -2,7 +2,7 @@
 <odoo auto_sequence="1">
     <record id="l10n_mk_vat_04" model="account.report">
         <field name="name">Tax Return - VAT-04</field>
-        <field name="name@ru">ДАНОЧНА ПРИЈАВА - ДДВ-04</field>
+        <field name="name@mk">ДАНОЧНА ПРИЈАВА - ДДВ-04</field>
         <field name="root_report_id" ref="account.generic_tax_report"/>
         <field name="country_id" ref="base.mk"/>
         <field name="allow_foreign_vat" eval="True"/>
@@ -23,6 +23,7 @@
             <record id="l10n_mk_vat_1" model="account.report.line">
                 <field name="name">Trade of goods and services</field>
                 <field name="name@mk">ПРОМЕТ НА ДОБРА И УСЛУГИ</field>
+                <field name="code">l10n_mk_20</field>
                 <field name="hierarchy_level">0</field>
                 <field name="expression_ids">
                     <record id="l10n_mk_vat_1_tax" model="account.report.expression">
@@ -40,12 +41,12 @@
                             <record id="l10n_mk_tr_1_1_base" model="account.report.expression">
                                 <field name="label">base</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">01</field>
+                                <field name="formula">-01</field>
                             </record>
                             <record id="l10n_mk_tr_1_1_tax" model="account.report.expression">
                                 <field name="label">tax</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">02</field>
+                                <field name="formula">-02</field>
                             </record>
                         </field>
                     </record>
@@ -57,12 +58,12 @@
                             <record id="l10n_mk_tr_1_2_base" model="account.report.expression">
                                 <field name="label">base</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">03</field>
+                                <field name="formula">-03</field>
                             </record>
                             <record id="l10n_mk_tr_1_2_tax" model="account.report.expression">
                                 <field name="label">tax</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">04</field>
+                                <field name="formula">-04</field>
                             </record>
                         </field>
                     </record>
@@ -74,12 +75,12 @@
                             <record id="l10n_mk_tr_1_3_base" model="account.report.expression">
                                 <field name="label">base</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">05</field>
+                                <field name="formula">-05</field>
                             </record>
                             <record id="l10n_mk_tr_1_3_tax" model="account.report.expression">
                                 <field name="label">tax</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">06</field>
+                                <field name="formula">-06</field>
                             </record>
                         </field>
                     </record>
@@ -91,7 +92,7 @@
                             <record id="l10n_mk_tr_1_4_base" model="account.report.expression">
                                 <field name="label">base</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">07</field>
+                                <field name="formula">-07</field>
                             </record>
                         </field>
                     </record>
@@ -103,7 +104,7 @@
                             <record id="l10n_mk_tr_1_5_base" model="account.report.expression">
                                 <field name="label">base</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">08</field>
+                                <field name="formula">-08</field>
                             </record>
                         </field>
                     </record>
@@ -115,7 +116,7 @@
                             <record id="l10n_mk_tr_1_6_base" model="account.report.expression">
                                 <field name="label">base</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">09</field>
+                                <field name="formula">-09</field>
                             </record>
                         </field>
                     </record>
@@ -127,7 +128,7 @@
                             <record id="l10n_mk_tr_1_7_base" model="account.report.expression">
                                 <field name="label">base</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">10</field>
+                                <field name="formula">-10</field>
                             </record>
                         </field>
                     </record>
@@ -139,7 +140,7 @@
                             <record id="l10n_mk_tr_1_8_base" model="account.report.expression">
                                 <field name="label">base</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">11</field>
+                                <field name="formula">-11</field>
                             </record>
                         </field>
                     </record>
@@ -161,7 +162,7 @@
                         </field>
                     </record>
                     <record id="l10n_mk_tr_1_10" model="account.report.line">
-                        <field name="name">Received turnover from foreign taxpayers - Preferential rate (Art. 32 items 4 and 5)</field>
+                        <field name="name">Received turnover from foreign taxpayers - Preferential rate (Art. 32 items 4-5)</field>
                         <field name="name@mk">Примен промет од странски даночни обврзници - Повластена стапка (член 32 точка 4 и 5)</field>
                         <field name="code">l10n_mk_14_15</field>
                         <field name="expression_ids">
@@ -293,7 +294,7 @@
                         <field name="expression_ids">
                             <record id="l10n_mk_tr_2_5_tax" model="account.report.expression">
                                 <field name="label">tax</field>
-                                <field name="engine">external</field>
+                                <field name="engine">aggregation</field>
                                 <field name="formula">l10n_mk_21_22.tax + l10n_mk_23_24.tax + l10n_mk_25_26.tax + l10n_mk_27_28.tax</field>
                             </record>
                         </field>
@@ -318,7 +319,7 @@
                         <field name="expression_ids">
                             <record id="l10n_mk_tr_2_7_tax" model="account.report.expression">
                                 <field name="label">tax</field>
-                                <field name="engine">external</field>
+                                <field name="engine">aggregation</field>
                                 <field name="formula">l10n_mk_20.tax - l10n_mk_29.tax + l10n_mk_30.tax</field>
                             </record>
                         </field>
