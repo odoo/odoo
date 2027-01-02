@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import datetime
+
 from odoo.tests import tagged
 
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
@@ -66,3 +68,19 @@ class TestAutoUnpublishOutOfStock(WebsiteSaleCommon):
         self.env.invalidate_all()
         template.qty_available = 2
         self.assertTrue(template.is_published)
+
+    def test_stock_update_keeps_publish_date(self):
+        variant = self._create_product(
+            is_storable=True,
+            allow_out_of_stock_order=False,
+            website_id=self.website.id,
+            qty_available=5,
+        )
+        template = variant.product_tmpl_id
+        self.env.invalidate_all()
+        template.is_published = True
+        publish_date = datetime(2025, 1, 1)
+        template.publish_date = publish_date
+        variant.qty_available = 4
+        self.assertTrue(variant.is_published)
+        self.assertEqual(variant.publish_date, publish_date)

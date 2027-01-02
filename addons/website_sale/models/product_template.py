@@ -276,10 +276,9 @@ class ProductTemplate(models.Model):
                 # Maintain consistency for feature enablement: suggest only when empty
                 template.suggest_alternative_products = not template.alternative_product_ids
 
-    @api.depends("is_published")
     def _compute_publish_date(self):
-        """Set `publish_date` to the moment of (re-)publishing."""
-        self.filtered("is_published").publish_date = fields.Datetime.now()
+        for template in self:
+            template.publish_date = template.publish_date or fields.Datetime.now()
 
     @api.depends(
         "is_storable",
@@ -297,7 +296,10 @@ class ProductTemplate(models.Model):
             if not template.id or not template.is_storable or template.allow_out_of_stock_order:
                 continue
             out_of_stock = all(variant.free_qty <= 0 for variant in template.product_variant_ids)
+            was_published = template.is_published
             template.is_published = not out_of_stock
+            if template.is_published and not was_published:
+                template.publish_date = fields.Datetime.now()  # noqa: OLS03019
 
     def _compute_website_url(self):
         super()._compute_website_url()
@@ -343,7 +345,14 @@ class ProductTemplate(models.Model):
                 ),
             )
 
+        newly_published = self.browse()
+        if vals.get("is_published"):
+            newly_published = self.filtered(lambda template: not template.is_published)
+
         res = super().write(vals)
+
+        if newly_published := newly_published.filtered("is_published"):
+            newly_published.publish_date = fields.Datetime.now()
 
         if (
             vals.get("image_1920")
