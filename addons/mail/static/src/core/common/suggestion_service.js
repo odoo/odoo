@@ -213,8 +213,8 @@ export class SuggestionService {
     }
 
     searchRoleSuggestions(cleanedSearchTerm) {
-        const roles = [...this.store["res.role"].records.values()].filter((role) =>
-            normalize(role.name).includes(cleanedSearchTerm)
+        const roles = [...this.store["res.role"].records.values()].filter(
+            (role) => role.active !== false && normalize(role.name).includes(cleanedSearchTerm)
         );
         const sortFunc = (r1, r2) => {
             const cleanedName1 = normalize(r1.name);

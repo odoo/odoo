@@ -6,6 +6,21 @@ from odoo.tests.common import HttpCase
 
 
 class TestResRole(MailCommon, HttpCase):
+    def test_store_activity_archived_role(self):
+        role = self.env["res.role"].create({"name": "rd-Archived"})
+        activity = self.env["mail.activity"].create({
+            "res_id": self.partner_employee.id,
+            "res_model_id": self.env["ir.model"]._get_id("res.partner"),
+            "role_id": role.id,
+            "user_id": False,
+        })
+        role.action_archive()
+        self.authenticate("employee", "employee")
+        fetch_params = {"fetch_params": [["mail.activity", {"ids": activity.ids}]]}
+        data = self.make_jsonrpc_request("/mail/store", fetch_params)
+        # the suggestions leave it out
+        self.assertEqual(data["res.role"], [{"active": False, "id": role.id, "name": "rd-Archived"}])
+
     def test_post_mention_role(self):
         """Test mention with role"""
         contact = self.env["res.partner"].create({"name": "A contact"})
@@ -32,9 +47,14 @@ class TestResRole(MailCommon, HttpCase):
             notification_type="inbox",
             role_ids=[Command.link(role_discuss.id), Command.link(role_js.id)],
         )
+        role_archived = self.env["res.role"].create(
+            {"name": "rd-Archived", "user_ids": [Command.link(user_js.id)], "active": False},
+        )
         self.authenticate("employee", "employee")
         for [roles, expected_users] in [
             (self.env["res.role"], self.env["res.users"]),
+            (role_archived, self.env["res.users"]),
+            (role_discuss + role_archived, user_discuss + user_discuss_js),
             (role_discuss, user_discuss + user_discuss_js),
             (role_js, user_js + user_discuss_js),
             (role_discuss + role_js, user_discuss + user_js + user_discuss_js),
