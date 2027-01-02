@@ -1,0 +1,14 @@
+diff --git a/addons/bus/tests/test_close_websocket_after_tour.py b/addons/bus/tests/test_close_websocket_after_tour.py
+index de4d0869b8f9ba73d18cd52be1b8237b5dd1f84d..3b7763c54881f5432b5c0d73ba19e8d50ffd96f6 100644
+--- a/addons/bus/tests/test_close_websocket_after_tour.py
++++ b/addons/bus/tests/test_close_websocket_after_tour.py
+@@ -2,2 +2,3 @@ import gc
+ import threading
++from concurrent.futures import Future
+ from unittest.mock import patch
+@@ -29,2 +30,5 @@ class TestCloseWebsocketAfterTour(WebsocketCase):
+             websocket_created = True
++            stopped = Future()
++            stopped.set_result(None)
++            return stopped
+ 

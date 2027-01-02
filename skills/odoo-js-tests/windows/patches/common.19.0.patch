@@ -1,0 +1,203 @@
+diff --git a/odoo/tests/common.py b/odoo/tests/common.py
+index f5f67f2e84e6f7c6d3292b0f139dee815255ead7..fe64e311b91f1b82fbff66f68b48de728c5bfd80 100644
+--- a/odoo/tests/common.py
++++ b/odoo/tests/common.py
+@@ -1262,9 +1262,16 @@ else:
+ class ChromeBrowser:
+-    """ Helper object to control a Chrome headless process. """
++    """ Helper object to control a Chrome headless process.
++
++    If a ``parent`` browser is given, controls a new window of its process instead.
++    A ``name`` tells apart the logs and failures of browsers running together.
++    """
+     remote_debugging_port = 0  # 9222, change it in a non-git-tracked file
+ 
+-    def __init__(self, test_case: HttpCase, success_signal: str = DEFAULT_SUCCESS_SIGNAL, headless: bool = True, debug: bool = False):
++    def __init__(self, test_case: HttpCase, success_signal: str = DEFAULT_SUCCESS_SIGNAL, headless: bool = True, debug: bool = False, parent: ChromeBrowser | None = None, name: str = ''):
+         self.cleanup = ExitStack()
+         self.throttling_factor = 1
+-        self._logger = test_case._logger
++        self.name = name
++        self.parent = parent
++        self.target_id = None
++        self._logger = test_case._logger.getChild(name) if name else test_case._logger
+         self.test_case = test_case
+@@ -1274,2 +1281,6 @@ class ChromeBrowser:
+             raise unittest.SkipTest("websocket-client module is not installed")
++        if parent:
++            self._init_window(parent)
++            self._init_page()
++            return
+         self.user_data_dir = self.cleanup.enter_context(
+@@ -1317,3 +1328,5 @@ class ChromeBrowser:
+             self.screencaster = self.cleanup.enter_context(NoScreencast())
++        self._init_page()
+ 
++    def _init_page(self):
+         self._request_id = itertools.count()
+@@ -1355,3 +1368,3 @@ class ChromeBrowser:
+         }
+-        emulated_device['width'], emulated_device['height'] = [int(size) for size in test_case.browser_size.split(",")]
++        emulated_device['width'], emulated_device['height'] = [int(size) for size in self.test_case.browser_size.split(",")]
+         self._websocket_request('Emulation.setDeviceMetricsOverride', params=emulated_device)
+@@ -1359,2 +1372,15 @@ class ChromeBrowser:
+ 
++    def _init_window(self, parent: ChromeBrowser):
++        self.user_data_dir = parent.user_data_dir
++        self.chrome, self.devtools_port = parent.chrome, parent.devtools_port
++        # Targets opened without opener get their own renderer process, and
++        # each window keeps its tab in the foreground (background tabs barely
++        # render animation frames)
++        self.target_id = parent._websocket_request('Target.createTarget', params={
++            'url': 'about:blank',
++            'newWindow': True,
++        })['targetId']
++        self.ws = self.cleanup.enter_context(self._open_websocket(self.target_id))
++        self.screencaster = NoScreencast()
++
+     def _ws_winddown(self):
+@@ -1372,7 +1398,13 @@ class ChromeBrowser:
+ 
+-            self._logger.info("Closing chrome headless with pid %s", self.chrome.pid)
+-            try:
+-                self._websocket_request("Browser.close")
+-            except CancelledError:
+-                self._logger.info("Chrome closed the devtools connection without answering")
++            if self.parent:
++                self._logger.info("Closing chrome headless window")
++                self.parent._websocket_request(
++                    'Target.closeTarget', params={'targetId': self.target_id},
++                )
++            else:
++                self._logger.info("Closing chrome headless with pid %s", self.chrome.pid)
++                try:
++                    self._websocket_request("Browser.close")
++                except CancelledError:
++                    self._logger.info("Chrome closed the devtools connection without answering")
+         except ChromeBrowserException as e:
+@@ -1587,3 +1619,3 @@ class ChromeBrowser:
+     @contextlib.contextmanager
+-    def _open_websocket(self):
++    def _open_websocket(self, target_id=None):
+         version = self._json_command('version')
+@@ -1598,2 +1630,3 @@ class ChromeBrowser:
+                 if target['url'] == 'about:blank'
++                if target_id is None or target['id'] == target_id
+             ), None)
+@@ -1961,3 +1994,6 @@ which leads to stray network requests and inconsistencies."""
+ 
+-    def navigate_to(self, url, wait_stop=False):
++    def navigate_to(self, url) -> Future[None]:
++        """ Navigates to the given URL, and returns a future resolved once its
++        frame stops loading.
++        """
+         self._logger.info('Navigating to: "%s"', url)
+@@ -1965,8 +2001,5 @@ which leads to stray network requests and inconsistencies."""
+         self._logger.info("Navigation result: %s", nav_result)
+-        if wait_stop:
+-            frame_id = nav_result['frameId']
+-            e = threading.Event()
+-            self._frames[frame_id] = e.set
+-            self._logger.info('Waiting for frame %r to stop loading', frame_id)
+-            e.wait(10)
++        stopped = Future()
++        self._frames[nav_result['frameId']] = partial(stopped.set_result, None)
++        return stopped
+ 
+@@ -2484,3 +2517,3 @@ class HttpCase(TransactionCase):
+ 
+-    def browser_js(self, url_path, code, ready='', login=None, timeout=60, cookies=None, error_checker=None, watch=False, success_signal=DEFAULT_SUCCESS_SIGNAL, debug=False, cpu_throttling=None, **kw):
++    def browser_js(self, url_path, code, ready='', login=None, timeout=60, cookies=None, error_checker=None, watch=False, success_signal=DEFAULT_SUCCESS_SIGNAL, debug=False, cpu_throttling=None, windows=1, **kw):
+         """ Test JavaScript code running in the browser.
+@@ -2505,2 +2538,6 @@ class HttpCase(TransactionCase):
+         :param int cpu_throttling: CPU throttling rate as a slowdown factor (1 is no throttle, 2 is 2x slowdown, etc)
++        :param int windows: amount of browser windows concurrently loading `url_path`
++            and running `code`, each in its own process. The test succeeds once
++            all of them have sent the `success_signal`, and fails once all of
++            them are done if any of them failed.
+         """
+@@ -2519,3 +2556,3 @@ class HttpCase(TransactionCase):
+ 
+-        browser = ChromeBrowser(self, headless=not watch, success_signal=success_signal, debug=debug)
++        browser = ChromeBrowser(self, headless=not watch, success_signal=success_signal, debug=debug, name='window0' if windows > 1 else '')
+         with self.allow_requests(browser=browser), contextlib.ExitStack() as atexit:
+@@ -2523,2 +2560,9 @@ class HttpCase(TransactionCase):
+             atexit.enter_context(browser.cleanup)
++            all_windows = [browser]
++            for index in range(1, windows):
++                window = ChromeBrowser(
++                    self, success_signal=success_signal, parent=browser, name=f'window{index}',
++                )
++                atexit.enter_context(window.cleanup)
++                all_windows.append(window)
+             if "bus.bus" in self.env.registry:
+@@ -2569,5 +2613,9 @@ class HttpCase(TransactionCase):
+                     'Throttling browser CPU to %sx slowdown and extending timeout to %s sec', cpu_throttling, timeout)
+-                browser.throttle(cpu_throttling)
++                for window in all_windows:
++                    window.throttle(cpu_throttling)
+ 
+-            browser.navigate_to(url, wait_stop=not bool(ready))
++            # All windows load their page concurrently
++            stopped = [window.navigate_to(url) for window in all_windows]
++            if not ready:
++                wait(stopped, 10)
+ 
+@@ -2575,3 +2623,11 @@ class HttpCase(TransactionCase):
+             # code = ""
+-            self.assertTrue(browser._wait_ready(ready), 'The ready "%s" code was always falsy' % ready)
++            not_ready = [
++                window.name or 'browser'
++                for window in all_windows
++                if not window._wait_ready(ready)
++            ]
++            self.assertFalse(
++                not_ready,
++                f'The ready "{ready}" code was always falsy in {", ".join(not_ready)}',
++            )
+ 
+@@ -2579,3 +2635,6 @@ class HttpCase(TransactionCase):
+             try:
+-                browser._wait_code_ok(code, timeout, error_checker=error_checker)
++                if len(all_windows) == 1:
++                    browser._wait_code_ok(code, timeout, error_checker=error_checker)
++                else:
++                    self._wait_windows_code_ok(all_windows, code, timeout, error_checker)
+             except ChromeBrowserException as chrome_browser_exception:
+@@ -2589,2 +2648,36 @@ class HttpCase(TransactionCase):
+ 
++    def _wait_windows_code_ok(self, windows, code, timeout, error_checker):
++        """ Runs ``_wait_code_ok`` concurrently in all the given windows, and
++        waits for all of them to be done, then fails with the errors of every
++        failed window, each prefixed by its name.
++
++        A failed window does not stop the other ones: they may share their work,
++        and stopping them would leave part of it unchecked.
++        """
++        self._logger.info('Running in %d windows', len(windows))
++        with concurrent.futures.ThreadPoolExecutor(
++            len(windows), thread_name_prefix='browser_window',
++        ) as executor:
++            futures = [
++                executor.submit(
++                    window._wait_code_ok, code, timeout, error_checker=error_checker,
++                )
++                for window in windows
++            ]
++        errors = [
++            (window, future.exception())
++            for window, future in zip(windows, futures)
++            if future.exception()
++        ]
++        if not errors:
++            return
++        # the shared Chrome log is saved by the first window, even if another one failed
++        windows[0].chrome_log_level = logging.RUNBOT
++        for _window, error in errors:
++            if not isinstance(error, ChromeBrowserException):
++                raise error
++        raise ChromeBrowserException('\n'.join(
++            f'[{window.name}] {error}' for window, error in errors
++        )) from errors[0][1]
++
+     def start_tour(self, url_path, tour_name, step_delay=None, **kwargs):
