@@ -414,9 +414,16 @@ class CalendarEvent(models.Model):
         elif self.env.user.partner_id.email_normalized not in emails:
             commands_attendee += [(0, 0, {'state': 'accepted', 'partner_id': self.env.user.partner_id.id})]
             commands_partner += [(4, self.env.user.partner_id.id)]
+        # Use the attendee display name (when provided) so that newly created
+        # partners are named after the attendee.
+        additional_values = {
+            email_normalize(a['emailAddress']['address']): {'name': a['emailAddress']['name']}
+            for a in microsoft_attendees
+            if email_normalize(a.get('emailAddress', {}).get('address')) and a.get('emailAddress', {}).get('name')
+        }
         partners = self.env['mail.thread'].with_context(
             mail_create_log_from_calendar_sync=True,
-        )._partner_find_from_emails_single(emails, no_create=False)
+        )._partner_find_from_emails_single(emails, no_create=False, additional_values=additional_values)
         attendees_by_emails = {a.partner_id.email_normalized: a for a in existing_attendees}
         partners_by_emails = {p.email_normalized: p for p in partners}
         for email, attendee_info in zip(emails, microsoft_attendees):

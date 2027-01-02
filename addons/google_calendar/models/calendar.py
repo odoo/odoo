@@ -233,7 +233,7 @@ class CalendarEvent(models.Model):
             event = google_event.get_odoo_event(self.env)
             existing_attendees = event.attendee_ids
         attendees_by_emails = {tools.email_normalize(a.email): a for a in existing_attendees}
-        partners = self._get_sync_partner(emails)
+        partners = self._get_sync_partner({a.get('email'): a.get('displayName') for a in google_attendees})
         partners_by_email = {(p.email_normalized or p.email): p for p in partners}
         for google_attendee in google_attendees:
             attendee_email = google_attendee.get('email')
