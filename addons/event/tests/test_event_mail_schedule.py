@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import threading
+
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 from unittest.mock import patch
@@ -416,6 +418,80 @@ class TestMailSchedule(EventCase, MockEmail, CronMixinCase):
              self.mock_mail_gateway():
             cron.method_direct_trigger()
         self.assertFalse(before_scheduler.mail_done)
+
+    @mute_logger('odoo.addons.event.models.event_mail')
+    def test_event_mail_schedule_fail_global_rollback_batch(self):
+        """ The scheduler commits after each batch of registrations. When a
+        batch fails, its mails must be rolled back: they would otherwise be
+        committed without the scheduler progress, and sent again by the next
+        run. """
+        with self.mock_datetime_and_now(self.reference_now):
+            test_event = self.env['event.event'].create({
+                'name': 'TestEventMail Rollback',
+                'date_begin': self.event_date_begin,
+                'date_end': self.event_date_end,
+                'event_mail_ids': [(0, 0, {
+                    # unit in hours: the error warning is always sent
+                    'interval_nbr': 24,
+                    'interval_unit': 'hours',
+                    'interval_type': 'before_event',
+                    'template_ref': f'mail.template,{self.template_reminder.id}',
+                })],
+            })
+            registrations = self._create_registrations(test_event, 4)
+        scheduler = test_event.event_mail_ids
+        self.env['ir.config_parameter'].sudo().set_param('mail.batch_size', 2)
+
+        # outside tests the scheduler commits and rolls back the cursor: emulate
+        # both with savepoints, as the test transaction must stay open
+        cr = self.env.cr
+        savepoints = [cr.savepoint()]
+
+        def _commit():
+            savepoints[-1].close(rollback=False)
+            savepoints.append(cr.savepoint())
+
+        def _rollback():
+            savepoints[-1].rollback()
+
+        EventMail = self.env.registry['event.mail']
+        exec_origin = EventMail._execute_event_based_for_registrations
+
+        def _execute_fail_second_batch(self, batch):
+            # mails of the batch are created, then the batch fails
+            exec_origin(self, batch)
+            if batch == registrations[2:]:
+                raise MemoryError()
+
+        def _registration_mails():
+            return self.env['mail.mail'].sudo().search([
+                ('model', '=', 'event.registration'), ('res_id', 'in', registrations.ids),
+            ])
+
+        try:
+            with patch.object(threading.current_thread(), 'testing', False), \
+                 patch.object(cr, 'commit', _commit), \
+                 patch.object(cr, 'rollback', _rollback), \
+                 self.mock_datetime_and_now(self.reference_now + relativedelta(days=1)), \
+                 self.mock_mail_gateway():
+                with patch.object(EventMail, '_execute_event_based_for_registrations',
+                                  autospec=True, side_effect=_execute_fail_second_batch):
+                    self.env['event.mail'].sudo().schedule_communications(autocommit=True)
+                self.assertEqual(
+                    sorted(_registration_mails().mapped('res_id')), registrations[:2].ids,
+                    'Only the mails of the batch that succeeded should be kept')
+                self.assertEqual(scheduler.last_registration_id, registrations[1])
+                self.assertFalse(scheduler.mail_done)
+                warning = next(mail for mail in self._mails if 'Event Scheduler Error' in mail['subject'])
+                self.assertIn('- MemoryError', warning['body'],
+                              'An error without message should still be named in the warning')
+
+                # next run: the failed batch is sent once
+                self.env['event.mail'].sudo().schedule_communications(autocommit=True)
+        finally:
+            savepoints[-1].close(rollback=False)
+        self.assertEqual(sorted(_registration_mails().mapped('res_id')), registrations.ids)
+        self.assertTrue(scheduler.mail_done)
 
     @users('user_eventmanager')
     def test_event_mail_schedule_fail_global_no_registrations(self):
