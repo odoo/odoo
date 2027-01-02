@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
+
 import odoo.tests
 
 from odoo import Command
-from odoo.tests import Form
+from odoo.tests import Form, TransactionCase, new_test_user
 
 from odoo.addons.product_matrix.tests.common import TestMatrixCommon
 
@@ -82,3 +84,41 @@ class TestPurchaseMatrixUi(TestMatrixCommon):
         })
         self.start_tour(f"/odoo/purchase/{purchase_order.id}", 'purchase_matrix_edit_line_description', login="admin")
         self.assertEqual(purchase_order.order_line.name, 'Test Product\nFirst line, edited')
+
+
+@odoo.tests.tagged('post_install', '-at_install')
+class TestPurchaseMatrixMultiCompany(TransactionCase):
+
+    def test_matrix_keeps_taxes_of_new_lines(self):
+        """ Applying the matrix on an unsaved PO must not drop the taxes of its
+        other new lines when the product has a tax of another company.
+        """
+        company_b = self.env['res.company'].create({'name': 'Company B', 'country_id': self.env.company.country_id.id})
+        tax_a, tax_b = self.env['account.tax'].create([
+            {'name': 'Tax A', 'type_tax_use': 'purchase'},
+            {
+                'name': 'Tax B',
+                'type_tax_use': 'purchase',
+                'company_id': company_b.id,
+                'tax_group_id': self.env['account.tax.group'].create({'name': 'B', 'company_id': company_b.id}).id,
+            },
+        ])
+        product = self.env['product.product'].create({
+            'name': 'Product',
+            'supplier_taxes_id': [Command.set((tax_a + tax_b).ids)],
+        })
+        user = new_test_user(self.env, 'purchase_user', groups='purchase.group_purchase_user')
+
+        order = self.env['purchase.order'].with_user(user).new({
+            'fiscal_position_id': self.env['account.fiscal.position'].create({'name': 'FP'}).id,
+            'order_line': [Command.create({'tax_ids': [Command.set(tax_a.ids)]})],
+            'grid_update': True,
+            'grid': json.dumps({
+                'product_template_id': product.product_tmpl_id.id,
+                'changes': [{'ptav_ids': [], 'qty': 1}],
+            }),
+        })
+        order._apply_grid()
+        self.assertEqual(len(order.order_line), 2)
+        for line in order.order_line:
+            self.assertEqual(line.tax_ids._origin, tax_a, line.product_id.name or 'existing line')
