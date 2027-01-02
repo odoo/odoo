@@ -1007,6 +1007,21 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
         xml = invoice._l10n_pl_edi_render_xml()
         self.assertEqual(self._get_xml_value(xml, "//ns:Podmiot2/ns:DaneIdentyfikacyjne/ns:NIP"), '1111111111')
 
+    @freeze_time('2026-01-23')
+    def test_ksef_fa3_phone_number(self):
+        """ Telefon is limited to 16 characters: formatting characters are removed and a longer number is left out with a warning """
+        self.partner_a.phone = '+33 1 41 44 79 90'
+        invoice = self._create_invoice(partner_id=self.partner_a.id, post=True)
+        xml = invoice._l10n_pl_edi_render_xml()
+        self.assertEqual(self._get_xml_value(xml, "//ns:Podmiot2/ns:DaneKontaktowe/ns:Telefon"), '+33141447990')
+
+        # If the number is still longer than 16 characters after the cleanup, the Telefon tag is left out because the field is optional
+        self.partner_a.phone = '+33 1 41 44 79 90 / 12345'
+        xml = invoice._l10n_pl_edi_render_xml()
+        self.assertFalse(self._get_xml_nodes(xml, "//ns:Podmiot2/ns:DaneKontaktowe/ns:Telefon"))
+        wizard = self.env['account.move.send.wizard'].create({'move_id': invoice.id})
+        self.assertIn('l10n_pl_edi_phone_too_long', wizard.alerts)
+
     def test_cron_creates_empty_move_on_parsing_error(self):
         """ Create empty journal entry for malformed XML """
 
