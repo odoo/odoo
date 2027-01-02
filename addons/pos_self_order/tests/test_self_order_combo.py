@@ -353,6 +353,9 @@ class TestSelfOrderCombo(SelfOrderCommonTest):
             'combo_item_ids': [
                 Command.create({'product_id': self.cola.id, 'extra_price': 0}),
                 Command.create({'product_id': self.fanta.id, 'extra_price': 0}),
+                # A free choice brings the combo base price to 0, so the combo price is split on
+                # the price of the chosen products
+                Command.create({'product_id': self.free.id, 'extra_price': 0}),
             ],
         })
         combo_product = self.env['product.product'].create({
@@ -429,6 +432,45 @@ class TestSelfOrderCombo(SelfOrderCommonTest):
         order.recompute_prices()
         self.assertAlmostEqual(order.amount_total, (combo.base_price + combo_product.lst_price) * order.lines[0].qty)
         self.assertEqual(child_lines[0].price_unit, child_lines[1].price_unit)
+
+        # The free choice is chosen: the whole combo price goes to the only priced product
+        free_item = combo.combo_item_ids.filtered(lambda i: i.product_id == self.free)
+        order = self.env['pos.order'].create({
+            'amount_total': 0,
+            'amount_paid': 0,
+            'amount_tax': 0,
+            'amount_return': 0,
+            'company_id': self.env.company.id,
+            'session_id': self.pos_config.current_session_id.id,
+            'lines': [
+                Command.create({
+                    'product_id': combo_product.id,
+                    'qty': 3,
+                    'price_unit': 0,
+                    'price_subtotal': 0,
+                    'price_subtotal_incl': 0,
+                    'tax_ids': False,
+                }),
+            ],
+        })
+        cola_line, free_line = self.env['pos.order.line'].create([
+            {
+                'order_id': order.id,
+                'product_id': item.product_id.id,
+                'qty': 3,
+                'price_unit': 0,
+                'price_subtotal': 0,
+                'price_subtotal_incl': 0,
+                'tax_ids': False,
+                'combo_parent_id': order.lines.id,
+                'combo_item_id': item.id,
+            }
+            for item in (cola_item, free_item)
+        ])
+
+        order.recompute_prices()
+        self.assertEqual(cola_line.price_unit, combo_product.lst_price)
+        self.assertEqual(free_line.price_unit, 0)
 
     def _process_zeroed_combo_order(self, combo_product, combo_item):
         """Send a combo order on the public self-order endpoint with every client-controlled
