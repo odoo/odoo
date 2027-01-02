@@ -101,7 +101,7 @@
 <t t-name="mass_mailing.DesignTextOption">
     <BuilderContext action="'mass_mailing.CustomizeMailingVariable'">
         <BuilderRow label="label" extraLabelClass="'fw-bolder'">
-            <BuilderNumberInput actionParam="{ variable: `${prefix}font-size` }" unit="'px'" saveUnit="'px'" default="0"/>
+            <BuilderNumberInput actionParam="{ variable: `${prefix}font-size` }" unit="'px'" saveUnit="'px'" min="0" default="0"/>
             <BuilderColorPicker noTransparency="true" title.translate="Text Color" enabledTabs="['solid', 'custom']"
                 actionParam="{ variable: `${prefix}color` }"/>
         </BuilderRow>
@@ -120,15 +120,15 @@
 <t t-name="mass_mailing.DesignGenericButtonOption">
     <BuilderContext action="'mass_mailing.CustomizeMailingVariable'">
         <BuilderRow label="label" extraLabelClass="'fw-bolder'" highlightId="highlightId">
-            <BuilderNumberInput actionParam="{ variable: `${prefix}font-size` }" unit="'px'" saveUnit="'px'" default="0"/>
+            <BuilderNumberInput actionParam="{ variable: `${prefix}font-size` }" unit="'px'" saveUnit="'px'" min="0" default="0"/>
             <BuilderColorPicker noTransparency="true" title.translate="Text Color" enabledTabs="['solid', 'custom']"
                 actionParam="{ variable: `${prefix}color` }"/>
             <BuilderColorPicker noTransparency="true" title.translate="Background Color" enabledTabs="['solid', 'custom']"
                 actionParam="{ variable: `${prefix}background-color` }"/>
         </BuilderRow>
         <BuilderRow label.translate="Padding" level="1" highlightId="highlightId">
-            <BuilderNumberInput title.translate="Y" unit="'px'" saveUnit="'px'" actionParam="{ variable: `${prefix}padding-y` }" default="0"/>
-            <BuilderNumberInput title.translate="X" unit="'px'" saveUnit="'px'" actionParam="{ variable: `${prefix}padding-x` }" default="0"/>
+            <BuilderNumberInput title.translate="Y" unit="'px'" saveUnit="'px'" actionParam="{ variable: `${prefix}padding-y` }" min="0" default="0"/>
+            <BuilderNumberInput title.translate="X" unit="'px'" saveUnit="'px'" actionParam="{ variable: `${prefix}padding-x` }" min="0" default="0"/>
         </BuilderRow>
         <BuilderRow label.translate="Font Family" level="1" highlightId="highlightId">
             <FontFamilyPicker action="'mass_mailing.CustomizeMailingVariable'" actionParam="{ variable: `${prefix}font-family`}"/>

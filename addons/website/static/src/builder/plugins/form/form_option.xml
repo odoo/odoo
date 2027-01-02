@@ -35,7 +35,7 @@
     <BuilderRow label.translate="Labels Width" level="1" t-if="!this.isActiveItem('label_position_hide_opt') and !this.isActiveItem('label_position_top_opt')">
         <BuilderNumberInput
             styleAction="'width'"
-            unit="'px'" applyTo="'[data-name=Field]:not(.s_website_form_dnone) .s_website_form_label'"/>
+            unit="'px'" applyTo="'[data-name=Field]:not(.s_website_form_dnone) .s_website_form_label'" min="0"/>
     </BuilderRow>
     <BuilderRow label.translate="On Success">
         <BuilderSelect preview="false" action="'onSuccess'">
@@ -126,7 +126,7 @@
         </BuilderSelect>
     </BuilderRow>
     <BuilderRow label.translate="Height" level="1" applyTo="'textarea'">
-        <BuilderNumberInput unit.translate="rows" saveUnit="''" step="1" attributeAction="'rows'" default="3"/>
+        <BuilderNumberInput unit.translate="rows" saveUnit="''" step="1" attributeAction="'rows'" default="3" min="1"/>
     </BuilderRow>
     <BuilderRow label.translate="Hide Label" t-if="this.isActiveItem('custom_field_boolean_opt')">
         <BuilderCheckbox action="'toggleCheckboxLabel'"/>
@@ -201,6 +201,7 @@
             applyTo="`input[type='file']`"
             unit="'MB'"
             applyWithUnit="false"
+            min="0"
             max="this.maxFileSizeLimit"
         />
     </BuilderRow>
@@ -256,6 +257,7 @@
                 <BuilderNumberInput
                     title.translate="The minimum number of characters required."
                     attributeAction="'minlength'"
+                    min="0"
                     max="this.domStateCurrentFieldInput.maxLength"
                     applyTo="`input, textarea`"
                 />

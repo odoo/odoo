@@ -1,6 +1,6 @@
 import { proxy } from "@odoo/owl";
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
-import { useDomState } from "@html_builder/core/utils";
+import { useDomState, normalizeDecimalSeparator } from "@html_builder/core/utils";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { DATASET_KEY_PREFIX, addChartColumn, addChartRow, getColor } from "./chart_option_utils";
@@ -368,7 +368,9 @@ export class ChartOption extends BaseOptionComponent {
                             hasChanged = true;
                         }
                     } else if (targetRow > 0 && targetCol > 0) {
-                        const parsedValue = Number.parseFloat(pastedValue);
+                        const parsedValue = Number.parseFloat(
+                            normalizeDecimalSeparator(pastedValue)
+                        );
                         const value = Number.isNaN(parsedValue) ? 0 : parsedValue;
                         const currentValue = data.datasets[targetCol - 1].data[targetRow - 1];
                         if (currentValue !== value) {
