@@ -237,6 +237,23 @@ class TestPoSController(PosHttpCommon):
         self.assertFalse(self.pos_order.account_move, "No invoice should have been created for an unpaid order")
         self.assertEqual(self.pos_order.state, 'draft', "The order should still be waiting for its payment")
 
+    def test_country_change_keeps_the_identifiers_of_the_company_of_the_ticket(self):
+        self.open_new_session()
+        order = self.create_pos_order([[self.wall_shelf.product_variant_id]])
+        self.patch(
+            self.registry['res.partner'],
+            '_get_portal_additional_identifiers',
+            lambda partner, *args, **kwargs: (
+                {'IE_PPSN'} if partner.env.company == order.company_id else set(), set(),
+            ),
+        )
+        self.url_open(f'/pos/ticket/validate?access_token={order.access_token}')
+        country_info = self.make_jsonrpc_request(
+            f'/my/address/country_info/{self.env.ref("base.ie").id}',
+            {'address_type': 'billing', 'access_token': order.access_token},
+        )
+        self.assertIn('IE_PPSN', country_info['additional_identifiers_metadata'])
+
     def test_pos_ticket_whitespace_pos_reference(self):
         """Test that a whitespace-only pos_reference is rejected, while an unstripped real reference is successfully found."""
         self.authenticate(None, None)

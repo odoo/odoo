@@ -151,6 +151,22 @@ class TestPosEdi(TestEsEdiTbaiCommonGipuzkoa, CommonPosEsEdiTest):
         refund_num = pos_refund.l10n_es_tbai_post_document_id._get_tbai_sequence_and_number()[1]
         self.assertNotEqual(orig_num, refund_num)
 
+    def test_tbai_refund_of_non_invoiced_order_is_sent_after_closing(self):
+        self.ten_dollars_with_10_incl.product_variant_id.lst_price = 100
+        order, _ = self.create_backend_pos_order({
+            'line_data': [
+                {'product_id': self.ten_dollars_with_10_incl.product_variant_id.id}
+            ],
+        })
+        self.pay_pos_order(order)
+        self.close_pos_session()
+        self.open_new_session()
+
+        refund = self.env['pos.order'].browse(order.refund()['res_id'])
+        self.pay_pos_order(refund)
+
+        self.assertEqual(refund.l10n_es_tbai_state, 'sent')
+
     def test_tbai_refund_invoiced_pos_order(self):
         self.ten_dollars_with_10_incl.product_variant_id.lst_price = 100
         order, _ = self.create_backend_pos_order({

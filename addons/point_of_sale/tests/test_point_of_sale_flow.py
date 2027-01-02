@@ -396,6 +396,20 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.assertEqual(refund.account_move.move_type, 'out_refund')
         self.assertEqual(refund.account_move.reversed_entry_id, order.account_move)
 
+    def test_backend_refund_of_non_invoiced_order_is_not_invoiced_after_closing(self):
+        order = self.create_pos_order(
+            [[self.twenty_dollars_with_15_incl.product_variant_id]],
+            payments=[[self.bank_pm, 20]],
+            customer=self.partner_adgu,
+        )
+        self.close_pos_session()
+        self.open_new_session()
+
+        refund = self.env['pos.order'].browse(order.refund()['res_id'])
+        self.make_payment(refund, self.bank_pm)
+
+        self.assertFalse(refund.account_move)
+
     def test_load_data_omits_pricelist_when_disabled(self):
         """Should not have default_pricelist if use_pricelist is false."""
 

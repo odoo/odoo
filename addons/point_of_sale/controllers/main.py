@@ -2,6 +2,7 @@
 
 import logging
 import json
+from contextlib import contextmanager
 
 from odoo import http, _
 from odoo.fields import Domain
@@ -212,6 +213,16 @@ class PosController(PortalAccount):
         if pos_order.is_singly_invoiced:
             return request.redirect('/my/invoices/%s?access_token=%s' % (pos_order.account_move.id, pos_order.account_move._portal_ensure_token()))
 
+        if not pos_order._is_self_invoicing_allowed():
+            return request.render("point_of_sale.ticket_validation_screen", {
+                'self_invoicing_unavailable': True,
+                'required_fields': [],
+                'format_amount': format_amount,
+                'env': request.env,
+                'pos_order': pos_order,
+                'access_token': access_token,
+            })
+
         if not request.env['res.company']._with_locked_records(pos_order, allow_raising=False):
             return
 
@@ -238,7 +249,8 @@ class PosController(PortalAccount):
             if not partner or (user_is_connected and self._user_can_edit_partner(partner, request.env.user.partner_id)):
                 authorized_partner_fields = request.env['res.partner']._get_frontend_writable_fields()
                 address_values = {k: v for k, v in kwargs.items() if k in authorized_partner_fields} | partner_values
-                partner, feedback_dict = self._create_or_update_address(partner, **address_values)
+                with self._as_visitor_of_company(pos_order.company_id):
+                    partner, feedback_dict = self._create_or_update_address(partner, **address_values)
                 form_values.update(feedback_dict)
             missing_fields, error_messages = self._validate_extra_form_details(
                 partner_values | invoice_values,
@@ -283,8 +295,12 @@ class PosController(PortalAccount):
             else:
                 form_values['partner_address'] = partner.contact_address
 
+        with self._as_visitor_of_company(pos_order.company_id):
+            address_form_values = self._prepare_address_form_values(
+                partner, pos_order=pos_order, **kwargs
+            )
         return request.render("point_of_sale.ticket_validation_screen", {
-            **self._prepare_address_form_values(partner, pos_order=pos_order, **kwargs),
+            **address_form_values,
             'partner': partner,
             'has_order_partner': has_order_partner,
             'address_url': f'/my/account?redirect=/pos/ticket/validate?access_token={access_token}',
@@ -298,6 +314,34 @@ class PosController(PortalAccount):
             'invoice_sending_methods': {'email': _("by Email")},
             **form_values,
         })
+
+    @http.route()
+    def portal_address_country_info(self, country, address_type, access_token='', **kwargs):
+        # EXTENDS portal
+        company = self.env.company
+        if access_token:
+            pos_order_sudo = self.env['pos.order'].sudo().search(
+                [('access_token', '=', access_token)], limit=1,
+            )
+            company = pos_order_sudo.company_id or company
+        with self._as_visitor_of_company(company):
+            return super().portal_address_country_info(
+                country.with_env(self.env), address_type, **kwargs,
+            )
+
+    @contextmanager
+    def _as_visitor_of_company(self, company):
+        """Run the block as a visitor of the given company instead of the company of the website."""
+        env = self.env
+        if env.user._is_public() and env.company != company:
+            request.update_env(
+                user=company._get_public_user(),  # The current one can't access other companies
+                context={**env.context, 'allowed_company_ids': company.ids},
+            )
+        try:
+            yield
+        finally:
+            request.update_env(user=env.user, context=env.context, su=env.su)
 
     def _get_default_country(self, pos_order=False, **kwargs):
         if pos_order:

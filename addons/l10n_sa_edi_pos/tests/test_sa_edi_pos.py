@@ -118,6 +118,19 @@ class TestUi(TestGenericSAEdi):
             'payment_method_id': payment_method.id,
         }).check()
 
+    def test_visitor_gets_the_address_fields_of_the_company_of_the_ticket(self):
+        self.main_pos_config.open_ui()
+        order = self.env['pos.order'].create({
+            'session_id': self.main_pos_config.current_session_id.id,
+            'amount_total': 0.0,
+            'amount_tax': 0.0,
+            'amount_paid': 0.0,
+            'amount_return': 0.0,
+            'state': 'paid',
+        })
+        response = self.url_open(f'/pos/ticket/validate?access_token={order.access_token}')
+        self.assertIn('<option value="CRN"', response.text)
+
     @patch('odoo.addons.l10n_sa_edi.models.account_journal.AccountJournal._l10n_sa_ready_to_submit_einvoices',
            new=lambda self: True)
     def test_ZATCA_invoice_not_mandatory_if_deposit(self):

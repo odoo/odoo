@@ -1051,7 +1051,7 @@ class PosOrder(models.Model):
             'amount_paid': 0,
             'is_total_cost_computed': False,
             'is_refund': True,
-            'to_invoice': bool(self.account_move),
+            'to_invoice': self.is_singly_invoiced,
         }
 
     def _prepare_mail_values(self, email, ticket, basic_ticket):
@@ -1814,6 +1814,11 @@ class PosOrder(models.Model):
             self.account_move.with_context(skip_invoice_sync=True)._generate_and_send()
             self.defer_invoice_pdf = False
         return self.account_move.action_invoice_download_pdf()
+
+    def _is_self_invoicing_allowed(self):
+        """Return whether the customer can invoice this order from the portal."""
+        self.ensure_one()
+        return True
 
     def action_pos_order_invoice(self):
         self.ensure_one()

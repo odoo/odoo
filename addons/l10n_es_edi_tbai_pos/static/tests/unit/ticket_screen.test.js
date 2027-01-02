@@ -20,3 +20,12 @@ test("TicketBAI reprinted receipt QR encodes the url", async () => {
     expect(order.uiState.l10n_es_pos_tbai_qrsrc).toBe(url);
     expect(receipt.image.l10n_es_pos_tbai_qrsrc).toBe(generateQRCodeDataUrl(url));
 });
+
+test("refunding a non-invoiced order of a closed session asks for no refund reason", async () => {
+    const store = await setupPosEnv();
+    const ticketScreen = await mountWithCleanup(TicketScreen);
+    patchWithCleanup(ticketScreen.dialog, { add: () => expect.step("refund reason") });
+    const order = { account_move: { name: "POSC/2027/00001" }, is_singly_invoiced: false };
+    ticketScreen.addAdditionalRefundInfo(order, store.addNewOrder());
+    expect.verifySteps([]);
+});

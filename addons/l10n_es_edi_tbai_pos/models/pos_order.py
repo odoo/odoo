@@ -56,7 +56,8 @@ class PosOrder(models.Model):
     @api.depends('l10n_es_tbai_post_document_id.state')
     def _compute_l10n_es_tbai_state(self):
         for order in self:
-            state = 'to_send' if order.l10n_es_tbai_is_required and not order.account_move else None
+            is_required = order.l10n_es_tbai_is_required and not order.is_singly_invoiced
+            state = 'to_send' if is_required else None
             if order.l10n_es_tbai_post_document_id and order.l10n_es_tbai_post_document_id.state == 'accepted':
                 state = 'sent'
 
@@ -76,9 +77,9 @@ class PosOrder(models.Model):
             raise UserError(self.env._("Please create an invoice for an amount over %s.", self.company_id.l10n_es_simplified_invoice_limit))
 
         if self.refunded_order_id:
-            if self.to_invoice and not self.refunded_order_id.account_move:
+            if self.to_invoice and not self.refunded_order_id.is_singly_invoiced:
                 raise UserError(self.env._("You cannot invoice a refund whose linked order hasn't been invoiced."))
-            if not self.to_invoice and self.refunded_order_id.account_move:
+            if not self.to_invoice and self.refunded_order_id.is_singly_invoiced:
                 raise UserError(self.env._("Please invoice the refund as the linked order has been invoiced."))
 
         return super()._process_saved_order(draft)
