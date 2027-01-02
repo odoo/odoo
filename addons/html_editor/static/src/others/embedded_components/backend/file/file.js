@@ -1,6 +1,5 @@
-import { onWillDestroy, proxy, signal, useListener } from "@odoo/owl";
+import { onPatched, onWillDestroy, proxy, signal, useListener } from "@odoo/owl";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
-import { useLayoutEffect } from "@web/owl2/utils";
 import {
     applyObjectPropertyDifference,
     getEmbeddedProps,
@@ -25,16 +24,16 @@ export class EmbeddedFileComponent extends ReadonlyEmbeddedFileComponent {
             editFileName: false,
             boxWidth: 0,
         });
-        useLayoutEffect(
-            () => {
-                if (this.localState.editFileName) {
-                    const nameInput = this.nameInput();
-                    nameInput?.focus();
-                    nameInput?.select();
-                }
-            },
-            () => [this.localState.editFileName]
-        );
+        let isEditingFileName = false;
+        onPatched(() => {
+            const { editFileName } = this.localState;
+            if (editFileName && !isEditingFileName) {
+                const nameInput = this.nameInput();
+                nameInput?.focus();
+                nameInput?.select();
+            }
+            isEditingFileName = editFileName;
+        });
 
         this.hasSettingsOverlay = !!this.env.editorShared?.showFileSettingsOverlay;
         this.dropdown = useDropdownState();
