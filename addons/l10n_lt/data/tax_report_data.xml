@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
+<odoo auto_sequence="1">
     <record id="lt_tax_report" model="account.report">
         <field name="name">Value Added Tax Declaration</field>
         <field name="name@lt">Pridėtinės Vertės Mokesčio Deklaracija</field>
@@ -117,12 +117,7 @@
                             <record id="tax_report_line_18_balance" model="account.report.expression">
                                 <field name="label">balance</field>
                                 <field name="engine">aggregation</field>
-                                <field name="formula">lt_vat_18.tax_tag + lt_vat_18.tax_tag_triangular</field>
-                            </record>
-                            <record id="tax_report_line_18_triangular_tag" model="account.report.expression">
-                                <field name="label">tax_tag_triangular</field>
-                                <field name="engine">tax_tags</field>
-                                <field name="formula">-18_base_triangular</field>
+                                <field name="formula">lt_vat_18.tax_tag</field>
                             </record>
                         </field>
                     </record>
@@ -153,10 +148,16 @@
                                 <field name="engine">tax_tags</field>
                                 <field name="formula">-20_base_eu</field>
                             </record>
+                            <!-- Intermediary sale in triangular trade (VA-29 rule 37.3). The xmlid is kept from line 18 for the EC sales list. -->
+                            <record id="tax_report_line_18_triangular_tag" model="account.report.expression">
+                                <field name="label">tax_tag_triangular</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-20_base_triangular</field>
+                            </record>
                             <record id="tax_report_line_20_balance" model="account.report.expression">
                                 <field name="label">balance</field>
                                 <field name="engine">aggregation</field>
-                                <field name="formula">lt_vat_20.tax_tag + lt_vat_20.tax_tag_eu</field>
+                                <field name="formula">lt_vat_20.tax_tag + lt_vat_20.tax_tag_eu + lt_vat_20.tax_tag_triangular</field>
                             </record>
                         </field>
                     </record>
@@ -219,7 +220,7 @@
             </record>
             <record id="lt_tax_report_line_3" model="account.report.line">
                 <field name="name">III. Purchase and import VAT</field>
-                <field name="name@lt">II. Pirkimo ir importo PVM</field>
+                <field name="name@lt">III. Pirkimo ir importo PVM</field>
                 <field name="code">l10n_lt_vat_3</field>
                 <field name="children_ids">
                     <record id="lt_tax_report_line_25" model="account.report.line">
@@ -267,7 +268,7 @@
                 <field name="children_ids">
                     <record id="lt_tax_report_line_28" model="account.report.line">
                         <field name="name">28. Calendar year pro rata VAT deduction percentage</field>
-                        <field name="name@lt">28. Importo PVM, kurio įskaitymą kontroliuoja VMI</field>
+                        <field name="name@lt">28. Kalendorinių metų proporcinis PVM atskaitos procentas</field>
                         <field name="code">lt_vat_28</field>
                         <field name="expression_ids">
                             <record id="tax_report_line_28_tag" model="account.report.expression">
@@ -287,13 +288,25 @@
                 <field name="children_ids">
                     <record id="lt_tax_report_line_29" model="account.report.line">
                         <field name="name">29. Standard rate sales VAT</field>
-                        <field name="name@lt">29. Standartinis tarifo pardavimo PVM</field>
+                        <field name="name@lt">29. Standartinio tarifo pardavimo PVM</field>
                         <field name="code">lt_vat_29</field>
                         <field name="expression_ids">
                             <record id="tax_report_line_29_tag" model="account.report.expression">
                                 <field name="label">balance</field>
                                 <field name="engine">tax_tags</field>
                                 <field name="formula">-29_tax</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="lt_tax_report_line_29a" model="account.report.line">
+                        <field name="name">29A. 12 percent sales VAT</field>
+                        <field name="name@lt">29A. 12 proc. pardavimo PVM</field>
+                        <field name="code">lt_vat_29a</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_29a_tag" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-29A_tax</field>
                             </record>
                         </field>
                     </record>
@@ -362,24 +375,29 @@
                         <field name="name@lt">35. Atskaitomas PVM</field>
                         <field name="code">lt_vat_35</field>
                         <field name="expression_ids">
+                            <record id="tax_report_line_35_not_deductible_tag" model="account.report.expression">
+                                <field name="label">tax_tag_not_deductible</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">25_tax_not_deductible</field>
+                            </record>
                             <record id="tax_report_line_35_tag" model="account.report.expression">
                                 <field name="label">balance</field>
                                 <field name="engine">aggregation</field>
-                                <field name="formula">lt_vat_25.balance + lt_vat_26.balance + lt_vat_27.balance</field>
+                                <field name="formula">lt_vat_25.balance + lt_vat_26.balance + lt_vat_27.balance - lt_vat_35.tax_tag_not_deductible</field>
                             </record>
                         </field>
                     </record>
                 </field>
             </record>
             <record id="lt_tax_report_line_36" model="account.report.line">
-                <field name="name">36. Payable to the budget or refundable from the budget (-) VAT (27+29+30+31+32+33+34-35)</field>
-                <field name="name@lt">36. Mokėtina į biudžetą arba grąžintina iš biudžeto (-) PVM (27+29+30+31+32+33+34-35)</field>
+                <field name="name">36. Payable to the budget or refundable from the budget (-) VAT (27+29+29A+30+31+32+33+34-35)</field>
+                <field name="name@lt">36. Mokėtinas į biudžetą arba grąžintinas iš biudžeto (-) PVM (27+29+29A+30+31+32+33+34-35)</field>
                 <field name="code">lt_vat_36</field>
                 <field name="expression_ids">
                     <record id="tax_report_line_36_tag" model="account.report.expression">
                         <field name="label">balance</field>
                         <field name="engine">aggregation</field>
-                        <field name="formula">lt_vat_27.balance + lt_vat_29.balance + lt_vat_30.balance + lt_vat_31.balance + lt_vat_32.balance + lt_vat_33.balance + lt_vat_34.balance - lt_vat_35.balance</field>
+                        <field name="formula">lt_vat_27.balance + lt_vat_29.balance + lt_vat_29a.balance + lt_vat_30.balance + lt_vat_31.balance + lt_vat_32.balance + lt_vat_33.balance + lt_vat_34.balance - lt_vat_35.balance</field>
                     </record>
                 </field>
             </record>
