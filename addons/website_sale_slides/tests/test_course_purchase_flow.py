@@ -124,3 +124,14 @@ class TestCoursePurchaseFlow(common.SlidesCase):
         self.assertFalse(course_1.is_published)
         self.assertFalse(course_2.is_published)
         self.assertFalse(self.course_product.is_published)
+
+        # Changing the product of a published course publishes the new product
+        course_1.is_published = True
+        new_product = self.env['product.product'].sudo().create({
+            'name': "New Course Product",
+            'type': 'service',
+            'service_tracking': 'course',
+        })
+        self.assertFalse(new_product.is_published)
+        course_1.product_id = new_product
+        self.assertTrue(new_product.is_published)

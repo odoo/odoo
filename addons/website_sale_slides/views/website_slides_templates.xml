@@ -112,7 +112,8 @@
 
 <template name="Buy Course Button" id="course_buy_course_button">
     <t t-if="product_info and channel.product_id.website_published and not channel.is_member">
-        <div t-attf-class="text-center d-flex align-items-center text-center pb-1 #{'justify-content-between' if product_info['has_discounted_price'] else 'justify-content-around'}">
+        <t t-set="is_add_to_cart_possible" t-value="channel.product_id.product_tmpl_id._has_ecommerce_sellable_variants()"/>
+        <div t-if="is_add_to_cart_possible" t-attf-class="text-center d-flex align-items-center text-center pb-1 #{'justify-content-between' if product_info['has_discounted_price'] else 'justify-content-around'}">
             <div class="css_editable_mode_hidden">
                 <!-- real price -->
                 <div t-attf-class="oe_price fw-bold text-nowrap my-2 #{'h4' if len(str(product_info['price'])) > 10 else 'h2'}"
@@ -158,6 +159,7 @@
         <div t-else="" class="oe_website_sale">
             <t t-set="product" t-value="channel.product_id"/>
             <button
+                t-if="is_add_to_cart_possible"
                 name="add_to_cart"
                 class="btn btn-primary w-100"
                 t-att-data-product-id="product.id"
@@ -167,6 +169,9 @@
             >
                 <i class="oi" data-icon="shopping_cart" role="img" aria-hidden="true"></i> Add to Cart
             </button>
+            <p t-else="" class="alert alert-warning">
+                This product has no valid combination.
+            </p>
         </div>
     </t>
     <t t-elif="not channel.is_member">
