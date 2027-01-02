@@ -397,11 +397,9 @@ class Meeting(models.Model):
         commands_partner = []
 
         microsoft_attendees = microsoft_event.attendees or []
-        emails = [
-            email_normalize(a.get('emailAddress').get('address'))
-            for a in microsoft_attendees
-            if email_normalize(a.get('emailAddress').get('address'))
-        ]
+        attendee_pairs = [(email_normalize(a.get('emailAddress').get('address')), a) for a in microsoft_attendees]
+        attendee_pairs = [(email, attendee) for email, attendee in attendee_pairs if email]
+        emails = [email for email, attendee in attendee_pairs]
         existing_attendees = self.env['calendar.attendee']
         if microsoft_event.match_with_odoo_events(self.env):
             existing_attendees = self.env['calendar.attendee'].search([
@@ -412,7 +410,9 @@ class Meeting(models.Model):
             commands_partner += [(4, self.env.user.partner_id.id)]
         partners = self.env['mail.thread']._mail_find_partner_from_emails(emails, records=self, force_create=True)
         attendees_by_emails = {a.partner_id.email_normalized: a for a in existing_attendees}
-        for email, partner, attendee_info in zip(emails, partners, microsoft_attendees):
+        for (email, attendee_info), partner in zip(attendee_pairs, partners):
+            if not partner and email == self.env.user.partner_id.email_normalized:
+                partner = self.env.user.partner_id
             # Responses from external invitations are stored in the 'responseStatus' field.
             # This field only carries the current user's event status because Microsoft hides other user's status.
             if self.env.user.email_normalized == email and microsoft_event.responseStatus:
