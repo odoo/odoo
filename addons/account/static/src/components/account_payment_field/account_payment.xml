@@ -56,6 +56,17 @@
                         </td>
                         </tr>
                     </t>
+                    <t t-if="info.outstanding and info.hasMoreLines">
+                        <tr>
+                            <td colspan="4" class="text-end">
+                                <a role="button"
+                                    class="btn btn-link p-0 oe_outstanding_load_more d-print-none"
+                                    t-on-click.prevent="() => this.onLoadMoreClick(info.moveId)">
+                                    Load more
+                                </a>
+                            </td>
+                        </tr>
+                    </t>
                     <tr t-if="info.exchangeInfo?.line_ids and info.exchangeInfo.line_ids.length">
                         <td>
                             <a aria-label="More information" role="button" tabindex="0" class="js_exchange_info oi" data-icon="info" style="margin-right:5px;" t-on-click.stop="() => this.onExchangeInfoClick(info.exchangeInfo.line_ids)"></a>
