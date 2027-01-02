@@ -32,7 +32,7 @@ export class SearchMore extends Interaction {
         const offset = parseInt(buttonEl.dataset.offset || this.limit);
         const { results: html, results_count } = await this.keepLast.add(
             rpc("/website/snippet/autocomplete", {
-                search: this.inputEl.value,
+                term: this.inputEl.value,
                 search_type: searchType,
                 offset: offset,
                 limit: this.limit,
