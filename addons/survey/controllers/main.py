@@ -353,6 +353,9 @@ class Survey(http.Controller):
                             if answer in next_page_questions_suggested_answers and any(q in following_questions for q in triggered_questions_by_answer[answer])
                         ]
                     data.update(values)
+                elif survey_sudo.questions_layout != 'one_page':
+                    answer_sudo._mark_done()
+                    return self._prepare_survey_finished_values(survey_sudo, answer_sudo)
 
             if answer_sudo.is_session_answer and next_page_or_question.is_time_limited:
                 data.update({
