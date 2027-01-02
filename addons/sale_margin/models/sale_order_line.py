@@ -40,7 +40,10 @@ class SaleOrderLine(models.Model):
         for line in self:
             # Find alternative calculation when line is added to order from delivery
             if line.qty_delivered and not line.product_uom_qty:
-                calculated_subtotal = line.price_unit * line.qty_delivered
+                # `price_subtotal` is 0 for these lines, so compute it for the delivered quantity
+                base_line = line._prepare_base_line_for_taxes_computation(quantity=line.qty_delivered)
+                self.env['account.tax']._add_tax_details_in_base_line(base_line, line.company_id)
+                calculated_subtotal = base_line['tax_details']['raw_total_excluded_currency']
                 line.margin = calculated_subtotal - (line.purchase_price * line.qty_delivered)
                 line.margin_percent = calculated_subtotal and line.margin / calculated_subtotal
             else:

@@ -419,6 +419,43 @@ class TestSaleStockMargin(TestStockValuationCommon):
         delivery.button_validate()
         self.assertEqual(sale_order.order_line.filtered(lambda sol: sol.product_id == product2).purchase_price, 10)
 
+    def test_margin_product_with_included_tax_added_on_delivery(self):
+        """ The margin of a product added in the delivery does not count the tax in its price."""
+        tax = self.env['account.tax'].create({
+            'name': '21% included',
+            'amount': 21.0,
+            'price_include_override': 'tax_included',
+            'tax_group_id': self.env['account.tax.group'].create({'name': '21%'}).id,
+        })
+        product2 = self.env['product.product'].create({
+            'name': 'product2',
+            'type': 'consu',
+            'is_storable': True,
+            'categ_id': self.env.ref('product.product_category_all').id,
+            'standard_price': 60,
+            'list_price': 121,
+            'taxes_id': tax.ids,
+            'invoice_policy': 'delivery',
+        })
+        sale_order = self._create_sale_order()
+        self._create_sale_order_line(sale_order, self.product1, 2, self.product1.list_price)
+        sale_order.action_confirm()
+        delivery = sale_order.picking_ids[0]
+        with Form(delivery) as delivery_form:
+            with delivery_form.move_ids_without_package.new() as move:
+                move.product_id = product2
+                move.product_uom_qty = 2
+        delivery.move_ids.quantity = 2
+        delivery.button_validate()
+        line = sale_order.order_line.filtered(lambda sol: sol.product_id == product2)
+        self.assertRecordValues(line, [{
+            'product_uom_qty': 0,
+            'qty_delivered': 2,
+            'untaxed_amount_to_invoice': 200,
+            'margin': 80,
+            'margin_percent': 0.4,
+        }])
+
     def test_avco_does_not_mix_products_on_compute_avg_price(self):
         """
         Ensure that when stock moves are duplicated and their product changed,
