@@ -8,12 +8,13 @@
                     <div class="page">
                         <br/>
                         <h2>Inventory Count Sheet</h2>
-                        <t t-set="locations" t-value="docs.mapped('location_id')"/>
                         <div class="oe_structure"></div>
-                        <table class="table table-borderless">
+                        <table t-foreach="docs.grouped('location_id') if env.user.has_group('stock.group_stock_multi_locations') else {False: docs}" t-as="location" class="table table-borderless">
                             <thead>
+                                <tr groups="stock.group_stock_multi_locations">
+                                    <th colspan="4"><span class="fw-bold fs-5" t-out="location.display_name">Shelf A</span></th>
+                                </tr>
                                 <tr>
-                                    <th groups="stock.group_stock_multi_locations">Location</th>
                                     <th>Product</th>
                                     <th groups="stock.group_production_lot">Lot/Serial Number</th>
                                     <th groups="stock.group_tracking_lot">Package</th>
@@ -21,26 +22,17 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <t t-foreach="locations" t-as="location">
-                                    <tr groups="stock.group_stock_multi_locations">
-                                        <td colspan="2"><span class="fw-bold" t-out="location.display_name">Shelf A</span></td>
-                                        <td groups="stock.group_production_lot"></td>
-                                        <td groups="stock.group_tracking_lot"></td>
-                                        <td></td>
-                                    </tr>
-                                    <tr t-foreach="docs.filtered(lambda quant: quant.location_id.id == location.id)" t-as="line">
-                                        <td groups="stock.group_stock_multi_locations"></td>
-                                        <td><span t-field="line.product_id">Laptop</span></td>
-                                        <td groups="stock.group_production_lot"><span t-field="line.lot_id"/></td>
-                                        <td groups="stock.group_tracking_lot"><span t-field="line.package_id"/></td>
-                                        <td class="o_td_quantity text-end">
-                                            <!-- If 0, then leave blank so users have space to write a number -->
-                                            <t t-if="not line.env['ir.config_parameter'].sudo().get_bool('stock.show_expected_quantity_count')"><span></span></t>
-                                            <t t-else=""><span t-field="line.quantity" class="text-nowrap">7</span></t>
-                                            <span t-field="line.uom_id" groups="uom.group_uom">Units</span>
-                                        </td>
-                                    </tr>
-                                </t>
+                                <tr t-foreach="location_value" t-as="line">
+                                    <td><span t-field="line.product_id">Laptop</span></td>
+                                    <td groups="stock.group_production_lot"><span t-field="line.lot_id"/></td>
+                                    <td groups="stock.group_tracking_lot"><span t-field="line.package_id"/></td>
+                                    <td class="o_td_quantity text-end">
+                                        <!-- If 0, then leave blank so users have space to write a number -->
+                                        <t t-if="not line.env['ir.config_parameter'].sudo().get_bool('stock.show_expected_quantity_count')"><span></span></t>
+                                        <t t-else=""><span t-field="line.quantity" class="text-nowrap">7</span></t>
+                                        <span t-field="line.uom_id" groups="uom.group_uom">Units</span>
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                         <div class="oe_structure"></div>
