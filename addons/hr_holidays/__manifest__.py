@@ -96,6 +96,7 @@ A synchronization with an internal agenda (Meetings of the CRM module) is also p
         'data/public_holidays/public_holidays_mx.csv',
         'data/public_holidays/public_holidays_my.csv',
         'data/public_holidays/public_holidays_nl.csv',
+        'data/public_holidays/public_holidays_nz.csv',
         'data/public_holidays/public_holidays_pa.csv',
         'data/public_holidays/public_holidays_pe.csv',
         'data/public_holidays/public_holidays_ph.csv',
