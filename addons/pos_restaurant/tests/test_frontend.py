@@ -868,3 +868,15 @@ class TestFrontend(TestFrontendCommon):
     def test_table_merging_with_pos_user(self):
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_table_merging_with_pos_user')
+
+    def test_pay_in_pos_button_for_restaurant_on_slow_server(self):
+        if self.env['ir.module.module']._get('pos_sale').state != 'installed':
+            self.skipTest("'pos_sale' module is required")
+
+        self.env['sale.order'].sudo().create({  # noqa: OLS03001
+            'name': 'Restaurant SO',
+            'partner_id': self.env['res.partner'].create({'name': 'Test Partner'}).id,
+            'order_line': [Command.create({'product_id': self.coca_cola_test.id})],
+        })
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.start_pos_tour('test_pay_in_pos_button_for_restaurant_on_slow_server', login="pos_admin")
