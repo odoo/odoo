@@ -10,7 +10,7 @@
                     <field name="l10n_sa_reason" string="ZATCA Reason" invisible="move_type == 'in_refund' or country_code != 'SA'"/>
                 </field>
                 <field name="reason" position="attributes">
-                    <attribute name="invisible" separator="or" add="move_type != 'in_refund' or country_code == 'SA'"/>
+                    <attribute name="invisible" separator="or" add="country_code == 'SA' and move_type != 'in_refund'"/>
                 </field>
             </field>
         </record>

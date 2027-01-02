@@ -6,10 +6,12 @@
         <field name="inherit_id" ref="account.view_account_journal_form"/>
         <field name="arch" type="xml">
             <field name="profit_account_id" position="attributes">
-                <attribute name="invisible">country_code != 'IN' and type != 'cash' or country_code == 'IN' and type not in ['bank', 'cash', 'sale', 'purchase']</attribute>
+                <attribute name="invisible" add="country_code != 'IN'" separator="and"/>
+                <attribute name="invisible" add="country_code == 'IN' and type not in ['bank', 'cash', 'sale', 'purchase']" separator="or"/>
             </field>
             <field name="loss_account_id" position="attributes">
-                <attribute name="invisible">country_code != 'IN' and type != 'cash' or country_code == 'IN' and type not in ['bank', 'cash', 'sale', 'purchase']</attribute>
+                <attribute name="invisible" add="country_code != 'IN'" separator="and"/>
+                <attribute name="invisible" add="country_code == 'IN' and type not in ['bank', 'cash', 'sale', 'purchase']" separator="or"/>
             </field>
         </field>
     </record>
