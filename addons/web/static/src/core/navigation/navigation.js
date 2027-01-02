@@ -1,12 +1,13 @@
-import { useLayoutEffect } from "@web/owl2/utils";
 import {
     onMounted,
     onPatched,
     onWillDestroy,
+    onWillUnmount,
     shallowEqual,
     signal,
     useEffect,
     useListener,
+    useOnChange,
 } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { deepMerge } from "@web/core/utils/objects";
@@ -454,19 +455,31 @@ export function useNavigation(containerRef, options = {}) {
     const navigator = new Navigator(newOptions, hotkeyService);
     const observer = new MutationObserver(() => navigator.update());
 
-    useLayoutEffect(
+    let prevContainerEl = null;
+    const syncContainer = (containerEl) => {
+        if (containerEl === prevContainerEl) {
+            return;
+        }
+        observer.disconnect();
+        prevContainerEl = containerEl;
+        if (containerEl) {
+            navigator.update();
+            observer.observe(containerEl, {
+                childList: true,
+                subtree: true,
+            });
+        }
+    };
+
+    // The effect below runs after the `onMounted` callbacks, in which the items can be needed.
+    onMounted(() => syncContainer(getContainerEl()));
+    useOnChange(
+        () => [getContainerEl()],
         (containerEl) => {
-            if (containerEl) {
-                navigator.update();
-                observer.observe(containerEl, {
-                    childList: true,
-                    subtree: true,
-                });
-            }
-            return () => observer.disconnect();
-        },
-        () => [getContainerEl()]
+            syncContainer(containerEl);
+        }
     );
+    onWillUnmount(() => syncContainer(null));
 
     useListener(browser, "focus", ({ target }) => navigator._checkFocus(target), true);
     onWillDestroy(() => navigator._destroy());
