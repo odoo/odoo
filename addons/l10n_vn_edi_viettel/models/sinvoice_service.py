@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import io
+import json
 import re
 import time
 import zipfile
@@ -51,12 +52,28 @@ class SInvoiceService:
                     timeout=SINVOICE_TIMEOUT,
                 )
                 resp_json = response.json()
-                if resp_json.get('code') or resp_json.get('error'):
-                    data = resp_json.get('data') or resp_json.get('error')
+                if not response.ok or resp_json.get('code') or resp_json.get('error'):
+                    data = cls._get_error_detail(resp_json) or f'HTTP {response.status_code}'
                     return {}, env._('Error when contacting SInvoice: %s.', data)
                 return resp_json, None
         except (RequestException, ValueError) as err:
             return {}, env._('Something went wrong, please try again later: %s', err)
+
+    @staticmethod
+    def _get_error_detail(resp_json):
+        """
+        Extract the reason from an error answer of SInvoice, e.g. the one of the gateway:
+        {"title": "Unauthorized", "detail": "{\"error_description\": \"Invalid User Name and Password\"}"}
+        """
+        if not isinstance(resp_json, dict):
+            return ''
+        detail = next((resp_json[key] for key in ('detail', 'data', 'error', 'description', 'title') if resp_json.get(key)), '')
+        if isinstance(detail, str) and detail.startswith('{'):  # The real reason is sometimes wrapped in a JSON string.
+            try:
+                detail = json.loads(detail).get('error_description') or detail
+            except ValueError:
+                pass
+        return detail
 
     def _send_request(self, method, endpoint, json_data=None, params=None, headers=None):
         """
@@ -73,8 +90,8 @@ class SInvoiceService:
                 timeout=SINVOICE_TIMEOUT,
             )
             resp_json = response.json()
-            if resp_json.get('code') or resp_json.get('error'):
-                data = resp_json.get('data') or resp_json.get('error')
+            if not response.ok or resp_json.get('code') or resp_json.get('error'):
+                data = self._get_error_detail(resp_json) or f'HTTP {response.status_code}'
                 return resp_json, self.env._('Error when contacting SInvoice: %s.', data)
             return resp_json, None
         except (RequestException, ValueError) as err:
@@ -97,6 +114,17 @@ class SInvoiceService:
         if error:
             return {}, error
         return resp.get('result', {}), None
+
+    def create_invoice_draft_preview(self, json_data):
+        """
+        Generate the PDF of a draft invoice (Hóa đơn nháp). Nothing is stored on SInvoice.
+        :return: (result_dict with `fileName` and `fileToBytes` (base64), error_message).
+        """
+        return self._send_request(
+            method='POST',
+            endpoint=f'InvoiceAPI/InvoiceUtilsWS/createInvoiceDraftPreview/{self.vat}',
+            json_data=json_data,
+        )
 
     def lookup_invoice(self, transaction_uuid):
         """

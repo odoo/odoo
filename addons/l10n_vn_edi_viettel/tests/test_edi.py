@@ -11,7 +11,9 @@ from freezegun import freeze_time
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
-from odoo.tests import tagged
+from odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service import SInvoiceService
+from odoo.tests import new_test_user, tagged
+from odoo.tools import file_open
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
@@ -439,6 +441,39 @@ class TestVNEDI(AccountTestInvoicingCommon):
         self.assertNotEqual(invoice.l10n_vn_edi_sinvoice_pdf_file, False)
         self.assertNotEqual(invoice.l10n_vn_edi_sinvoice_file, False)
 
+    def test_preview_draft(self):
+        """ A billing user previews an invoice: the PDF is posted in the chatter and the invoice is not issued. """
+        invoice = self.init_invoice(
+            move_type='out_invoice',
+            products=self.product_a,
+            taxes=self.tax_sale_a,
+            post=True,
+        )
+        billing_user = new_test_user(self.env, login='vn_billing', groups='account.group_account_invoice')
+        token_response = {'access_token': '123', 'expires_in': '600'}
+        # A real PDF, as modules such as `documents` read the attachments posted on invoices.
+        with file_open('base/tests/files/file.pdf', 'rb') as file:
+            pdf = file.read()
+        response = mock.Mock(ok=True, status_code=200)
+        response.json.return_value = {'fileName': 'draft.pdf', 'fileToBytes': base64.b64encode(pdf).decode()}
+
+        with patch('odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.SInvoiceService.get_access_token', return_value=(token_response, None)), \
+             patch('odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.requests.Session.request', return_value=response) as request:
+            invoice.with_user(billing_user).action_l10n_vn_edi_preview_draft()
+
+        self.assertIn('createInvoiceDraftPreview', request.call_args.args[1])
+        self.assertRecordValues(invoice.message_ids.attachment_ids, [{
+            'name': f'{invoice.name.replace("/", "_")}_hoa_don_nhap.pdf',
+            'raw': pdf,
+        }])
+        self.assertEqual(invoice.l10n_vn_edi_invoice_state, 'ready_to_send')
+        self.assertFalse(invoice.l10n_vn_edi_issue_date)
+
+        # An invoice which was already sent cannot be previewed.
+        invoice.l10n_vn_edi_invoice_state = 'sent'
+        with self.assertRaises(UserError):
+            invoice.action_l10n_vn_edi_preview_draft()
+
     def test_access_token(self):
         """ Ensure that we can fetch access tokens as you would expect. """
         invoice = self.init_invoice(
@@ -470,6 +505,32 @@ class TestVNEDI(AccountTestInvoicingCommon):
                 invoice.company_id._l10n_vn_edi_get_access_token()
                 self.assertEqual(invoice.company_id.l10n_vn_edi_token, '123')
                 self.assertEqual(invoice.company_id.l10n_vn_edi_token_expiry, datetime.strptime('2024-01-01 02:25:00', '%Y-%m-%d %H:%M:%S'))
+
+    def test_access_token_login_failure(self):
+        """ Ensure that the reason given by SInvoice is reported when the login fails. """
+        # On wrong credentials, the reason is a JSON string nested in the `detail` key.
+        response = mock.Mock(ok=False, status_code=401)
+        response.json.return_value = {
+            'title': 'Unauthorized',
+            'detail': '{"error_description": "Invalid User Name and Password"}',
+        }
+
+        with patch('odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.requests.Session.post', return_value=response):
+            access_token, error = self.env.company._l10n_vn_edi_get_access_token()
+
+        self.assertFalse(access_token)
+        self.assertEqual(error, 'Error when contacting SInvoice: Invalid User Name and Password.')
+
+    def test_request_gateway_error(self):
+        """ Ensure that an error answer of the gateway, without `code` nor `error`, is reported. """
+        response = mock.Mock(ok=False, status_code=401)
+        response.json.return_value = {'title': 'Unauthorized', 'detail': 'Access token expired'}
+
+        with patch('odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.requests.Session.request', return_value=response), \
+             SInvoiceService('token', self.env.company.vat, self.env) as service:
+            _result, error = service.lookup_invoice('uuid')
+
+        self.assertEqual(error, 'Error when contacting SInvoice: Access token expired.')
 
     def _send_invoice(self, invoice):
         pdf_response = {
