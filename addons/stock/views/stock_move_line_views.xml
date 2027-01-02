@@ -200,6 +200,7 @@
                     <filter string="Location" name="by_location" domain="[]" context="{'group_by': 'location_id'}"/>
                     <filter string="Category" name="by_category" domain="[]" context="{'group_by': 'product_category_id'}"/>
                     <filter string="Batch Transfer" name="by_batch_id" context="{'group_by': 'batch_id'}" groups="stock.group_stock_picking_batch"/>
+                    <filter string="Done By" name="by_done_by" context="{'group_by': 'write_uid'}"/>
                 </group>
             </search>
         </field>
