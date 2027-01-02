@@ -299,7 +299,9 @@ class StockMove(models.Model):
                         values['forecasted_location_id'] = sam_rule.location_dest_id.id or mo.location_dest_id.id
                     else:
                         values['forecasted_location_id'] = mo.location_dest_id.id
-        return super().create(vals_list)
+        moves = super().create(vals_list)
+        moves.filtered(lambda m: m.operation_id)._link_to_workorder()
+        return moves
 
     def write(self, vals):
         moves_to_update = False
@@ -324,7 +326,16 @@ class StockMove(models.Model):
                 deadline = min(production.move_finished_ids.filtered('date_deadline').mapped('date_deadline'), default=False)
                 if deadline and production.date_deadline != deadline:
                     production.date_deadline = deadline
+        if 'operation_id' in vals:
+            self._link_to_workorder()
         return res
+
+    def _link_to_workorder(self):
+        for move in self:
+            production = move.raw_material_production_id or move.production_id
+            workorder = production.workorder_ids.filtered(lambda wo: wo.operation_id == move.operation_id)[:1]
+            if move.workorder_id != workorder:
+                move.workorder_id = workorder
 
     def _run_procurement(self, old_qties=False):
         procurements = []

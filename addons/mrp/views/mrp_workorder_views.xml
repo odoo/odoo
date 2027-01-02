@@ -145,7 +145,7 @@
                 <attribute name="column_invisible">parent.state == 'done'</attribute>
             </xpath>
             <xpath expr="//field[@name='name']" position='before'>
-                <field name="sequence" widget="handle" column_invisible="parent.state != 'draft'"/>
+                <field name="sequence" widget="handle" column_invisible="not parent.id or parent.state in ['done', 'cancel'] or parent.allow_workorder_dependencies"/>
             </xpath>
         </field>
     </record>
@@ -457,8 +457,8 @@
                         </list>
                     </field>
                 </page>
-                <page string="Blocked By" name="dependencies" invisible="not blocked_by_workorder_ids">
-                    <field name="blocked_by_workorder_ids" nolabel="1" readonly="1">
+                <page string="Blocked By" name="dependencies">
+                    <field name="blocked_by_workorder_ids" nolabel="1" readonly="not allow_workorder_dependencies" context="{'display_name_only': True}">
                         <list>
                             <field name="company_id" column_invisible="True"/> <!-- needed by the company-dependent domain of the check_company fields of this blocked by list -->
                             <field name="name" string="Operation" readonly="state in ['cancel', 'done']"/>

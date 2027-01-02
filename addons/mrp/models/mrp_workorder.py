@@ -65,7 +65,7 @@ class MrpWorkorder(models.Model):
     is_produced = fields.Boolean(string="Has Been Produced",
         compute='_compute_is_produced')
     state = fields.Selection([
-        ('blocked', 'Blocked'),
+        ('blocked', 'Pending'),
         ('ready', 'To Do'),
         ('progress', 'In Progress'),
         ('done', 'Done'),
@@ -280,9 +280,12 @@ class MrpWorkorder(models.Model):
             wo.barcode = f"{wo.production_id.name}/{wo.id}"
 
     @api.depends('production_id', 'product_id')
-    @api.depends_context('display_complete_name', 'display_qty_produced')
+    @api.depends_context('display_complete_name', 'display_qty_produced', 'display_name_only')
     def _compute_display_name(self):
         for wo in self:
+            if self.env.context.get('display_name_only'):
+                wo.display_name = wo.name
+                continue
             product_name = wo.product_id.name
             if variant := wo.product_id.product_template_attribute_value_ids._get_combination_name():
                 product_name = f"{product_name} ({variant})"
@@ -559,7 +562,9 @@ class MrpWorkorder(models.Model):
             workorder.duration_expected = workorder._get_duration_expected()
             if workorder.date_start:
                 workorder.with_context(bypass_duration_calculation=True).date_finished = workorder._calculate_date_finished(new_workcenter=new_workcenter)
-
+        if 'sequence' in vals and not self.env.context.get('do_not_chain_workorders'):
+            for production in self.production_id.filtered(lambda p: not p.allow_workorder_dependencies):
+                production._chain_workorders()
         return res
 
     @api.model_create_multi
@@ -569,7 +574,11 @@ class MrpWorkorder(models.Model):
         # resequence the workorders if necessary
         for mo in res.mapped('production_id'):
             if len(set(mo.workorder_ids.mapped('sequence'))) != len(mo.workorder_ids):
-                mo._resequence_workorders()
+                mo.with_context(do_not_chain_workorders=True)._resequence_workorders()
+
+        for production in res.filtered(lambda wo: not wo.blocked_by_workorder_ids).grouped('production_id'):
+            production._chain_workorders()
+            (production.move_raw_ids | production.move_finished_ids)._link_to_workorder()
 
         # Auto-confirm manually added workorders.
         # We need to go through `_action_confirm` for all workorders of the current productions to
@@ -589,8 +598,7 @@ class MrpWorkorder(models.Model):
         return res
 
     def _action_confirm(self):
-        for production in self.mapped("production_id"):
-            production._link_workorders_and_moves()
+        pass
 
     def _action_plan(self, from_date=False, alternative=True, consider_blocked_by=True, ignore_schedule=False, leaves_to_ignore=False):
         """Plan or replan a set of manufacturing workorders
@@ -845,7 +853,7 @@ class MrpWorkorder(models.Model):
                 key=lambda w: (w.date_start or datetime.max, w.sequence, w.id)
             )
             for ind, wo in enumerate(sorted_wos):
-                wo.sequence = ind + 1
+                wo.with_context(do_not_chain_workorders=True).sequence = ind + 1
 
         return True
 
@@ -881,8 +889,8 @@ class MrpWorkorder(models.Model):
                     'date_start': dec_workorders[idx - 1].date_start,
                     'sequence': max_seq - idx,
                 }
-                wo.with_context(bypass_duration_calculation=True).write(vals)
-                dec_workorders[idx - 1].sequence = max_seq - idx + 1
+                wo.with_context(bypass_duration_calculation=True, do_not_chain_workorders=True).write(vals)
+                dec_workorders[idx - 1].with_context(do_not_chain_workorders=True).sequence = max_seq - idx + 1
         self.production_id.workorder_ids.action_replan()
         return self.web_read({'date_start': {}, 'date_finished': {}, 'sequence': {}})
 
