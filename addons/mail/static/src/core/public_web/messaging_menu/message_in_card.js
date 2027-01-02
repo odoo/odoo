@@ -2,6 +2,7 @@ import { ActionList } from "@mail/core/common/action_list";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { Message } from "@mail/core/common/message";
 import { useMessageActions } from "@mail/core/common/message_actions";
+import { Priority } from "@mail/core/common/priority";
 import { IsolatedDropdown } from "@mail/core/public_web/messaging_menu/isolated_dropdown";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
@@ -13,7 +14,7 @@ import { useService } from "@web/core/utils/hooks";
 const EXCLUDED_ACTIONS = new Set(["mark-as-read", "reaction", "reply-to"]);
 
 export class MessageInCard extends Component {
-    static components = { ActionList, IsolatedDropdown, Message };
+    static components = { ActionList, IsolatedDropdown, Message, Priority };
     static template = "mail.MessageInCard";
 
     setup() {
