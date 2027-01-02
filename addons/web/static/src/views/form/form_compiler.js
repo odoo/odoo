@@ -7,6 +7,7 @@ import {
     createTextNode,
     getTag,
 } from "@web/core/utils/xml";
+import { combineModifiers } from "@web/model/relational_model/utils";
 import { toStringExpression } from "@web/views/utils";
 import {
     copyAttributes,
@@ -183,7 +184,7 @@ export class FormCompiler extends ViewCompiler {
         const field = super.compileField(el, params);
 
         const fieldName = el.getAttribute("name");
-        params.notebookPageFields?.push(fieldName);
+        params.notebookPageFields?.push(el);
         const fieldString = el.getAttribute("string");
         const fieldId = el.getAttribute("field_id");
         const labelsForAttr = el.getAttribute("id") || fieldName;
@@ -581,10 +582,33 @@ export class FormCompiler extends ViewCompiler {
             for (const contents of child.children) {
                 append(pageSlot, this.compileNode(contents, { ...params, currentSlot: pageSlot }));
             }
-            pageSlot.setAttribute("fieldNames", `${JSON.stringify(params.notebookPageFields)}`);
+            const fieldNames = params.notebookPageFields.map((field) =>
+                this.getPageFieldName(child, field)
+            );
+            pageSlot.setAttribute(
+                "fieldNames",
+                `__comp__.props.record.isValid ? [] : [${fieldNames}]`
+            );
         }
 
         return noteBook;
+    }
+
+    /**
+     * A field hidden in a page, by itself or by a parent, is left out, for its
+     * tab not to be marked as invalid.
+     */
+    getPageFieldName(page, field) {
+        const name = field.getAttribute("name");
+        let invisible;
+        for (let el = field; el !== page; el = el.parentElement) {
+            invisible = combineModifiers(getModifier(el, "invisible"), invisible, "OR");
+        }
+        if (!invisible || invisible === "False") {
+            return `"${name}"`;
+        }
+        const expr = JSON.stringify(invisible);
+        return `...(__comp__.evaluateBooleanExpr(${expr},__comp__.props.record.evalContextWithVirtualIds) ? [] : ["${name}"])`;
     }
 
     /**

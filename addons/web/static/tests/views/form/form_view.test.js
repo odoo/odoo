@@ -8352,9 +8352,15 @@ test(`required fields inside notebook`, async () => {
         arch: `
             <form>
                 <sheet>
+                    <field name="bar"/>
                     <notebook>
                         <page string="Name">
                             <field name="name" required="1"/>
+                        </page>
+                        <page string="Other">
+                            <group invisible="bar">
+                                <field name="foo"/>
+                            </group>
                         </page>
                         <page string="Foo">
                             <field name="foo" required="1"/>
@@ -8372,6 +8378,10 @@ test(`required fields inside notebook`, async () => {
     expect(".o_field_char[name=foo]").toHaveClass("o_field_invalid");
     expect(".o_notebook_headers .nav-link:first").toHaveClass("o_page_invalid");
     expect(".o_notebook_headers .nav-link:last").toHaveClass("o_page_invalid");
+    // "foo" is in an invisible group of the "Other" page
+    expect(".o_notebook_headers .nav-link:eq(1)").not.toHaveClass("o_page_invalid");
+    await contains(".o_field_boolean[name=bar] input").click();
+    expect(".o_notebook_headers .nav-link:eq(1)").toHaveClass("o_page_invalid");
     expect(".o_form_button_save").not.toBeEnabled();
     await contains(".o_field_char[name=foo] input").edit("a");
     expect(".o_notebook_headers .nav-link:first").toHaveClass("o_page_invalid");
