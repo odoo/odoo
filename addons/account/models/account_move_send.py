@@ -43,6 +43,13 @@ class AccountMoveSend(models.AbstractModel):
         return [edi_key for edi_key, edi_vals in extra_edis.items() if edi_vals['is_applicable'](move)]
 
     @api.model
+    def _get_generated_documents(self, move, invoice_edi_format=None) -> dict:
+        """ Returns the documents generated for the move when it is not sent, such as:
+        { 'document_key': {'label': 'Document label', 'checked': bool, 'readonly': bool} }
+        """
+        return {'pdf': {'label': self.env._("PDF"), 'checked': True, 'readonly': True}}
+
+    @api.model
     def _get_default_invoice_edi_format(self, move, **kwargs) -> str:
         """ By default, we generate the EDI format set on partner. """
         return move.commercial_partner_id.with_company(move.company_id).invoice_edi_format
@@ -80,6 +87,7 @@ class AccountMoveSend(models.AbstractModel):
             'pdf_report': get_setting('pdf_report') or self._get_default_pdf_report_id(move),
             'author_user_id': get_setting('author_user_id', from_cron=from_cron) or self.env.user.id,
             'author_partner_id': get_setting('author_partner_id', from_cron=from_cron) or self.env.user.partner_id.id,
+            'generated_documents': get_setting('generated_documents') or [],
         }
         vals['invoice_edi_format'] = get_setting('invoice_edi_format', default_value=self._get_default_invoice_edi_format(move, sending_methods=vals['sending_methods']))
         mail_template = get_setting('mail_template') or self._get_default_mail_template_id(move)

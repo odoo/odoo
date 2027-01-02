@@ -21,6 +21,11 @@
                     <field name="sending_method_checkboxes" widget="account_json_checkboxes"/>
                 </div>
 
+                <!-- Documents generated when the invoice is not sent -->
+                <div class="m-0" id="generated_documents" invisible="sending_methods">
+                    <field name="generated_document_checkboxes" widget="json_checkboxes"/>
+                </div>
+
                 <!-- PDF template -->
                 <field name="pdf_report_id" invisible="1"/> <!-- keeps the value loaded when both conditional pdf_report_id groups below are hidden -->
                 <group invisible="not display_pdf_report_id or 'email' in sending_methods">

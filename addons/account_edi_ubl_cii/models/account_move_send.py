@@ -111,7 +111,62 @@ class AccountMoveSend(models.AbstractModel):
                 'mimetype': 'application/xml',
                 'placeholder': True,
             })
+        elif optional_format := self._get_optional_ubl_cii_format(move, invoice_edi_format):
+            # The XML is only generated if the user picks it from the attachments dropdown
+            # (see _hook_invoice_document_before_pdf_report_render).
+            builder = self.env['res.partner']._get_edi_builder(optional_format)
+            filename = builder._export_invoice_filename(move)
+            results.append({
+                'id': f'placeholder_{filename}',
+                'name': filename,
+                'mimetype': 'application/xml',
+                'placeholder': True,
+                'skip': True,
+                'optional_ubl_cii_xml': True,
+            })
         return results
+
+    @api.model
+    def _get_generated_documents(self, move, invoice_edi_format=None) -> dict:
+        documents = super()._get_generated_documents(move, invoice_edi_format=invoice_edi_format)
+        if invoice_edi_format in ('facturx', 'zugferd'):
+            # The XML is embedded in the PDF.
+            return documents
+        format_labels = dict(self.env['res.partner']._fields['invoice_edi_format']._description_selection(self.env))
+        if move._need_ubl_cii_xml(invoice_edi_format):
+            documents['ubl_cii_xml'] = {
+                'label': self.env._("XML - %s", format_labels[invoice_edi_format]),
+                'checked': True,
+                'readonly': True,
+            }
+        elif optional_format := self._get_optional_ubl_cii_format(move, invoice_edi_format):
+            documents['optional_ubl_cii_xml'] = {
+                'label': self.env._("XML - %s", format_labels[optional_format]),
+                'checked': False,
+                'readonly': False,
+            }
+        return documents
+
+    @api.model
+    def _get_default_optional_ubl_cii_format(self, move):
+        """ Return the format of the XML that can be generated for the move when its partner has no
+        eInvoice format: the format suggested for the partner's country, or UBL BIS 3.
+        """
+        suggested_format = move.partner_id.commercial_partner_id._get_suggested_ubl_cii_edi_format()
+        if not suggested_format or suggested_format in ('facturx', 'zugferd'):
+            # Those formats are embedded in the PDF, they would not give a separate XML.
+            return 'ubl_bis3'
+        return suggested_format
+
+    @api.model
+    def _get_optional_ubl_cii_format(self, move, invoice_edi_format):
+        """ Return the format of the XML that can be proposed for the move when its partner has no
+        eInvoice format, or None if no XML can be proposed.
+        """
+        if invoice_edi_format:
+            return None
+        optional_format = self._get_default_optional_ubl_cii_format(move)
+        return optional_format if move._need_ubl_cii_xml(optional_format) else None
 
     @api.model
     def _display_attachments_widget(self, edi_format, sending_methods):
@@ -143,8 +198,17 @@ class AccountMoveSend(models.AbstractModel):
         # EXTENDS 'account'
         super()._hook_invoice_document_before_pdf_report_render(invoice, invoice_data)
 
-        if invoice.with_context(sending_method=invoice_data['sending_methods'])._need_ubl_cii_xml(invoice_data['invoice_edi_format']):
-            builder = invoice.partner_id.commercial_partner_id._get_edi_builder(invoice_data['invoice_edi_format'])
+        ubl_cii_format = invoice_data['invoice_edi_format']
+        # The optional XML is asked from the generated documents when the invoice is not sent, or
+        # from the attachments dropdown when it is sent by email.
+        optional_xml_requested = 'optional_ubl_cii_xml' in invoice_data.get('generated_documents', []) or any(
+            attachment.get('optional_ubl_cii_xml') and not attachment.get('skip')
+            for attachment in invoice_data.get('mail_attachments_widget') or []
+        )
+        if not ubl_cii_format and optional_xml_requested:
+            ubl_cii_format = self._get_default_optional_ubl_cii_format(invoice)
+        if invoice.with_context(sending_method=invoice_data['sending_methods'])._need_ubl_cii_xml(ubl_cii_format):
+            builder = invoice.partner_id.commercial_partner_id._get_edi_builder(ubl_cii_format)
             xml_content, errors = (
                 builder
                 .with_context(from_peppol='peppol' in invoice_data['sending_methods'])
@@ -169,7 +233,7 @@ class AccountMoveSend(models.AbstractModel):
                     'res_field': 'ubl_cii_xml_file',  # Binary field
                 }
                 invoice_data['ubl_cii_xml_options'] = {
-                    'ubl_cii_format': invoice_data['invoice_edi_format'],
+                    'ubl_cii_format': ubl_cii_format,
                     'builder': builder,
                 }
 
@@ -296,7 +360,7 @@ class AccountMoveSend(models.AbstractModel):
             }
             for attachment in self._get_ubl_available_attachments(
                 invoice_data['mail_attachments_widget'],
-                invoice_data['invoice_edi_format']
+                invoice_data['ubl_cii_xml_options']['ubl_cii_format'],
             )[0]
         ] if invoice_data.get('mail_attachments_widget') else []
         attachments_to_embed.append({

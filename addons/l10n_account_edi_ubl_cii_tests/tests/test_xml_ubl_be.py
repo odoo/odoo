@@ -631,6 +631,96 @@ class TestUBLBE(TestUBLCommon, TestAccountMoveSendCommon):
         ])
         self.assertEqual(len(invoice_attachments), 2)
 
+    def test_send_and_print_optional_xml_by_email(self):
+        """ When the partner has no eInvoice format, the suggested XML is proposed in the
+        wizard's attachments dropdown and only generated if selected.
+        """
+        self.partner_2.write({
+            'invoice_edi_format': False,
+            'email': 'partner_2@test.odoo.com',
+        })
+        invoice = self._generate_move(
+            self.partner_1,
+            self.partner_2,
+            send=False,
+            move_type='out_invoice',
+            invoice_line_ids=[{'product_id': self.product_a.id, 'tax_ids': [Command.set(self.tax_21.ids)]}],
+        )
+        xml_name = f"{invoice.name.replace('/', '_')}_ubl_bis3.xml"
+
+        # 1. Proposed in the dropdown ('skip': True), not generated nor sent by default.
+        wizard = self.create_send_and_print(invoice, sending_methods=['email'])
+        dropdown_xml = next(
+            (att for att in wizard.mail_attachments_widget if att['name'] == xml_name and att.get('skip')),
+            None,
+        )
+        self.assertIsNotNone(dropdown_xml)
+        wizard.action_send_and_print()
+        self.assertFalse(invoice.ubl_cii_xml_file)
+        self.assertNotIn(xml_name, self._get_mail_message(invoice).attachment_ids.mapped('name'))
+
+        # 2. Picked from the dropdown ('skip' removed): generated and attached to the email.
+        wizard = self.create_send_and_print(invoice, sending_methods=['email'])
+        wizard.mail_attachments_widget = [
+            {k: v for k, v in att.items() if not (att['name'] == xml_name and k == 'skip')}
+            for att in wizard.mail_attachments_widget
+        ]
+        wizard.action_send_and_print()
+        self.assertEqual(invoice.ubl_cii_xml_file.filename, xml_name)
+        self.assertIn(xml_name, self._get_mail_message(invoice).attachment_ids.mapped('name'))
+
+    def test_send_and_print_optional_xml_without_sending(self):
+        """ When not sending the invoice, the XML checkbox is readonly if the partner has an
+        eInvoice format, or optional (unchecked by default) if they don't.
+        """
+        self.partner_2.write({
+            'invoice_edi_format': 'ubl_bis3',
+            'email': 'partner_2@test.odoo.com',
+        })
+        invoice = self._generate_move(
+            self.partner_1,
+            self.partner_2,
+            send=False,
+            move_type='out_invoice',
+            invoice_line_ids=[{'product_id': self.product_a.id, 'tax_ids': [Command.set(self.tax_21.ids)]}],
+        )
+        xml_name = f"{invoice.name.replace('/', '_')}_ubl_bis3.xml"
+
+        # Partner with eInvoice format: mandatory readonly checkbox.
+        wizard = self.create_send_and_print(invoice)
+        self.assertDictEqual(
+            wizard.generated_document_checkboxes['ubl_cii_xml'],
+            {'label': 'XML - EU Standard (Peppol Bis 3.0)', 'checked': True, 'readonly': True},
+        )
+        self.assertNotIn('optional_ubl_cii_xml', wizard.generated_document_checkboxes)
+
+        # Partner without eInvoice format: optional unchecked checkbox -> not generated.
+        self.partner_2.invoice_edi_format = False
+        wizard = self.create_send_and_print(invoice)
+        self.assertDictEqual(
+            wizard.generated_document_checkboxes['optional_ubl_cii_xml'],
+            {'label': 'XML - EU Standard (Peppol Bis 3.0)', 'checked': False, 'readonly': False},
+        )
+        wizard.action_send_and_print()
+        self.assertTrue(invoice.invoice_pdf_report_file)
+        self.assertFalse(invoice.ubl_cii_xml_file)
+
+        # Checked by the user -> XML is generated.
+        wizard = self.create_send_and_print(invoice)
+        wizard.generated_document_checkboxes = {
+            **wizard.generated_document_checkboxes,
+            'optional_ubl_cii_xml': {**wizard.generated_document_checkboxes['optional_ubl_cii_xml'], 'checked': True},
+        }
+        wizard.action_send_and_print()
+        self.assertEqual(invoice.ubl_cii_xml_file.filename, xml_name)
+
+        # Re-opening to send by email: existing XML is directly attached, not in the dropdown.
+        wizard = self.create_send_and_print(invoice, sending_methods=['email'])
+        attached_names = [att['name'] for att in wizard.mail_attachments_widget if not att.get('skip')]
+        dropdown_names = [att['name'] for att in wizard.mail_attachments_widget if att.get('skip')]
+        self.assertIn(xml_name, attached_names)
+        self.assertNotIn(xml_name, dropdown_names)
+
     def test_import_quantity_and_or_unit_price_zero(self):
         """ Tests some special handling cases in which the quantity or unit_price are missing.
         """
