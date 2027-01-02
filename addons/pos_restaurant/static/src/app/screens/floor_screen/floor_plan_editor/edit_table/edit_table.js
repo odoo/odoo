@@ -1,5 +1,4 @@
-import { useLayoutEffect } from "@web/owl2/utils";
-import { Component, useProps, t } from "@odoo/owl";
+import { Component, useOnChange, useProps, t } from "@odoo/owl";
 import { Handles } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/handles/handles";
 import { getColors } from "@pos_restaurant/app/services/floor_plan/utils/colors";
 import { useService } from "@web/core/utils/hooks";
@@ -18,11 +17,11 @@ export class EditTableProperties extends Component {
     setup() {
         this.dialog = useService("dialog");
 
-        useLayoutEffect(
+        useOnChange(
+            () => [this.props.table],
             (table) => {
                 this.roundedCornerInitialValue = table.roundedCorner || 0;
-            },
-            () => [this.props.table]
+            }
         );
     }
 
