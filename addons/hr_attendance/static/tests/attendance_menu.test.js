@@ -284,7 +284,6 @@ test("opening the systray reviews the latest attendance from today, folded", asy
         attendanceReviewExpanded: true,
         editingAttendanceId: 41,
     };
-    attendanceMenu.setStreamAvailable = () => {};
     attendanceMenu.searchReadEmployee = async () => {
         attendanceMenu.state.attendances = [
             { id: 41, can_edit: true },
@@ -307,7 +306,6 @@ test("opening the timesheet systray does not wait for attendance review data", a
         checkedIn: true,
         showTimesheetsSystray: true,
     };
-    attendanceMenu.setStreamAvailable = () => {};
     attendanceMenu.searchReadEmployee = async () => expect.step("refresh");
 
     await attendanceMenu.beforeDropdownOpen();

@@ -42,8 +42,6 @@ actions(Check in/Check out) performed by them.
             'hr_attendance/static/src/**/*.xml',
             'hr_attendance/static/src/scss/views/*.css',
             'hr_attendance/static/src/components/attendance_dashboard/*.css',
-            'hr_attendance/static/src/components/attendance_menu/*.css',
-            'hr_attendance/static/src/components/attendance_video_stream/*.css',
         ],
         'web.assets_unit_tests': [
             'hr_attendance/static/tests/*.test.js',

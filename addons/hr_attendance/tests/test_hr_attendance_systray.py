@@ -78,3 +78,26 @@ class TestHrAttendanceSystray(HttpCase):
                 self.assertRecordValues(attendance, [{'out_ip_address': '127.0.0.1', 'out_browser': 'chrome'}])
                 # the next check-in can fall in the same second as this one, which would stay the last attendance
                 attendance.unlink()
+
+    def test_systray_check_in_without_picture(self):
+        """The check-in picture is only required in the kiosk: checking in from the systray
+        neither stores a picture nor warns that none was captured."""
+        self.company.attendance_capture_check_in = True
+        self.env.flush_all()
+        self.authenticate('user_with_employee', 'user_with_employee')
+        result = self.make_jsonrpc_request('/hr_attendance/systray_check_in_out', {})
+        self.assertEqual(self.employee.attendance_state, 'checked_in')
+        self.assertNotIn('notification', result)
+        self.assertFalse(self.employee.last_attendance_id.in_image)
+
+    def test_kiosk_check_in_without_picture_warns(self):
+        """Control case: in the kiosk, a check-in without picture is still recorded, with a warning."""
+        self.company.attendance_capture_check_in = True
+        self.employee.barcode = 'SYSTRAY123'
+        self.env.flush_all()
+        result = self.make_jsonrpc_request('/hr_attendance/attendance_barcode_scanned', {
+            'token': self.company.attendance_kiosk_key,
+            'barcode': 'SYSTRAY123',
+        })
+        self.assertEqual(self.employee.attendance_state, 'checked_in')
+        self.assertEqual(result['notification']['type'], 'warning')
