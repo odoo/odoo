@@ -9,6 +9,7 @@ import { Interaction } from '@web/public/interaction';
 export class PaymentForm extends Interaction {
     static selector = '#o_payment_form';
     dynamicContent = {
+        _window: { 't-on-pageshow': this.onPageShow },
         '[name="o_payment_radio"]': { 't-on-change': this.selectPaymentOption },
         '[name="o_payment_delete_token"]': { 't-on-click': this.fetchTokenData },
         '[name="o_payment_expand_button"]': { 't-on-click': this.hideExpandButton },
@@ -45,6 +46,18 @@ export class PaymentForm extends Interaction {
     }
 
     // #=== EVENT HANDLERS ===#
+
+    /**
+     * Reload the page when it is restored from the bfcache, as the submit button is still disabled.
+     *
+     * @param {PageTransitionEvent} ev
+     * @return {void}
+     */
+    onPageShow(ev) {
+        if (ev.persisted) {
+            browser.location.reload();
+        }
+    }
 
     /**
      * Open the inline form of the selected payment option, if any.
