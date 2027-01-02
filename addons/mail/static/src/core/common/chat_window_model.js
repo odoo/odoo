@@ -1,6 +1,23 @@
+import {
+    anchorRect,
+    clampSize,
+    isCloseTo,
+    placeAnchoredBox,
+} from "@mail/core/common/move_resize/move_resize";
 import { fields, Record } from "@mail/model/export";
 
 /** @typedef {{ thread?: import("models").Thread }} ChatWindowData */
+/** @typedef {import("@mail/core/common/move_resize/move_resize").AnchoredPosition} AnchoredPosition */
+/** @typedef {import("@mail/core/common/move_resize/move_resize").BoxLimits} BoxLimits */
+/** @typedef {import("@mail/core/common/move_resize/move_resize").Rect} Rect */
+/** @typedef {import("@mail/core/common/move_resize/move_resize").Size} Size */
+
+/** Width of a chat window in CSS, `$o-mail-ChatWindow-width` in `primary_variables.scss`. */
+export const CHAT_WINDOW_CSS_WIDTH = 380;
+/** @type {BoxLimits} */
+export const CHAT_WINDOW_LIMITS = { minWidth: 320, maxWidth: 900, minHeight: 300, margin: 8 };
+/** Distance from its place in the row, in pixels, within which a dropped window goes back to it. */
+export const CHAT_WINDOW_SNAP_DISTANCE = 30;
 
 export class ChatWindow extends Record {
     static id = "channel";
@@ -37,6 +54,83 @@ export class ChatWindow extends Record {
 
     get isOpen() {
         return Boolean(this.hubAsOpened);
+    }
+
+    /** @type {Size|null} given by the user, kept while folded or reloading, `null` when standard */
+    size = null;
+    /** @type {AnchoredPosition|null} where the user moved the window, `null` in the row */
+    position = null;
+    /** @type {boolean} whether the user resized the window */
+    resized = false;
+
+    isMovedOutOfRow = this.computed(
+        () => Boolean(this.position && this.size) && !this.store.ui.isSmall()
+    );
+    canResetPositionAndSize = this.computed(() => Boolean(this.position) || this.resized);
+    /** @type {Size|null} the size within the screen, `null` for the standard size */
+    sizeOnScreen = this.computed(
+        () => this.size && clampSize(this.size, this.store.chatHub.viewport, CHAT_WINDOW_LIMITS)
+    );
+    widthInRow = this.computed(() => this.sizeOnScreen?.width ?? CHAT_WINDOW_CSS_WIDTH);
+    /** @type {Rect|null} */
+    rectOutOfRow = this.computed(() => {
+        if (!this.isMovedOutOfRow) {
+            return null;
+        }
+        const viewport = this.store.chatHub.viewport;
+        return placeAnchoredBox(this.position, this.size, viewport, CHAT_WINDOW_LIMITS);
+    });
+
+    /**
+     * Moves the window out of the row, or back in it when dropped close to its place there.
+     *
+     * @param {Rect} rect
+     */
+    moveTo(rect) {
+        const rectInRow = this.store.chatHub.rectInRow(this, rect);
+        if (rectInRow && isCloseTo(rect, rectInRow, CHAT_WINDOW_SNAP_DISTANCE)) {
+            this.position = null;
+            this.size = this.resized ? this.size : null;
+        } else {
+            this.position = anchorRect(rect, this.store.chatHub.viewport);
+            this.size = { width: rect.width, height: rect.height };
+        }
+        this.store.chatHub.frontWindow = this;
+        this.store.chatHub.onRecompute();
+        this.store.chatHub.save();
+    }
+
+    /**
+     * A window in the row keeps its place.
+     *
+     * @param {Rect} rect
+     */
+    resizeTo(rect) {
+        this.size = { width: rect.width, height: rect.height };
+        this.resized = true;
+        if (this.isMovedOutOfRow) {
+            this.position = anchorRect(rect, this.store.chatHub.viewport);
+        }
+        this.store.chatHub.onRecompute();
+        this.store.chatHub.save();
+    }
+
+    resetPositionAndSize() {
+        this.position = null;
+        this.size = null;
+        this.resized = false;
+        this.store.chatHub.onRecompute();
+        this.store.chatHub.save();
+    }
+
+    /** @returns {import("@mail/core/common/chat_hub_model").ChatHubWindowData} */
+    toChatHubData() {
+        return {
+            id: this.channel.id,
+            ...(this.size && { size: this.size }),
+            ...(this.position && { position: this.position }),
+            ...(this.resized && { resized: true }),
+        };
     }
 
     canShow = this.computed(() => this.computeCanShow());
@@ -163,6 +257,7 @@ export class ChatWindow extends Record {
             this.store.chatHub.save();
         }
         if (focus) {
+            this.store.chatHub.frontWindow = this;
             this.focus({ jumpToNewMessage });
         }
         if (highlight) {

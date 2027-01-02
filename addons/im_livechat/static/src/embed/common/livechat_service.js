@@ -113,7 +113,12 @@ export class LivechatService {
                 // flickering, we do not want another load that would result in the
                 // same issue.
                 savedChannel.scrollUnread = false;
-                temporaryThread.channel?.chatWindow?.close();
+                const temporaryWindow = temporaryThread.channel?.chatWindow;
+                if (temporaryWindow) {
+                    const { position, resized, size } = temporaryWindow;
+                    temporaryWindow.close();
+                    savedChannel.chatWindow = { position, resized, size };
+                }
                 savedChannel.openChatWindow({ focus: true });
             });
             this._persistResolvers.resolve(savedChannel);
