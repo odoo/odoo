@@ -96,6 +96,7 @@ class AccountMove(models.Model):
         lines_vals_list = []
 
         price_unit_prec = self.env['decimal.precision'].precision_get('Product Price')
+        pending_cogs = []
         for move in self:
 
             # Make the loop multi-company safe when accessing models like product.product
@@ -104,7 +105,7 @@ class AccountMove(models.Model):
             if not move.is_sale_document(include_receipts=True):
                 continue
 
-            anglo_saxon_price_ctx = move._get_anglo_saxon_price_ctx()
+            anglo_saxon_price_ctx = {**move._get_anglo_saxon_price_ctx(), 'pending_cogs': pending_cogs}
 
             for line in move.invoice_line_ids:
                 # Filter out lines being not eligible for COGS.
@@ -120,10 +121,14 @@ class AccountMove(models.Model):
                 # Compute accounting fields.
                 sign = -1 if move.move_type == 'out_refund' else 1
                 price_unit = line.with_context(anglo_saxon_price_ctx)._get_cogs_value()
-                amount_currency = sign * line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id) * price_unit
+                qty_prod_uom = line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id)
+                amount_currency = sign * qty_prod_uom * price_unit
 
                 if move.currency_id.is_zero(amount_currency) or float_is_zero(price_unit, precision_digits=price_unit_prec):
                     continue
+
+                if move.move_type in ('out_invoice', 'out_refund'):
+                    pending_cogs.append((line, sign * qty_prod_uom, move.company_currency_id.round(amount_currency)))
 
                 # Add interim account line.
                 lines_vals_list.append({

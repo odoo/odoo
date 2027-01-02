@@ -169,34 +169,46 @@ class AccountMoveLine(models.Model):
 
     def _get_cogs_qty(self):
         self.ensure_one()
-        valuation_account = self.product_id.product_tmpl_id.get_product_accounts(fiscal_pos=self.move_id.fiscal_position_id)['stock_valuation']
         sale_lines = self.sale_line_ids
-        posted_cogs_lines = sale_lines.order_id.invoice_ids.filtered(lambda m: m.move_type in ['out_invoice', 'out_refund']).line_ids.filtered(
-            lambda line: line.display_type == 'cogs' and line.account_id == valuation_account and line.cogs_origin_id.sale_line_ids & sale_lines
+        posted_cogs_lines = self._filter_cogs_valuation_lines(
+            sale_lines.order_id.invoice_ids.filtered(lambda m: m.move_type in ['out_invoice', 'out_refund']).line_ids.filtered(
+                lambda line: line.display_type == 'cogs' and line.cogs_origin_id.sale_line_ids & sale_lines
+            )
         )
         posted_cogs_qty_prod_uom = sum(posted_cogs_lines.mapped(
             lambda line: line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id)
              * (-1 if line.move_id.move_type == "out_refund" else 1)
         ))
-        return posted_cogs_qty_prod_uom + super()._get_cogs_qty()
+        pending_qty = sum(
+            qty for origin_line, qty, _val in self.env.context.get('pending_cogs', ())
+            if origin_line.sale_line_ids & sale_lines
+        )
+        return posted_cogs_qty_prod_uom + pending_qty + super()._get_cogs_qty()
 
     def _get_posted_cogs_value(self):
         self.ensure_one()
-        valuation_account = self.product_id.product_tmpl_id.get_product_accounts(fiscal_pos=self.move_id.fiscal_position_id)['stock_valuation']
         sale_lines = self.sale_line_ids
-        posted_cogs_value = - sum(sale_lines.order_id.invoice_ids.filtered(lambda m: m.move_type in ['out_invoice', 'out_refund']).line_ids.filtered(
-            lambda line: line.display_type == 'cogs' and line.account_id == valuation_account and line.cogs_origin_id.sale_line_ids & sale_lines
-        ).mapped('balance'))
-        return posted_cogs_value + super()._get_posted_cogs_value()
+        posted_cogs_lines = self._filter_cogs_valuation_lines(
+            sale_lines.order_id.invoice_ids.filtered(lambda m: m.move_type in ['out_invoice', 'out_refund']).line_ids.filtered(
+                lambda line: line.display_type == 'cogs' and line.cogs_origin_id.sale_line_ids & sale_lines
+            )
+        )
+        posted_cogs_value = - sum(posted_cogs_lines.mapped('balance'))
+        pending_value = sum(
+            val for origin_line, _qty, val in self.env.context.get('pending_cogs', ())
+            if origin_line.sale_line_ids & sale_lines
+        )
+        return posted_cogs_value + pending_value + super()._get_posted_cogs_value()
 
     def _get_lines_from_original_invoice(self):
         original_lines = super()._get_lines_from_original_invoice()
         if self.move_id.move_type == 'out_refund' and not self.move_id.reversed_entry_id:
-            valuation_account = self.product_id.product_tmpl_id.get_product_accounts(fiscal_pos=self.move_id.fiscal_position_id)['stock_valuation']
-            original_lines += self.sale_line_ids.invoice_lines.move_id.filtered(
-                lambda m: m.move_type == "out_invoice"
-            ).line_ids.filtered(
-                lambda l: l.display_type == 'cogs' and l.product_id == self.product_id and
-                l.product_uom_id == self.product_uom_id and l.account_id == valuation_account
+            original_lines += self._filter_cogs_valuation_lines(
+                self.sale_line_ids.invoice_lines.move_id.filtered(
+                    lambda m: m.move_type == "out_invoice"
+                ).line_ids.filtered(
+                    lambda line: line.display_type == 'cogs' and line.product_id == self.product_id and
+                    line.product_uom_id == self.product_uom_id
+                )
             )
         return original_lines
