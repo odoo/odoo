@@ -272,3 +272,25 @@ class ResPartner(models.Model):
             self.state_id = state_id
         if self.ref_company_ids:
             self.ref_company_ids._update_l10n_in_fiscal_position()
+
+    def _l10n_in_get_tds_deduction_alert(self):
+        """ Return the alert intimating the rate at which TDS should be deducted, based on the TDS deduction type of the
+        partner's PAN entity."""
+
+        tds_deduction = self.commercial_partner_id.l10n_in_pan_entity_id.tds_deduction
+        # No intimation for normal TDS deduction
+        if tds_deduction == 'normal':
+            return {}
+
+        alert_messages = {
+            'lower': self.env._("As per the vendor's PAN, TDS should be deducted at a lower rate."),
+            'higher': self.env._("As per the vendor's PAN, TDS should be deducted at a higher rate."),
+            'no': self.env._("As per the vendor's PAN, TDS should not be deducted."),
+            False: self.env._("Since the vendor or their PAN is missing, TDS should be deducted at a higher rate."),
+        }
+        return {
+            'l10n_in_tds_deduction': {
+                'level': 'info',
+                'message': alert_messages[tds_deduction],
+            },
+        }

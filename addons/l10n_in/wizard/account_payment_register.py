@@ -29,3 +29,18 @@ class AccountPaymentRegister(models.TransientModel):
         for wizard in self:
             if wizard.company_id.account_fiscal_country_id.code == 'IN' and wizard.withhold == 'withhold' and wizard.company_id.l10n_in_withholding_journal_id:
                 wizard.journal_id = wizard.company_id.l10n_in_withholding_journal_id
+
+    @api.depends('withhold')
+    def _compute_actionable_errors(self):
+        super()._compute_actionable_errors()
+        for wizard in self:
+            # Intimate the TDS deduction rate while registering vendor payments with withhold
+            if (
+                wizard.company_id.l10n_in_tds_feature
+                and wizard.partner_type == 'supplier'
+                and wizard.withhold in ('withhold', 'withhold_pay')
+            ):
+                wizard.actionable_errors = {
+                    **(wizard.actionable_errors or {}),
+                    **wizard.partner_id._l10n_in_get_tds_deduction_alert(),
+                }
