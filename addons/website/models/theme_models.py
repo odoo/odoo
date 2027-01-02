@@ -252,6 +252,12 @@ class ThemeUtils(models.AbstractModel):
         'website.header_width_full',
     ]
 
+    # Templates managing the footer content width.
+    _footer_width_templates = [
+        'website.footer_content_width_small',
+        'website.footer_content_width_fluid',
+    ]
+
     # Templates managing header and footer options that are not mutually
     # exclusive.
     # Active by default.
@@ -317,6 +323,10 @@ class ThemeUtils(models.AbstractModel):
 
         # Reinitialize the header content width
         for view in self._header_width_templates:
+            self.disable_view(view)
+
+        # Reinitialize the footer content width
+        for view in self._footer_width_templates:
             self.disable_view(view)
 
         # Reinitialize some header and footer options.
