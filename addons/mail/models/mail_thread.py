@@ -1616,6 +1616,13 @@ class MailThread(models.AbstractModel):
                     node.set('data-filename', related_attachment[0][0])
                     postprocessed = True
 
+                    # Images present in quotes (replies and signatures) will be marked as quoted
+                    # during attachment creation unless they are also present in the main message body,
+                    # assuming they already exist in the thread.
+                    in_quote = bool(node.xpath('ancestor-or-self::*[@data-o-mail-quote]'))
+                    info = related_attachment[0].info
+                    info['quoted'] = in_quote and info.get('quoted', True)
+
         for node in to_remove:
             node.getparent().remove(node)
         if postprocessed:
@@ -2538,6 +2545,7 @@ class MailThread(models.AbstractModel):
                 attachement_extra_list.append((cid, name, token, info))
 
             new_attachments = self._create_attachments_for_post(attachement_values_list, attachement_extra_list)
+            self._mark_known_quoted_attachments(new_attachments, attachement_extra_list, model, res_id)
             attach_cid_mapping, attach_name_mapping = {}, {}
             for attachment, (cid, name, token, _info) in zip(new_attachments, attachement_extra_list):
                 if cid:
@@ -2565,6 +2573,28 @@ class MailThread(models.AbstractModel):
                     return_values['body'] = Markup(lxml.html.tostring(root, pretty_print=False, encoding='unicode'))
         return_values['attachment_ids'] = m2m_attachment_ids
         return return_values
+
+    def _mark_known_quoted_attachments(self, attachments, extra_list, res_model, res_id):
+        """
+        Quoted attachments are considered known if they already exist in the given thread.
+        New threads, forwarded and replies to mail not in the thread or in this Odoo
+        are considered to have unknown attachments.
+        Note that attachment marking occurs after creation, as image attachments may be
+        compressed on save if they are too large, which would change their checksum.
+        """
+        quoted = self.env['ir.attachment'].sudo().union(
+            attachment for attachment, (*_, info) in zip(attachments, extra_list)
+            if info and info.get('quoted')
+        )
+        if not quoted:
+            return
+        known_checksums = set(self.env['ir.attachment'].sudo().search([
+            ('res_model', '=', res_model),
+            ('res_id', '=', res_id),
+            ('checksum', 'in', quoted.mapped('checksum')),
+            ('id', 'not in', attachments.ids),
+        ]).mapped('checksum'))
+        quoted.filtered(lambda a: a.checksum in known_checksums).is_quoted = True
 
     def _create_attachments_for_post(self, values_list, extra_list):
         """ Ease tweaking attachment creation when processing them in posting
@@ -5254,7 +5284,11 @@ class MailThread(models.AbstractModel):
 
     def _get_mail_thread_data_attachments(self):
         self.ensure_one()
-        res = self.env['ir.attachment'].search([('res_id', '=', self.id), ('res_model', '=', self._name)], order='id desc')
+        res = self.env['ir.attachment'].search([
+            ('res_id', '=', self.id),
+            ('res_model', '=', self._name),
+            ('is_quoted', '=', False),
+        ], order='id desc')
         if 'original_id' in self.env['ir.attachment']._fields:
             # If the image is SVG: We take the png version if exist otherwise we take the svg
             # If the image is not SVG: We take the original one if exist otherwise we take it
