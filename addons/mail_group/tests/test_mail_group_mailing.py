@@ -1,5 +1,6 @@
 from ast import literal_eval
 
+from odoo.addons.mail_group.controllers.portal import PortalMailGroup
 from odoo.addons.mail_group.tests.common import TestMailListCommon
 from odoo.tests.common import HttpCase, tagged, users
 
@@ -33,3 +34,10 @@ class TestMailGroupMailing(TestMailListCommon, HttpCase):
 
         self.assertEqual(test_group.member_ids, self.test_group_member_4_emp,
                          "Mail Group: people should have been unsubscribed")
+
+    def test_page_links(self):
+        """ The links to the other pages do not contain the default display mode. """
+        self.patch(PortalMailGroup, '_thread_per_page', 1)
+        self.test_group_msg_1_pending.moderation_status = 'accepted'
+        url = f"/groups/{self.env['ir.http']._slug(self.test_group)}"
+        self.assertRegex(self.url_open(url).text, rf'href="{url}/page/2\??"')

@@ -198,6 +198,9 @@ class TestUi(HttpCaseWithUserDemo, HttpCaseWithUserPortal):
             for _ in range(20)
         ])
 
+        # The links to the other pages do not contain the default filters.
+        self.assertIn('href="/event/page/2"', self.url_open('/event').text)
+
         self.start_tour('/event', 'test_website_event_search', login='admin')
 
     def test_website_event_social_image(self):

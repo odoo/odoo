@@ -620,7 +620,7 @@ class WebsiteSlides(WebsiteProfile):
         else:
             actual_sorting = 'sequence'
         order = request.env['slide.slide']._order_by_strategy[actual_sorting]
-        pager_args['sorting'] = actual_sorting
+        pager_args['sorting'] = sorting
 
         slide_count = request.env['slide.slide'].sudo().search_count(domain)
         page_count = math.ceil(slide_count / self._slides_per_page)

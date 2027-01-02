@@ -87,7 +87,7 @@ class ModelPageController(Controller):
         search_count = Model.search_count(Domain.AND(domains))
         pager = website.pager(
             url=f"/model/{page.name_slugified}",
-            url_args=searches,
+            url_args=request.httprequest.args,
             total=search_count,
             page=page_number,
             step=self.pager_step,
