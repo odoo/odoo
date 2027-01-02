@@ -1,6 +1,7 @@
 import { Plugin } from "@html_editor/plugin";
 import { fillEmpty, fillShrunkPhrasingParent } from "@html_editor/utils/dom";
 import { closestElement, descendants, selectElements } from "@html_editor/utils/dom_traversal";
+import { baseContainerGlobalSelector } from "@html_editor/utils/base_container";
 import { parseHTML } from "@html_editor/utils/html";
 import { withSequence } from "@html_editor/utils/resource";
 import { htmlEscape } from "@odoo/owl";
@@ -188,7 +189,12 @@ export class BannerPlugin extends Plugin {
     // Transform empty banner into base container on backspace.
     handleDeleteBackward(range) {
         const editorBannerContent = closestElement(range.endContainer, ".o_editor_banner_content");
-        if (!isEmptyBlock(editorBannerContent)) {
+        if (
+            !isEmptyBlock(editorBannerContent) ||
+            // Let other plugins handle their own empty blocks first.
+            editorBannerContent.children.length !== 1 ||
+            !editorBannerContent.firstElementChild.matches(baseContainerGlobalSelector)
+        ) {
             return;
         }
         const bannerElement = closestElement(editorBannerContent, ".o_editor_banner");

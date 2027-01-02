@@ -192,6 +192,55 @@ test("should convert empty banner into basecontainer on backspace", async () => 
     );
 });
 
+test("should outdent empty list item inside banner before removing the banner on backspace", async () => {
+    const { el } = await setupEditor(
+        `<div class="o_editor_banner user-select-none o-contenteditable-false lh-1 d-flex align-items-center alert alert-info pb-0 pt-3 ps-3 pe-3" data-oe-role="status" contenteditable="false" role="status">
+            <i class="o_editor_banner_icon mb-3 fst-normal" data-oe-aria-label="Banner Info" aria-label="Banner Info">💡</i>
+            <div class="o_editor_banner_content o-contenteditable-true w-100 px-3" contenteditable="true">
+                <ul><li>[]<br></li></ul>
+            </div>
+        </div>`
+    );
+    // Remove the list item marker.
+    await press("Backspace");
+    expect(unformat(getContent(el.querySelector(".o_editor_banner_content")))).toBe(
+        `<ul><li class="oe-nested o-we-hint" o-we-hint-text="List">[]<br></li></ul>`
+    );
+    // Convert the list item into a base container.
+    await press("Backspace");
+    expect(unformat(getContent(el.querySelector(".o_editor_banner_content")))).toBe(
+        `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
+    );
+    // Convert the empty banner into a base container.
+    await press("Backspace");
+    expect(getContent(el)).toBe(
+        `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
+    );
+});
+
+for (const tagName of ["h1", "pre", "blockquote"]) {
+    test(`should convert empty ${tagName} inside banner into base container before removing the banner on backspace`, async () => {
+        const { el } = await setupEditor(
+            `<div class="o_editor_banner user-select-none o-contenteditable-false lh-1 d-flex align-items-center alert alert-info pb-0 pt-3 ps-3 pe-3" data-oe-role="status" contenteditable="false" role="status">
+                <i class="o_editor_banner_icon mb-3 fst-normal" data-oe-aria-label="Banner Info" aria-label="Banner Info">💡</i>
+                <div class="o_editor_banner_content o-contenteditable-true w-100 px-3" contenteditable="true">
+                    <${tagName}>[]<br></${tagName}>
+                </div>
+            </div>`
+        );
+        // Convert the block into a base container.
+        await press("Backspace");
+        expect(unformat(getContent(el.querySelector(".o_editor_banner_content")))).toBe(
+            `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
+        );
+        // Convert the empty banner into a base container.
+        await press("Backspace");
+        expect(getContent(el)).toBe(
+            `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
+        );
+    });
+}
+
 test("Can change an emoji banner", async () => {
     const { editor } = await setupEditor("<p>Test[]</p>");
     await insertText(editor, "/bannerinfo");
