@@ -659,7 +659,7 @@ class Website(models.Model):
         :param str country_code: code iso or False, If set, we search only price list available for
                                  this country.
         :param bool show_visible: if True, we don't display pricelist where selectable is False
-                                  (Eg: Code promo)
+                                  (Eg: Code promo), except for the partner's assigned pricelist
         :param int current_pl_id: The current pricelist used on the website
             (If not selectable but currently used anyway, e.g. pricelist with promo code)
         :param tuple website_pricelist_ids: List of ids of pricelists available for this website
@@ -672,7 +672,7 @@ class Website(models.Model):
 
         def check_pricelist(pricelist):
             if show_visible:
-                return pricelist.selectable or pricelist.id == current_pl_id
+                return pricelist.selectable or pricelist.id in {current_pl_id, partner_pl_id}
             return True
 
         # Note: 1. pricelists from all_pl are already website compliant (went through
@@ -721,7 +721,7 @@ class Website(models.Model):
         Country restrictions will be detected with GeoIP (if installed).
 
         :param bool show_visible: if True, we don't display pricelist where selectable is False
-                                  (Eg: Code promo)
+                                  (Eg: Code promo), except for the partner's assigned pricelist
         :returns: sudoed pricelist recordset
         """
         self.ensure_one()
