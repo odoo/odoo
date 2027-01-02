@@ -929,6 +929,7 @@ export class SelfOrder extends Reactive {
         }
 
         const pendingDeltas = this._computePendingDeltas();
+        const pendingPresets = this._computePendingPresets();
 
         try {
             const data = await rpc(`/pos-self-order/get-user-data/`, {
@@ -973,6 +974,7 @@ export class SelfOrder extends Reactive {
                     }
                 }
 
+                this._reapplyPendingPreset(openOrder, pendingPresets);
                 this._reapplyPendingDeltas(openOrder, pendingDeltas);
             }
             this.data.debouncedSynchronizeLocalDataInIndexedDB();
@@ -1018,6 +1020,23 @@ export class SelfOrder extends Reactive {
             if (openOrder.uiState.lineChanges[uuid]) {
                 openOrder.uiState.lineChanges[uuid].qty = refreshedQty;
             }
+        }
+    }
+
+    /** Pending local preset and slot, keyed by order uuid, to reapply after a refresh. */
+    _computePendingPresets() {
+        return new Map(
+            this.models["pos.order"]
+                .filter((o) => o.isSynced && o.preset_id && o.uiState.forceNextSync)
+                .map((o) => [o.uuid, { preset: o.preset_id, time: o.preset_time }])
+        );
+    }
+
+    _reapplyPendingPreset(openOrder, pendingPresets) {
+        const pending = pendingPresets.get(openOrder.uuid);
+        if (pending) {
+            openOrder.setPreset(pending.preset);
+            openOrder.preset_time = pending.time;
         }
     }
 
