@@ -891,8 +891,15 @@ class ResourceCalendar(models.Model):
             week_type = str(self.env['resource.calendar.attendance'].get_week_type(date))
         return bool(self.attendance_ids.filtered(lambda a: a.duration_based and int(a.dayofweek) == date.weekday() and a.week_type == week_type))
 
-    def _get_duration_based_work_hours_on_date(self, date):
-        attendances_per_week_type = self.attendance_ids.filtered(lambda a: a.duration_based and int(a.dayofweek) == date.weekday()).grouped('week_type')
+    def _get_duration_based_work_hours_on_date(self, date, span=False):
+        """ Hours worked on `date` according to its duration-based attendances.
+
+        :param span: count every attendance of the day, also those that are not
+            working time (see `_get_global_attendances`), to get the whole time
+            the attendances of the day are laid out over.
+        """
+        attendances = self.attendance_ids if span else self.sudo()._get_global_attendances()
+        attendances_per_week_type = attendances.filtered(lambda a: a.duration_based and int(a.dayofweek) == date.weekday()).grouped('week_type')
         if not attendances_per_week_type:
             return 0
         week_type = False

@@ -505,3 +505,65 @@ class TestLeaveAttendanceReport(TestHrHolidaysCommon):
             )
             self.env['hr.attendance']._cron_auto_check_out()
         self.assertFalse(attendance.check_out)
+
+    def test_absence_attendances_are_not_expected_hours(self):
+        """ A schedule line whose work entry type counts as an absence is not
+            working time: the calendar's hours per day leave it out, and so must
+            the report's expected hours and the time off taken on such a day,
+            whatever the time off's duration unit."""
+        emp = self.employee_emp
+        today = fields.Date.today()
+        monday = today - timedelta(days=today.weekday() + 7 * 8)
+        Report = self.env['hr.leave.attendance.report']
+
+        not_worked = self.env['hr.work.entry.type'].create({
+            'name': 'Not worked',
+            'code': 'NOT_WORKED',
+            'count_as': 'absence',
+        })
+        attendances = []
+        for dayofweek in '01234':
+            attendances += [
+                (0, 0, {'dayofweek': dayofweek, 'hour_from': 0, 'hour_to': 0, 'duration_hours': 8}),
+                (0, 0, {'dayofweek': dayofweek, 'hour_from': 0, 'hour_to': 0, 'duration_hours': 0.5,
+                        'work_entry_type_id': not_worked.id}),
+            ]
+        calendar = self.env['resource.calendar'].create({
+            'name': '8h worked + 30min not worked',
+            'company_id': self.company.id,
+            'attendance_ids': [(5, 0, 0)] + attendances,
+        })
+        emp.contract_date_start = monday - timedelta(days=7)
+        emp.resource_calendar_id = calendar.id
+        self.assertEqual(calendar.hours_per_day, 8.0)
+
+        hours_leave, half_day_leave = self.env['hr.leave'].create([{
+            'employee_id': emp.id,
+            'work_entry_type_id': self.env['hr.work.entry.type'].create({
+                'name': f'{unit} leave',
+                'code': f'{unit.upper()}_LEAVE',
+                'count_as': 'absence',
+                'request_unit': unit,
+                'requires_allocation': False,
+            }).id,
+            'request_date_from': date_from,
+            'request_date_to': date_from + timedelta(days=1),
+        } for unit, date_from in (('hour', monday), ('half_day', monday + timedelta(days=2)))])
+        (hours_leave | half_day_leave).action_approve()
+        friday = monday + timedelta(days=4)
+        self.env['hr.attendance'].create({
+            'employee_id': emp.id,
+            'check_in': datetime.combine(friday, time(8)),
+            'check_out': datetime.combine(friday, time(16)),
+        })
+        self.env.flush_all()
+
+        self.assertRecordValues(hours_leave | half_day_leave, [
+            {'number_of_days': 2, 'number_of_hours': 16},
+            {'number_of_days': 2, 'number_of_hours': 16},
+        ])
+        rows = Report.search([('employee_id', '=', emp.id), ('date', '>=', monday), ('date', '<=', friday)], order='date')
+        self.assertRecordValues(rows, [
+            {'date': monday + timedelta(days=d), 'expected_hours': 8.0, 'difference_hours': 0.0}
+            for d in range(5)
+        ])

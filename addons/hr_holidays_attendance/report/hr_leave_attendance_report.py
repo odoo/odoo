@@ -86,6 +86,8 @@ class HrLeaveAttendanceReport(models.Model):
         (`week_type` NULL) are listed under the keys of both weeks. The joins in `_from`/
         `_cte_leave_day` can then match on the day key alone, instead of an `OR` on
         `week_type` whose row count PostgreSQL cannot estimate.
+        Attendances whose work entry type counts as an absence are not working
+        time, as in `resource.calendar._get_global_attendances()`.
         """
         return SQL("""
             SELECT rca.calendar_id,
@@ -95,6 +97,9 @@ class HrLeaveAttendanceReport(models.Model):
               JOIN (VALUES (0), (1)) AS p(parity)
                 ON rca.week_type IS NULL
                 OR rca.week_type::integer = p.parity
+         LEFT JOIN hr_work_entry_type AS wet
+                ON wet.id = rca.work_entry_type_id
+             WHERE wet.count_as IS DISTINCT FROM 'absence'
           GROUP BY rca.calendar_id, day_key
         """)
 
