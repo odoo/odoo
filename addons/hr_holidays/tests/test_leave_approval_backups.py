@@ -50,7 +50,7 @@ class TestLeaveApprovalBackups(BaseCommon):
         """Any internal user can be approver or backup: light users become regular ones."""
         self.assertTrue(self.approver_employee.is_approver)
         self.assertFalse(self.stranger_employee.is_approver)
-        light_user = new_test_user(self.env, login='light', groups='base.group_user')
+        light_user = new_test_user(self.env, login='light_backup_test', groups='base.group_user')
         self.assertEqual(light_user.role, 'light_user')
         Employee = self.env['hr.employee']
         picker_domain = expr_eval(Employee._fields['leave_manager_id'].ui_domain, {'company_id': self.company.id})

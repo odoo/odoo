@@ -32,7 +32,7 @@ class TestAttendanceApprovalBackups(BaseCommon):
 
     def test_approvers_and_backups_get_officer_group(self):
         """Any internal user can be approver or backup: light users become regular ones."""
-        light_user = new_test_user(self.env, login='light', groups='base.group_user')
+        light_user = new_test_user(self.env, login='light_backup_test', groups='base.group_user')
         self.assertEqual(light_user.role, 'light_user')
         self.stranger_employee.attendance_manager_id = light_user
         for user in (self.backup_user, light_user):
