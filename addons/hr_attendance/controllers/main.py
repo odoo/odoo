@@ -102,11 +102,12 @@ class HrAttendance(http.Controller):
                     'check_in': employee.last_attendance_id.check_in,
                     'check_out': employee.last_attendance_id.check_out,
                 },
-                'overtime_today': sum(request.env['hr.attendance'].sudo().search([
+                # to the minute, so that the seconds of the check-in/out show no overtime of 00:00
+                'overtime_today': float_round(sum(request.env['hr.attendance'].sudo().search([
                     ('employee_id', '=', employee.id),
                     ('check_in', '<', datetime.datetime.combine(fields.Date.context_today(request.env.user), datetime.time.max)),
                     ('check_out', '>', datetime.datetime.combine(fields.Date.context_today(request.env.user), datetime.time.min)),
-                ]).mapped('overtime_hours')),
+                ]).mapped('overtime_hours')), precision_rounding=1 / 60),
                 'use_pin': employee.company_id.attendance_kiosk_use_pin,
                 'display_overtime': True,
                 'device_tracking_enabled': employee.company_id.attendance_device_tracking,
