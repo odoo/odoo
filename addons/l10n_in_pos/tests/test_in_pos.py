@@ -72,3 +72,16 @@ class TestGenericIN(TestGenericLocalization, CommonPosTest):
 
     def test_refund_invoice_order_receipt(self):
         self.assertIn("Tax R-Invoice", self._get_refund_receipt_html(to_invoice=True))
+
+    def test_product_long_press_india(self):
+        """ Test the long press on product to open the product info """
+        self.main_pos_config.company_id.country_id.vat_label = 'Should stay GST even after editing vat_label'
+
+        self.env['product.product'].create({
+            'name': 'Test Product',
+            'list_price': 100,
+            'taxes_id': self.tax_src.ids,
+            'available_in_pos': True,
+        })
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        self.start_pos_tour('test_product_long_press_india')
