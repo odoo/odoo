@@ -217,7 +217,7 @@ class BaseDocumentLayout(models.TransientModel):
             companies.append(company)
             company_vals_list.append(self._extract_company_layout_vals(vals))
 
-        records = super(BaseDocumentLayout, self.sudo()).create(vals_list).with_env(self.env)
+        records = super(BaseDocumentLayout, self.sudo().with_context(skip_account_company_layout_defaults=True)).create(vals_list).with_env(self.env)
 
         for company, company_vals in zip(companies, company_vals_list):
             if company_vals:
@@ -245,6 +245,28 @@ class BaseDocumentLayout(models.TransientModel):
             companies.sudo().write(company_vals)
 
         return res
+
+    @api.model
+    def default_get(self, fields):
+        if self.env.context.get('skip_account_company_layout_defaults'):
+            fields = [f for f in fields if f not in ACCOUNT_DOCUMENT_LAYOUT_COMPANY_FIELDS]
+        return super().default_get(fields)
+
+    def _update_field_translations(self, field_name, translations, digest=None, source_lang=""):
+        if (
+            not self.env.su
+            and self.env.user.has_group('account.group_account_basic')
+            and field_name in ACCOUNT_DOCUMENT_LAYOUT_COMPANY_FIELDS
+        ):
+            self.ensure_one()
+            self.check_access("write")
+            self._check_company_access(self.company_id)
+            return self.company_id.sudo()._update_field_translations(
+                field_name, translations, digest=digest, source_lang=source_lang,
+            )
+        return super()._update_field_translations(
+            field_name, translations, digest=digest, source_lang=source_lang,
+        )
 
     def action_configure_later(self):
         self.ensure_one()
