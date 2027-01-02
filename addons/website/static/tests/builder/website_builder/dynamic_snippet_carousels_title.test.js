@@ -12,9 +12,9 @@ import {
 
 defineWebsiteModels();
 
-async function checkNumberOfElements(actionParam, dataLabel, expectedValue, snippetEl) {
+async function checkNumberOfElements(title, dataLabel, expectedValue, snippetEl) {
     await click(
-        `[data-container-title='Dynamic Carousel'] [data-label='${dataLabel}'] button[data-action-param*='${actionParam}']`
+        `[data-container-title='Dynamic Carousel'] [data-label='${dataLabel}'] button[title='${title}']`
     );
     await animationFrame();
     expect(snippetEl.dataset.numberOfElements).toBe(String(expectedValue));
@@ -46,19 +46,25 @@ test("dynamic snippet carousels: adjusts numberOfElements based on title positio
     await click(snippetSelector);
     await animationFrame();
     await checkNumberOfElements(
-        "s_dynamic_snippet_title_aside",
+        "Left",
         "Section Title",
         DYNAMIC_SNIPPET_DEFAULT_ITEMS_PER_ROW_LEFT_TITLE,
         snippetEl
     );
     await checkNumberOfElements(
-        "container-fluid",
+        "Right",
+        "Section Title",
+        DYNAMIC_SNIPPET_DEFAULT_ITEMS_PER_ROW_LEFT_TITLE,
+        snippetEl
+    );
+    await checkNumberOfElements(
+        "Full-width",
         "Content Width",
         DYNAMIC_SNIPPET_DEFAULT_ITEMS_PER_ROW,
         snippetEl
     );
     await checkNumberOfElements(
-        "o_container_small",
+        "Thin",
         "Content Width",
         DYNAMIC_SNIPPET_DEFAULT_ITEMS_PER_ROW_LEFT_TITLE,
         snippetEl

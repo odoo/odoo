@@ -273,8 +273,11 @@ export class DynamicSnippetOptionPlugin extends Plugin {
         );
     }
     getSnippetTitleClasses(position) {
+        const asideClasses =
+            "d-flex justify-content-between s_dynamic_snippet_title_aside col-lg-3 flex-lg-column justify-content-lg-start";
         const classes = {
-            left: "d-flex justify-content-between s_dynamic_snippet_title_aside col-lg-3 flex-lg-column justify-content-lg-start",
+            right: `${asideClasses} order-lg-last`,
+            left: asideClasses,
             top: "d-flex justify-content-between",
             none: "d-none",
         };
