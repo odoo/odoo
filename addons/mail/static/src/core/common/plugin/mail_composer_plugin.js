@@ -6,6 +6,7 @@ import { childNodes, closestElement, lastLeaf } from "@html_editor/utils/dom_tra
 import { rightPos } from "@html_editor/utils/position";
 import { withSequence } from "@html_editor/utils/resource";
 import { callbacksForCursorUpdate } from "@html_editor/utils/selection";
+import { cleanComposerPastedAttributes } from "@mail/core/common/plugin/composer_paste";
 
 const ALLOWED_TAGS = [
     "A",
@@ -22,13 +23,6 @@ const ALLOWED_TAGS = [
     "U",
     "UL",
 ];
-
-export const PRESERVED_CLASSNAMES = new Set([
-    "o_mail_redirect",
-    "o_message_redirect",
-    "o_record_redirect",
-    "o-discuss-mention",
-]);
 
 /**
  * This plugin works with the composer used in Discuss, ChatWindow and Chatter.
@@ -102,6 +96,19 @@ export class MailComposerPlugin extends Plugin {
     };
 
     setup() {
+        this.addDomListener(this.editable, "click", (ev) => {
+            const linkEl = ev.target.closest("a");
+            if (!linkEl || ev.ctrlKey || ev.metaKey) {
+                return;
+            }
+            ev.preventDefault();
+            if (linkEl.getAttribute("contenteditable") === "false") {
+                // the link took the focus: typing would have no effect
+                const [anchorNode, anchorOffset] = rightPos(linkEl);
+                this.dependencies.selection.setSelection({ anchorNode, anchorOffset });
+                this.dependencies.selection.focusEditable();
+            }
+        });
         this.addDomListener(
             this.editable,
             "keydown",
@@ -262,17 +269,7 @@ export class MailComposerPlugin extends Plugin {
                     return;
                 }
                 keepLineBreaks ||= keepsLineBreaks(node);
-                node.removeAttribute("style");
-                if (node.hasAttribute("class")) {
-                    const preservedClasses = [...node.classList].filter((className) =>
-                        PRESERVED_CLASSNAMES.has(className)
-                    );
-                    if (preservedClasses.length) {
-                        node.className = preservedClasses.join(" ");
-                    } else {
-                        node.removeAttribute("class");
-                    }
-                }
+                cleanComposerPastedAttributes(node);
                 // Recursively sanitize child nodes
                 [...node.childNodes].forEach((child) => removeStyle(child, keepLineBreaks));
             }

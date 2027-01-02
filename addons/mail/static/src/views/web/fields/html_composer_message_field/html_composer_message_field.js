@@ -5,8 +5,13 @@ import { useBus, useService } from "@web/core/utils/hooks";
 import { isHtmlEmpty } from "@web/core/utils/html";
 import { renderToMarkup } from "@web/core/utils/render";
 import { HtmlMailField, htmlMailField } from "../html_mail_field/html_mail_field";
+<<<<<<< 7447b47d6a8976d84037b00c268aa1acc1e9ce26
 import { MentionClickPlugin } from "@mail/core/web/mention_click_plugin";
 import { useMentionPreview } from "@mail/core/web/mention_preview_hook";
+||||||| a06d662efa84484b34337b9811bde64b3faff775
+=======
+import { cleanComposerPastedAttributes } from "@mail/core/common/plugin/composer_paste";
+>>>>>>> d03196b9d47634a251776bff1470555389c3a244
 import { MENTION_SELECTOR } from "@mail/core/common/plugin/mention_plugin";
 import { CannedResponseSuggestionPlugin } from "@mail/core/common/plugin/suggestion/canned_response_suggestion_plugin";
 import { PartnerSuggestionPlugin } from "@mail/core/common/plugin/suggestion/partner_suggestion_plugin";
@@ -143,6 +148,14 @@ export class HtmlComposerMessageField extends HtmlMailField {
         };
         config.resources = {
             ...config.resources,
+            clean_pasted_attributes_overrides: (el) => {
+                if (!el.matches(MENTION_SELECTOR)) {
+                    return false;
+                }
+                cleanComposerPastedAttributes(el);
+                el.setAttribute("contenteditable", "false");
+                return true;
+            },
             selectors_for_feff_providers: () => `${MENTION_SELECTOR}, a.o_channel_redirect`,
         };
         return config;

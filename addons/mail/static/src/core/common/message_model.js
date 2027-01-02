@@ -736,11 +736,19 @@ export class Message extends Record {
     async copyMessageText() {
         const messageBody = convertBrToLineBreak(this.body);
         try {
-            await window.navigator.clipboard.writeText(messageBody);
+            await window.navigator.clipboard.write([
+                new ClipboardItem({
+                    "text/html": new Blob([prepareBodyForEditing(this.body)], {
+                        type: "text/html",
+                    }),
+                    "text/plain": new Blob([messageBody], { type: "text/plain" }),
+                }),
+            ]);
         } catch {
             this.store.notification.add(_t("Text Copy Failed (Permission denied?)"), {
                 type: "danger",
             });
+            return;
         }
         this.store.notification.add(_t("Text copied"), { type: "success" });
     }

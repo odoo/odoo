@@ -1,5 +1,5 @@
 import { getContent, setSelection } from "@html_editor/../tests/_helpers/selection";
-import { insertText } from "@html_editor/../tests/_helpers/user_actions";
+import { insertText, pasteHtml } from "@html_editor/../tests/_helpers/user_actions";
 import { FileSelector } from "@html_editor/main/media/media_dialog/file_selector";
 import { uploadService } from "@html_editor/main/media/media_dialog/upload_progress_toast/upload_service";
 import { HtmlComposerMessageField } from "@mail/views/web/fields/html_composer_message_field/html_composer_message_field";
@@ -150,7 +150,7 @@ test("media dialog: upload", async function () {
     await expect.waitForSteps(["web_save"]);
 });
 
-test("mention a partner", async () => {
+test("mention a partner, from the suggestions or pasted", async () => {
     onRpc("res.partner", "get_mention_suggestions", ({ kwargs }) => {
         expect.step(`get_mention_suggestions: ${kwargs.search}`);
     });
@@ -187,6 +187,7 @@ test("mention a partner", async () => {
     await waitFor(
         ".odoo-editor-editable a.o_mail_redirect:has(img.o-mail-partnerMention-avatar):text('@Mitchell Admin'):count(1)"
     );
+<<<<<<< 7447b47d6a8976d84037b00c268aa1acc1e9ce26
     const mentionEl = queryOne(".odoo-editor-editable a.o_mail_redirect");
     expect(mentionEl).toHaveAttribute("contenteditable", "false");
     expect(mentionEl).toHaveAttribute("data-oe-id", String(serverState.partnerId));
@@ -196,6 +197,17 @@ test("mention a partner", async () => {
     const savedMentionEl = htmlEditor.getElContent().querySelector("a.o_mail_redirect");
     expect(savedMentionEl).toHaveAttribute("class", "o_mail_redirect");
     expect(savedMentionEl.innerHTML).toBe("@Mitchell Admin");
+||||||| a06d662efa84484b34337b9811bde64b3faff775
+=======
+    pasteHtml(
+        htmlEditor,
+        `<a class="o_mail_redirect" style="font-size: 14px;" href="#pasted" data-oe-id="${serverState.partnerId}" data-oe-model="res.partner">@Mitchell Admin</a> <a class="btn btn-primary rounded-pill" href="https://www.odoo.com">Open</a>`
+    );
+    await waitFor(".odoo-editor-editable a.btn.btn-primary.rounded-pill:contains('Open')");
+    expect(".odoo-editor-editable a[href='#pasted']").toHaveOuterHTML(
+        `<a class="o_mail_redirect" href="#pasted" data-oe-id="${serverState.partnerId}" data-oe-model="res.partner" contenteditable="false">@Mitchell Admin</a>`
+    );
+>>>>>>> d03196b9d47634a251776bff1470555389c3a244
 });
 
 test("send the canned responses inserted", async () => {

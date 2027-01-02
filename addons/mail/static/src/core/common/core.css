@@ -385,8 +385,15 @@
     background-color: color-mix(in srgb, color-mix(in srgb, var(--white) 15%, var(--gray-100)) 97.5%, var(--o-action)) !important;
 }
 
+<<<<<<< 7447b47d6a8976d84037b00c268aa1acc1e9ce26
 a.o_mail_redirect, a.o_channel_redirect, a.o-discuss-mention, a.o_message_redirect_transformed, a.o_record_redirect_transformed, .o-discuss-readonly-mention {
     user-select: none;
+||||||| a06d662efa84484b34337b9811bde64b3faff775
+a.o_mail_redirect, a.o_channel_redirect, a.o-discuss-mention, a.o_message_redirect_transformed, a.o_record_redirect_transformed {
+    user-select: none;
+=======
+a.o_mail_redirect, a.o_channel_redirect, a.o-discuss-mention, a.o_message_redirect_transformed, a.o_record_redirect_transformed {
+>>>>>>> d03196b9d47634a251776bff1470555389c3a244
     border-radius: var(--o-bs-btn-border-radius-lg);
     padding: 0rem 0.25rem;
     margin: 0rem;
@@ -394,9 +401,25 @@ a.o_mail_redirect, a.o_channel_redirect, a.o-discuss-mention, a.o_message_redire
     outline-offset: -1px;
     font-weight: var(--o-bs-font-weight-bold);
     display: inline-block;
+<<<<<<< 7447b47d6a8976d84037b00c268aa1acc1e9ce26
     color: var(--o-mail-mention-text-color, var(--o-bs-primary-text-emphasis)) !important;
     background-color: color-mix(in srgb, var(--o-mail-mention-color, var(--o-text-color-primary)) 15%, transparent);
     outline-color: color-mix(in srgb, var(--o-mail-mention-color, var(--o-text-color-primary)) 25%, transparent);
+||||||| a06d662efa84484b34337b9811bde64b3faff775
+    /* the colors of `@mixin button-variant`, without requiring the `.btn` classname */
+    color: var(--o-mail-mention-color) !important;
+    background-color: var(--o-mail-mention-bg);
+    outline-color: var(--o-mail-mention-outline-color);
+=======
+    /* the colors of `@mixin button-variant`, without requiring the `.btn` classname */
+    color: var(--o-mail-mention-color) !important;
+    background-color: var(--o-mail-mention-bg);
+    outline-color: var(--o-mail-mention-outline-color);
+
+    .odoo-editor-editable & {
+        user-select: none;
+    }
+>>>>>>> d03196b9d47634a251776bff1470555389c3a244
 }
 
 a.o_mail_redirect:hover, a.o_channel_redirect:hover, a.o_message_redirect_transformed:hover, a.o_record_redirect_transformed:hover,
@@ -408,6 +431,7 @@ a.o-discuss-mention, .o-discuss-readonly-mention {
     cursor: default !important;
 }
 
+<<<<<<< 7447b47d6a8976d84037b00c268aa1acc1e9ce26
 .o_mail_redirect.o-mail-partnerMention, .o-discuss-readonly-mention.o-mail-partnerMention {
     --o-mail-partnerMention-padding-x: .5rem;
     border-radius: var(--border-radius-pill);
@@ -446,6 +470,13 @@ a.o-discuss-mention, .o-discuss-readonly-mention {
     vertical-align: top;
 }
 
+||||||| a06d662efa84484b34337b9811bde64b3faff775
+=======
+.o-mail-Message-body a.btn {
+    user-select: auto;
+}
+
+>>>>>>> d03196b9d47634a251776bff1470555389c3a244
 .o-discuss-inCallIcon {
     --o-mail-callBordered-opacity: .35; /* not inherited from a bordered parent */
     color: var(--o-action);
