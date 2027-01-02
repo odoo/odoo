@@ -1,6 +1,6 @@
 import { test, expect, animationFrame } from "@odoo/hoot";
 import { advanceTime } from "@odoo/hoot-mock";
-import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { mountWithCleanup, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { session } from "@web/session";
 import { patch } from "@web/core/utils/patch";
 import { setupPosEnv, getFilledOrder, expectFormattedPrice, addTestTerminals } from "../utils";
@@ -334,4 +334,54 @@ test("addTip fixed tip switched to percent shows no currency symbol", async () =
         type: "fixed",
     });
     expect(tip).toBe(45);
+});
+
+test("the payment waits for the order to be synced", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const sync = Promise.withResolvers();
+    onRpc("pos.order", "sync_from_ui", async ({ parent }) => {
+        await sync.promise;
+        return parent();
+    });
+    await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+    expect(store.ui.isBlocked).toBe(false);
+
+    const synced = store.syncAllOrders({ orders: [order] });
+    await animationFrame();
+    expect(store.ui.isBlocked).toBe(true);
+
+    sync.resolve();
+    await synced;
+    await animationFrame();
+    expect(store.ui.isBlocked).toBe(false);
+});
+
+test("the fast payment waits for the order to be synced", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const sync = Promise.withResolvers();
+    onRpc("pos.order", "sync_from_ui", async ({ parent }) => {
+        await sync.promise;
+        return parent();
+    });
+    const synced = store.syncAllOrders({ orders: [order] });
+    await animationFrame();
+
+    const card = store.models["pos.payment.method"].find((pm) => pm.type === "bank");
+    const paid = store.validateOrderFast(card);
+    await advanceTime(100);
+    expect(order.payment_ids).toHaveLength(0);
+    expect(store.ui.isBlocked).toBe(true);
+
+    sync.resolve();
+    await synced;
+    await advanceTime(100);
+    await paid;
+    expect(store.ui.isBlocked).toBe(false);
+    expect(order.payment_ids).toHaveLength(1);
+    expect(order.payment_ids[0].pos_order_id).toBe(order);
+    expect(order.state).toBe("paid");
 });
