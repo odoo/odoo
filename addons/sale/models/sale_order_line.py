@@ -1652,7 +1652,7 @@ class SaleOrderLine(models.Model):
         for line in self:
             uom_qty_to_consider = (
                 line.qty_delivered
-                if line.product_id.invoice_policy == "delivery"
+                if line.invoice_policy == "delivery"
                 else line.product_uom_qty
             )
             qty_to_invoice = uom_qty_to_consider - line.qty_invoiced_posted
