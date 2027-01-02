@@ -1501,11 +1501,7 @@ export class ListRenderer extends Component {
     }
 
     getGroupText(group) {
-        if (group.count <= 1) {
-            return `${group.count} record`;
-        } else {
-            return `${group.count} records`;
-        }
+        return group.count === 1 ? _t("1 record") : _t("%s records", group.count);
     }
 
     computeOptionalActiveFields() {
