@@ -1195,12 +1195,12 @@ class TestPartnerAddressCompany(TransactionCase):
         """ The default format puts the postcode before the locality, countries that do it
         differently have a format of their own. """
         Partner = self.env["res.partner"]
-        for country_xmlid, state_xmlid, zip_code, city, expected in [
-            ("base.cz", False, "102 00", "Praha", "Street 1\n102 00 Praha\nCzech Republic"),
-            ("base.it", "base.state_it_rn", "47921", "Rimini", "Street 1\n47921 Rimini RN\nItaly"),
-            ("base.us", "base.state_us_5", "94134", "San Francisco", "Street 1\nSan Francisco CA 94134\nUnited States"),
-            ("base.za", False, "7975", "Fish Hoek", "Street 1\nFish Hoek\n7975\nSouth Africa"),
-            (False, False, "1000", "Town", "Street 1\n1000 Town"),
+        for country_xmlid, state_xmlid, zip_code, city, expected, expected_without_country in [
+            ("base.cz", False, "102 00", "Praha", "Street 1\n102 00 Praha\nCzech Republic", "Street 1\n102 00 Praha"),
+            ("base.it", "base.state_it_rn", "47921", "Rimini", "Street 1\n47921 Rimini RN\nItaly", "Street 1\n47921 Rimini RN"),
+            ("base.us", "base.state_us_5", "94134", "San Francisco", "Street 1\nSan Francisco CA 94134\nUnited States", "Street 1\nSan Francisco CA 94134"),
+            ("base.za", False, "7975", "Fish Hoek", "Street 1\nFish Hoek\n7975\nSouth Africa", "Street 1\nFish Hoek\n7975"),
+            (False, False, "1000", "Town", "Street 1\n1000 Town", "Street 1\n1000 Town"),
         ]:
             with self.subTest(country=country_xmlid):
                 partner = Partner.new({
@@ -1211,6 +1211,7 @@ class TestPartnerAddressCompany(TransactionCase):
                     "country_id": country_xmlid and self.env.ref(country_xmlid).id,
                 })
                 self.assertEqual(partner._display_address(), expected)
+                self.assertEqual(partner._display_address(without_country=True), expected_without_country)
 
     def test_display_name(self):
         """ Check display_name on partner, especially with different context

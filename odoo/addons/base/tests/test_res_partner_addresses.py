@@ -82,3 +82,11 @@ class TestPartnerFormatAddress(FormatAddressCase):
         self.assertIn('123 Main Street', display_name)
         self.assertIn('Paris', display_name)
         self.assertNotIn('\n\n', display_name)
+        self.assertIn('France', display_name)
+
+        # display_name with show_address context, without country
+        display_name = partner.with_context(show_address=True, with_country=False).display_name
+        self.assertIn('123 Main Street', display_name)
+        self.assertIn('Paris', display_name)
+        self.assertNotIn('\n\n', display_name)
+        self.assertNotIn('France', display_name)
