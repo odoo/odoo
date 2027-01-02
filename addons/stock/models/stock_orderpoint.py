@@ -783,7 +783,25 @@ class StockWarehouseOrderpoint(models.Model):
         return timezone(self.company_id.partner_id.tz or 'UTC').localize(datetime.combine(self.lead_horizon_date, time(12))).astimezone(UTC).replace(tzinfo=None)
 
     def _get_orderpoint_products(self):
-        return self.env['product.product'].search([('is_storable', '=', True), ('stock_move_ids', '!=', False)])
+        """ Return the products that can be short at a location to replenish: those with a negative
+        quantity there or with a pending move. The other ones cannot have a negative forecast. """
+        locations = self.env['stock.location'].with_context(active_test=False)._search(
+            [('id', 'child_of', self._get_orderpoint_locations().ids)],
+        )
+        negative_quants = self.env['stock.quant'].sudo()._search([
+            ('location_id', 'in', locations),
+            ('quantity', '<', 0),
+        ])
+        pending_moves = self.env['stock.move'].sudo()._search([
+            ('state', 'in', ('waiting', 'confirmed', 'assigned', 'partially_available')),
+        ])
+        return self.env['product.product'].search([
+            ('is_storable', '=', True),
+            ('stock_move_ids', '!=', False),
+            '|',
+                ('id', 'in', negative_quants.subselect('product_id')),
+                ('id', 'in', pending_moves.subselect('product_id')),
+        ])
 
     def _get_orderpoint_locations(self):
         return self.env['stock.location'].search([('replenish_location', '=', True)])
