@@ -67,7 +67,8 @@ class PurchaseOrderLine(models.Model):
             'outgoing_moves': lambda m:
                 m._is_outgoing() and m.to_refund,
         }
-        return moves_to_consider._compute_kit_quantities(self.product_id, order_qty, kit_bom, filters)
+        qty = moves_to_consider._compute_kit_quantities(self.product_id, order_qty, kit_bom, filters)
+        return kit_bom.product_uom_id._compute_quantity(qty, self.product_uom_id)
 
     def _prepare_qty_received(self):
         kit_invoiced_qties = defaultdict(float)
@@ -119,7 +120,8 @@ class PurchaseOrderLine(models.Model):
         # sent, or any other exceptional case.
         bom = self.env['mrp.bom'].sudo()._bom_find(self.product_id, bom_type='phantom')[self.product_id]
         if bom and 'previous_product_qty' in self.env.context:
-            return self.env.context['previous_product_qty'].get(self.id, 0.0)
+            previous_product_uom_qty = self.env.context['previous_product_qty'].get(self.id, 0.0)
+            return self.product_id.uom_id._compute_quantity(previous_product_uom_qty, self.product_uom_id, round=False)
         return super()._get_qty_procurement()
 
     def _get_move_dests_initial_demand(self, move_dests):

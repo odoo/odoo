@@ -499,8 +499,8 @@ class TestAngloSaxonValuationPurchaseMRP(TestStockValuationCommon):
         moves = purchase_orders.order_line.move_ids.sorted(lambda m: (m.picking_id.id, m.cost_share))
         cost_share_values = moves.mapped('cost_share')
         expected_cost_share = [
-            0.0, 3.3333333333333, 3.3333333333333, 3.3333333333333, 10.0, 10.0, 10.0, 15.0, 15.0, 15.0, 15.0,  # receipt 1
-            0.0, 3.3333333333333, 3.3333333333333, 3.3333333333333, 10.0, 10.0, 10.0, 15.0, 15.0, 15.0, 15.0,  # receipt 2
+            0.0, 3.3333333333333, 3.3333333333333, 3.3333333333333, 10.0, 15.0, 15.0, 25.0, 25.0,  # receipt 1
+            0.0, 3.3333333333333, 3.3333333333333, 3.3333333333333, 10.0, 15.0, 15.0, 25.0, 25.0,  # receipt 2
             3.3333333333333,  # receipt 2 backorder
         ]
         for actual, expected in zip(cost_share_values, expected_cost_share):
@@ -513,22 +513,18 @@ class TestAngloSaxonValuationPurchaseMRP(TestStockValuationCommon):
             {'product_id': component02.id, 'value': 150.0},
             {'product_id': component03.id, 'value': 33.33},
             {'product_id': component03.id, 'value': 150.0},
-            {'product_id': component04.id, 'value': 100.0},
-            {'product_id': component04.id, 'value': 150.0},
+            {'product_id': component04.id, 'value': 250.0},
             {'product_id': component05.id, 'value': 0.0},
-            {'product_id': component05.id, 'value': 100.0},
-            {'product_id': component05.id, 'value': 150.0},
+            {'product_id': component05.id, 'value': 250.0},
             {'product_id': component01.id, 'value': 50.0},
             {'product_id': component02.id, 'value': 100.0},
             {'product_id': component02.id, 'value': 300.0},
             {'product_id': component02.id, 'value': 450.0},
             {'product_id': component03.id, 'value': 100.0},
             {'product_id': component03.id, 'value': 450.0},
-            {'product_id': component04.id, 'value': 300.0},
-            {'product_id': component04.id, 'value': 450.0},
+            {'product_id': component04.id, 'value': 750.0},
             {'product_id': component05.id, 'value': 0.0},
-            {'product_id': component05.id, 'value': 300.0},
-            {'product_id': component05.id, 'value': 450.0},
+            {'product_id': component05.id, 'value': 750.0},
             {'product_id': component01.id, 'value': 50.0}
         ]
 
@@ -758,8 +754,7 @@ class TestAngloSaxonValuationPurchaseMRP(TestStockValuationCommon):
         purchase_order.button_confirm()
         moves = purchase_order.order_line.move_ids
         self.assertRecordValues(moves, [
-            {'product_id': component.id, 'quantity': 4.0, 'cost_share': 50.0, 'bom_line_id': boms[1].bom_line_ids.id},  # from Sub Kit
-            {'product_id': component.id, 'quantity': 8.0, 'cost_share': 25.0, 'bom_line_id': boms[1].bom_line_ids.id},  # from Sub Kit in Kit
+            {'product_id': component.id, 'quantity': 12.0, 'cost_share': 75.0, 'bom_line_id': boms[1].bom_line_ids.id},  # from Sub Kit and from Sub Kit in Kit
             {'product_id': component.id, 'quantity': 4.0, 'cost_share': 25.0, 'bom_line_id': boms[2].bom_line_ids[1].id},  # from Kit
         ])
         receipt = purchase_order.picking_ids
@@ -770,14 +765,18 @@ class TestAngloSaxonValuationPurchaseMRP(TestStockValuationCommon):
         backorder.button_validate()
         valued_moves = purchase_order.order_line.move_ids.sorted('id')
         self.assertEqual(sum(valued_moves.mapped('value')), 1000.0)
-        self.assertRecordValues(valued_moves, [
-            {'quantity': 2.0, 'value': 250.0},
-            {'quantity': 2.0, 'value': 62.5},
+        expected_values = [
             {'quantity': 2.0, 'value': 125.0},
-            {'quantity': 2.0, 'value': 250.0},
-            {'quantity': 6.0, 'value': 187.5},
             {'quantity': 2.0, 'value': 125.0},
-        ])
+            {'quantity': 10.0, 'value': 625.0},
+            {'quantity': 2.0, 'value': 125.0},
+        ]
+        self.assertRecordValues(valued_moves, expected_values)
+
+        bill = self.env['account.move'].browse(purchase_order.action_create_invoice()['res_id'])
+        bill.invoice_date = Date.today()
+        bill.action_post()
+        self.assertRecordValues(valued_moves, expected_values)
 
     def test_avco_purchase_nested_kit_explode_cost_share_backorder_2(self):
         """
@@ -972,4 +971,172 @@ class TestAngloSaxonValuationPurchaseMRP(TestStockValuationCommon):
         self.assertRecordValues(valuation_aml | variation_aml, [
             {'account_id': self.account_stock_valuation.id, 'debit': 0.02, 'credit': 0},
             {'account_id': self.account_stock_variation.id, 'debit': 0, 'credit': 0.02},
+        ])
+
+    def test_kit_components_value_with_partial_bills(self):
+        """
+        Buy 3 kits, receive 2 and bill 1, then receive 1 and bill 2: the unbilled components keep
+        the purchase price and each bill values only its own kits.
+        """
+        kit, component01, component02 = self.env['product.product'].create([{
+            'name': name,
+            'categ_id': self.category_avco_auto.id,
+        } for name in ('Kit', 'Component 01', 'Component 02')])
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': component.id}) for component in (component01, component02)],
+        })
+        purchase_order = self.env['purchase.order'].create({
+            'partner_id': self.vendor.id,
+            'order_line': [Command.create({'product_id': kit.id, 'product_qty': 3, 'price_unit': 100})],
+        })
+        purchase_order.button_confirm()
+        receipt = purchase_order.picking_ids
+        receipt.move_ids.quantity = 2
+        Form.from_action(self.env, receipt.button_validate()).save().process()
+        bill_form = Form(self.env['account.move'].browse(purchase_order.action_create_invoice()['res_id']))
+        bill_form.invoice_date = Date.today()
+        with bill_form.invoice_line_ids.edit(0) as line_form:
+            line_form.quantity = 1
+        bill_form.save().action_post()
+        self.assertRecordValues(receipt.move_ids, [{'value': 100.0}, {'value': 100.0}])
+
+        receipt.backorder_ids.button_validate()
+        bill = self.env['account.move'].browse(purchase_order.action_create_invoice()['res_id'])
+        bill.invoice_date = Date.today()
+        bill.action_post()
+        self.assertRecordValues(purchase_order.order_line.move_ids.sorted('id'), [
+            {'quantity': 2.0, 'value': 100.0},
+            {'quantity': 2.0, 'value': 100.0},
+            {'quantity': 1.0, 'value': 50.0},
+            {'quantity': 1.0, 'value': 50.0},
+        ])
+
+    def test_kit_component_through_two_paths_at_same_cost_share(self):
+        """
+        Buy 2 dozens of a kit containing a sub-kit and a kit using the same sub-kit twice, receive
+        them, bill 1 dozen at twice the price, then post a bill with the kit line at zero quantity:
+        2 dozens are received and the components of the billed dozen only take the bill price.
+        """
+        kit, kit_b, sub_kit, component = self.env['product.product'].create([{
+            'name': name,
+            'categ_id': self.category_avco_auto.id,
+        } for name in ('Kit', 'Kit B', 'Sub-kit', 'Component')])
+        self.env['mrp.bom'].create([{
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': product.id}) for product in (sub_kit, kit_b)],
+        }, {
+            'product_tmpl_id': kit_b.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': sub_kit.id}) for _i in range(2)],
+        }, {
+            'product_tmpl_id': sub_kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': component.id})],
+        }])
+        purchase_order = self.env['purchase.order'].create({
+            'partner_id': self.vendor.id,
+            'order_line': [Command.create({
+                'product_id': kit.id,
+                'product_qty': 2,
+                'product_uom_id': self.env.ref('uom.product_uom_dozen').id,
+                'price_unit': 1200,
+            })],
+        })
+        purchase_order.button_confirm()
+        receipt = purchase_order.picking_ids
+        receipt.button_validate()
+        self.assertEqual(purchase_order.order_line.qty_received, 2.0)
+        self.assertRecordValues(receipt.move_ids, [{'quantity': 72.0, 'cost_share': 100.0, 'value': 2400.0}])
+
+        for quantity in (1, 0):
+            bill_form = Form(self.env['account.move'].browse(purchase_order.action_create_invoice()['res_id']))
+            bill_form.invoice_date = Date.today()
+            with bill_form.invoice_line_ids.edit(0) as line_form:
+                line_form.quantity = quantity
+                line_form.price_unit = 2400
+            bill_form.save().action_post()
+        self.assertRecordValues(receipt.move_ids, [{'quantity': 72.0, 'value': 3600.0}])  # 36 billed at 2400 and 36 at 1200
+
+    def test_kit_components_cost_share_with_changed_purchase_qty(self):
+        """
+        Buy 1 kit containing a component directly, a sub-kit and a kit with the same sub-kit,
+        increase the quantity to 3 then lower it to 2 on the confirmed purchase order and receive
+        it: the component moves keep the cost share of one kit and nothing is returned.
+        """
+        kit, kit_b, sub_kit, component01, component02 = self.env['product.product'].create([{
+            'name': name,
+            'categ_id': self.category_avco_auto.id,
+        } for name in ('Kit', 'Kit B', 'Sub-kit', 'Component 01', 'Component 02')])
+        self.env['mrp.bom'].create([{
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [
+                Command.create({'product_id': component02.id, 'cost_share': 40}),
+                Command.create({'product_id': sub_kit.id, 'cost_share': 20}),
+                Command.create({'product_id': kit_b.id, 'cost_share': 40}),
+            ],
+        }, {
+            'product_tmpl_id': kit_b.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': product.id}) for product in (sub_kit, component01)],
+        }, {
+            'product_tmpl_id': sub_kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': component01.id})],
+        }])
+        purchase_order = self.env['purchase.order'].create({
+            'partner_id': self.vendor.id,
+            'order_line': [Command.create({'product_id': kit.id, 'product_qty': 1, 'price_unit': 100})],
+        })
+        purchase_order.button_confirm()
+        for product_qty in (3, 2):
+            with Form(purchase_order) as purchase_order_form:
+                with purchase_order_form.order_line.edit(0) as line_form:
+                    line_form.product_qty = product_qty
+
+        receipt = purchase_order.picking_ids
+        receipt.button_validate()
+        self.assertRecordValues(receipt.move_ids.sorted('id'), [
+            {'product_id': component02.id, 'quantity': 2.0, 'cost_share': 40.0, 'value': 80.0},
+            {'product_id': component01.id, 'quantity': 4.0, 'cost_share': 40.0, 'value': 80.0},  # Sub-kit twice
+            {'product_id': component01.id, 'quantity': 2.0, 'cost_share': 20.0, 'value': 40.0},
+        ])
+
+    def test_kit_same_component_on_two_bom_lines_value_from_bill(self):
+        """
+        Buy a kit containing a component directly and through a sub-kit, then bill it at twice the
+        price: each component move gets its own part of the bill.
+        """
+        kit, sub_kit, component01, component02 = self.env['product.product'].create([{
+            'name': name,
+            'categ_id': self.category_avco_auto.id,
+        } for name in ('Kit', 'Sub-kit', 'Component 01', 'Component 02')])
+        self.env['mrp.bom'].create([{
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': product.id}) for product in (component01, sub_kit)],
+        }, {
+            'product_tmpl_id': sub_kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': component.id}) for component in (component01, component02)],
+        }])
+        purchase_order = self.env['purchase.order'].create({
+            'partner_id': self.vendor.id,
+            'order_line': [Command.create({'product_id': kit.id, 'product_qty': 1, 'price_unit': 100})],
+        })
+        purchase_order.button_confirm()
+        receipt = purchase_order.picking_ids
+        receipt.button_validate()
+        bill_form = Form(self.env['account.move'].browse(purchase_order.action_create_invoice()['res_id']))
+        bill_form.invoice_date = Date.today()
+        with bill_form.invoice_line_ids.edit(0) as line_form:
+            line_form.price_unit = 200
+        bill_form.save().action_post()
+        self.assertRecordValues(receipt.move_ids, [
+            {'product_id': component01.id, 'cost_share': 50.0, 'value': 100.0},
+            {'product_id': component01.id, 'cost_share': 25.0, 'value': 50.0},
+            {'product_id': component02.id, 'cost_share': 25.0, 'value': 50.0},
         ])
