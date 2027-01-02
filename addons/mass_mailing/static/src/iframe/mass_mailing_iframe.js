@@ -105,11 +105,9 @@ export class MassMailingIframe extends Component {
             if (this.state.showFullscreen) {
                 iframe.style.height = "100%";
             } else {
-                const height = Math.trunc(
-                    iframe.contentDocument.body
-                        .querySelector(IFRAME_VALUE_SELECTOR)
-                        .getBoundingClientRect().height
-                );
+                const valueEl = iframe.contentDocument?.body?.querySelector(IFRAME_VALUE_SELECTOR);
+                if (!valueEl) return;
+                const height = Math.trunc(valueEl.getBoundingClientRect().height);
                 iframe.style.height = height + "px";
             }
         };
