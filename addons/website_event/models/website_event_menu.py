@@ -67,8 +67,9 @@ class WebsiteEventMenu(models.Model):
                 ('key', '=', child_view.key),
                 ('website_id', '=?', website_id)
             ], order='write_date DESC', limit=1)
+            website = self.env['website'].with_context(website_id=view.website_id.id)
             new_child_view = view.copy({
-                'key': self.env['website'].get_unique_key(view_info[-1], view_info[0]),
+                'key': website.get_unique_key(view_info[-1], view_info[0]),
                 'inherit_id': new_view.id,
                 'website_id': view.website_id.id,
             })
