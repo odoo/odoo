@@ -229,6 +229,24 @@
     height: 50vh;
 }
 
+.o-mail-Composer:has(.o-mail-Composer-replyingTo) {
+    background-color: var(--o-view-background-color);
+}
+
+.o-mail-Composer-replyingTo {
+    height: var(--o-mail-Composer-replyingToHeight);
+
+    @media (prefers-reduced-motion: no-preference) {
+        animation: o-mail-Composer-replyingTo-animation .2s ease-out;
+    }
+}
+
+@keyframes o-mail-Composer-replyingTo-animation {
+    from {
+        opacity: 0;
+    }
+}
+
 .o-mail-Composer-replyingToJumpClickable:hover {
     backdrop-filter: contrast(.8);
 }
