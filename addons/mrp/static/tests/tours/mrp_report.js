@@ -28,5 +28,15 @@ registry.category("web_tour.tours").add("mrp_bom_report_tour", {
             trigger: ".o_mrp_bom_report_page h2 a:contains('[zebra] Product Test Sync (S)')",
             run: () => {},
         },
+        {
+            content: "Create an MO for the selected variant",
+            trigger: "button.btn-primary:contains('Manufacture')",
+            run: "click",
+        },
+        {
+            content: "Verify that the MO is created for the selected variant",
+            trigger:
+                ".o_field_widget[name=product_id] input:value('[zebra] Product Test Sync (S)')",
+        },
     ],
 });

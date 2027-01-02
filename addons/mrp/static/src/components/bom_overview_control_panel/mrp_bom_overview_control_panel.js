@@ -77,6 +77,7 @@ export class BomOverviewControlPanel extends Component {
             target: "current",
             context: {
                 default_bom_id: this.props.data.bom_id,
+                default_product_id: this.props.data.product_id,
             },
         };
         return this.action.doAction(action);
