@@ -78,12 +78,17 @@ class SlideChannel(models.Model):
 
     def _build_course_detail_jsonld_vals(self):
         vals = super()._build_course_detail_jsonld_vals()
-        if offer := self._build_course_offer_jsonld_vals():
-            vals['offers'] = offer
+        if self.enroll == 'payment':
+            if offer := self._build_course_offer_jsonld_vals():
+                vals['offers'] = offer
+            else:
+                # the course cannot be bought: no price rather than a free offer
+                vals.pop('offers', None)
         return vals
 
     def _build_course_offer_jsonld_vals(self):
-        product = self.product_id
+        # the visitor may not read the product, e.g. when it is not published
+        product = self.product_id._filtered_access('read')
         if not product:
             return None
         product_info = product._get_combination_info_variant()
