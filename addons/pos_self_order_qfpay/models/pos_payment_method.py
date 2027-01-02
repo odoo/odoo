@@ -24,7 +24,7 @@ class PosPaymentMethod(models.Model):
                     'transaction_id': data['syssn'],
                     'pos_order_id': order.id,
                 })
-                order.action_pos_order_paid()
+                order._process_saved_order(False)
 
                 order._send_payment_result("Success")
         else:
