@@ -28,6 +28,9 @@ class StockMove(models.Model):
     def _get_value_from_extra(self, quantity):
         self.ensure_one()
         accounting_data = super()._get_value_from_extra(quantity)
+        # Landed costs only affect the value of AVCO and FIFO products.
+        if self.product_id.cost_method not in ('fifo', 'average'):
+            return accounting_data
         # Add landed costs value
         lcs = self._get_landed_cost()
         lcs = lcs.get(self)
