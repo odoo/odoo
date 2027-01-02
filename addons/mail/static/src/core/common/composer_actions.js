@@ -56,6 +56,41 @@ export function pickerGetAnchor({ action, owner }) {
     } else {
         return owner.moreActionsRef() ?? owner.extraActionsRef();
     }
+<<<<<<< 3ec6b98c4b4d9e0afa7b5bcef6406e773f98a4c0
+||||||| 9f433f34502aa8fcb7558121e2877bb81cef075d
+    return anchorEl;
+}
+
+export function pickerSetup() {
+    const component = useComponent();
+    component.quickActionsRef = useRef("quick-actions");
+    component.moreActionsRef = useRef("more-actions");
+    component.extraActionsRef = useRef("extra-actions");
+=======
+    return anchorEl;
+}
+
+/**
+ * Gives the focus back to the composer when its picker closes, unless something else took it
+ * meanwhile, e.g. the composer of another chat window the user clicked into.
+ *
+ * @param {Component} component
+ */
+export async function pickerOnClose(component) {
+    const focusedEl = document.activeElement;
+    // Let the event that closed the picker move the focus first.
+    await new Promise(setTimeout);
+    if ([focusedEl, document.body].includes(document.activeElement)) {
+        component.props.composer.autofocus++;
+    }
+}
+
+export function pickerSetup() {
+    const component = useComponent();
+    component.quickActionsRef = useRef("quick-actions");
+    component.moreActionsRef = useRef("more-actions");
+    component.extraActionsRef = useRef("extra-actions");
+>>>>>>> 2547f8d66ac87fd0d3d16b30815a37c817763de4
 }
 
 registerComposerAction("send-message", {
@@ -97,14 +132,25 @@ registerComposerAction("add-emoji", {
     onSelected(params, ev) {
         markEventHandled(ev, "Composer.onClickAddEmoji");
     },
+<<<<<<< 3ec6b98c4b4d9e0afa7b5bcef6406e773f98a4c0
     setup({ store }) {
+||||||| 9f433f34502aa8fcb7558121e2877bb81cef075d
+    setup({ store }) {
+        pickerSetup();
+=======
+    setup({ owner, store }) {
+        pickerSetup();
+>>>>>>> 2547f8d66ac87fd0d3d16b30815a37c817763de4
         if (store.env.services.ui.isSmall) {
             return;
         }
         this.emojiStoreScroll = useEmojiPickerStoreScroll();
         this.popover = usePopover(EmojiPicker, {
             arrow: false,
-            onClose: () => this.actionPanelClose(),
+            onClose: () => {
+                this.actionPanelClose();
+                pickerOnClose(owner);
+            },
         });
     },
     sequenceQuick: 20,

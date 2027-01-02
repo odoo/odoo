@@ -30,8 +30,16 @@
 </t>
 
 <t t-name="mail.Action">
+<<<<<<< 3ec6b98c4b4d9e0afa7b5bcef6406e773f98a4c0
     <t t-if="this.action.dropdownTrigger">
         <t t-component="this.Dropdown" menuClass="(this.action.dropdownMenuClass ?? '') + ' ' + this.store.discussDropdownMenuClass(this)" position="this.action.dropdownPosition" state="this.action.dropdownState">
+||||||| 9f433f34502aa8fcb7558121e2877bb81cef075d
+    <t t-if="this.action.dropdown">
+        <t t-component="this.Dropdown" menuClass="(this.action.dropdownMenuClass ?? '') + ' ' + this.store.discussDropdownMenuClass(this)" position="this.action.dropdownPosition" state="this.action.dropdownState">
+=======
+    <t t-if="this.action.dropdown">
+        <t t-component="this.Dropdown" menuClass="(this.action.dropdownMenuClass ?? '') + ' ' + this.store.discussDropdownMenuClass(this)" position="this.action.dropdownPosition" state="this.action.dropdownState" navigationOptions="this.action.definition?.dropdownNavigationOptions">
+>>>>>>> 2547f8d66ac87fd0d3d16b30815a37c817763de4
             <t t-call="mail.Action.main"/>
             <t t-set-slot="content">
                 <t t-if="this.action.dropdownComponent" t-component="this.action.dropdownComponent" t-props="this.action.dropdownComponentProps"/>

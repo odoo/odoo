@@ -24,7 +24,14 @@ import {
     waitStoreFetch,
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
+<<<<<<< 3ec6b98c4b4d9e0afa7b5bcef6406e773f98a4c0
 import { describe, expect, test, waitFor } from "@odoo/hoot";
+||||||| 9f433f34502aa8fcb7558121e2877bb81cef075d
+import { describe, expect, test } from "@odoo/hoot";
+=======
+import { describe, expect, test } from "@odoo/hoot";
+import { animationFrame, pointerDown, runAllTimers } from "@odoo/hoot-dom";
+>>>>>>> 2547f8d66ac87fd0d3d16b30815a37c817763de4
 import { mockDate, tick } from "@odoo/hoot-mock";
 import {
     Command,
@@ -348,15 +355,63 @@ test("Close composer suggestions in chat window with ESCAPE does not also close 
     await contains(".o-mail-ChatWindow");
 });
 
-test("Close emoji picker in chat window with ESCAPE does not also close the chat window", async () => {
+test.tags("focus required");
+test("Close emoji picker in chat window with ESCAPE focuses its composer, without closing the chat window", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     setupChatHub({ opened: [channelId] });
     await start();
     await click("button[title='Add Emojis']");
+    await contains(".o-EmojiPicker input:focus");
     triggerHotkey("Escape");
     await contains(".o-EmojiPicker", { count: 0 });
-    await contains(".o-mail-ChatWindow");
+    await contains(".o-mail-ChatWindow .o-mail-Composer-input:focus");
+});
+
+test.tags("focus required");
+test("Close GIF picker in chat window with ESCAPE focuses its composer, without closing the chat window", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    setupChatHub({ opened: [channelId] });
+    await start();
+    await click(".o-mail-ChatWindow .o-mail-Composer [title='More Actions']");
+    await click(".o-dropdown-item:has(:text('Send GIF'))");
+    await contains(".o-discuss-GifPicker input:focus");
+    triggerHotkey("Escape");
+    await contains(".o-discuss-GifPicker", { count: 0 });
+    await contains(".o-mail-ChatWindow .o-mail-Composer-input:focus");
+});
+
+test.tags("focus required");
+test("Close composer more actions in chat window with ESCAPE focuses its composer, without closing the chat window", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    setupChatHub({ opened: [channelId] });
+    await start();
+    await click(".o-mail-ChatWindow .o-mail-Composer [title='More Actions']");
+    await contains(".o-dropdown-item:has(:text('Send GIF'))");
+    triggerHotkey("Escape");
+    await contains(".o-dropdown-item", { count: 0 });
+    await contains(".o-mail-ChatWindow .o-mail-Composer-input:focus");
+});
+
+test.tags("focus required");
+test("Close emoji picker in chat window by clicking another composer keeps the focus there", async () => {
+    const pyEnv = await startServer();
+    const [channelId_1, channelId_2] = pyEnv["discuss.channel"].create([
+        { name: "General" },
+        { name: "Sales" },
+    ]);
+    setupChatHub({ opened: [channelId_1, channelId_2] });
+    await start();
+    await click(".o-mail-ChatWindow:eq(0) button[title='Add Emojis']");
+    await contains(".o-EmojiPicker input:focus");
+    // as in a browser: pressing the other composer closes the picker, then focuses it
+    await pointerDown(".o-mail-ChatWindow:eq(1) .o-mail-Composer-input");
+    await contains(".o-EmojiPicker", { count: 0 });
+    await runAllTimers();
+    await animationFrame();
+    await contains(".o-mail-ChatWindow:eq(1) .o-mail-Composer-input:focus");
 });
 
 test.tags("focus required");

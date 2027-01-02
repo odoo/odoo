@@ -292,6 +292,7 @@ test("Scrolling at the bottom should trigger the search to load more gif, even a
     await contains(".o-discuss-Gif", { count: 8 });
 });
 
+test.tags("focus required");
 test("Pause GIF when thread is not focused", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "" });
@@ -302,8 +303,17 @@ test("Pause GIF when thread is not focused", async () => {
     await click("button[title='Send GIF']");
     await click("img[data-src='https://media.tenor.com/6uIlQAHIkNoAAAAM/cry.gif']");
     await click("img[data-src='https://media.tenor.com/np49Y1vrJO8AAAAM/crying-cry.gif']:eq(0)");
+<<<<<<< 3ec6b98c4b4d9e0afa7b5bcef6406e773f98a4c0
     await contains(".o-mail-LinkPreviewImage img:not([data-paused])");
     await click("button[title='Send GIF']");
+||||||| 9f433f34502aa8fcb7558121e2877bb81cef075d
+    await contains(".o-mail-LinkPreviewImage");
+    queryFirst(".o-mail-Thread").blur();
+=======
+    await contains(".o-mail-LinkPreviewImage");
+    await contains(".o-mail-Composer-input:focus");
+    queryFirst(".o-mail-Composer-input").blur();
+>>>>>>> 2547f8d66ac87fd0d3d16b30815a37c817763de4
     await contains(".o-mail-LinkPreviewImage img[data-paused]");
     await click(".o-mail-Composer-input");
     await contains(".o-mail-LinkPreviewImage img:not([data-paused])");
