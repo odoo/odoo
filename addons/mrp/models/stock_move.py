@@ -554,8 +554,15 @@ class StockMove(models.Model):
                 vals = self._generate_move_phantom(bom_line, 0, line_data['qty'])
             else:
                 vals = self._generate_move_phantom(bom_line, line_data['qty'], 0)
-            for val in vals:
-                val['cost_share'] = line_data.get('line_cost_share', 0.0)
+            if self.byproduct_id:
+                line_cost_share = line_data.get('line_cost_share')
+                if line_cost_share is None:
+                    line_cost_share = 100 / len(exploded_lines_data)
+                for val in vals:
+                    val['cost_share'] = self.cost_share * line_cost_share / 100
+            else:
+                for val in vals:
+                    val['cost_share'] = line_data.get('line_cost_share', 0.0)
             phantom_moves_vals_list += vals
         return phantom_moves_vals_list
 
