@@ -1834,7 +1834,7 @@ class PosSession(models.Model):
             message += _("Closing counted: %s \n", counted_formatted)
 
         if notes:
-            message += _('Opening control message: ')
+            message += _('Opening control message: ') if state == 'Opening cash' else _('Closing control message: ')
             message += notes
         if message:
             self.message_post(body=plaintext2html(message), email_from=self.env.user.email or "admin@example.com")
