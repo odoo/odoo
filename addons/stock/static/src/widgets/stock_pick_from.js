@@ -24,8 +24,8 @@ export class StockPickFrom extends Many2OneField {
         if (data.package_id) {
             name_parts.push(data.package_id?.[1])
         }
-        if (data.owner) {
-            name_parts.push(data.owner?.[1])
+        if (data.owner_id) {
+            name_parts.push(data.owner_id?.[1])
         }
         const result = name_parts.join(" - ");
         if (result) return result;
