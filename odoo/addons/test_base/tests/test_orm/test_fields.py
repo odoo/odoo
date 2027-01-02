@@ -1241,6 +1241,18 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         [total] = self.env.cr.fetchone()
         self.assertEqual(total, Decimal('.33'))
 
+    def test_20_monetary_computed_currency(self):
+        """ test value rounding on create with a non-stored computed currency """
+        record = self.env['test_orm.monetary_computed_currency'].create({'amount': 1 / 3})
+        record.invalidate_recordset()  # read the value from the database
+        self.assertEqual(record.amount, 0.33)
+
+    def test_20_monetary_related_currency(self):
+        """ test value rounding on create with a currency related through a non-stored computed field """
+        record = self.env['test_orm.monetary_related_currency'].create({'amount': 1 / 3})
+        record.invalidate_recordset()  # read the value from the database
+        self.assertEqual(record.amount, 0.33)
+
     def test_20_like(self):
         """ test filtered_domain() on char fields. """
         record = self.env['test_orm.multi.tag'].create({'name': 'Foo'})

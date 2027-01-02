@@ -261,6 +261,14 @@ class Monetary(Field[float, Decimal]):
         currency_field.setup(model)
         if currency_field.type != 'many2one' or currency_field.comodel_name != 'res.currency':
             setup_warning(self, f"currency_field {cur_field!r} should be a many2one to res.currency")
+        # Source of the currency: itself, or the first field of its related path.
+        source_field = model._fields[currency_field.related.split('.')[0]] if currency_field.related else currency_field
+        # Amount is in values on create, not computed after the insert.
+        amount_inserted = model._auto and self.store and not (self.compute and self.readonly and not self.precompute)
+        # Currency is neither in values nor computable before the insert: the amount would be inserted unrounded.
+        currency_missing = source_field.store and source_field.compute and not (source_field.precompute or source_field.default)
+        if amount_inserted and currency_missing:
+            setup_warning(self, f"{source_field.name!r}, the source of currency_field {cur_field!r}, should be precomputed")
 
     def convert_to_column(self, value, record, values=None, validate=True) -> Decimal:
         return convert_to_decimal(value)
@@ -273,21 +281,26 @@ class Monetary(Field[float, Decimal]):
         # retrieve currency from values or record
         currency_field_name = self.get_currency_field(record)
         currency_field = record._fields[currency_field_name]
+        # the field the currency comes from: itself, or the first field of its related path
+        source_field = record._fields[currency_field.related.split('.')[0]] if currency_field.related else currency_field
 
         if values and currency_field_name in values:
+            # Currency is in values.
             dummy = record.new({currency_field_name: values[currency_field_name]})
             currency = dummy[currency_field_name]
-        elif values and currency_field.related and currency_field.related.split('.')[0] in values:
-            related_field_name = currency_field.related.split('.')[0]
-            dummy = record.new({related_field_name: values[related_field_name]})
+        elif values and source_field.name in values:
+            # Currency is in values through its related path.
+            dummy = record.new({source_field.name: values[source_field.name]})
             currency = dummy[currency_field_name]
+        elif values and source_field.compute and not source_field.store:
+            # Currency is not in values but can be computed from them.
+            # Sudo as the user may not be able to read the field.
+            # Stored computes should be precomputed, which puts it in values at no cost.
+            currency = record.sudo().new(values)[currency_field_name]
         else:
-            # Note: this is wrong if 'record' is several records with different
-            # currencies, which is functional nonsense and should not happen.
-            # sudo and only fetch the currency record in case the user doesn't
-            # have the read permission of the currency field.
+            # Currency is in the existing record (the first one: records with different currencies make no sense).
+            # Sudo as the user may not be able to read the field; only fetch the currency field.
             currency = record[:1].sudo().with_context(prefetch_fields=False)[currency_field_name]
-            currency = currency.with_env(record.env)
 
         if currency:
             return currency.round(convert_to_decimal(value, digits=currency.decimal_places))
