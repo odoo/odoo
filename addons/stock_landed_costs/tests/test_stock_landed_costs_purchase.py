@@ -6,7 +6,7 @@ from odoo.addons.stock_landed_costs.tests.test_stockvaluationlayer import TestSt
 
 from odoo import fields
 from odoo.fields import Command, Date
-from odoo.tests import tagged, Form
+from odoo.tests import tagged, Form, new_test_user
 
 
 @tagged('post_install', '-at_install')
@@ -690,6 +690,33 @@ class TestLandedCostsWithPurchaseAndInv(TestStockValuationLCCommon):
         # Check total value:
         # 120 * 110 + 95 + 70 * 110 = 20995
         self.assertAlmostEqual(self.product1.total_value, 20995)
+
+    def test_landed_cost_on_purchased_receipt_as_stock_manager(self):
+        """ An Inventory/Administrator without accounting or purchase rights must be able to apply
+        a landed cost on a purchased receipt.
+        """
+        stock_manager = new_test_user(self.env, login='stock_manager', groups='stock.group_stock_manager')
+        self.product1.categ_id.write({
+            'property_cost_method': 'average',
+            'property_valuation': 'periodic',
+        })
+        receipt_move = self._make_in_move(self.product1, 10, unit_cost=10)
+        landed_cost = self.env['stock.landed.cost'].with_user(stock_manager).create({
+            'picking_ids': [Command.set(receipt_move.picking_id.ids)],
+            'cost_lines': [Command.create({
+                'product_id': self.productlc1.id,
+                'price_unit': 20,
+                'split_method': 'equal',
+            })],
+        })
+        self.env.invalidate_all()
+
+        landed_cost.compute_landed_cost()
+        self.assertEqual(landed_cost.valuation_adjustment_lines.former_cost, 100)
+
+        landed_cost.button_validate()
+        self.assertEqual(landed_cost.state, 'done')
+        self.assertEqual(receipt_move.value, 120)
 
     def test_landed_cost_partial_cogs(self):
         """ Check that when billing a landed cost product and then creating the associate
