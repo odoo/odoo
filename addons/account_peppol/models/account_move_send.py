@@ -164,10 +164,12 @@ class AccountMoveSend(models.AbstractModel):
         else:
             invoice.peppol_move_state = 'error'
             builder = invoice.partner_id.commercial_partner_id._get_edi_builder(invoice_data['invoice_edi_format'])
-            invoice_data['error'] = self.env._(
-                "Errors occurred while creating the EDI document (format: %s):",
-                builder._description
-            )
+            invoice_data['error'] = {
+                'error_title': self.env._(
+                    "Errors occurred while creating the EDI document (format: %s):",
+                    builder._description
+                ),
+            }
             return None, None
 
         if invoice.invoice_pdf_report_id and self._needs_ubl_postprocessing(invoice_data):
@@ -176,11 +178,13 @@ class AccountMoveSend(models.AbstractModel):
             filename = invoice_data['ubl_cii_xml_attachment_values']['name']
 
         if len(xml_file) > 64000000:
-            invoice_data['error'] = self.env._(
-                "Invoice %(invoice_name)s exceeds the size limit of 64 MB to be sent via %(network_name)s.",
-                invoice_name=invoice.name,
-                network_name=invoice.company_id._get_einvoicing_network_name(),
-            )
+            invoice_data['error'] = {
+                'error_title': self.env._(
+                    "Invoice %(invoice_name)s exceeds the size limit of 64 MB to be sent via %(network_name)s.",
+                    invoice_name=invoice.name,
+                    network_name=invoice.company_id._get_einvoicing_network_name(),
+                ),
+            }
             return None, None
 
         document = {

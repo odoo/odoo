@@ -37,7 +37,9 @@ class AccountMoveSend(models.AbstractModel):
         if edi_user and edi_user.proxy_type == 'pdp':
             if xml_file := invoice_data.get('ubl_cii_xml_attachment_values'):
                 if len(xml_file['raw']) > 10000000:
-                    invoice_data['error'] = self.env._("Invoice %s exceeds the size limit of 10 MB to be sent via Approved Platform.", invoice.name)
+                    invoice_data['error'] = {
+                        'error_title': self.env._("Invoice %s exceeds the size limit of 10 MB to be sent via Approved Platform.", invoice.name),
+                    }
                     return None, None
             if document:
                 document.update({
