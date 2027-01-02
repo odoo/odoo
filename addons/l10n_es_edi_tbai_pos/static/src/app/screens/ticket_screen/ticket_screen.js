@@ -5,7 +5,7 @@ import { AddTbaiRefundReasonPopup } from "@l10n_es_edi_tbai_pos/app/components/p
 
 patch(TicketScreen.prototype, {
     async addAdditionalRefundInfo(order, destinationOrder) {
-        if (this.pos.company.l10n_es_tbai_is_enabled && order.account_move) {
+        if (this.pos.company.l10n_es_tbai_is_enabled && order.is_singly_invoiced) {
             const payload = await makeAwaitable(this.dialog, AddTbaiRefundReasonPopup, {
                 order: destinationOrder,
             });
