@@ -1052,6 +1052,65 @@ class TestAPI(ThreadRecipients):
                 for sugg, expected_sugg in zip(suggested, expected, strict=True):
                     self.assertDictEqual(sugg, expected_sugg)
 
+    def test_message_get_suggested_recipients_multicompany_portal_user(self):
+        """ Test that we properly handle a portal user where its partner belongs
+        to a different company.
+
+        If author_id: email should be listed as suggested, not the partner record
+        If in partner_ids: treat as if inactive, don't put any suggestion for it """
+
+        # create a portal user belonging to the different company
+        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        portal_user = mail_new_test_user(
+            self.env,
+            company_id=other_company.id,
+            company_ids=other_company.ids,
+            email='portal@test.example.com',
+            groups='base.group_portal',
+            login='portal_c2',
+            name='portal c2',
+        )
+        # partner restricted to the other company
+        portal_partner = portal_user.partner_id
+        portal_partner.company_id = other_company
+
+        # testing correct handling of portal partner being the author_id
+        test_record = self.env['mail.test.recipients'].create({'name': 'Test Recipients'})
+        message = test_record.message_post(
+            author_id=portal_partner.id,
+            body='Test Message',
+            email_from=portal_partner.email_formatted,
+            message_type='comment',
+            subtype_id=self.env.ref('mail.mt_comment').id,
+        )
+        self.assertIn(message.id, test_record.message_ids.ids)
+        test_record.message_unsubscribe(partner_ids=test_record.message_partner_ids.ids)
+
+        # copy where user in environment is an employee not in same company as portal user
+        test_record_with_employee = test_record.with_user(self.user_employee).with_context(
+            allowed_company_ids=self.user_employee.company_id.ids,
+        )
+
+        # the portal user's email is listed as a suggestion but there's no reference to the existing partner belonging to other company
+        suggested = test_record_with_employee._message_get_suggested_recipients(reply_discussion=True, no_create=True)
+        portal_suggested = [sugg for sugg in suggested if sugg['email'] == portal_partner.email_normalized]
+        self.assertEqual(len(portal_suggested), 1)
+        self.assertFalse(portal_suggested[0]['partner_id'])
+
+        # testing correct handling of portal partner being in partner_ids
+        message = test_record.message_post(
+            body='Test Reply',
+            message_type='comment',
+            partner_ids=portal_partner.ids,
+            subtype_id=self.env.ref('mail.mt_comment').id,
+        )
+        self.assertIn(message.id, test_record.message_ids.ids)
+        test_record.message_unsubscribe(partner_ids=test_record.message_partner_ids.ids)
+
+        suggested = test_record_with_employee._message_get_suggested_recipients(reply_discussion=True, no_create=True)
+        portal_suggested = [sugg for sugg in suggested if sugg['email'] == portal_partner.email_normalized]
+        self.assertFalse(len(portal_suggested))
+
     @mute_logger('openerp.addons.mail.models.mail_mail')
     @users('employee')
     def test_message_update_content(self):
