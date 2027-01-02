@@ -491,6 +491,24 @@ class WithContext(HttpCase):
             self.assertIn(f'"og:image" content="{base_url}/logo"', r.text)
             self.assertIn(f'"twitter:image" content="{base_url}/logo"', r.text)
 
+    def test_opengraph_image_of_another_host(self):
+        base_url = self.base_url()
+        # a picture of another host keeps its URL
+        image = 'https://images.example.com/photo-1506744038136?w=1080'
+        self.page.website_meta_og_img = image
+        r = self.url_open(self.page.url)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn(f'"og:image" content="{image}"', r.text)
+        self.assertIn(f'"twitter:image" content="{image}"', r.text)
+
+        # a route or a static file of this database is served by the website
+        for path in ('/web/image/website/1/logo', '/website/static/src/img/website_logo.svg'):
+            self.page.website_meta_og_img = f'https://old.example.com{path}'
+            r = self.url_open(self.page.url)
+            self.assertEqual(r.status_code, 200)
+            self.assertIn(f'"og:image" content="{base_url}{path}"', r.text)
+            self.assertIn(f'"twitter:image" content="{base_url}{path}"', r.text)
+
     def test_website_homepage_url_change(self):
         website = self.env['website'].browse([1])
         self.assertFalse(website.homepage_url)
