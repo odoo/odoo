@@ -8,7 +8,7 @@ from collections import defaultdict
 from datetime import date, datetime, time, UTC
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import format_date
 from odoo.tools.translate import _
@@ -29,11 +29,14 @@ PY_OPERATORS = {
 
 class HrWorkEntryType(models.Model):
     _inherit = 'hr.work.entry.type'
+    _order = 'is_favorite desc, sequence, id'
 
     @api.model
     def _model_sorting_key(self, work_entry_type):
-        """Return the sort key of the types in :meth:`_search` (``sequence``)."""
-        return work_entry_type.sequence
+        """Return the sort key of the types in :meth:`_search`: favorites first, then ``sequence`` and ``id``."""
+        return not work_entry_type.is_favorite, work_entry_type.sequence, work_entry_type.id
+
+    is_favorite = fields.Boolean(string="Favorite", copy=False, tracking=True)
 
     create_calendar_meeting = fields.Boolean(
         string="Display Time Off in Calendar",
@@ -471,13 +474,29 @@ been taken for this time type. Changing it now would affect existing employee ba
         for work_entry_type in self:
             work_entry_type.elligible_for_accrual_rate = work_entry_type.count_as != 'absence'
 
+    def _check_favorite_access(self):
+        if not self.env.su and not self.env.user.has_group('hr_holidays.group_hr_holidays_manager'):
+            raise AccessError(self.env._("Only the Time Off administrators can change the favorite time types."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        work_entry_types = super().create(vals_list)
+        if any(work_entry_types.mapped('is_favorite')):
+            self._check_favorite_access()
+        return work_entry_types
+
+    def write(self, vals):
+        if 'is_favorite' in vals and self.filtered(lambda t: t.is_favorite != vals['is_favorite']):
+            self._check_favorite_access()
+        return super().write(vals)
+
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
         """Sort the types with :meth:`_model_sorting_key` when an employee is in the context.
 
         With ``work_entry_type_sort_by_allocation`` in the context (time type of a time off): the
-        types the employee has an allocation for first, whatever its balance, then by sequence and
-        code, so that a generic type (``002.00``) comes before its variants (``002.08``).
+        favorites first, then the types the employee has an allocation for, whatever its balance, then
+        by sequence and code, so that a generic type (``002.00``) comes before its variants (``002.08``).
 
         Only when the default order is requested; the sort is done in Python before offset and
         limit are applied.
@@ -490,6 +509,7 @@ been taken for this time type. Changing it now would affect existing employee ba
             if sort_by_allocation:
                 allocated = employee and self._get_allocated_work_entry_types(employee)
                 leaves = leaves.sorted(key=lambda work_entry_type: (
+                    not work_entry_type.is_favorite,
                     not (allocated and work_entry_type.requires_allocation and work_entry_type in allocated),
                     work_entry_type.sequence,
                     work_entry_type.code,

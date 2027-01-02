@@ -5,7 +5,7 @@ from freezegun import freeze_time
 
 from odoo.exceptions import AccessError, ValidationError
 
-from odoo.tests import tagged
+from odoo.tests import new_test_user
 
 from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 
@@ -602,3 +602,92 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
             WorkEntryType.search([('id', 'in', types.ids)])[:1], common,
             "Outside of a time off, the time types keep their sequence order",
         )
+
+    def test_favorite_types_first(self):
+        """ The favorite time types come first, then the others by sequence, with or without an
+        employee in the context. On a time off, they also come before the types with an allocation """
+        WorkEntryType = self.env['hr.work.entry.type']
+        types = WorkEntryType.create([{
+            'name': name,
+            'code': name,
+            'requires_allocation': name == 'Allocated',
+            'sequence': sequence,
+            'is_favorite': is_favorite,
+        } for name, sequence, is_favorite in [
+            ('First', 1, False), ('Second', 2, False), ('Allocated', 3, False), ('Favorite', 4, True)]])
+        first, second, allocated, favorite = types
+        expected = favorite + first + second + allocated
+        domain = [('id', 'in', types.ids)]
+        self.assertEqual(WorkEntryType.with_context(employee_id=False).search(domain), expected)
+        # with an employee, the types are sorted in Python
+        with_employee = WorkEntryType.with_context(employee_id=self.employee_emp_id)
+        self.assertEqual(with_employee.search(domain), expected)
+        # time type dropdown of the time off form
+        self.env['hr.leave.allocation'].create({
+            'employee_id': self.employee_emp_id,
+            'work_entry_type_id': allocated.id,
+            'number_of_days': 10,
+        })
+        time_off = with_employee.with_context(**self.env['hr.leave']._fields['work_entry_type_id'].context)
+        self.assertEqual(
+            [type_id for type_id, _name in time_off.name_search(domain=domain)],
+            (favorite + allocated + first + second).ids,
+        )
+
+    def test_default_time_type_favorite_first(self):
+        """ A new time off is prefilled with a favorite time type, even if others have a lower sequence """
+        _not_favorite, favorite = self.env['hr.work.entry.type'].create([{
+            'name': name,
+            'code': name,
+            'country_id': self.employee_emp.company_id.country_id.id,
+            'requires_allocation': False,
+            'time_off_selectable': True,
+            'sequence': sequence,
+            'is_favorite': is_favorite,
+        } for name, sequence, is_favorite in [('Not Favorite', -2, False), ('Favorite', -1, True)]])
+        defaults = self.env['hr.leave'].with_context(default_employee_id=self.employee_emp_id).default_get(
+            ['employee_id', 'work_entry_type_id'])
+        self.assertEqual(defaults['work_entry_type_id'], favorite.id)
+
+    def test_belgian_default_favorites(self):
+        """ The Belgian time types used daily are favorites by default, without the Belgian payroll """
+        favorites = self.env['hr.work.entry.type'].search([
+            ('is_favorite', '=', True),
+            ('country_id', '=', self.env.ref('base.be').id),
+        ])
+        self.assertCountEqual(favorites.mapped('code'), [
+            '000.02', '000.03', '000.05', '002.00', '002.08', '007.00', '011.00', '016.00', '019.00', '024.00',
+            '046.00', '128.00', '135.00', '142.00', '142.20', '142.49', '142.99', '155.00', '158.00',
+        ])
+
+    def test_favorite_only_by_time_off_administrator(self):
+        """ Only the Time Off administrators can change the favorite time types, even if other
+        users can edit the time types """
+        work_entry_type = self.env['hr.work.entry.type'].create({
+            'name': 'Paid Time Off',
+            'code': 'Paid Time Off',
+            'requires_allocation': False,
+        })
+        hr_manager = new_test_user(self.env, login='hr_manager', groups='base.group_user,hr.group_hr_manager')
+        with self.assertRaises(AccessError):
+            work_entry_type.with_user(hr_manager).is_favorite = True
+        with self.assertRaises(AccessError):
+            self.env['hr.work.entry.type'].with_user(hr_manager).create({
+                'name': 'Favorite Time Off',
+                'code': 'Favorite Time Off',
+                'requires_allocation': False,
+                'is_favorite': True,
+            })
+        # nor through a default value
+        with self.assertRaises(AccessError):
+            self.env['hr.work.entry.type'].with_user(hr_manager).with_context(default_is_favorite=True).create({
+                'name': 'Favorite Time Off',
+                'code': 'Favorite Time Off',
+                'requires_allocation': False,
+            })
+        # the other fields stay editable
+        work_entry_type.with_user(hr_manager).name = 'Legal Leave'
+        work_entry_type.with_user(self.user_hrmanager).is_favorite = True
+        self.assertTrue(work_entry_type.is_favorite)
+        # a copy does not keep the favorite
+        self.assertFalse(work_entry_type.copy().is_favorite)
