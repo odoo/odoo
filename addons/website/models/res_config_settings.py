@@ -141,7 +141,8 @@ class ResConfigSettings(models.TransientModel):
 
     def _inverse_shared_user_account(self):
         for config in self:
-            config.website_id.specific_user_account = not config.shared_user_account
+            if config.website_id.specific_user_account != (not config.shared_user_account):
+                config.website_id.specific_user_account = not config.shared_user_account
 
     @api.depends('website_id.auth_signup_uninvited')
     def _compute_auth_signup_uninvited(self):
@@ -152,7 +153,8 @@ class ResConfigSettings(models.TransientModel):
 
     def _inverse_auth_signup_uninvited(self):
         for config in self:
-            config.website_id.auth_signup_uninvited = config.auth_signup_uninvited
+            if config.website_id.auth_signup_uninvited != config.auth_signup_uninvited:
+                config.website_id.auth_signup_uninvited = config.auth_signup_uninvited
 
     @api.depends('website_id')
     def _compute_has_plausible_shared_key(self):
@@ -163,8 +165,10 @@ class ResConfigSettings(models.TransientModel):
         for config in self:
             if config.has_plausible_shared_key:
                 continue
-            config.plausible_shared_key = False
-            config.plausible_site = False
+            if config.plausible_shared_key:
+                config.plausible_shared_key = False
+            if config.plausible_site:
+                config.plausible_site = False
 
     @api.depends('website_id')
     def _compute_has_google_analytics(self):
@@ -175,7 +179,8 @@ class ResConfigSettings(models.TransientModel):
         for config in self:
             if config.has_google_analytics:
                 continue
-            config.google_analytics_key = False
+            if config.google_analytics_key:
+                config.google_analytics_key = False
 
     @api.depends('website_id')
     def _compute_has_google_search_console(self):
@@ -184,7 +189,7 @@ class ResConfigSettings(models.TransientModel):
 
     def _inverse_has_google_search_console(self):
         for config in self:
-            if not config.has_google_search_console:
+            if not config.has_google_search_console and config.google_search_console:
                 config.google_search_console = False
 
     @api.depends('website_id')
@@ -194,7 +199,7 @@ class ResConfigSettings(models.TransientModel):
 
     def _inverse_has_default_share_image(self):
         for config in self:
-            if not config.has_default_share_image:
+            if not config.has_default_share_image and config.social_default_image:
                 config.social_default_image = False
 
     @api.onchange('language_ids')

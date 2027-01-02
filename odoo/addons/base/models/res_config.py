@@ -527,13 +527,13 @@ class ResConfigSettings(models.TransientModel):
             return RedirectWarning(msg % values, action_id, _('Go to the configuration panel'))
         return UserError(msg % values)
 
-    @api.model_create_multi
-    def create(self, vals_list):
+    def _prepare_create_values(self, vals_list):
         # Optimisation: saving a res.config.settings even without changing any
         # values will trigger the write of all related values. This in turn may
         # trigger chain of further recomputation. To avoid it, delete values
         # that were not changed.
-        for vals in vals_list:
+        new_vals_list = super()._prepare_create_values(vals_list)
+        for vals in new_vals_list:
             for field in self._fields.values():
                 if not (field.name in vals and field.related and not field.readonly):
                     continue
@@ -558,7 +558,7 @@ class ResConfigSettings(models.TransientModel):
                 if old_value == new_value:
                     vals.pop(field.name)
 
-        return super().create(vals_list)
+        return new_vals_list
 
     def action_open_template_user(self):
         action = self.env["ir.actions.actions"]._for_xml_id("base.action_res_users")
