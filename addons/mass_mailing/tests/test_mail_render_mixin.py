@@ -29,7 +29,7 @@ class TestMailRenderMixin(MassMailCommon):
                         </span></div>
                 </body>
             </html>""",
-            'mailing_model_id': self.env['ir.model']._get('mailing.list').id,
+            'mailing_model_id': self.env['ir.model']._get('mailing.contact').id,
             'reply_to_mode': 'new',
             'reply_to': self.email_reply_to,
             'contact_list_ids': [(6, 0, self.mailing_list_1.ids)],

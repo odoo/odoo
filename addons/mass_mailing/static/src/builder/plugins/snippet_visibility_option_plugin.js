@@ -47,7 +47,7 @@ export class SnippetVisibilityPlugin extends Plugin {
     }
 
     getModel() {
-        return this.config.record.data.mailing_model_real;
+        return this.config.record.data.mailing_model_name;
     }
 
     resetFilterDomains() {

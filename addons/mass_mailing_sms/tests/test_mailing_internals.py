@@ -35,7 +35,6 @@ class TestMassMailValues(MassSMSCommon):
         self.assertEqual(mailing.body_plaintext, 'Coucou hibou')
         self.assertEqual(mailing.medium_id, self.env.ref('mass_mailing_sms.utm_medium_sms'))
         self.assertEqual(mailing.mailing_model_name, 'res.partner')
-        self.assertEqual(mailing.mailing_model_real, 'res.partner')
         self.assertEqual(literal_eval(mailing.mailing_domain), [])
         # update template -> update body
         mailing.write({'sms_template_id': self.sms_template_partner.id})
@@ -48,17 +47,17 @@ class TestMassMailValues(MassSMSCommon):
 
         # reset mailing model -> reset domain; set reply_to -> keep it
         mailing.write({
-            'mailing_model_id': self.env['ir.model']._get('mailing.list').id,
+            'mailing_model_id': self.env['ir.model']._get('mailing.contact').id,
             'reply_to': self.email_reply_to,
         })
-        self.assertEqual(mailing.mailing_model_name, 'mailing.list')
-        self.assertEqual(mailing.mailing_model_real, 'mailing.contact')
-        # default for mailing list: depends upon contact_list_ids
-        self.assertEqual(literal_eval(mailing.mailing_domain), [('list_ids', 'in', [])])
+        self.assertEqual(mailing.mailing_model_name, 'mailing.contact')
+        self.assertEqual(literal_eval(mailing.mailing_domain), [])
+        # setting mailing lists -> keep domain
         mailing.write({
             'contact_list_ids': [(4, self.mailing_list_1.id), (4, self.mailing_list_2.id)]
         })
-        self.assertEqual(literal_eval(mailing.mailing_domain), [('list_ids', 'in', (self.mailing_list_1 | self.mailing_list_2).ids)])
+        self.assertEqual(literal_eval(mailing.mailing_domain), [])
+        self.assertEqual(mailing.contact_list_ids, self.mailing_list_1 | self.mailing_list_2)
 
     @users('user_marketing')
     def test_mailing_get_sms_link_replacements_placeholders(self):

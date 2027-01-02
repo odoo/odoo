@@ -22,7 +22,7 @@ class TestMailingListSms(MassSMSCommon):
         sms = form.save()
         # Check that mailing model and mailing list are set properly
         self.assertEqual(
-                    sms.mailing_model_id, self.env['ir.model']._get('mailing.list'),
+                    sms.mailing_model_id, self.env['ir.model']._get('mailing.contact'),
                     'Should have correct mailing model set')
         self.assertEqual(sms.contact_list_ids, self.mailing_list_1, 'Should have correct mailing list set')
         self.assertEqual(sms.mailing_type, 'sms', 'Should have correct mailing_type')

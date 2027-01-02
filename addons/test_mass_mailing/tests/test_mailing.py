@@ -433,7 +433,7 @@ class TestMassMailing(TestMassMailCommon):
             'reply_to_mode': 'new',
             'reply_to': '%s@%s' % (self.test_alias.alias_name, self.test_alias.alias_domain),
             'keep_archives': True,
-            'mailing_model_id': self.env['ir.model']._get('mailing.list').id,
+            'mailing_model_id': self.env['ir.model']._get('mailing.contact').id,
             'contact_list_ids': [(4, self.mailing_list_1.id)],
             'campaign_id': campaign.id
         })
@@ -512,13 +512,12 @@ class TestMassMailing(TestMassMailCommon):
     @users('user_marketing')
     @mute_logger('odoo.addons.mail.models.mail_mail')
     def test_mailing_w_blacklist_reset(self):
-        """Check that we automatically use the exclusion list for mailing lists and contacts."""
+        """Check that we automatically use the exclusion list for mailing contacts."""
         self.assertTrue(self.mailing_bl.use_exclusion_list)
-        for model in ('mailing.list', 'mailing.contact'):
-            mailing = self.mailing_bl.copy()
-            mailing.use_exclusion_list = False
-            mailing.mailing_model_id = self.env['ir.model']._get(model)
-            self.assertTrue(mailing.use_exclusion_list)
+        mailing = self.mailing_bl.copy()
+        mailing.use_exclusion_list = False
+        mailing.mailing_model_id = self.env['ir.model']._get('mailing.contact')
+        self.assertTrue(mailing.use_exclusion_list)
 
     @users('user_marketing')
     @mute_logger('odoo.addons.mail.models.mail_mail')
@@ -712,7 +711,7 @@ class TestMassMailing(TestMassMailCommon):
         mailing = self.env['mailing.mailing'].create({
             'subject': 'MailingSubject',
             'body_html': '<p>Hello <t t-out="object.name"/></p>',
-            'mailing_model_id': self.env['ir.model']._get('mailing.list').id,
+            'mailing_model_id': self.env['ir.model']._get('mailing.contact').id,
             'contact_list_ids': [(4, ml.id) for ml in mailing_list_1 | mailing_list_2],
         })
         with self.mock_mail_gateway(mail_unlink_sent=False):
