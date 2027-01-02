@@ -75,21 +75,15 @@ export class PosData {
             // available and an Odoo server is running locally.
             //
             // A ping is required to verify that the connection to the server is not possible.
+            await rpc("/pos/ping");
             this.network.offline = false;
             this.network.warningTriggered = false;
-
-            await rpc("/pos/ping");
             await this.syncData();
             window.dispatchEvent(new CustomEvent("pos-network-online"));
         } catch (error) {
-            if (error instanceof ConnectionLostError) {
-                this.network.offline = true;
-                if (navigator.onLine) {
-                    this.checkConnectivityTimeout = setTimeout(
-                        () => this.checkConnectivity(),
-                        2000
-                    );
-                }
+            this.network.offline = error instanceof ConnectionLostError;
+            if (this.network.offline && navigator.onLine) {
+                this.checkConnectivityTimeout = setTimeout(() => this.checkConnectivity(), 2000);
             }
         }
     }

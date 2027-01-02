@@ -1,7 +1,8 @@
 import { test, expect, describe } from "@odoo/hoot";
+import { Deferred } from "@odoo/hoot-mock";
 import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
-import { patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
 
 definePosModels();
 
@@ -44,5 +45,26 @@ describe("data_service", () => {
         bus.trigger("BUS:CONNECT");
         expect.verifySteps(["addChannel", "addChannel"]);
         expect(addedListeners).toBe(0);
+    });
+
+    test("stays offline until the server answers", async () => {
+        const store = await setupPosEnv();
+        const answer = new Deferred();
+        onRpc("/pos/ping", () => answer);
+        store.data.network.offline = true;
+
+        const check = store.data.checkConnectivity();
+        expect(store.data.network.offline).toBe(true);
+        answer.resolve(true);
+        await check;
+        expect(store.data.network.offline).toBe(false);
+
+        // An error is also an answer
+        onRpc("/pos/ping", () => {
+            throw new Error("Session expired");
+        });
+        store.data.network.offline = true;
+        await store.data.checkConnectivity();
+        expect(store.data.network.offline).toBe(false);
     });
 });

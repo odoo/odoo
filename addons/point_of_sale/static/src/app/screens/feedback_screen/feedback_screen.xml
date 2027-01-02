@@ -16,7 +16,7 @@
             </div>
 
             <div t-ref="amount" class="amount lh-sm">
-                <PriceFormatter price="this.env.utils.formatCurrency(this.currentOrder.amount_total, false)"/>
+                <PriceFormatter price="this.env.utils.formatCurrency(this.currentOrder.priceIncl, false)"/>
             </div>
         </div>
     </t>
