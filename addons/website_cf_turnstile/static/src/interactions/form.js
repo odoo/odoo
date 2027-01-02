@@ -11,12 +11,13 @@ patch(Form.prototype, {
      */
     start() {
         super.start();
+        // The captcha of a form without one may be handled by another
+        // interaction (e.g. the signup form, through `data-captcha`).
+        if (this.el.classList.contains("s_website_form_no_recaptcha")) {
+            return;
+        }
         TurnStile.clean(this.el);
-        if (
-            !this.el.classList.contains("s_website_form_no_recaptcha") &&
-            !this.el.querySelector(".s_turnstile") &&
-            session.turnstile_site_key
-        ) {
+        if (!this.el.querySelector(".s_turnstile") && session.turnstile_site_key) {
             this.uniq = uniqueId("turnstile_");
             this.el.classList.add(this.uniq);
             const turnstile = new TurnStile("website_form");
@@ -33,7 +34,9 @@ patch(Form.prototype, {
      * @override
      */
     destroy() {
-        TurnStile.clean(this.el);
+        if (!this.el.classList.contains("s_website_form_no_recaptcha")) {
+            TurnStile.clean(this.el);
+        }
         super.destroy();
     },
 });

@@ -15,10 +15,17 @@ import {
 import { advanceTime, mockDate, runAllTimers } from "@odoo/hoot-mock";
 
 import { contains, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { ReCaptcha } from "@google_recaptcha/js/recaptcha";
 import { session } from "@web/session";
 import { startInteractionsWithSnippet } from "../helpers";
 
-setupInteractionWhiteList(["website.form", "website.post_link", "website.form.add_other_option"]);
+setupInteractionWhiteList([
+    "website.form",
+    "website.post_link",
+    "website.form.add_other_option",
+    "website.signup_form",
+    "google_recaptcha.recaptcha_form",
+]);
 
 describe.current.tags("interaction_dev");
 
@@ -1059,4 +1066,49 @@ test("required checkbox group has one error message for the group", async () => 
         const errorMessageEl = queryOne(`#${checkboxEl.getAttribute("aria-errormessage")}`);
         expect(errorMessageEl).toHaveText("Please select at least one option.");
     }
+});
+
+test("signup form is checked before its captcha, which then submits it", async () => {
+    const captchaActions = [];
+    patchWithCleanup(ReCaptcha.prototype, {
+        loadLibs: () => false,
+        async getToken(action) {
+            captchaActions.push(action);
+            return { token: "captcha_token" };
+        },
+    });
+    await startInteractions(`
+        <section class="s_website_form" data-snippet="s_website_form">
+            <form class="oe_signup_form s_website_form_no_recaptcha" method="post" data-captcha="signup">
+                <div class="s_website_form_rows row">
+                    <div class="s_website_form_field s_website_form_custom s_website_form_required" data-type="char">
+                        <input type="text" class="form-control s_website_form_input" name="Hobby" required="1"/>
+                    </div>
+                </div>
+                <div class="oe_login_buttons">
+                    <button type="submit" class="btn btn-primary s_website_form_send">Sign up</button>
+                    <span id="s_website_form_result"></span>
+                </div>
+            </form>
+        </section>
+    `);
+    const formEl = queryOne("form");
+    const submittedData = [];
+    // As the browser would send it.
+    patchWithCleanup(formEl, { submit: () => submittedData.push(new FormData(formEl)) });
+
+    formEl.dispatchEvent(new SubmitEvent("submit", { cancelable: true }));
+    await animationFrame();
+    expect(captchaActions).toEqual([], { message: "an invalid form gets no captcha" });
+    expect(submittedData).toHaveLength(0);
+
+    queryOne("input[name=Hobby]").value = "Chess";
+    formEl.dispatchEvent(new SubmitEvent("submit", { cancelable: true }));
+    await animationFrame();
+    expect(captchaActions).toEqual(["signup"]);
+    expect(submittedData).toHaveLength(1);
+    expect(submittedData[0].get("recaptcha_token_response")).toBe("captcha_token");
+    // Sent apart from the fields of `auth_signup`.
+    expect(submittedData[0].get("website_signup_field_Hobby")).toBe("Chess");
+    expect(submittedData[0].has("Hobby")).toBe(false);
 });

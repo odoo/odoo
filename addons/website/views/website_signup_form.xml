@@ -1,0 +1,42 @@
+<odoo>
+
+    <template id="website_signup" inherit_id="auth_signup.signup">
+        <xpath expr="//section[hasclass('o_signup_section')]" position="attributes">
+            <attribute name="class" add="s_website_form oe_unremovable o_no_save" separator=" "/>
+            <attribute name="data-vcss">001</attribute>
+            <attribute name="data-snippet">s_website_form</attribute>
+            <attribute name="data-name">Form</attribute>
+        </xpath>
+        <!-- The form is still submitted by the browser to `auth_signup` (see
+             the `website.signup_form` interaction), which handles the signup
+             (captcha, redirection, errors, ...): only the fields added in the
+             editor are handled by `website`, on the partner of the user. -->
+        <xpath expr="//form[hasclass('oe_signup_form')]" position="attributes">
+            <attribute name="id">o_signup_form</attribute>
+            <attribute name="class" add="s_website_form_no_recaptcha" separator=" "/>
+            <attribute name="enctype">multipart/form-data</attribute>
+            <attribute name="data-model_name">res.partner</attribute>
+            <attribute name="hide-change-model">true</attribute>
+        </xpath>
+        <xpath expr="//button[@type='submit']" position="attributes">
+            <attribute name="class" add="s_website_form_send oe_unremovable" separator=" "/>
+        </xpath>
+        <xpath expr="//div[hasclass('oe_login_buttons')]" position="inside">
+            <span id="s_website_form_result"/>
+        </xpath>
+    </template>
+
+    <!-- The fields of `auth_signup` stay rendered by it, so that its behavior
+         (e.g. the password policy) and the views extending it keep applying.
+         Only the fields added in the editor are saved: as a node injected by
+         this view, this container gets its branding, which makes it savable.
+         It is not followed by a submit anchor, so that the editor adds the
+         fields in it. In a view of its own, as saving it copies the view for
+         the website: the other changes to the signup form stay up to date. -->
+    <template id="website_signup_fields" inherit_id="auth_signup.signup">
+        <xpath expr="//t[@t-call='auth_signup.fields']" position="after">
+            <div class="s_website_form_rows row s_col_no_bgcolor"/>
+        </xpath>
+    </template>
+
+</odoo>

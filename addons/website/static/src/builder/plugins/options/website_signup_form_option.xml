@@ -1,0 +1,19 @@
+<templates>
+
+    <!-- The signup form is not savable, only its rows are: make it selectable
+         anyway, for the button adding fields to its rows. -->
+    <t t-name="website.SignupFormOption">
+        <div class="px-2 text-muted small">Name, email and password are managed by the signup. Use "+ Field" to add your own fields.</div>
+    </t>
+
+    <t t-inherit="website.BuilderOptions" t-inherit-mode="extension">
+        <xpath expr="//t[@id='snippet_specific_options']" position="after">
+            <signup_form_option
+                template="website.SignupFormOption"
+                selector=".s_website_form:has(#o_signup_form)"
+                applyTo="form"
+                editableOnly="false"/>
+        </xpath>
+    </t>
+
+</templates>

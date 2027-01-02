@@ -255,6 +255,7 @@
         'views/website_controller_pages_views.xml',
         'views/website_visitor_views.xml',
         'views/website_locations_views.xml',
+        'views/website_signup_form.xml',
         'views/res_config_settings_views.xml',
         'views/website_rewrite.xml',
         'views/ir_actions_server_views.xml',
@@ -452,6 +453,7 @@
             'website/static/src/snippets/**/*.xml',
             'website/static/src/snippets/s_table_of_content/000.scss',
             'google_recaptcha/static/src/js/recaptcha.js',
+            'google_recaptcha/static/src/interactions/recaptcha_form.js',
             'website/static/src/js/content/generate_video_iframe.js',
         ],
         'web._assets_frontend_helpers': [
