@@ -2,6 +2,7 @@ import { Plugin } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { ImageTransformation } from "@html_editor/main/media/image_transformation";
 import { BuilderAction } from "@html_builder/core/builder_action";
+import { ImageSelector } from "@html_editor/main/media/media_dialog/image_selector";
 
 export class ImageTransformOptionPlugin extends Plugin {
     static id = "imageTransformOption";
@@ -47,9 +48,8 @@ export class TransformImageAction extends BuilderAction {
 }
 export class ResetTransformImageAction extends BuilderAction {
     static id = "resetTransformImage";
-    static dependencies = ["image"];
     apply({ editingElement, params: { mainParam: closeImageTransformation } }) {
-        this.dependencies.image.resetImageTransformation(editingElement);
+        ImageSelector.mediaResetStyles.forEach((prop) => editingElement.style.removeProperty(prop));
         closeImageTransformation();
     }
 }
