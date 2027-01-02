@@ -164,7 +164,7 @@ registry.category("web_tour.tours").add("no_ghost_floor", {
 
             // 4. Refund one orderline of the paid order
             Chrome.clickOrders(),
-            TicketScreen.selectFilter("Active"),
+            TicketScreen.selectFilter("Ongoing"),
             TicketScreen.selectFilter("Paid"),
             TicketScreen.selectOrder("0001"),
             TicketScreen.confirmRefund(),

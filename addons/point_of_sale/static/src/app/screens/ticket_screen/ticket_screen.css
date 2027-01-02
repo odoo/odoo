@@ -2,16 +2,13 @@
     max-width: 500px;
 }
 
-.buttons {
-    grid-area: buttons;
-}
-
-.pos-search-bar {
-    grid-area: search;
-}
-
-.item {
-    grid-area: pagination;
+/* Width from the free space, not from the facets, so they wrap inside the
+   search bar instead of squeezing the status and preset buttons. */
+@media (min-width: 576px) {
+    .ticket-screen .pos-search-bar {
+        flex-basis: 0;
+        min-width: 15rem;
+    }
 }
 
 .table > :not(caption) > * > * {
@@ -48,13 +45,6 @@
     .pos .orders {
         position: sticky;
         z-index: 1;
-    }
-
-    .controls {
-        grid-template-columns: auto auto;
-        grid-template-areas: 
-            "buttons pagination"
-            "search search";
     }
 }
 

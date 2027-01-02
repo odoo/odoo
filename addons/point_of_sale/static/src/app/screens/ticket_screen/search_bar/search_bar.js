@@ -1,38 +1,25 @@
-import { useLayoutEffect } from "@web/owl2/utils";
-import {
-    Component,
-    proxy,
-    signal,
-    useListener,
-    useOnChange,
-    useProps,
-    t,
-    usePlugin,
-} from "@odoo/owl";
+import { Component, proxy, signal, useListener, useProps, t, usePlugin } from "@odoo/owl";
 import { useAutofocus } from "@web/core/utils/hooks";
 import { PosUiPlugin } from "@point_of_sale/app/plugins/pos_ui_plugin";
 
+export function groupSearchesByField(searches) {
+    const searchesByField = new Map();
+    for (const search of searches) {
+        if (!searchesByField.has(search.fieldName)) {
+            searchesByField.set(search.fieldName, []);
+        }
+        searchesByField.get(search.fieldName).push(search);
+    }
+    return searchesByField;
+}
+
 /**
- * This is a simple configurable search bar component. It has search fields
- * and selection filter. Search fields allow the users to specify the type
- * of their searches. The filter is a dropdown menu for selection. Depending on
- * user's action, this component emits corresponding event with the action
- * information (payload).
+ * Search bar showing the applied searches as backend-like facets.
  *
- * TODO: This component can be made more generic and be able to replace
- * all the search bars across pos ui.
- *
- * @prop {{
- *  config: {
- *      searchFields: Map<string, string>,
- *      filter: { show: boolean, options: Map<string, { text: string, indented: boolean? }> }
- *  },
- *  placeholder: string,
- * }}
- * @emits search @payload { fieldName: string, searchTerm: '' }
- *
- * NOTE: The payload of the emitted event is accessible via the `detail`
- * field of the event.
+ * `config.searches` is the list of applied `{ fieldName, searchTerm }`; every
+ * change (add, remove, edit) calls `onSearch` with the whole new list.
+ * `config.selectedFilter` is the status tab: Invoice Number is only offered on
+ * the Paid tab.
  */
 export class SearchBar extends Component {
     static template = "point_of_sale.SearchBar";
@@ -40,7 +27,6 @@ export class SearchBar extends Component {
         config: t.object(),
         placeholder: t.string(),
         onSearch: t.function(),
-        onFilterSelected: t.function(),
     });
 
     autofocusRef = signal.ref();
@@ -49,43 +35,65 @@ export class SearchBar extends Component {
         this.ui = usePlugin(PosUiPlugin);
         useAutofocus({ ref: this.autofocusRef });
         useListener(window, "click", this._hideOptions.bind(this));
-        this.filterOptionsList = [...this.props.config.filter.options.keys()];
         this.searchFieldsList = [...this.props.config.searchFields.keys()];
         const defaultSearchFieldId = this.searchFieldsList.indexOf(
-            this.props.config.defaultSearchDetails.fieldName
+            this.props.config.defaultSearchFieldName
         );
         this.state = proxy({
-            searchInput: this.props.config.defaultSearchDetails.searchTerm || "",
+            searchInput: "",
             selectedSearchFieldId: defaultSearchFieldId == -1 ? 0 : defaultSearchFieldId,
             showSearchFields: false,
-            showFilterOptions: false,
-            selectedFilter: this.props.config.defaultFilter || this.filterOptionsList[0],
         });
-        useLayoutEffect(
-            () => {
-                this.state.selectedFilter =
-                    this.props.config.defaultFilter || this.filterOptionsList[0];
-            },
-            () => [this.props.config.defaultFilter]
-        );
-        useOnChange(
-            () => [this.props.config.defaultSearchDetails],
-            (searchDetails) => {
-                this.state.searchInput = searchDetails.searchTerm || "";
-            },
-            { initialRun: false }
-        );
     }
-    _onSelectFilter(key) {
-        this.state.selectedFilter = key;
-        this.props.onFilterSelected(this.state.selectedFilter);
+    getFacets() {
+        const facets = [];
+        for (const [fieldName, searches] of groupSearchesByField(this.props.config.searches)) {
+            const values = searches.map((search) => search.searchTerm).filter(Boolean);
+            if (values.length) {
+                const label = this.props.config.searchFields.get(fieldName);
+                facets.push({ fieldName, label, values });
+            }
+        }
+        return facets;
+    }
+    focusInput() {
+        this.autofocusRef()?.focus();
+    }
+    removeFacet(facet) {
+        this.props.onSearch(
+            this.props.config.searches.filter((search) => search.fieldName !== facet.fieldName)
+        );
+        this.focusInput();
+    }
+    editFacet(facet) {
+        const searches = [...this.props.config.searches];
+        const index = searches.findLastIndex((search) => search.fieldName === facet.fieldName);
+        const [editedSearch] = searches.splice(index, 1);
+        this.props.onSearch(searches);
+        this.state.searchInput = editedSearch.searchTerm;
+        const fieldId = this.searchFieldsList.indexOf(facet.fieldName);
+        this.state.selectedSearchFieldId = fieldId == -1 ? 0 : fieldId;
+        this.state.showSearchFields = true;
+        this.focusInput();
     }
     /**
      * When pressing vertical arrow keys, do not move the input cursor.
+     * Escape closes the suggestions first, then clears the input.
      */
     onSearchInputKeydown(event) {
         if (["ArrowUp", "ArrowDown"].includes(event.key)) {
             event.preventDefault();
+        } else if (event.key === "Escape") {
+            if (this.state.showSearchFields) {
+                this.state.showSearchFields = false;
+            } else {
+                this.state.searchInput = "";
+            }
+        } else if (event.key === "Backspace" && !this.state.searchInput) {
+            const lastFacet = this.getFacets().at(-1);
+            if (lastFacet) {
+                this.removeFacet(lastFacet);
+            }
         }
     }
     /**
@@ -95,7 +103,10 @@ export class SearchBar extends Component {
     onSearchInputKeyup(event) {
         if (["ArrowUp", "ArrowDown"].includes(event.key)) {
             this.state.selectedSearchFieldId = this._fieldIdToSelect(event.key);
-        } else if (event.key === "Enter" || this.state.searchInput == "") {
+        } else if (event.key === "Escape" || !this.state.searchInput) {
+            // Escape with text left: keydown closed the suggestions, do not reopen them.
+            this.state.showSearchFields = false;
+        } else if (event.key === "Enter") {
             this._onClickSearchField(this.searchFieldsList[this.state.selectedSearchFieldId]);
         } else {
             if (this.state.selectedSearchFieldId === -1 && this.searchFieldsList.length) {
@@ -109,7 +120,23 @@ export class SearchBar extends Component {
      */
     _onClickSearchField(fieldName) {
         this.state.showSearchFields = false;
-        this.props.onSearch({ fieldName, searchTerm: this.state.searchInput });
+        const searchTerm = this.state.searchInput;
+        this.state.searchInput = "";
+        // Typed then applied before a render (e.g. by a scanner), the input
+        // would keep its text: the rendered value did not change.
+        if (this.autofocusRef()) {
+            this.autofocusRef().value = "";
+        }
+        this.focusInput();
+        const searches = this.props.config.searches;
+        if (
+            searches.some(
+                (search) => search.fieldName === fieldName && search.searchTerm === searchTerm
+            )
+        ) {
+            return;
+        }
+        this.props.onSearch([...searches, { fieldName, searchTerm }]);
     }
     /**
      * Given an arrow key, return the next selectedSearchFieldId.
@@ -129,7 +156,6 @@ export class SearchBar extends Component {
         return (current + (key === "ArrowDown" ? 1 : -1)) % length;
     }
     _hideOptions() {
-        this.state.showFilterOptions = false;
         this.state.showSearchFields = false;
     }
 }

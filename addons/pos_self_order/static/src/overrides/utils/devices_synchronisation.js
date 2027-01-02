@@ -43,10 +43,7 @@ patch(DevicesSynchronisation.prototype, {
                     const stateOverride = {
                         selectedPreset: order.preset_id || false,
                         filter: isPaid ? "SYNCED" : "ACTIVE_ORDERS",
-                        search: {
-                            fieldName: "REFERENCE",
-                            searchTerm: order.getName(),
-                        },
+                        search: [{ fieldName: "REFERENCE", searchTerm: order.getName() }],
                     };
 
                     this.pos.setOrder(order);
