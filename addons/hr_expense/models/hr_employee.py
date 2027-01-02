@@ -60,15 +60,26 @@ class HrEmployee(models.Model):
             | self_sudo.department_id.manager_id.user_id
         ).sudo(self.env.su)
 
-    @api.depends('parent_id')
+    @api.depends('parent_id', 'department_id')
     def _compute_expense_manager(self):
         for employee in self:
-            previous_manager = employee._origin.parent_id.user_id
-            new_manager = employee.parent_id.user_id
+            previous_manager = employee._origin._get_default_expense_manager() if employee._origin else self.env['res.users']
+            new_manager = employee._get_default_expense_manager()
             if new_manager and (employee.expense_manager_id == previous_manager or not employee.expense_manager_id):
                 employee.expense_manager_id = new_manager
             elif not employee.expense_manager_id:
                 employee.expense_manager_id = False
+
+    def _get_default_expense_manager(self):
+        self.ensure_one()
+        employee = self.sudo()
+        parent_user = employee.parent_id.user_id - employee.user_id
+        if parent_user:
+            return parent_user.sudo(False)
+        department_manager = employee.department_id.manager_id.user_id - employee.user_id
+        if department_manager and department_manager.has_groups('hr_expense.group_hr_expense_team_approver'):
+            return department_manager.sudo(False)
+        return self.env['res.users']
 
     def _get_user_m2o_to_empty_on_archived_employees(self):
         return super()._get_user_m2o_to_empty_on_archived_employees() + ['expense_manager_id']
