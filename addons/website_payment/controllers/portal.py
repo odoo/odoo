@@ -40,7 +40,7 @@ class PaymentPortal(payment_portal.PaymentPortal):
         )
         # For each available provider's primary payment method, show its active brands if any
         # (e.g. Amex/Visa for Card), otherwise show the primary payment method itself (e.g. PayPal)
-        primary_pms_sudo = available_providers_sudo.primary_payment_method_ids.filtered("active")
+        primary_pms_sudo = available_providers_sudo._find_available_payment_methods(None)
         all_pms_sudo = primary_pms_sudo.mapped(
             lambda pm: pm.brand_ids.filtered("active") if pm.brand_ids else pm
         )

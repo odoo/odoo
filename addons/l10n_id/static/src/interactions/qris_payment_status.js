@@ -1,3 +1,4 @@
+import { location } from "@web/core/browser/browser";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { Interaction } from "@web/public/interaction";
@@ -17,18 +18,18 @@ export class QrisPaymentStatus extends Interaction {
         }
     }
 
+    fetchStatus(route) {
+        return rpc(route, { access_token: this.el.dataset.accessToken }, { silent: true });
+    }
+
+    async shouldReload() {
+        return this.fetchStatus(`/l10n_id/qris/status/${this.el.dataset.l10nIdQrisInvoiceId}`);
+    }
+
     async poll() {
-        const { l10nIdQrisInvoiceId, accessToken } = this.el.dataset;
-        const paid = await this.waitFor(
-            rpc(
-                `/l10n_id/qris/status/${l10nIdQrisInvoiceId}`,
-                { access_token: accessToken },
-                { silent: true }
-            )
-        ).catch(() => false);
-        if (paid) {
+        if (await this.waitFor(this.shouldReload()).catch(() => false)) {
             // The payment is registered, reload to display the paid status
-            window.location.reload();
+            location.reload();
         } else {
             this.schedulePoll();
         }

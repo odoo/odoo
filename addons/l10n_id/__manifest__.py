@@ -28,6 +28,9 @@ This is the latest Indonesian Odoo localisation necessary to run Odoo accounting
         'web.assets_frontend': [
             'l10n_id/static/src/interactions/**/*',
         ],
+        'web.assets_unit_tests_setup': [
+            'l10n_id/static/src/interactions/**/*',
+        ],
     },
     'demo': [
         'demo/demo_company.xml',

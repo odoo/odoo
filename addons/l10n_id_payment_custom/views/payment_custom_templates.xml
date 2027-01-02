@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="custom_payment_transfer_details"
+              inherit_id="payment_custom.custom_payment_transfer_details">
+        <xpath expr="//t[@t-set='qr_code']" position="after">
+            <t t-set="is_qris" t-value="tx_sudo._l10n_id_is_qris()"/>
+            <t t-if="is_qris">
+                <t t-set="bank_account" t-value="False"/>
+                <t t-set="communication" t-value="False"/>
+                <t t-set="is_registering" t-value="tx_sudo._l10n_id_is_registering_qris_payment()"/>
+                <t t-if="is_registering" t-set="status_message">Your payment has been received and is being processed.</t>
+                <t t-elif="not tx_sudo._l10n_id_has_document_to_pay()" t-set="status_message">This payment is no longer needed, as the amount due has changed.</t>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-if='status_message']/.." position="attributes">
+            <attribute name="t-att-data-l10n-id-qris-tx-id">is_qris and (qr_code or is_registering) and tx_sudo.id</attribute>
+            <attribute name="t-att-data-access-token">is_qris and tx_sudo._l10n_id_get_qris_access_token()</attribute>
+        </xpath>
+        <xpath expr="//t[@t-if='status_message']" position="after">
+            <p t-if="is_qris and not qr_code and not is_registering and tx_sudo._l10n_id_has_document_to_pay()" class="mb-0">
+                The QR code could not be generated. Please reload the page to try again, or use another payment method.
+            </p>
+        </xpath>
+        <xpath expr="//t[@t-if='qr_code']/div[hasclass('position-relative')]" position="attributes">
+            <attribute name="t-if">not is_qris</attribute>
+        </xpath>
+    </template>
+
+    <template id="portal_invoice_page" inherit_id="account_payment.portal_invoice_page_inherit_payment">
+        <xpath expr="//div[hasclass('o_account_payment_tx_status')]" position="attributes">
+            <attribute name="t-if" separator=" or " add="(tx and (tx._l10n_id_is_awaiting_qris_payment() or tx._l10n_id_is_registering_qris_payment()))"/>
+        </xpath>
+    </template>
+
+    <template id="confirm" inherit_id="payment.confirm">
+        <xpath expr="//t[@name.f='provider']" position="attributes">
+            <attribute name="t-if">not tx._l10n_id_is_qris()</attribute>
+        </xpath>
+    </template>
+
+</odoo>
