@@ -37,7 +37,8 @@ export const callPipService = {
                 return;
             }
             state.active = true;
-            const isShadowRoot = context?.root?.el?.getRootNode() instanceof ShadowRoot;
+            const rootEl = context?.root?.el ?? rtc.rootEl;
+            const isShadowRoot = rootEl?.getRootNode() instanceof ShadowRoot;
             pipWindow = await popout.pip(Meeting, {
                 props: { isPip: true },
                 options: { useAlternativeAssets: isShadowRoot },

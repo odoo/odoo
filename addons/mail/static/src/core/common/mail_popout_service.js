@@ -72,7 +72,7 @@ export const mailPopoutService = {
                 if (useAlternativeAssets) {
                     await mailPopoutService.addAssets(popout.externalWindow);
                 } else {
-                    doc.write(window.document.head.outerHTML);
+                    doc.write(`<!DOCTYPE html>${window.document.head.outerHTML}`);
                 }
                 doc.body = doc.createElement("body");
             }
