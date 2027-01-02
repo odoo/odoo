@@ -5,6 +5,6 @@ import { HrEmployee } from "@hr/core/common/hr_employee_model";
 patch(HrEmployee.prototype, {
     setup() {
         super.setup();
-        this.employee_skill_ids = fields.Many("hr.employee.skill");
+        this.current_employee_skill_ids = fields.Many("hr.employee.skill");
     },
 });

@@ -14,7 +14,7 @@ export const avatarCardPatch = {
     },
     get skillTags() {
         return (
-            this.employee?.employee_skill_ids.map(({ id, display_name, color }) => ({
+            this.employee?.current_employee_skill_ids.map(({ id, display_name, color }) => ({
                 id,
                 text: display_name,
                 color,
