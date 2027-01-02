@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from email import message_from_bytes, policy
+from uuid import uuid4
 from datetime import datetime
 import logging
 
@@ -162,3 +164,97 @@ class GoogleService(models.AbstractModel):
                 _logger.exception("Bad google request : %s!", error.response.content)
                 raise error
         return (status, response, ask_time)
+
+    @api.model
+    def _do_batch_request(self, batch_uri, calls, headers=None, preuri=GOOGLE_API_BASE_URL, timeout=TIMEOUT):
+        """Send several API calls in one multipart/mixed batch request
+
+        :param batch_uri: batch endpoint of the API, e.g. '/batch/calendar/v3'
+        :param calls: list of {'method', 'url', 'body'} dicts
+        :param headers: headers of the outer request (e.g. Authorization), applied to every call
+        :return: list of (status, data), in the same order as calls
+        """
+        if headers is None:
+            headers = {}
+
+        assert urls.url_parse(preuri + batch_uri).host in [
+            urls.url_parse(url).host for url in (GOOGLE_TOKEN_ENDPOINT, GOOGLE_API_BASE_URL)
+        ]
+
+        boundary = "batch_%s" % uuid4().hex
+        headers = {
+            **headers,
+            'Content-Type': 'multipart/mixed; boundary=%s' % boundary,
+        }
+        body = self._build_batch_body(calls, boundary)
+        try:
+            res = requests.post(preuri + batch_uri, data=body, headers=headers, timeout=timeout)
+            res.raise_for_status()
+            responses = self._parse_batch_response(res.headers.get('Content-Type', ''), res.content)
+
+        except requests.HTTPError as error:
+            _logger.exception("Bad google batch request : %s!", error.response.content)
+            raise
+
+        return [responses.get(index, (None, None)) for index in range(len(calls))]
+
+    @staticmethod
+    def _build_batch_body(calls, boundary):
+        parts = []
+        for index, call in enumerate(calls):
+            lines = [
+                '--%s' % boundary,
+                'Content-Type: application/http',
+                'Content-ID: <item-%d>' % index,
+                '',
+                '%s %s' % (call['method'].upper(), call['url']),
+            ]
+            if call.get('body') is not None:
+                lines += [
+                    'Content-Type: application/json; charset=UTF-8',
+                    '',
+                    json.dumps(call['body']),
+                ]
+            else:
+                lines.append('')
+            parts.append('\r\n'.join(lines))
+        return ('\r\n'.join(parts) + '\r\n--%s--\r\n' % boundary).encode()
+
+    @staticmethod
+    def _parse_batch_response(content_type, content):
+        """Return a dict {call index: (status, data)} from a multipart/mixed batch response."""
+        message = message_from_bytes(
+            b'Content-Type: ' + content_type.encode() + b'\r\n\r\n' + content,
+            policy=policy.HTTP,
+        )
+        if not message.is_multipart():
+            _logger.warning("Google Calendar batch: unexpected response type %s", content_type)
+            return {}
+
+        responses = {}
+        for part in message.get_payload():
+            # Google answers each part with the Content-ID of the call prefixed by 'response-'
+            content_id = (part['Content-ID'] or '').strip('<> ')
+            try:
+                index = int(content_id.removeprefix('response-').removeprefix('item-'))
+            except ValueError:
+                _logger.warning("Google Calendar batch: unknown Content-ID %r", content_id)
+                continue
+
+            # The payload of each part is a raw HTTP response: status line, headers, blank line, body
+            http_response = part.get_payload(decode=True) or b''
+            http_response = http_response.decode().replace('\r\n', '\n')
+            head, _sep, raw_body = http_response.partition('\n\n')
+            status_line = head.split('\n', 1)[0]  # e.g. 'HTTP/1.1 200 OK'
+            try:
+                status = int(status_line.split()[1])
+            except (IndexError, ValueError):
+                _logger.warning("Google Calendar batch: invalid status line %r", status_line)
+                status = None
+            raw_body = raw_body.strip()
+            try:
+                data = json.loads(raw_body) if raw_body else False
+            except ValueError:
+                data = raw_body
+            responses[index] = (status, data)
+        return responses
