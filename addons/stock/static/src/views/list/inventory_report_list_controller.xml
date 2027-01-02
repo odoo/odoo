@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="stock.InventoryReportListView" t-inherit="web.ListView">
+        <xpath expr="//t[@t-set-slot='control-panel-selection-actions']//t[@t-foreach='this.archInfo.headerButtons']" position="replace">
+            <Dropdown>
+                <button class="btn btn-secondary" aria-label="Physical Count">
+                    <span class="o_dropdown_title">Physical Count</span>
+                    <i class="oi oi-fw ms-1" data-icon="arrow_drop_down"/>
+                </button>
+                <t t-set-slot="content">
+                    <t t-foreach="this.archInfo.headerButtons" t-as="button" t-key="button.id" t-if="!this.evalViewModifier(button.invisible)">
+                        <DropdownItem t-if="button.display !== 'always'" class="'o-dropdown-item-unstyled-button'">
+                            <MultiRecordViewButton
+                                list="this.model.root"
+                                className="button.className"
+                                clickParams="button.clickParams"
+                                defaultRank="'btn-secondary'"
+                                domain="this.props.domain"
+                                icon="button.icon"
+                                iconClass="button.iconClass"
+                                string="button.string"
+                                title="button.title"
+                                attrs="button.attrs"
+                            />
+                        </DropdownItem>
+                    </t>
+                </t>
+            </Dropdown>
+        </xpath>
+    </t>
+</templates>
