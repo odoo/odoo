@@ -37,13 +37,15 @@ patch(LocationSelectorDialog.prototype, {
 
 
     /**
-     * Returns whether the list view should be hidden.
-     * The list view is hidden when there is only one location available for Click & Collect.
-     *
-     * @return {Boolean} Whether we need to show list view.
+     * @override method from `@website/components/location_selector/location_selector_component/location_selector_component`
+     * The only location available for Click & Collect is already selected.
      */
-    get hideListView() {
+    get isReadonly() {
         return this.isClickAndCollect && this.state.locations.length === 1;
+    },
+
+    get showSearchbar() {
+        return super.showSearchbar && !this.isReadonly;
     },
 
     /**

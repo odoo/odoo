@@ -8,13 +8,18 @@ export class LocationList extends Component {
     static template = "website.locationSelector.locationList";
     props = useProps({
         hideOffscreenLocations: t.boolean().optional(false),
+        hoveredLocationId: t.function().optional(),
         locations: LOCATION_LIST,
         selectedLocationId: t.string(),
+        readonly: t.boolean().optional(false),
         setSelectedLocation: t.function(),
+        showDetails: t.boolean().optional(false),
+        showEmail: t.boolean().optional(false),
         showImage: t.boolean().optional(false),
-        showIndexes: t.boolean().optional(true),
-        showPinIndicator: t.boolean().optional(true),
+        showPhone: t.boolean().optional(false),
+        showWebsite: t.boolean().optional(false),
         validateSelection: t.function().optional(),
+        viewOnMap: t.function().optional(),
         visibleLocations: t.instanceOf(Set).optional(new Set()),
     });
 

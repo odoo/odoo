@@ -7,6 +7,7 @@ import { isMacOS } from "@web/core/browser/feature_detection";
 import { useThrottleForAnimation } from "@web/core/utils/timing";
 import { _t } from "@web/core/l10n/translation";
 import { getFullAddress, LOCATION_LIST } from "../utils";
+import { getTodayStatus } from "../location_schedule/location_schedule";
 
 const OSM_MAX_ZOOM = 19;
 
@@ -16,15 +17,15 @@ export class Map extends Component {
         locations: LOCATION_LIST,
         selectedLocationId: t.or([t.string(), t.literal(false)]),
         setSelectedLocation: t.function(),
+        setHoveredLocation: t.function().optional(),
+        readonly: t.boolean().optional(false),
         pressControlToZoom: t.boolean().optional(),
         setVisibleLocations: t.function().optional(),
         showDetailsTooltip: t.boolean(),
-        showIndexes: t.boolean(),
         showEmail: t.boolean().optional(),
         showPhone: t.boolean().optional(),
         showWebsite: t.boolean().optional(),
         showLocationNameOnMarkerHover: t.boolean().optional(),
-        singleLineAddress: t.boolean().optional(false),
         mapZoom: t.string(),
     });
 
@@ -141,7 +142,8 @@ export class Map extends Component {
                     ? "o_location_selector_marker_icon_selected"
                     : "o_location_selector_marker_icon",
                 html: renderToString("website.locationSelector.map.marker", {
-                    number: this.props.showIndexes && locations.indexOf(loc) + 1,
+                    number: !this.props.readonly && locations.indexOf(loc) + 1,
+                    showStoreIcon: this.props.readonly,
                 }),
                 iconSize: [30, 40],
                 iconAnchor: [15, 40],
@@ -164,13 +166,17 @@ export class Map extends Component {
                         renderToString("website.locationSelector.map.tooltip", {
                             location: loc,
                             fullAddress: getFullAddress(loc),
-                            singleLineAddress: this.props.singleLineAddress,
                             showEmail: this.props.showEmail,
                             showPhone: this.props.showPhone,
                             showWebsite: this.props.showWebsite,
+                            todayStatus: Object.keys(loc.opening_hours || {}).length
+                                ? getTodayStatus(loc.opening_hours)
+                                : false,
                         }),
                         {
+                            className: "o_location_selector_tooltip",
                             direction: "bottom",
+                            opacity: 1,
                             interactive: "true",
                             permanent: "true",
                         }
@@ -182,6 +188,8 @@ export class Map extends Component {
             marker.addEventListener("click", () => {
                 this.props.setSelectedLocation(loc.id);
             });
+            marker.addEventListener("mouseover", () => this.props.setHoveredLocation?.(loc.id));
+            marker.addEventListener("mouseout", () => this.props.setHoveredLocation?.(false));
 
             this.markers.push(marker);
         }

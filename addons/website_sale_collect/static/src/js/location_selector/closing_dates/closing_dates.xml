@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="website_sale_collect.locationSelector.closingDates">
+        <div class="alert alert-danger d-flex gap-2 mb-0 p-2 small" role="alert">
+            <i class="oi lh-base" data-icon="event_busy" role="img" aria-hidden="true"/>
+            <span class="d-flex flex-column gap-1">
+                <t t-foreach="this.props.closingDates" t-as="period" t-key="period_index">
+                    <span t-if="period.date_from === period.date_to">
+                        Exceptional closing on <strong t-out="this.formatClosingDate(period.date_from)"/>
+                    </span>
+                    <span t-else="">
+                        Exceptional closing from <strong t-out="this.formatClosingDate(period.date_from)"/>
+                        to <strong t-out="this.formatClosingDate(period.date_to)"/>
+                    </span>
+                </t>
+            </span>
+        </div>
+    </t>
+
+</templates>
