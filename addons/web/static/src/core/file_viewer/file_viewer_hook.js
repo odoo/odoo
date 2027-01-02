@@ -27,8 +27,13 @@ const fileViewerService = {
              * @param {(File) => boolean} [options.canUnlink]
              * @param {(File) => boolean} [options.onUnlink] called when the user requests to unlink the file. * Returns `true` on success, allowing the file viewer to close.
              * @param {Function} [options.onCloseCallback] called when the viewer is closed
+             * @param {boolean} [options.readonly] whether the file is previewed from read-only content
              */
-            function open(file, files = [file], { canUnlink, onUnlink, onCloseCallback } = {}) {
+            function open(
+                file,
+                files = [file],
+                { canUnlink, onUnlink, onCloseCallback, readonly } = {}
+            ) {
                 close();
                 if (!file.isViewable) {
                     return;
@@ -43,6 +48,7 @@ const fileViewerService = {
                             startIndex: index,
                             canUnlink,
                             onUnlink,
+                            readonly,
                             close,
                         },
                         {

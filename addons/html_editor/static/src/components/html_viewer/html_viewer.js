@@ -21,11 +21,13 @@ import {
 import { getBundle } from "@web/core/assets";
 import { useFileViewer } from "@web/core/file_viewer/file_viewer_hook";
 import { memoize } from "@web/core/utils/functions";
+import { useService } from "@web/core/utils/hooks";
 import { useLayoutEffect } from "@web/owl2/utils";
 import { TABLE_WRAPPER_SELECTOR, wrapReadonlyTables } from "@html_editor/utils/table";
 import { unwrapContents } from "@html_editor/utils/dom";
 import { getLinksToRetarget, retargetLinkToNewTab } from "@html_editor/utils/url";
 import { getImageFileModel } from "@html_editor/utils/image";
+import { downloadAttachment, getFileBoxFileModel } from "@html_editor/utils/file";
 
 export class HtmlViewer extends Component {
     static template = "html_editor.HtmlViewer";
@@ -40,6 +42,7 @@ export class HtmlViewer extends Component {
 
     setup() {
         this._cleanups = [];
+        this.dialogService = useService("dialog");
         this.fileViewer = useFileViewer();
         this.htmlUpgradeManager = new HtmlUpgradeManager();
 
@@ -157,9 +160,31 @@ export class HtmlViewer extends Component {
         this.addDomListener(container, "dblclick", ({ target }) => {
             const embedded = target.closest("[data-embedded], [data-embedded-editable]");
             if (target.tagName === "IMG" && !embedded?.matches("[data-embedded]")) {
-                this.fileViewer.open(getImageFileModel(target));
+                const fileModel = getImageFileModel(target);
+                this.fileViewer.open(fileModel, [fileModel], { readonly: true });
             }
         });
+        this.addDomListener(container, "click", ({ target }) => {
+            const fileImage = target.closest(".o_file_box:not([data-embedded]) .o_file_image");
+            if (fileImage) {
+                this.onClickFileImage(fileImage);
+            }
+        });
+    }
+
+    /**
+     * Opens the file of a static file box in the file viewer, or downloads it
+     * when it cannot be previewed.
+     *
+     * @param {HTMLElement} fileImage
+     */
+    onClickFileImage(fileImage) {
+        const fileModel = getFileBoxFileModel(fileImage);
+        if (fileModel.isViewable) {
+            this.fileViewer.open(fileModel, [fileModel], { readonly: true });
+        } else {
+            downloadAttachment(fileModel, this.dialogService);
+        }
     }
 
     /**

@@ -1,10 +1,12 @@
 import { HtmlViewer } from "@html_editor/components/html_viewer/html_viewer";
 import { expect, test } from "@odoo/hoot";
-import { dblclick, queryOne, waitFor } from "@odoo/hoot-dom";
+import { click, dblclick, queryOne, waitFor } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
 import { markup } from "@odoo/owl";
-import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { downloadFile } from "@web/core/network/download";
 import { registry } from "@web/core/registry";
+import { getOrigin } from "@web/core/utils/urls";
 import { WebClient } from "@web/webclient/webclient";
 import { base64Img } from "./_helpers/editor";
 import { expectElementCount } from "./_helpers/ui_expectations";
@@ -164,4 +166,48 @@ test("double-clicking an image of an embedded component only opens its preview i
     await dblclick(image);
     await expectElementCount(".o-FileViewer-viewImage", 1);
     expect(".o-FileViewer-viewImage").toHaveAttribute("data-src", image.src);
+});
+
+test("clicking a readonly file box icon opens its read-only preview", async () => {
+    await mountWithCleanup(WebClient);
+    registry.category("main_components").add("mycomponent", {
+        Component: HtmlViewer,
+        props: {
+            config: {
+                value: markup(
+                    `<span class="o_file_box" data-attachment-id="1"><span class="o_file_image" data-mimetype="image/png"></span><span class="o_file_name_container"><a class="o_link_readonly" href="/web/content/1?download=true&amp;access_token=abc">file.png</a></span></span>`
+                ),
+            },
+        },
+    });
+    await expectElementCount(".o_readonly .o_file_image", 1);
+    await click(".o_readonly .o_file_image");
+    await expectElementCount(".o-FileViewer-viewImage", 1);
+    expect(".o-FileViewer-viewImage").toHaveAttribute(
+        "data-src",
+        `${getOrigin()}/web/image/1?access_token=abc&filename=file.png`
+    );
+    expect(".o-FileViewer [title='Remove']").toHaveCount(0);
+});
+
+test("clicking the icon of a readonly file that cannot be previewed downloads it", async () => {
+    patchWithCleanup(downloadFile, { _download: (url) => expect.step(url) });
+    await mountWithCleanup(WebClient);
+    registry.category("main_components").add("mycomponent", {
+        Component: HtmlViewer,
+        props: {
+            config: {
+                value: markup(
+                    `<span class="o_file_box" data-attachment-id="1"><span class="o_file_image" data-mimetype="application/zip"></span><span class="o_file_name_container"><a class="o_link_readonly" href="/web/content/1?download=true&amp;access_token=abc">file.zip</a></span></span>`
+                ),
+            },
+        },
+    });
+    await expectElementCount(".o_readonly .o_file_image", 1);
+    await click(".o_readonly .o_file_image");
+    expect.verifySteps([
+        `${getOrigin()}/web/content/1?access_token=abc&filename=file.zip&download=true`,
+    ]);
+    await animationFrame();
+    expect(".o-FileViewer").toHaveCount(0);
 });

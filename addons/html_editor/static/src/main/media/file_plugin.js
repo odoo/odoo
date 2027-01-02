@@ -9,9 +9,7 @@ import { nodeSize } from "@html_editor/utils/position";
 import { withSequence } from "@html_editor/utils/resource";
 import { _t } from "@web/core/l10n/translation";
 import { DISABLED_NAMESPACE } from "../toolbar/toolbar_plugin";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { FileModel } from "@web/core/file_viewer/file_model";
-import { downloadFile } from "@web/core/network/download";
+import { downloadAttachment, getFileBoxFileModel } from "@html_editor/utils/file";
 import { isLinkSupported } from "../link/link_plugin";
 
 export class FilePlugin extends Plugin {
@@ -240,32 +238,12 @@ export class FilePlugin extends Plugin {
     }
 
     onClickFileImage(fileImage) {
-        const fileBox = closestElement(fileImage, ".o_file_box");
-        // We use the url text content as file name.
-        const fileName =
-            fileBox.querySelector(".o_file_name_container")?.textContent || fileImage.title;
-        const fileModel = Object.assign(new FileModel(), {
-            id: fileBox.dataset.attachmentId,
-            name: fileName,
-            mimetype: fileImage.dataset.mimetype,
-        });
+        const fileModel = getFileBoxFileModel(fileImage);
         if (fileModel.isViewable) {
             this.attachmentViewer.open(fileModel);
         } else {
             // If not viewable, download it
-            try {
-                downloadFile(fileModel.downloadUrl);
-            } catch {
-                this.services.dialog.add(AlertDialog, {
-                    body: _t(
-                        "Oops, the file %s could not be found. Please replace this file box by a new one to re-upload the file.",
-                        fileModel.name
-                    ),
-                    title: _t("Missing File"),
-                    confirm: () => {},
-                    confirmLabel: _t("Close"),
-                });
-            }
+            downloadAttachment(fileModel, this.services.dialog);
         }
     }
 }
