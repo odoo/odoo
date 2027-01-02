@@ -786,6 +786,64 @@ class TestSalePurchaseStockValuation(TestStockValuationCommon):
                 {'account_id': self.account_expense.id, 'debit': 10, 'credit': 0},
             ])
 
+    def test_bill_with_cogs_of_hashed_invoice(self):
+        """ Checks that when a bill changes the product value which would affect the cogs of a hashed invoice,
+            compensation lines are created instead of updating the hashed cogs lines.
+        """
+        purchase_order = self.env['purchase.order'].create({
+            'partner_id': self.vendor.id,
+            'order_line': [
+                Command.create({
+                    'product_id': self.product_avco_auto.id,
+                    'product_qty': 1,
+                    'price_unit': 10,
+                }),
+            ],
+        })
+        purchase_order.button_confirm()
+        purchase_order.picking_ids.move_ids.write({
+            'picked': True,
+            'quantity': 1,
+        })
+        purchase_order.picking_ids.button_validate()
+
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [
+                Command.create({
+                    'product_id': self.product_avco_auto.id,
+                    'product_uom_qty': 1,
+                    'price_unit': 100,
+                }),
+            ],
+        })
+        sale_order.action_confirm()
+        out_move = sale_order.picking_ids.move_ids
+        out_move.write({
+            'picked': True,
+            'quantity': 1,
+        })
+        sale_order.picking_ids.button_validate()
+        invoice = sale_order._create_invoices()
+        invoice.journal_id.restrict_mode_hash_table = True
+        invoice.invoice_date = fields.Date.today()
+        invoice.action_post()
+        self.assertTrue(invoice.inalterable_hash)
+
+        bill = self.env['account.move'].browse(purchase_order.action_create_invoice()['res_id'])
+        bill.invoice_date = fields.Date.today()
+        bill.line_ids.write({'price_unit': 25})
+        bill.action_post()
+
+        # The cogs lines of the hashed invoice can't be updated: compensation lines are created instead
+        out_move.invalidate_recordset(['cogs_aml_ids'])
+        self.assertRecordValues(out_move.cogs_aml_ids.sorted(), [
+            {'account_id': self.account_stock_valuation.id, 'debit': 0, 'credit': 15},
+            {'account_id': self.account_expense.id, 'debit': 15, 'credit': 0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 0, 'credit': 10},
+            {'account_id': self.account_expense.id, 'debit': 10, 'credit': 0},
+        ])
+
     def test_bill_during_lock_period_compensates_zero_cost_cogs(self):
         """ A product received, delivered and invoiced at a zero cost has no COGS on its invoice.
             When the bill later gives it a value while the invoice is within a lock period,
