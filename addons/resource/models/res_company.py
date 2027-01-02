@@ -54,4 +54,7 @@ class ResCompany(models.Model):
 
     def _get_company_today(self):
         """ Today's date in the timezone of the company. """
+        self.ensure_one()
+        if not self.tz and self.env.context.get('ignore_user_tz'):
+            return fields.Date.today()
         return fields.Date.context_today(self.with_context(tz=self._get_company_tz()))
