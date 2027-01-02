@@ -33,6 +33,9 @@
         'web.assets_tests': [
             'sale_pdf_quote_builder/static/tests/tours/**/*',
         ],
+        'web.assets_unit_tests': [
+            'sale_pdf_quote_builder/static/tests/**/*.test.js',
+        ],
     },
     'license': 'LGPL-3',
 }
