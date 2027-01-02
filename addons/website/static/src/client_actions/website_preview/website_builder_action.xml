@@ -3,9 +3,13 @@
 
 <t t-name="website.WebsiteBuilderClientAction">
     <t t-set="show_404_page_message" t-value="this.state.is404 and !this.state.isEditing"/>
+    <t t-set="show_publish_page_message" t-value="this.state.isUnpublishedPage and !this.state.isEditing"/>
     <div class="d-flex h-100 w-100" t-ref="this.containerRef">
+        <!-- The messages are stacked above the preview only, so that the
+             resource editor keeps being displayed next to it. -->
         <div class="d-flex flex-column flex-grow-1 flex-basis-0 min-w-0">
             <CreatePageMessage t-if="show_404_page_message" createPage="() => this.onNewPage(true)"/>
+            <PublishPageMessage t-elif="show_publish_page_message" publishPage="() => this.websiteService.togglePublishedState(true)"/>
             <div class="o_website_preview flex-grow-1" t-att-class="this.state.isEditing ? '' : 'border-top'" t-ref="this.websitePreviewRef">
                 <div class="o_iframe_container" t-ref="this.iframeContainerRef">
                     <iframe t-if="!this.testMode" t-att-src="this.iframeFallbackUrl"

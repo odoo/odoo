@@ -3,7 +3,7 @@ import { usePageManager } from "./page_manager_hook";
 import { PageSearchModel } from "./page_search_model";
 import { registry } from "@web/core/registry";
 import { listView } from "@web/views/list/list_view";
-import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { AlertDialog, ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { DeletePageDialog, DuplicatePageDialog } from "@website/components/dialog/page_properties";
 import { useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
@@ -78,6 +78,62 @@ export class PageListController extends listView.Controller {
             };
         }
         return menuItems;
+    }
+
+    /**
+     * @override
+     */
+    onAskMultiSaveConfirmation(changes, validSelectedRecords) {
+        if (this.props.resModel === "website.page" && "url" in changes) {
+            if (this.model.root.selection.length > 1) {
+                return this.preventMultiPageUrlUpdate();
+            }
+            return this.confirmPageUrlUpdate();
+        }
+        return super.onAskMultiSaveConfirmation(changes, validSelectedRecords);
+    }
+
+    /**
+     * Warns the user that the URL can only be changed one page at a time, as
+     * several pages cannot share the same URL.
+     *
+     * @returns {Promise<boolean>} always false, so that the change is discarded
+     */
+    preventMultiPageUrlUpdate() {
+        return new Promise((resolve) => {
+            this.dialog.add(
+                AlertDialog,
+                {
+                    body: _t("The URL can only be changed for one page at a time."),
+                    confirm: () => resolve(false),
+                },
+                { onClose: () => resolve(false) }
+            );
+        });
+    }
+
+    /**
+     * Asks the user to confirm the update of the URL of a page, as the links
+     * pointing to the old URL are not redirected.
+     *
+     * @returns {Promise<boolean>} true if the update is confirmed
+     */
+    confirmPageUrlUpdate() {
+        return new Promise((resolve) => {
+            this.dialog.add(
+                ConfirmationDialog,
+                {
+                    body: _t(
+                        "Some links pointing to the old URL may return a 404 error. Do you want to update it?"
+                    ),
+                    confirmLabel: _t("Update"),
+                    confirm: () => resolve(true),
+                    cancelLabel: _t("Cancel"),
+                    cancel: () => resolve(false),
+                },
+                { onClose: () => resolve(false) }
+            );
+        });
     }
 
     async onDeleteSelectedRecords() {

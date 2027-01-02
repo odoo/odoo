@@ -119,9 +119,9 @@ class ProductProduct(models.Model):
 
     # === BUSINESS METHODS ===#
 
-    def website_publish_button(self):
+    def website_publish_button(self, value=None):
         self.ensure_one()
-        return self.product_tmpl_id.website_publish_button()
+        return self.product_tmpl_id.website_publish_button(value)
 
     def open_website_url(self):
         self.ensure_one()
