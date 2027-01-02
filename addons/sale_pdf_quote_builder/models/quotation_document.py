@@ -21,7 +21,7 @@ class QuotationDocument(models.Model):
         index=True,
     )
     document_type = fields.Selection(
-        string="Document Type",
+        string="Position",
         selection=[("header", "Before quote"), ("footer", "After quote")],
         required=True,
         default="header",
@@ -31,12 +31,12 @@ class QuotationDocument(models.Model):
     )
     sequence = fields.Integer(default=10)
     quotation_template_ids = fields.Many2many(
-        string="Quotation Templates",
+        string="Templates",
         comodel_name="sale.order.template",
         relation="header_footer_quotation_template_rel",
         groups="sales_team.group_sale_salesman",
         check_company=True,
-        domain=[('template_type', '=', 'quotation')],
+        domain=[("template_type", "=", "quotation")],
     )
     form_field_ids = fields.Many2many(
         string="Form Fields Included",

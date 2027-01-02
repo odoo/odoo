@@ -13,7 +13,7 @@
                     <group>
                         <group>
                             <field name="document_type"/>
-                            <label for="raw"/>
+                            <label for="raw" string="File"/>
                             <div class="o_row">
                                 <field
                                     name="raw"
@@ -98,7 +98,7 @@
                         <main>
                             <field name="name" class="fw-bolder text-truncate"/>
                             <div class="d-flex text-nowrap">
-                                <span>Document type:</span>
+                                <span>Position:</span>
                                 <field name="document_type" class="ms-2" widget="selection"/>
                             </div>
                         </main>
@@ -132,12 +132,12 @@
                 <separator/>
                 <group>
                     <filter
-                        string="Document type"
+                        string="Position"
                         name="doc_type"
                         context="{'group_by': 'document_type'}"
                     />
                     <filter
-                        string="Quotation Template"
+                        string="Templates"
                         name="quotation_template"
                         context="{'group_by': 'quotation_template_ids'}"
                     />
