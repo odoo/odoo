@@ -86,15 +86,15 @@
             <field name="name">account.setup.opening.move.line.list</field>
             <field name="model">account.account</field>
             <field name="arch" type="xml">
-                <list editable="top" create="1" delete="1" decoration-muted="opening_debit == 0 and opening_credit == 0" open_form_view="True">
+                <list editable="top" create="1" delete="1" decoration-muted="opening_debit == 0 and opening_credit == 0" open_form_view="True" js_class="account_opening_list">
                     <field name="code"/>
                     <field name="name"/>
                     <field name="company_ids" column_invisible="True"/>
                     <field name="account_type" widget="account_type_selection"/>
                     <field name="reconcile" optional="hide" widget="boolean_toggle"/>
                     <field name="active" optional="show" widget="boolean_toggle"/>
-                    <field name="opening_debit" options="{'no_symbol': True}"/>
-                    <field name="opening_credit" options="{'no_symbol': True}"/>
+                    <field name="opening_debit" sum="Total" options="{'no_symbol': True}"/>
+                    <field name="opening_credit" sum="Total" options="{'no_symbol': True}"/>
                     <field name="opening_balance" optional="hide" options="{'no_symbol': True}"/>
                     <field name="tax_ids" optional="hide" widget="many2many_tax_tags"/>
                     <field name="tag_ids" optional="hide" widget="many2many_tags"/>
