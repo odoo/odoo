@@ -693,6 +693,13 @@ class TestHttpStaticCache(TestHttpStaticCommon):
         res_etag.raise_for_status()
         self.assertEqual(res_etag.status_code, 304, "The admin should use its cache")
 
+    def test_static_cache4_unique_no_session_cookie(self):
+        """A visitor without cookie must get a cacheable file without a session
+        cookie, otherwise a CDN in front of Odoo cannot cache it."""
+        res = self.assertDownloadGizeh('/web/content/test_http.gizeh_png?unique=1')
+        self.assertCacheControl(res, 'public, max-age=31536000, immutable')
+        self.assertNotIn('session_id', res.cookies)
+
 
 @tagged('post_install', '-at_install')
 class TestHttpStaticUpload(TestHttpStaticCommon):
