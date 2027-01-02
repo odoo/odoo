@@ -218,7 +218,7 @@ class Monetary(Field[float, Decimal]):
     _column_type = ('numeric', 'numeric')
     falsy_value = 0.0
 
-    currency_field: Field | None = None
+    currency_field: str | None = None
     aggregator = 'sum'
 
     def __init__(self, string: str | Sentinel = SENTINEL, currency_field: str | Sentinel = SENTINEL, **kwargs):
