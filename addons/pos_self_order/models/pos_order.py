@@ -59,7 +59,7 @@ class PosOrder(models.Model):
         config_ids = order_ids.config_id
         for config in config_ids:
             config.notify_synchronisation(config.current_session_id.id, self.env.context.get('device_identifier', 0))
-            config._notify('ORDER_STATE_CHANGED', {})
+            config._notify_self_order('ORDER_STATE_CHANGED', {})
 
     def _send_self_order_receipt(self):
         self.ensure_one()
@@ -102,13 +102,16 @@ class PosOrder(models.Model):
 
     def _send_payment_result(self, payment_result):
         self.ensure_one()
-        order_fields = [field for field in self._load_pos_self_data_fields(self.config_id) if field != 'partner_id']
-        self.config_id._notify('PAYMENT_STATUS', {
+        # Anyone can listen to the public channel.
+        private_fields = {'partner_id', 'email', 'mobile', 'access_token', 'uuid', 'ticket_code', 'floating_order_name'}
+        order_fields = [field for field in self._load_pos_self_data_fields(self.config_id) if field not in private_fields]
+        payment_fields = ['uuid', 'pos_order_id', 'payment_method_id', 'amount', 'amount_currency', 'foreign_currency_id', 'is_change', 'payment_status']
+        self.config_id._notify_self_order('PAYMENT_STATUS', {
             'payment_result': payment_result,
             'data': {
                 'pos.order': self.read(order_fields, load=False),
                 'pos.order.line': self.lines.read(self.lines._load_pos_self_data_fields(self.config_id), load=False),
-                'pos.payment': self.payment_ids.read(self.payment_ids._load_pos_self_data_fields(self.config_id), load=False),
+                'pos.payment': self.payment_ids.read(payment_fields, load=False),
             },
         })
         if payment_result == 'Success':

@@ -1137,6 +1137,10 @@ class PosConfig(models.Model):
         self.ensure_one()
         self._notify(f"UPDATE_CUSTOMER_DISPLAY-{identifier}", order)
 
+    def _notify_device_response(self, name, message):
+        """Send the answer of a device (e.g. a payment terminal) to the app waiting for it."""
+        self._notify(name, message)
+
     def _get_customer_display_data(self):
         self.ensure_one()
         return {

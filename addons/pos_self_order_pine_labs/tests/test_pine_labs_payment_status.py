@@ -91,7 +91,7 @@ class TestPineLabsPaymentStatus(TestPointOfSaleHttpCommon):
 
     def _fetch_payment_status(self, order, payment):
         params = {
-            "access_token": self.main_pos_config.access_token,
+            "access_token": self.main_pos_config.public_access_token,
             "order_id": order.id,
             "payment_method_id": self.pine_labs_payment_method.id,
             "payment_data": {

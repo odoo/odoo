@@ -1385,7 +1385,7 @@ test("orderLineSent", async () => {
     });
 });
 
-test("payment status notification keeps the partner of the order", async () => {
+test("payment status notification keeps the private data of the order", async () => {
     const store = await setupSelfPosEnv();
     const { uuid } = await getFilledSelfOrder(store);
     await store.sendDraftOrderToServer();
@@ -1395,6 +1395,9 @@ test("payment status notification keeps the partner of the order", async () => {
         "res.partner": [{ id: signedPartnerId, name: "Demo User" }],
     });
     order.partner_id = connectedData["res.partner"][0];
+    order.email = "demo@example.com";
+    order.floating_order_name = "Demo";
+    const { access_token: accessToken, ticket_code: ticketCode } = order;
 
     const { method: onPaymentStatus } = store.data.channels.find(
         ({ channel }) => channel === "PAYMENT_STATUS"
@@ -1402,11 +1405,16 @@ test("payment status notification keeps the partner of the order", async () => {
     onPaymentStatus({
         payment_result: "Success",
         data: {
-            "pos.order": [{ id: order.id, uuid, access_token: order.access_token, state: "paid" }],
+            "pos.order": [{ id: order.id, state: "paid" }],
         },
     });
 
     expect(order.state).toBe("paid");
     expect(order.partner_id?.id).toBe(signedPartnerId);
     expect(order.partner_id?.name).toBe("Demo User");
+    expect(order.email).toBe("demo@example.com");
+    expect(order.access_token).toBe(accessToken);
+    expect(order.uuid).toBe(uuid);
+    expect(order.ticket_code).toBe(ticketCode);
+    expect(order.floating_order_name).toBe("Demo");
 });

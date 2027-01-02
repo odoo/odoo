@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.tests import tagged
 from odoo.tests.common import JsonRpcException
@@ -9,6 +11,17 @@ from odoo.addons.pos_event.tests.test_frontend import TestUi
 
 @tagged("post_install", "-at_install")
 class TestSelfOrderEventPrice(TestUi):
+
+    def test_available_seats_are_sent_to_pos_and_self_order(self):
+        config = self.main_pos_config
+        for mode, channels in (
+            ("nothing", [config.access_token]),
+            ("mobile", [config.access_token, config.public_access_token]),
+        ):
+            config.self_ordering_mode = mode
+            with patch.object(self.env.registry["bus.bus"], "_sendone") as sendone:
+                config._update_events_seats(self.test_event)
+            self.assertEqual([call.args[0] for call in sendone.call_args_list], channels)
 
     def test_event_ticket_order_price(self):
         """Ensure event ticket prices are preserved during recomputation."""
@@ -71,7 +84,7 @@ class TestSelfOrderEventPrice(TestUi):
             self.make_jsonrpc_request(
                 "/pos-self-order/get-event-registrations-data",
                 {
-                    "access_token": self.main_pos_config.access_token,
+                    "access_token": self.main_pos_config.public_access_token,
                     "order_id": order.id,
                     "event_ticket_id": ticket.id,
                     "order_access_token": "wrong-token",

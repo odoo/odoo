@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import base64
+import uuid
 import zipfile
 from io import BytesIO
 from urllib.parse import unquote
@@ -103,6 +104,37 @@ class PosConfig(models.Model):
         string="Category layout",
         default="top",
     )
+    public_access_token = fields.Char(
+        copy=False,
+        default=lambda self: uuid.uuid4().hex[:16],
+        init_storage='_init_column_public_access_token',
+        help="Token given to the self-order apps. Unlike the access token, it can be known by anyone.",
+    )
+
+    _unique_public_access_token = models.Constraint(
+        'unique(public_access_token)',
+        'The public access token must be unique',
+    )
+
+    def _init_column_public_access_token(self):
+        """ Generate a different token for each existing config. """
+        self.env.cr.execute("""
+            UPDATE pos_config
+               SET public_access_token = left(replace(gen_random_uuid()::text, '-', ''), 16)
+             WHERE public_access_token IS NULL
+        """)
+
+    def _notify_self_order(self, name, message):
+        """Notify the self-order apps, which only know the public token."""
+        self.ensure_one()
+        token = self.public_access_token
+        self.env['bus.bus']._sendone(token, f'{token}-{name}', message)
+
+    def _notify_device_response(self, name, message):
+        if self.self_ordering_mode == 'kiosk':
+            self._notify_self_order(name, message)
+        else:
+            super()._notify_device_response(name, message)
 
     @api.model
     def _load_pos_self_data_fields(self, pos_config_id):
@@ -211,7 +243,7 @@ class PosConfig(models.Model):
         self._prepare_self_order_custom_btn()
         if vals.keys() & self._get_kiosk_reload_fields():
             for config in self.filtered(lambda c: c.self_ordering_mode == 'kiosk' and c.has_active_session):
-                config._notify('CONFIG_UPDATED', {'write_date': config.write_date})
+                config._notify_self_order('CONFIG_UPDATED', {'write_date': config.write_date})
         return res
 
     @api.model
@@ -304,7 +336,7 @@ class PosConfig(models.Model):
                 if table:
                     extra_params += f"&table_identifier={table.identifier}"
 
-        return f"{base_route}?access_token={self.access_token}{extra_params}"
+        return f"{base_route}?access_token={self.public_access_token}{extra_params}"
 
     def _get_self_order_url(self, table_id: int | None = None) -> str:
         self.ensure_one()
@@ -415,7 +447,7 @@ class PosConfig(models.Model):
         if self.current_session_id and self.current_session_id.order_ids:
             self.current_session_id.order_ids.filtered(lambda o: o.state == 'draft').unlink()
 
-        self._notify('STATUS', {'status': 'closed'})
+        self._notify_self_order('STATUS', {'status': 'closed'})
         return self.current_session_id.close_session_from_ui()
 
     def _compute_status(self):
@@ -431,7 +463,7 @@ class PosConfig(models.Model):
                 return res
             session = self.env['pos.session'].create({'user_id': self.env.uid, 'config_id': self.id})
             session.set_opening_control(0, "")
-            self._notify('STATUS', {'status': 'open'})
+            self._notify_self_order('STATUS', {'status': 'open'})
 
         return {
             'type': 'ir.actions.act_url',
@@ -546,4 +578,4 @@ class PosConfig(models.Model):
     def notify_session_state_changed(self):
         self.ensure_one()
         if self.self_ordering_mode == 'mobile':
-            self._notify("SESSION_STATE_CHANGED", {})
+            self._notify_self_order("SESSION_STATE_CHANGED", {})

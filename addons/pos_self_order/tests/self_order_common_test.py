@@ -334,7 +334,7 @@ class SelfOrderCommonTest(odoo.tests.HttpCase):
         if relation_mapping:
             order['relations_uuid_mapping'] = {'pos.order.line': relation_mapping}
         return {
-            'access_token': self.pos_config.access_token,
+            'access_token': self.pos_config.public_access_token,
             'table_identifier': table.identifier if table else None,
             'order': order,
         }

@@ -86,7 +86,7 @@ class TestSelfOrderSiblingPtav(SelfOrderCommonTest):
                 "method": "call",
                 "id": str(uuid4()),
                 "params": {
-                    "access_token": self.pos_config.access_token,
+                    "access_token": self.pos_config.public_access_token,
                     "order": {
                         "config_id": self.pos_config.id,
                         "session_id": self.pos_config.current_session_id.id,

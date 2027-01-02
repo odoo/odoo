@@ -4,7 +4,6 @@ import odoo.tests
 from odoo import http
 from odoo.addons.mail.tests.common import mail_new_test_user
 
-from odoo.addons.point_of_sale.models.pos_bus_mixin import PosBusMixin
 from odoo.addons.pos_self_order.tests.self_order_common_test import SelfOrderCommonTest
 from odoo.addons.pos_self_order.controllers.orders import PosSelfOrderController
 from unittest.mock import patch
@@ -385,7 +384,7 @@ class TestSelfOrderMobile(SelfOrderCommonTest):
         def _notify(config, *args):
             notifications.append((config, args))
 
-        with patch.object(PosBusMixin, '_notify', _notify):
+        with patch.object(self.env.registry['pos.config'], '_notify_self_order', _notify):
             desk_organizer.with_user(self.pos_admin).with_context(
                 allowed_company_ids=company_b.ids,
             ).write({'self_order_available': False})
@@ -398,7 +397,7 @@ class TestSelfOrderMobile(SelfOrderCommonTest):
             company_id=company_b.id,
             company_ids=[(6, 0, company_b.ids)],
         )
-        with patch.object(PosBusMixin, '_notify', _notify):
+        with patch.object(self.env.registry['pos.config'], '_notify_self_order', _notify):
             desk_organizer.with_user(company_b_user).write({'self_order_available': True})
 
         config_notifications = [args for config, args in notifications if config == self.pos_config]

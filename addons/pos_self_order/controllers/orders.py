@@ -275,7 +275,7 @@ class PosSelfOrderController(http.Controller):
         existing_order_tokens = pos_config.env['pos.order'].search([('access_token', 'in', access_tokens)]).mapped('access_token')
         if deleted_order_tokens := list(access_tokens - set(existing_order_tokens)):
             # Remove orders that no longer exist on the server but are still shown in the self-order UI
-            pos_config._notify('REMOVE_ORDERS', {'deleted_order_tokens': deleted_order_tokens})
+            pos_config._notify_self_order('REMOVE_ORDERS', {'deleted_order_tokens': deleted_order_tokens})
         return self._generate_return_values(orders, pos_config) if orders else {}
 
     @http.route('/pos-self-order/kiosk/change-receipt/<int:order_id>', auth='public', type='jsonrpc', website=True)
@@ -403,7 +403,7 @@ class PosSelfOrderController(http.Controller):
         Finds the pos.config with the given access_token and returns a record with reduced privileges.
         The record is has no sudo access and is in the context of the record's company and current pos.session's user.
         """
-        pos_config_sudo = request.env['pos.config'].sudo().search([('access_token', '=', access_token)], limit=1)
+        pos_config_sudo = request.env['pos.config'].sudo().search([('public_access_token', '=', access_token)], limit=1)
         if self._verify_config_constraint(pos_config_sudo):
             raise Unauthorized("Invalid access token")
         company = pos_config_sudo.company_id
