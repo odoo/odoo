@@ -61,6 +61,7 @@ export class DiscussContent extends Component {
 
     get isThreadAvatarEditable() {
         return (
+            !this.thread.isArchived() &&
             !this.thread.parent_channel_id &&
             this.thread.is_editable &&
             ["channel", "group"].includes(this.thread.channel_type)

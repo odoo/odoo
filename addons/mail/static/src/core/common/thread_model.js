@@ -55,6 +55,8 @@ export class Thread extends Record {
     uuid;
     /** @type {string} */
     model;
+    /** @type {boolean} */
+    active;
     allMessages = fields.Many("mail.message", {
         inverse: "thread",
     });
@@ -313,6 +315,14 @@ export class Thread extends Record {
         );
         attachments.sort((a1, a2) => a2.id - a1.id);
         return attachments;
+    }
+
+    isArchived() {
+        return this.active === false;
+    }
+
+    showArchivedBadge() {
+        return this.isArchived();
     }
 
     get isUnread() {

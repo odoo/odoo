@@ -5,6 +5,7 @@
             <Thread thread="thread" jumpPresent="state.jumpPresent"/>
             <t t-call="mail.ChatWindow.memberTyping"/>
             <Composer
+                t-if="!thread.isArchived()"
                 composer="thread.composer"
                 autofocus="!isMobileOS"
                 onDiscardCallback="() => (thread.composer.replyToMessage = undefined)"

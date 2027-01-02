@@ -2654,3 +2654,44 @@ test("Prevent adding reactions on messages without a mail thread", async () => {
     await contains(".o-mail-Message:eq(0) [title='Add a Reaction']");
     await contains(".o-mail-Message:eq(1):not(:has([title='Add a Reaction']))");
 });
+
+test("Message actions change when channel is archived", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: "Test",
+        message_type: "comment",
+        model: "discuss.channel",
+        pinned_at: "2023-03-30 11:27:11",
+        res_id: channelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Message .o-mail-Message-actions");
+    await contains("[title='Add a Reaction']");
+    await contains("[title='Edit']");
+    await contains("[title='Add Star']");
+    await click("[title='Expand']");
+    await contains(".o-dropdown-item", { text: "Reply" });
+    await contains(".o-dropdown-item", { text: "Unpin" });
+    await contains(".o-dropdown-item", { text: "Mark as Unread" });
+    await contains(".o-dropdown-item", { text: "Create Thread" });
+    await contains(".o-dropdown-item", { text: "Delete" });
+    await click("[title='Expand']");
+    await contains(".o-dropdown-item", { count: 0 });
+    await click(".o-mail-DiscussContent-header button[title='Pinned Messages']");
+    await contains(".o-discuss-PinnedMessagesPanel button[title='Unpin']");
+    pyEnv["discuss.channel"].write([channelId], { active: false });
+    await contains(".o-mail-Message .o-mail-Message-actions");
+    await contains("[title='Expand']", { count: 0 });
+    await contains("[title='Add a Reaction']", { count: 0 });
+    await contains("[title='Edit']", { count: 0 });
+    await contains("[title='Add Star']");
+    await contains("[title='Mark as Unread']");
+    await contains("[title='Reply']", { count: 0 });
+    await contains(".o-discuss-PinnedMessagesPanel .o-mail-Message", { text: "Test" });
+    await contains("[title='Unpin']", { count: 0 });
+    await contains("[title='Create Thread']", { count: 0 });
+    await contains("[title='Delete']", { count: 0 });
+});

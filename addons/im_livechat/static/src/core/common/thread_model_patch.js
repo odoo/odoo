@@ -96,4 +96,11 @@ patch(Thread.prototype, {
         }
         return super.getPersonaName(persona);
     },
+
+    showArchivedBadge() {
+        if (this.channel_type === "livechat" && this.store.self.main_user_id?.share !== false) {
+            return false;
+        }
+        return super.showArchivedBadge();
+    },
 });

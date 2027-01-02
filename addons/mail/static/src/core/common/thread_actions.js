@@ -49,6 +49,7 @@ registerThreadAction("fold-chat-window", {
 registerThreadAction("rename-thread", {
     condition: ({ owner, thread }) =>
         thread &&
+        !thread.isArchived() &&
         owner.props.chatWindow?.isOpen &&
         (thread.is_editable || thread.channel_type === "chat") &&
         !owner.isDiscussSidebarChannelActions,

@@ -5,7 +5,8 @@ import { CallSettings } from "@mail/discuss/call/common/call_settings";
 import { _t } from "@web/core/l10n/translation";
 
 registerThreadAction("call", {
-    condition: ({ store, thread }) => thread?.allowCalls && !thread?.eq(store.rtc.channel),
+    condition: ({ store, thread }) =>
+        !thread?.isArchived() && thread?.allowCalls && !thread.eq(store.rtc.channel),
     icon: "fa fa-fw fa-phone",
     name: ({ thread }) =>
         thread.rtc_session_ids.length > 0 ? _t("Join the Call") : _t("Start Call"),
@@ -15,7 +16,8 @@ registerThreadAction("call", {
     tags: [ACTION_TAGS.SUCCESS, ACTION_TAGS.JOIN_LEAVE_CALL],
 });
 registerThreadAction("camera-call", {
-    condition: ({ store, thread }) => thread?.allowCalls && !thread?.eq(store.rtc.channel),
+    condition: ({ store, thread }) =>
+        !thread?.isArchived() && thread?.allowCalls && !thread.eq(store.rtc.channel),
     icon: "fa fa-fw fa-video-camera",
     name: ({ thread }) =>
         thread.rtc_session_ids.length > 0
@@ -30,6 +32,7 @@ registerThreadAction("call-settings", {
     actionPanelComponent: CallSettings,
     actionPanelComponentProps: () => ({ isCompact: true }),
     condition: ({ owner, store, thread }) =>
+        !thread?.isArchived() &&
         thread?.allowCalls &&
         (owner.props.chatWindow?.isOpen || store.inPublicPage) &&
         !owner.isDiscussSidebarChannelActions,

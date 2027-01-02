@@ -115,6 +115,9 @@ export class MailMessage extends models.ServerModel {
                     has_mail_thread: this.env[message.model]._inherit?.includes("mail.thread"),
                     module_icon: "/base/static/description/icon.png",
                 };
+                if (message.model === "discuss.channel") {
+                    thread_data.active = thread.active;
+                }
                 if (for_current_user && add_followers) {
                     thread_data.selfFollower = mailDataHelpers.Store.one(
                         MailFollowers.browse(
@@ -156,7 +159,10 @@ export class MailMessage extends models.ServerModel {
                 ["channel", "group"].includes(thread?.channel_type) &&
                 !thread.parent_channel_id
             ) {
-                const subChannelIds = DiscussChannel.search([["from_message_id", "=", message.id]]);
+                const subChannelIds = DiscussChannel.search(
+                    [["from_message_id", "=", message.id]],
+                    makeKwArgs({ context: { ...this.env.context, active_test: false } })
+                );
                 data.linkedSubChannel = mailDataHelpers.Store.one(
                     DiscussChannel.browse(subChannelIds),
                     ["name"],

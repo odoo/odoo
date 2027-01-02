@@ -74,7 +74,9 @@ export class ExpertiseTagsAutocomplete extends Component {
     get tags() {
         return this.props.channel.livechat_expertise_ids.map((expertise) => ({
             id: expertise.id,
-            onDelete: () => this.writeExpertises([x2ManyCommands.unlink(expertise.id)]),
+            onDelete: !this.props.disabled
+                ? () => this.writeExpertises([x2ManyCommands.unlink(expertise.id)])
+                : undefined,
             text: expertise.name,
         }));
     }

@@ -7,7 +7,9 @@ import { patch } from "@web/core/utils/patch";
 
 registerThreadAction("restart", {
     condition: ({ owner, thread }) =>
-        thread?.chatbot?.canRestart && !owner.isDiscussSidebarChannelActions,
+        !thread?.isArchived() &&
+        thread?.chatbot?.canRestart &&
+        !owner.isDiscussSidebarChannelActions,
     icon: "fa fa-fw fa-refresh",
     name: _t("Restart Conversation"),
     open: ({ owner, thread }) => {
@@ -23,7 +25,7 @@ const callSettingsAction = threadActionsRegistry.get("call-settings");
 patch(callSettingsAction, {
     condition({ store, thread }) {
         return thread?.channel_type === "livechat"
-            ? store.rtc.state.channel?.eq(thread)
+            ? !thread.isArchived() && store.rtc.state.channel?.eq(thread)
             : super.condition(...arguments);
     },
 });

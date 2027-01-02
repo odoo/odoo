@@ -6,6 +6,7 @@ patch(ThreadAction.prototype, {
         if (
             action.id === "create-lead" &&
             thread?.channel_type === "livechat" &&
+            !thread.isArchived() &&
             store.has_access_create_lead &&
             !owner.isDiscussSidebarChannelActions
         ) {

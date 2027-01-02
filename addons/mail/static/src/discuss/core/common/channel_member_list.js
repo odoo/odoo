@@ -38,6 +38,10 @@ export class ChannelMemberList extends Component {
         });
     }
 
+    canInvite() {
+        return !this.props.thread.isArchived();
+    }
+
     canOpenChatWith(member) {
         return !this.store.inPublicPage && !member.guest_id && member.persona.main_user_id;
     }
