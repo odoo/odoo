@@ -738,12 +738,15 @@ class TestCreatePicking(ProductVariantsCommon):
     def test_update_qty_on_confirmed_po(self):
         """ A PO is confirmed with an Expected Arrival in 8 days. Decreasing and increasing the
         ordered quantity updates the receipt move, whose deadline stays on the Promised Date.
+        The receipt move is also updated when the rate of the PO currency changed in between.
         """
+        foreign_currency = self.setup_other_currency('EUR')
         date_promised = datetime.today().replace(microsecond=0) + timedelta(days=8)
         purchase_order = self.env['purchase.order'].create({
             'partner_id': self.partner_id.id,
+            'currency_id': foreign_currency.id,
             'date_order': datetime.today().replace(microsecond=0) - timedelta(days=1),
-            'order_line': [Command.create({'product_id': self.product_id_1.id, 'product_qty': 3.0, 'date_planned': date_promised})],
+            'order_line': [Command.create({'product_id': self.product_id_1.id, 'product_qty': 3.0, 'price_unit': 10.0, 'date_planned': date_promised})],
         })
         purchase_order.button_confirm()
 
@@ -756,6 +759,16 @@ class TestCreatePicking(ProductVariantsCommon):
             with po_form.order_line.edit(0) as line:
                 line.product_qty = 5.0
         self.assertRecordValues(purchase_order.picking_ids.move_ids, [{'product_uom_qty': 5.0, 'date_deadline': date_promised}])
+
+        self.env['res.currency.rate'].create({
+            'name': date.today() - timedelta(days=1),
+            'rate': 0.5,
+            'currency_id': foreign_currency.id,
+        })
+        with Form(purchase_order) as po_form:
+            with po_form.order_line.edit(0) as line:
+                line.product_qty = 4.0
+        self.assertRecordValues(purchase_order.picking_ids.move_ids, [{'product_uom_qty': 4.0, 'price_unit': 20.0}])
 
     def test_return_to_vendor_multi_step(self):
         self.env.user.group_ids += self.env.ref('stock.group_stock_multi_locations')
