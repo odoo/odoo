@@ -36,6 +36,11 @@ class TestForumController(TestForumCommon, HttpCase):
         """ Get user other forums limited to the forums of the test (self.forums). """
         return self.forums & self.controller._prepare_user_values(forum=forum).get('my_other_forums')
 
+    def add_french_localization_to_forum(self):
+        lang_fr = self.env['res.lang']._activate_lang('fr_FR')
+        self.base_website.language_ids = self.env.ref('base.lang_en') + lang_fr
+        self.forum.with_context(lang='fr_FR').name = 'Super forum'
+
     def forum_post(self, env, user, forum):
         return env['forum.post'].with_user(user).create({
             'content': 'A post ...',
@@ -156,3 +161,146 @@ class TestForumController(TestForumCommon, HttpCase):
         self.assertNotIn(hidden_question.name, [item['name'] for item in items])
         for item in items:
             self.assertTrue(item['url'].startswith(f'{self.base_url()}/fr/forum/'))
+
+    def test_answer_url_redirects_to_localized_question(self):
+        """ Answers have no page of their own: their URL is the question's one,
+        with an anchor on the answer. Former answer URLs (using the answer's own
+        slug) must redirect there in a single hop, keeping the visitor's language
+        (they used to drop it, causing a second redirect to the default one). """
+        self.add_french_localization_to_forum()
+
+        slug = self.env['ir.http']._slug
+        forum_slug = slug(self.forum)
+        forum_slug_fr = slug(self.forum.with_context(lang='fr_FR'))
+
+        self.assertNotEqual(forum_slug, forum_slug_fr)
+        self.assertEqual(
+            self.answer.website_url,
+            f'/forum/{forum_slug}/{slug(self.post)}#answer-{self.answer.id}',
+        )
+
+        for old_url, expected_location in [
+            (
+                f'/forum/{forum_slug}/{slug(self.answer)}',
+                f'/forum/{forum_slug}/{slug(self.post)}#answer-{self.answer.id}',
+            ),
+            (
+                f'/fr/forum/{forum_slug_fr}/{slug(self.answer)}',
+                f'/fr/forum/{forum_slug_fr}/{slug(self.post)}#answer-{self.answer.id}',
+            ),
+        ]:
+            with self.subTest(old_url=old_url):
+                res = self.url_open(old_url, allow_redirects=False)
+                self.assertEqual(res.status_code, 301)
+                self.assertURLEqual(res.headers['Location'], expected_location)
+
+    def test_legacy_question_url_redirects_to_localized_question(self):
+        """ Pre-v14 question URLs (/forum/<forum>/question/<question>) must
+        redirect to the question page in a single hop, keeping the visitor's
+        language. """
+        self.add_french_localization_to_forum()
+
+        slug = self.env['ir.http']._slug
+        forum_slug = slug(self.forum)
+        forum_slug_fr = slug(self.forum.with_context(lang='fr_FR'))
+        self.assertNotEqual(forum_slug, forum_slug_fr)
+
+        for old_url, expected_location in [
+            (
+                f'/forum/{forum_slug}/question/{slug(self.post)}',
+                f'/forum/{forum_slug}/{slug(self.post)}',
+            ),
+            (
+                f'/fr/forum/{forum_slug_fr}/question/{slug(self.post)}',
+                f'/fr/forum/{forum_slug_fr}/{slug(self.post)}',
+            ),
+        ]:
+            with self.subTest(old_url=old_url):
+                res = self.url_open(old_url, allow_redirects=False)
+                self.assertEqual(res.status_code, 301)
+                self.assertURLEqual(res.headers['Location'], expected_location)
+
+    def test_question_page_jsonld_answer_urls(self):
+        """ Answers' JSON-LD `url` must point there (with an anchor on the answer), and
+        their `@id` must derive from the question URL like the other `@id` of the page. """
+        slug = self.env['ir.http']._slug
+        question_url = f'{self.base_url()}/forum/{slug(self.forum)}/{slug(self.post)}'
+
+        for mode, page_type, page_id, get_reply, reply_type in [
+            ('questions', 'QAPage', 'question', lambda node: node['mainEntity']['suggestedAnswer'][0], 'answer'),
+            ('discussions', 'DiscussionForumPosting', 'discussionforumposting', lambda node: node['comment'][0], 'comment'),
+        ]:
+            with self.subTest(mode=mode):
+                self.forum.mode = mode
+                res = self.url_open(question_url)
+                res.raise_for_status()
+                root = html.fromstring(res.content)
+                jsonld = json.loads(root.xpath('//script[@type="application/ld+json"]')[0].text)
+                page_node = next(node for node in jsonld['@graph'] if node['@type'] == page_type)
+                reply = get_reply(page_node)
+                self.assertEqual(reply['url'], f'{question_url}#answer-{self.answer.id}')
+                self.assertEqual(reply['@id'], f'{question_url}#{reply_type}-{self.answer.id}')
+                self.assertEqual(page_node.get('mainEntity', page_node)['@id'], f'{question_url}#{page_id}')
+
+    def test_profile_page_post_links(self):
+        """ Links to forum posts from the profile page (answers and votes tabs)
+        must be the canonical URL of the post: answers link to their question
+        page, with an anchor on the answer. """
+        self.user_admin.karma = KARMA['upv']
+        admin_answer = self.env['forum.post'].with_user(self.user_admin).create({
+            'name': 'Admin answer',
+            'content': '42',
+            'forum_id': self.forum.id,
+            'parent_id': self.post.id,
+        })
+        self.env['forum.post.vote'].with_user(self.user_admin).create([
+            {'post_id': post.id, 'vote': '1'} for post in (self.post, self.answer)
+        ])
+
+        self.authenticate('admin', 'admin')
+        res = self.url_open(f'/profile/user/{self.user_admin.id}')
+        res.raise_for_status()
+
+        hrefs = html.fromstring(res.content).xpath('//a[contains(@href, "/forum/")]/@href')
+        question_url = self.post.website_url
+        self.assertLessEqual({
+            question_url,  # vote on the question
+            f'{question_url}#answer-{self.answer.id}',  # vote on an answer
+            f'{question_url}#answer-{admin_answer.id}',  # own answer
+        }, set(hrefs))
+
+    def test_mark_as_offensive_redirects_to_localized_answer(self):
+        """ Marking an answer as offensive must redirect to the answer on its
+        question page, in the moderator's language, in a single hop. """
+        self.add_french_localization_to_forum()
+        self.user_admin.karma = KARMA['moderate']
+
+        slug = self.env['ir.http']._slug
+        forum_slug_fr = slug(self.forum.with_context(lang='fr_FR'))
+        self.assertNotEqual(slug(self.forum), forum_slug_fr)
+
+        self.authenticate('admin', 'admin')
+        res = self.url_open(
+            f'/fr/forum/{forum_slug_fr}/post/{slug(self.answer)}/mark_as_offensive',
+            data={
+                'reason_id': self.env.ref('website_forum.reason_8').id,
+                'csrf_token': self.csrf_token(),
+            },
+            allow_redirects=False,
+        )
+        self.assertEqual(res.status_code, 303)
+        self.assertURLEqual(
+            res.headers['Location'],
+            f'/fr/forum/{forum_slug_fr}/{slug(self.post)}#answer-{self.answer.id}',
+        )
+        self.assertEqual(self.answer.state, 'offensive')
+
+    def test_mail_view_redirects_to_post_url(self):
+        """Email notifications must redirect to the answer on its question
+        page in a single hop. """
+        self.authenticate('admin', 'admin')
+        for post in (self.post, self.answer):
+            with self.subTest(post=post.name):
+                res = self.url_open(f'/mail/view?model=forum.post&res_id={post.id}', allow_redirects=False)
+                self.assertEqual(res.status_code, 303)
+                self.assertURLEqual(res.headers['Location'], post.website_url)
