@@ -354,3 +354,32 @@ _::-webkit-full-page-media, _:future, :root .o_survey_wrap {
 .o_survey_img_zoom_modal img{
         min-width: clamp(250px, 60%, 450px);
 }
+
+/**********************************************************
+                Survey Live Q&A Presenter
+ **********************************************************/
+
+.o_survey_qanda_present_join {
+    flex: 0 0 auto;
+
+    @media (min-width: 992px) {
+        width: 30%;
+        max-width: 420px;
+    }
+}
+
+.o_survey_qanda_present_qrcode {
+    width: 120px;
+    border: 6px solid var(--white);
+
+    @media (min-width: 992px) {
+        align-self: center;
+        width: 100%;
+        max-width: 320px;
+        border-width: 10px;
+    }
+}
+
+.o_survey_qanda_present_board {
+    min-height: 0;
+}
