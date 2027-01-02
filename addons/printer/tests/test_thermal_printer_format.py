@@ -39,11 +39,16 @@ class TestThermalPrinterFormat(TransactionCase):
                       f"Expected height {expected_height} to preserve aspect ratio")
 
     def test_landscape_image_is_rotated(self):
-        # 400 wide x 100 tall → after 90° rotation: 100 wide x 400 tall
-        result = thermal_printer_format(make_image_bytes(400, 100)).decode()
-        expected_height = int(400 * (576 / 100))
+        # 1000 wide x 100 tall, wider than the 576px paper, so it is rotated
+        result = thermal_printer_format(make_image_bytes(1000, 100)).decode()
+        expected_height = int(1000 * (576 / 100))
         self.assertIn(f'height="{expected_height}"', result,
-                      "Landscape image should be rotated to portrait before scaling")
+                      "Landscape image wider than the paper should be rotated to portrait before scaling")
+
+    def test_fitting_short_image_not_rotated(self):
+        result = thermal_printer_format(make_image_bytes(576, 300)).decode()
+        self.assertIn('height="300"', result,
+                      "An image that already fits the 576px paper width should not be rotated")
 
     def test_portrait_image_not_rotated(self):
         result = thermal_printer_format(make_image_bytes(100, 400)).decode()
