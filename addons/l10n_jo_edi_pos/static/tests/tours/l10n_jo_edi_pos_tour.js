@@ -23,7 +23,7 @@ registry.category("web_tour.tours").add("L10nJoEdiPosTour", {
                         length: 1,
                     },
                     {
-                        css: "div.l10n-jo-edi-pos-qr img.pos-receipt-qrcode",
+                        css: "div.l10n-jo-edi-pos-qr img.pos-receipt-qrcode[src^='data:image']",
                         length: 1,
                     },
                 ],
