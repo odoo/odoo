@@ -160,7 +160,7 @@
                 </t>
             </div>
             <hr t-if="preset and preset.get('identification') != 'none'" style="border: none; border-top: 3px dashed black;"/>
-            <div class="w-100 text-center" t-if="order['tracking_number'] and conditions['module_pos_restaurant']" name="tracking-number">
+            <div class="w-100 text-center" t-if="order['tracking_number'] and conditions['display_tracking_number']" name="tracking-number">
                 <span class="text-insane" t-out="order['tracking_number']" />
             </div>
             <div name="header" />

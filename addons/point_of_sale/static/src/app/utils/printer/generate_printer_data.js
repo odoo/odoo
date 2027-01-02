@@ -246,6 +246,7 @@ export class GeneratePrinterData {
                 display_url: company.point_of_sale_ticket_portal_url_display_mode != "qr_code",
                 use_self_invoicing: company.point_of_sale_use_ticket_qr_code,
                 module_pos_restaurant: this.config.module_pos_restaurant,
+                display_tracking_number: this.config.displayTrackingNumber,
             },
             extra_data: {
                 ...this.commonExtraData,
