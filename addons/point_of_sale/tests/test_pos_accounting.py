@@ -2659,3 +2659,16 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         self.assertEqual(cash_details['amount'], 21.2)
         session.close_session_from_ui({self.cash_pm.id: cash_details['amount']})
         self.assertEqual(session.bank_statement_id.line_ids.mapped('amount'), [10.6, 10.6])
+
+    def test_closing_cash_method_added_during_session(self):
+        self.pos_config.payment_method_ids -= self.cash_pm
+        session = self.open_pos_session()
+        self.pos_config.payment_method_ids += self.cash_pm
+        self.create_pos_order(
+            payment_method=[[self.cash_pm, {'amount': 10.6}]],
+            products=[[self.product_6, {}]],
+        )
+        session.close_session_from_ui({self.cash_pm.id: 10.6})
+        cash_account = self.cash_journal.default_account_id
+        cash_lines = self.env['account.move.line'].search([('account_id', '=', cash_account.id)])
+        self.assertEqual(sum(cash_lines.mapped('balance')), 10.6)

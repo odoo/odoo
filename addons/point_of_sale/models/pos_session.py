@@ -934,21 +934,7 @@ class PosSession(models.Model):
 
         counted = payment_method_closing.get(str(cash_pm.id), 0)
         counted = counted or payment_method_closing.get(cash_pm.id, 0)
-        if not self.bank_statement_id:
-            last_balance = self.config_id._get_opening_balance()
-            self.bank_statement_id = self.env['account.bank.statement'].sudo().create({
-                'journal_id': cash_pm.journal_id.id,
-                'balance_start': last_balance,
-                'name': _(
-                    'Cash Statement for %(method_name)s in %(session)s',
-                    method_name=cash_pm.name,
-                    session=self.name,
-                ),
-            })
-            difference = counted - last_balance
-        else:
-            end = self.sudo().bank_statement_id.balance_end
-            difference = counted - end
+        difference = counted - self._get_cash_statement(cash_pm).balance_end
 
         rounding = self.currency_id.rounding
         if not float_is_zero(difference, precision_rounding=rounding):
@@ -964,6 +950,25 @@ class PosSession(models.Model):
             )
 
         return True
+
+    def _get_cash_statement(self, cash_pm):
+        """
+        Return the cash statement of the session, created on the first cash
+        line when the session was opened without a cash payment method, so
+        its starting balance does not include the session's own cash lines.
+        """
+        self.ensure_one()
+        if not self.bank_statement_id:
+            self.bank_statement_id = self.env['account.bank.statement'].sudo().create({
+                'journal_id': cash_pm.journal_id.id,
+                'balance_start': self.config_id._get_opening_balance(),
+                'name': _(
+                    'Cash Statement for %(method_name)s in %(session)s',
+                    method_name=cash_pm.name,
+                    session=self.name,
+                ),
+            })
+        return self.sudo().bank_statement_id
 
     def _get_receivable_account(self):
         """
