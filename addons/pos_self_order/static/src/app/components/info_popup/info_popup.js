@@ -6,5 +6,13 @@ export class InfoPopup extends Component {
         text: t.string(),
         close: t.function(),
         buttons: t.array(t.object({ text: t.string(), onClick: t.function() })),
+        subtext: t.string().optional(),
+        card: t
+            .object({
+                title: t.string(),
+                subtitle: t.string(),
+                aside: t.string(),
+            })
+            .optional(),
     });
 }
