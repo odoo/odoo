@@ -60,6 +60,35 @@ def load_data(env: Environment, idref: IdRef, mode: LoadMode, kind: LoadKind, pa
     return bool(files)
 
 
+def _drop_unloaded_not_null(env: Environment) -> set[str]:
+    """ Drop the NOT NULL constraints on the columns of fields that are not
+    loaded yet, and return the names of the models concerned.
+    """
+    env.cr.execute("""
+        SELECT c.relname, array_agg(a.attname)
+          FROM pg_attribute a
+          JOIN pg_class c ON c.oid = a.attrelid
+         WHERE c.relnamespace = current_schema::regnamespace
+           AND a.attnum > 0
+           AND a.attnotnull
+           AND NOT a.attisdropped
+           AND a.attname <> 'id'
+           AND c.relkind = 'r'
+      GROUP BY c.relname
+    """)
+    not_null_columns = dict(env.cr.fetchall())
+    model_names = set()
+    for model_name, model in env.registry.items():
+        if model._abstract or not model._auto:
+            continue
+        for column in not_null_columns.get(model._table, ()):
+            field = model._fields.get(column)
+            if not (field and field.store and field.column_type):
+                odoo.tools.sql.drop_not_null(env.cr, model._table, column)
+                model_names.add(model_name)
+    return model_names
+
+
 def load_demo(env: Environment, package: ModuleNode, idref: IdRef, mode: LoadMode) -> bool:
     """
     Loads demo data for the specified package.
@@ -187,6 +216,11 @@ def load_module_graph(
             registry._models_to_check -= model_names
             registry._setup_models__(env.cr, [])  # incremental setup
             registry.init_models(env.cr, model_names, {'module': package.name}, update_operation == 'install')
+            # The module may create records of models whose required fields
+            # come from modules that are not loaded yet. Drop their NOT NULL
+            # constraints, as _auto_init() does for the models of this module;
+            # they are restored when those modules are loaded.
+            models_updated |= _drop_unloaded_not_null(env)
         elif update_module and package.state != 'to remove':
             # The current module has simply been loaded. The models extended by this module
             # and for which we updated the schema, must have their schema checked again.
