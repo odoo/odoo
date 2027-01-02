@@ -256,6 +256,13 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
                 },
             }]
 
+    def _ubl_add_accounting_customer_party_tax_scheme_nodes(self, vals):
+        # EXTENDS account.edi.ubl
+        super()._ubl_add_accounting_customer_party_tax_scheme_nodes(vals)
+        vals['party_node']['cac:PartyTaxScheme'] = [
+            node for node in vals['party_node']['cac:PartyTaxScheme'] if node['cac:TaxScheme']['cbc:ID']['_text'] == 'VAT'
+        ]
+
     def _ubl_add_line_price_node(self, vals, in_foreign_currency=True):
         # OVERRIDE
         line_node = vals['line_node']
