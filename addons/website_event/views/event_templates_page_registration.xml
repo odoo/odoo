@@ -358,7 +358,13 @@
 <template id="registration_event_question" name="Registration Event Question">
     <label t-out="question.title"/>
     <span t-if="question.is_mandatory_answer">*</span>
-    <t t-if="question.question_type in ['name', 'email', 'phone', 'company_name']">
+    <t t-if="question.question_type in ('date', 'datetime')">
+        <input type="text" class="form-control datetimepicker-input"
+               t-attf-name="#{registration_index}-#{question.question_type}-#{question.id}"
+               data-widget="datetime-picker" t-att-data-widget-type="question.question_type"
+               t-att-required="question.is_mandatory_answer" autocomplete="off"/>
+    </t>
+    <t t-elif="question.question_type in ['name', 'email', 'phone', 'company_name']">
         <input class="form-control" t-att-type="input_type_by_question_type[question.question_type]"
                t-attf-name="#{registration_index}-#{question.question_type}-#{question.id}"
                t-att-autocomplete="'section-attendee%s %s' % (registration_index, {'name': 'name', 'email': 'email', 'phone': 'tel', 'company_name': 'organization'}[question.question_type])"

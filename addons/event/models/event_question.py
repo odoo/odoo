@@ -14,6 +14,8 @@ class EventQuestion(models.Model):
     question_type = fields.Selection([
         ('simple_choice', 'Selection'),
         ('text_box', 'Text Input'),
+        ('date', 'Date'),
+        ('datetime', 'Date Time'),
         ('name', 'Name'),
         ('email', 'Email'),
         ('phone', 'Phone'),
@@ -91,7 +93,7 @@ class EventQuestion(models.Model):
 
         if self.question_type == 'simple_choice':
             action['views'] = [(False, 'graph'), (False, 'pivot'), (False, 'list')]
-        elif self.question_type == 'text_box':
+        elif self.question_type in ('text_box', 'date', 'datetime'):
             action['views'] = [(False, 'list')]
         return action
 

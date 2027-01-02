@@ -1,4 +1,6 @@
 import { usePlugin } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
+import { parseDate, parseDateTime, serializeDate, serializeDateTime } from "@web/core/l10n/dates";
 import { ReCaptcha } from "@google_recaptcha/js/recaptcha";
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
@@ -36,9 +38,13 @@ export class ModalRegistration extends Interaction {
     }
 
     start() {
+        // Keep Owl overlays above this Bootstrap modal in the stacking order.
+        this.el.ownerDocument.querySelector(".o-main-components-container")?.before(this.el);
         const formModal = this.bootstrap.getOrCreateInstance(window.Modal, this.el, {
             backdrop: "static",
             keyboard: false,
+            // Date/time popovers are rendered outside the modal.
+            focus: !this.el.querySelector("[data-widget='datetime-picker']"),
         });
 
         const form = this.el.querySelector("form#attendee_registration");
@@ -115,6 +121,24 @@ export class ModalRegistration extends Interaction {
             tokenInput.setAttribute("type", "hidden");
             tokenInput.setAttribute("value", this.recaptchaToken.token);
             this.insert(tokenInput, form);
+        }
+        let dateAnswers;
+        try {
+            dateAnswers = [...form.querySelectorAll("[data-widget='datetime-picker']")].map((input) => {
+                const [parse, serialize] = input.dataset.widgetType === "date"
+                    ? [parseDate, serializeDate]
+                    : [parseDateTime, serializeDateTime];
+                return [input, input.value ? serialize(parse(input.value)) : ""];
+            });
+        } catch {
+            this.services.notification.add(_t("Please enter a valid date or date and time."), {
+                type: "danger",
+            });
+            this.enableRegistrationFormSubmit();
+            return;
+        }
+        for (const [input, value] of dateAnswers) {
+            input.value = value;
         }
         form.submit();
     }
