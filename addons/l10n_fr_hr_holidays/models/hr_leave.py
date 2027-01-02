@@ -150,7 +150,7 @@ class HrLeave(models.Model):
                     # Extend the end date to next working day
                     date_start = leave.date_from
                     date_end = leave.date_to
-                    while not leave.resource_calendar_id._works_on_date(date_start):
+                    while not leave.resource_calendar_id._works_on_date(date_start) or date_start.date() in holidays_days_list:
                         date_start += relativedelta(days=1)
                     extended_date_end = date_end
                     while not company_cal._works_on_date(extended_date_end + relativedelta(days=1)):
@@ -159,7 +159,7 @@ class HrLeave(models.Model):
                     current = date_start.date()
                     end_date = extended_date_end.date()
                     legal_days = 0.0
-                    is_half_day_start = leave.request_unit_half and (
+                    is_half_day_start = leave.request_unit_half and date_start == leave.date_from and (
                             (leave.request_date_from == leave.request_date_to and leave.request_date_from_period == leave.request_date_to_period)
                             or (leave.request_date_from != leave.request_date_to and leave.request_date_from_period == 'pm')
                     )
