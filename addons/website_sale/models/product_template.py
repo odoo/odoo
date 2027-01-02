@@ -1281,7 +1281,7 @@ class ProductTemplate(models.Model):
                 else self.env["account.fiscal.position"]
             )
 
-        if self.type == "combo" and tax_display == "total_included":
+        if self.type == "combo" and tax_display == "total_included" and self.sudo().combo_ids:
             return self._apply_taxes_of_cheapest_combo_choices(
                 price,
                 currency,
