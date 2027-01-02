@@ -7,6 +7,7 @@ import { deepCopy } from "../utils/objects";
  * callback?: function;
  * type?: "ram" | "disk";
  * update?: "once" | "always";
+ * validate?: (value: any) => boolean;
  * }} RPCCacheSettings
  */
 
@@ -128,10 +129,28 @@ export class RPCCache {
      * @param {string} table
      * @param {string} key
      * @param {function} fallback
-     * @param {RPCCacheSettings} settings
+     * @param {RPCCacheSettings} settings `validate` is given the cached value (which it must
+     *  not mutate) used while the fallback is pending: if it returns false (or throws), the
+     *  result of the fallback is awaited instead. It is ignored when the value is in RAM with
+     *  `update: "once"`, or when a request for the same key is already pending (the first
+     *  caller's decision applies).
      */
-    read(table, key, fallback, { callback = () => {}, type = "ram", update = "once" } = {}) {
+    read(
+        table,
+        key,
+        fallback,
+        { callback = () => {}, type = "ram", update = "once", validate = () => true } = {}
+    ) {
         validateSettings({ type, update });
+        const isValid = (value) => {
+            try {
+                return validate(value);
+            } catch (e) {
+                // in doubt, wait for the fallback instead of using the cached value
+                console.warn("RPCCache: validate threw, cached value ignored", e);
+                return false;
+            }
+        };
 
         let ramValue = this.ramCache.read(table, key);
 
@@ -199,8 +218,10 @@ export class RPCCache {
                     // been removed from the ram cache if it had been rejected
                     // => no need to define a `catch` callback.
                     ramValue.then((value) => {
-                        resolve(value);
-                        fromCacheValue = value;
+                        if (isValid(value)) {
+                            resolve(value);
+                            fromCacheValue = value;
+                        }
                         fromCache.resolve();
                     });
                 } else if (type === "disk") {
@@ -215,6 +236,9 @@ export class RPCCache {
                                     // Do nothing ! The cryptoKey is probably different.
                                     // The data will be updated with the new cryptoKey.
                                     return;
+                                }
+                                if (!isValid(decrypted)) {
+                                    return; // wait for the fallback
                                 }
                                 resolve(decrypted);
                                 fromCacheValue = decrypted;

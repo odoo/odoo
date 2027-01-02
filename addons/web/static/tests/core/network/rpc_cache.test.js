@@ -374,6 +374,113 @@ test("update callback - Disk Value", async () => {
     });
 });
 
+test("validate - invalid Ram value is not used", async () => {
+    const rpcCache = new RPCCache(
+        "mockRpc",
+        1,
+        "85472d41873cdb504b7c7dfecdb8993d90db142c4c03e6d94c4ae37a7771dc5b"
+    );
+    await rpcCache.read("table", "key", () => Promise.resolve({ test: 123 }));
+
+    const def = new Deferred();
+    const prom = rpcCache.read("table", "key", () => def, {
+        update: "always",
+        validate: (value) => {
+            expect.step(`validate ${JSON.stringify(value)}`);
+            return false;
+        },
+        callback: (result, hasChanged) => {
+            expect.step(`callback ${JSON.stringify(result)} ${hasChanged ? "(changed)" : ""}`);
+        },
+    });
+    await tick();
+    expect.verifySteps(['validate {"test":123}']);
+    expect(await promiseState(prom)).toEqual({ status: "pending" });
+
+    def.resolve({ test: 456 });
+    expect(await prom).toEqual({ test: 456 });
+    expect.verifySteps(['callback {"test":456} ']);
+});
+
+test("validate - invalid Disk value is not used", async () => {
+    const rpcCache = new RPCCache(
+        "mockRpc",
+        1,
+        "85472d41873cdb504b7c7dfecdb8993d90db142c4c03e6d94c4ae37a7771dc5b"
+    );
+    await rpcCache.read("table", "key", () => Promise.resolve({ test: 123 }), {
+        type: "disk",
+    });
+    await tick();
+    // simulate a reload (clear ramCache)
+    rpcCache.ramCache.invalidate();
+
+    const def = new Deferred();
+    const prom = rpcCache.read("table", "key", () => def, {
+        type: "disk",
+        validate: (value) => {
+            expect.step(`validate ${JSON.stringify(value)}`);
+            return false;
+        },
+        callback: (result, hasChanged) => {
+            expect.step(`callback ${JSON.stringify(result)} ${hasChanged ? "(changed)" : ""}`);
+        },
+    });
+    await tick();
+    expect.verifySteps(['validate {"test":123}']);
+    expect(await promiseState(prom)).toEqual({ status: "pending" });
+
+    def.resolve({ test: 456 });
+    expect(await prom).toEqual({ test: 456 });
+    expect.verifySteps(['callback {"test":456} ']);
+});
+
+test("validate - an exception is handled as an invalid value", async () => {
+    patchWithCleanup(console, {
+        warn: (msg) => expect.step(`warn ${msg}`),
+    });
+    const validate = () => {
+        throw new Error("validate error");
+    };
+    for (const type of ["ram", "disk"]) {
+        const rpcCache = new RPCCache(
+            "mockRpc",
+            1,
+            "85472d41873cdb504b7c7dfecdb8993d90db142c4c03e6d94c4ae37a7771dc5b"
+        );
+        const clearRamCache = async () => {
+            if (type === "disk") {
+                await tick(); // let the disk write end
+                rpcCache.ramCache.invalidate(); // simulate a reload
+            }
+        };
+        await rpcCache.read("table", "key", () => Promise.resolve({ test: 123 }), { type });
+
+        // the server answers: the cached value is ignored, the server value is used
+        await clearRamCache();
+        let def = new Deferred();
+        let prom = rpcCache.read("table", "key", () => def, { type, update: "always", validate });
+        await tick();
+        expect.verifySteps(["warn RPCCache: validate threw, cached value ignored"]);
+        expect(await promiseState(prom)).toEqual({ status: "pending" });
+        def.resolve({ test: 456 });
+        expect(await prom).toEqual({ test: 456 });
+
+        // the server fails: read rejects instead of staying pending forever
+        await clearRamCache();
+        def = new Deferred();
+        prom = rpcCache.read("table", "key", () => def, { type, update: "always", validate });
+        // handle the rejection right away, so it is never reported as unhandled
+        prom.catch((e) => expect.step(`${type}: rejected ${e.message}`));
+        await tick();
+        expect.verifySteps(["warn RPCCache: validate threw, cached value ignored"]);
+        def.reject(new Error("server error"));
+        await tick();
+        expect.verifySteps([`${type}: rejected server error`]);
+        expect(rpcCache.pendingRequests).toEqual({});
+    }
+});
+
 test("Ram value shouldn't change (update the rpc response)", async () => {
     const rpcCache = new RPCCache(
         "mockRpc",
