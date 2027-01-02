@@ -52,14 +52,18 @@ class SaleOrder(models.Model):
                 order.project_required = True
 
     def _compute_milestone_count(self):
-        read_group = self.env['project.milestone']._read_group(
-            [('sale_line_id', 'in', self.order_line.ids)],
-            ['sale_line_id'],
-            ['__count'],
-        )
-        line_data = {sale_line.id: count for sale_line, count in read_group}
+        milestone_ids_per_line = dict(self.env['project.milestone']._read_group(
+            [('sale_line_ids', 'in', self.order_line.ids)],
+            ['sale_line_ids'],
+            ['id:array_agg'],
+        ))
+
         for order in self:
-            order.milestone_count = sum(line_data.get(line.id, 0) for line in order.order_line)
+            order.milestone_count = len({
+                milestone_id
+                for line in order.order_line
+                for milestone_id in milestone_ids_per_line.get(line, [])
+            })
 
     def _compute_is_product_milestone(self):
         for order in self:
@@ -258,7 +262,7 @@ class SaleOrder(models.Model):
         return {
             'type': 'ir.actions.act_window',
             'name': _('Milestones'),
-            'domain': [('sale_line_id', 'in', self.order_line.ids)],
+            'domain': [('sale_line_ids', 'in', self.order_line.ids)],
             'res_model': 'project.milestone',
             'views': [(self.env.ref('sale_project.project_milestone_view_tree').id, 'list'), (False, 'form')],
             'view_mode': 'list,form',
@@ -272,7 +276,7 @@ class SaleOrder(models.Model):
             'context': {
                 **self.env.context,
                 'default_project_id': default_project.id,
-                'default_sale_line_id': default_sale_line.id,
+                'default_sale_line_ids': default_sale_line.ids,
             }
         }
 

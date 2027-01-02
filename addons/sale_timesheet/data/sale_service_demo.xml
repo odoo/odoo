@@ -477,7 +477,7 @@
             <field name="name">Cabinets</field>
             <field name="project_id" search="[('sale_line_id', '=', ref('sale_line_13'))]"/>
             <field name="is_reached">True</field>
-            <field name="sale_line_id" ref="sale_line_12"/>
+            <field name="sale_line_ids" eval="[Command.link(ref('sale_line_12'))]"/>
             <field name="quantity_percentage">0.25</field>
         </record>
 
