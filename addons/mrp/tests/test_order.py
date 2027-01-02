@@ -5451,6 +5451,7 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         receipt = receipt_form.save()
         receipt.action_confirm()
         # Make production order
+        self.bom_4.produce_delay = 1
         production_form = Form(self.env['mrp.production'])
         production_form.bom_id = self.bom_4
         production = production_form.save()
@@ -5459,10 +5460,18 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         production.date_start = max(production.move_raw_ids.filtered('forecast_expected_date').mapped('forecast_expected_date'))
         production.button_plan(as_soon_as_possible=False)
         self.assertGreaterEqual(production.date_start, receipt.scheduled_date)
+        # Check plan from the work order : the MO ends with it
+        production.button_unplan()
+        production.workorder_ids.date_start = receipt.scheduled_date
+        self.assertEqual(production.date_finished, production.workorder_ids.date_finished)
+        production.button_unplan()
+        production.workorder_ids.action_plan()
+        self.assertEqual(production.date_finished, production.workorder_ids.date_finished)
         # Check plan as soon as possible : now or later
         production.button_unplan()
         production.button_plan()
         self.assertGreaterEqual(production.date_start, now)
+        self.assertEqual(production.move_raw_ids.date, production.date_start)
 
     def test_update_component_qty_consumption(self):
         """Ensure that when updating the component's quantity to consume,

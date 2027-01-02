@@ -504,27 +504,19 @@ class MrpWorkorder(models.Model):
                     elif date_start and date_finished:
                         computed_duration = workorder._calculate_duration_expected(date_start=date_start, date_finished=date_finished)
                         values['duration_expected'] = computed_duration
+
+        res = super().write(values)
+        if values.get('date_start') or values.get('date_finished'):
             # Update the MO's date_start/date_finished as the min/max of its workorders' dates.
-            written_ids = set(self.ids)
-            new_date_start = fields.Datetime.to_datetime(values.get('date_start'))
-            new_date_finished = fields.Datetime.to_datetime(values.get('date_finished'))
             for production in self.production_id:
                 production_values = {}
-                if new_date_start:
-                    production_values['date_start'] = min(filter(None, (
-                        new_date_start if wo.id in written_ids else wo.date_start
-                        for wo in production.workorder_ids
-                    )))
-                if new_date_finished:
-                    production_values['date_finished'] = max(filter(None, (
-                        new_date_finished if wo.id in written_ids else wo.date_finished
-                        for wo in production.workorder_ids
-                    )))
+                if values.get('date_start'):
+                    production_values['date_start'] = min(filter(None, production.workorder_ids.mapped('date_start')))
+                if production.is_planned:
+                    production_values['date_finished'] = max(filter(None, production.workorder_ids.mapped('date_finished')))
                 production_values = {field: date for field, date in production_values.items() if date != production[field]}
                 if production_values:
                     production.with_context(force_date=True).write(production_values)
-
-        res = super().write(values)
         productions = self.production_id.filtered(
             lambda p: p.uom_id.compare(values.get('qty_produced', 0), 0) > 0
         )
@@ -786,10 +778,13 @@ class MrpWorkorder(models.Model):
                 ('date_finished', '!=', False),
             ])
         date = max(min([wo.date_start for wo in workorders if wo.date_start], default=datetime.min), datetime.now())
-        workorders._action_plan(from_date=date, alternative=False)
+        productions = workorders.production_id
+        with self.env.protecting([productions._fields['date_finished']], productions):
+            workorders._action_plan(from_date=date, alternative=False)
+        productions._compute_date_finished()
 
         # since date_start changes, we need to resequence
-        for mo in workorders.production_id:
+        for mo in productions:
             sorted_wos = mo.workorder_ids.sorted(
                 key=lambda w: (w.date_start or datetime.max, w.sequence, w.id)
             )
@@ -981,7 +976,10 @@ class MrpWorkorder(models.Model):
         date_to_plan_on = max((wo.leave_id.date_to for wo in self.blocked_by_workorder_ids if wo.leave_id), default=datetime.now())
         if self.env.context.get('date_to_plan_on'):
             date_to_plan_on = fields.Datetime.from_string(self.env.context.get('date_to_plan_on'))
-        self._action_plan(from_date=date_to_plan_on, alternative=False, consider_blocked_by=False)
+        productions = self.production_id
+        with self.env.protecting([productions._fields['date_finished']], productions):
+            self._action_plan(from_date=date_to_plan_on, alternative=False, consider_blocked_by=False)
+        productions._compute_date_finished()
 
     def action_unplan(self):
         self.leave_id.unlink()

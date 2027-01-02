@@ -1,5 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import timedelta
+
+from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase
 from odoo.tests import tagged, Form
@@ -163,6 +166,13 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         self.assertEqual(mo.workorder_ids.mo_analytic_account_line_ids[self.analytic_plan._column_name()], self.analytic_account)
         self.assertEqual(mo.workorder_ids.wc_analytic_account_line_ids.amount, -10.0)
         self.assertEqual(mo.workorder_ids.wc_analytic_account_line_ids[analytic_plan._column_name()], wc_analytic_account)
+
+        # reschedule the work order
+        cost_line = mo.workorder_ids.wc_analytic_account_line_ids
+        cost_date = cost_line.date
+        next_week = fields.Datetime.now() + timedelta(days=7)
+        mo.workorder_ids.write({'date_start': next_week, 'date_finished': next_week + timedelta(hours=1)})
+        self.assertEqual(cost_line.date, cost_date)
 
         # change duration to 120
         mo.workorder_ids[0].duration = 120.0

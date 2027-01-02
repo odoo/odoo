@@ -1117,7 +1117,8 @@ class MrpProduction(models.Model):
                 if production.state == 'done' and production.date_start and production.date_finished < production.date_start:
                     production.with_context(force_date=True).date_start = production.date_finished
                 production.move_finished_ids.write({'date': production.date_finished})
-                production.move_raw_ids.write({'date': production.date_finished, 'date_deadline': production.date_finished})
+                if production.state == 'done':
+                    production.move_raw_ids.write({'date': production.date_finished, 'date_deadline': production.date_finished})
             if any(field in ['move_raw_ids', 'move_finished_ids', 'workorder_ids'] for field in vals) and production.state != 'draft':
                 production.with_context(no_procurement=True)._autoconfirm_production()
                 if production in production_to_replan:
@@ -1797,9 +1798,12 @@ class MrpProduction(models.Model):
         orders_to_confirm = orders_to_plan.filtered(lambda mo: mo.state == 'draft')
         orders_to_confirm.action_confirm()
         for order in orders_to_plan:
-            if as_soon_as_possible:
-                order.date_start = fields.Datetime.now()
-            order._plan_workorders()
+            # Don't estimate the end date after each workorder, it is known once they are all planned
+            with self.env.protecting([self._fields['date_finished']], order.filtered('workorder_ids')):
+                if as_soon_as_possible:
+                    order.date_start = fields.Datetime.now()
+                order._plan_workorders()
+            order._compute_date_finished()
             order.message_post(body=self.env._("The manufacturing order has been planned."), subtype_id=self.env.ref('mrp.mrp_mo_planned').id)
         return True
 
