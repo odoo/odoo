@@ -131,6 +131,7 @@ class TagsSelector(object):
             return True
 
         match_include = False
+        test.is_test_all = False
         for test_filter in self.include:
             if _is_matching(test_filter):
                 match_include = True
@@ -138,7 +139,6 @@ class TagsSelector(object):
                     test_filter_module = test_filter[1]
                     if test_filter_module:
                         included_modules.add(test_filter_module)
-                        test.is_test_all = False
                     else:
                         included_modules |= self.available_modules
                         test.is_test_all = True
