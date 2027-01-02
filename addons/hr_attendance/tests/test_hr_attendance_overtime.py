@@ -878,6 +878,39 @@ class TestHrAttendanceOvertime(HttpCase):
             self.env['hr.attendance']._cron_auto_check_out_specific_time()
             self.assertEqual(start_of_day.check_out, datetime(2026, 2, 26, 0, 0))
 
+    @freeze_time("2024-02-01 23:00:00")
+    def test_auto_check_out_specific_time_with_later_attendance(self):
+        """ In specific time mode, an open attendance followed by a later closed attendance must be checked
+        out before the later one starts, instead of overlapping it (which would make the whole cron fail)."""
+        self.company.write({
+            'auto_check_out': True,
+            'auto_check_out_mode': 'specific_time',
+            'auto_check_out_specific_time': 20.0,
+        })
+        open_attendance, later_attendance, other_attendance = self.env['hr.attendance'].create([
+            {
+                'employee_id': self.employee.id,
+                'check_in': datetime(2024, 2, 1, 7, 0),
+            },
+            {
+                'employee_id': self.employee.id,
+                'check_in': datetime(2024, 2, 1, 13, 0),
+                'check_out': datetime(2024, 2, 1, 15, 0),
+            },
+            {
+                'employee_id': self.other_employee.id,
+                'check_in': datetime(2024, 2, 1, 8, 0),
+            },
+        ])
+
+        self.env['hr.attendance']._cron_auto_check_out()
+
+        self.assertEqual(open_attendance.check_out, later_attendance.check_in)
+        self.assertEqual(open_attendance.out_mode, 'auto_check_out')
+        self.assertEqual(later_attendance.check_out, datetime(2024, 2, 1, 15, 0))
+        self.assertEqual(other_attendance.check_out, datetime(2024, 2, 1, 20, 0))
+        self.assertEqual(other_attendance.out_mode, 'auto_check_out')
+
     def test_auto_check_out_employee_time_off(self):
         Attendance = self.env['hr.attendance']
         self.company.write({
