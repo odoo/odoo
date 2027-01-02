@@ -143,6 +143,36 @@ class TestPartnerRoutingFields(AccountTestInvoicingCommon):
             self.assertEqual(partner_form.routing_scheme, '0208')
             self.assertEqual(partner_form.routing_endpoint, '0477472701')
 
+    def test_routing_endpoint_not_deduced_from_invalid_vat(self):
+        """ The routing must not be deduced from a mistyped VAT: otherwise, it is kept when the VAT is replaced
+        by "/", and blocks the save on an identifier the user never typed.
+        """
+        self.ensure_installed('base_vat')
+        partner_form = Form(self.env['res.partner'])
+        partner_form.name = "BE partner"
+        partner_form.country_id = self.env.ref('base.be')
+        partner_form.vat = 'BE'
+        self.assertFalse(partner_form.routing_scheme)
+        self.assertFalse(partner_form.routing_endpoint)
+        partner_form.vat = '/'
+        partner = partner_form.save()
+        self.assertRecordValues(partner, [{'vat': '/', 'routing_scheme': False, 'routing_endpoint': False}])
+
+    def test_routing_endpoint_skips_invalid_identifier(self):
+        """ An invalid identifier is skipped for the next valid one: the company number deduced from a mistyped
+        VAT comes first, but the DUNS must be used.
+        """
+        self.ensure_installed('base_vat')
+        partner = self.env['res.partner'].create({
+            'name': "BE partner",
+            'country_id': self.env.ref('base.be').id,
+            'additional_identifiers': {'DUNS': '150483782'},
+        })
+        partner_form = Form(partner)
+        partner_form.vat = 'BE0477472702'
+        self.assertEqual(partner_form.routing_scheme, '0060')
+        self.assertEqual(partner_form.routing_endpoint, '150483782')
+
     def test_validate_fr_vat_routing_identifier(self):
         """ A France VAT (EAS 9957) used as routing scheme/endpoint is validated as a VAT:
         a valid number is accepted and normalized, an invalid one raises a clear error.
