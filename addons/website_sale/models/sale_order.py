@@ -1797,6 +1797,9 @@ class SaleOrder(models.Model):
                 if self.tax_totals and self.tax_totals["subtotals"]
                 else False
             ),
+            "amount_cash_rounding": (
+                (self.tax_totals or {}).get("cash_rounding_base_amount_currency", 0.0)
+            ),
             "amount_total": self.amount_total,
             "tax_included": tax_included,
             "is_paid": self._is_paid(),

@@ -119,6 +119,8 @@ class SaleOrder(models.Model):
                 -pol.price_subtotal_incl if pol.order_id.is_refund else pol.price_subtotal_incl
                 for pol in pos_order_lines
             )
+            if sale_order.cash_rounding_id:
+                total_pos_paid = sale_order.cash_rounding_id.round(total_pos_paid)
             sale_order.amount_unpaid = max(sale_order.amount_unpaid - total_pos_paid, 0)
 
     @api.depends('order_line.pos_order_line_ids')
@@ -132,7 +134,10 @@ class SaleOrder(models.Model):
                 lambda pol: any(aml.move_id.state == 'posted' for aml in pol.sale_order_line_id.invoice_lines)
             )
             pos_lines -= already_invoiced
-            order.amount_to_invoice -= sum(pos_lines.mapped('price_subtotal_incl'))
+            pos_amount = sum(pos_lines.mapped('price_subtotal_incl'))
+            if order.cash_rounding_id:
+                pos_amount = order.cash_rounding_id.round(pos_amount)
+            order.amount_to_invoice -= pos_amount
 
     @api.depends('order_line.pos_order_line_ids')
     def _compute_amount_invoiced(self):

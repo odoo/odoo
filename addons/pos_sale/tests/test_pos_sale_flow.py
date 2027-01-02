@@ -337,6 +337,34 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         # The orders list only shows sale orders with an unpaid amount.
         self.assertEqual(sale_order.amount_unpaid, 0.0)
 
+    def test_order_settled_with_cash_rounding_has_nothing_left(self):
+        cash_rounding = self.env['account.cash.rounding'].create({
+            'rounding': 0.05,
+            'rounding_method': 'HALF-UP',
+        })
+        sale_order = self.env['sale.order'].sudo().create({
+            'partner_id': self.partner_a.id,
+            'cash_rounding_id': cash_rounding.id,
+            'order_line': [Command.create({
+                'product_id': self.whiteboard_pen.product_variant_id.id,
+                'price_unit': 10.03,
+            })],
+        })
+        sale_order.action_confirm()
+
+        self._sync_paid_pos_order([{
+            'product': self.whiteboard_pen.product_variant_id,
+            'price_unit': 10.03,
+            'extra_values': {
+                'sale_order_line_id': sale_order.order_line.id,
+                'sale_order_origin_id': sale_order.id,
+            },
+        }])
+
+        for field_name in ('amount_unpaid', 'amount_to_invoice'):
+            with self.subTest(field_name=field_name):
+                self.assertEqual(sale_order[field_name], 0.0)
+
     def test_settle_draft_order_service_product(self):
         """
         Checks that, when settling a draft order (quotation), the quantity set on the corresponding

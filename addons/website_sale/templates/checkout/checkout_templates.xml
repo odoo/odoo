@@ -339,6 +339,10 @@
                 t-value="website_sale_order.website_id.tax_display == 'tax_included'"
             />
             <t t-set="tax_subtotals" t-value="(website_sale_order.tax_totals or {}).get('subtotals', [])"/>
+            <t
+                t-set="cash_rounding_amount"
+                t-value="(website_sale_order.tax_totals or {}).get('cash_rounding_base_amount_currency')"
+            />
             <!-- Rows of divs rather than a table, as the website builder allows to resize and
                 edit the structure of tables. The rows with a text are hidden rather than removed
                 when not displayed, as the component can still display them later. -->
@@ -370,6 +374,13 @@
                         </div>
                     </t>
                 </t>
+                <div
+                    name="o_order_cash_rounding"
+                    t-attf-class="d-flex justify-content-between align-items-center gap-3 pb-2 #{'' if cash_rounding_amount else 'd-none'}"
+                >
+                    <span class="text-muted cart_cash_rounding_label o_wsale_edit_mode_text">Rounding</span>
+                    <span class="placeholder col-3 rounded o_not_editable"/>
+                </div>
                 <div
                     name="o_order_total"
                     class="d-flex justify-content-between align-items-center gap-3 pt-2 pb-2"
