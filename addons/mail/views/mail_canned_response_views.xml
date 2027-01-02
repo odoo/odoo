@@ -22,7 +22,7 @@
             <field name="name">mail.canned.response.list</field>
             <field name="model">mail.canned.response</field>
             <field name="arch" type="xml">
-                <list string="Canned responses" editable="bottom" default_order="is_shared" sample="1">
+                <list string="Canned responses" default_order="is_shared" sample="1" class="o_mail_canned_response_list">
                     <field name="source" placeholder="e.g. hello" widget="shortcut" readonly="not is_editable"/>
                     <field name="substitution" placeholder="e.g. Hello, how may I help you?" readonly="not is_editable"/>
                     <field name="create_uid" widget="many2one_avatar_user" optional="hide"/>
@@ -41,7 +41,7 @@
                     <sheet>
                         <group>
                             <field name="source" widget="shortcut" readonly="not is_editable"/>
-                            <field name="substitution" placeholder="e.g. Hello, how may I help you?" readonly="not is_editable"/>
+                            <field name="substitution" placeholder="e.g. Hello, how may I help you?" readonly="not is_editable" class="o_mail_canned_response_substitution"/>
                             <field name="group_ids" widget="many2many_falsy_value_label" readonly="not is_editable"/>
                         </group>
                     </sheet>
@@ -54,13 +54,14 @@
             <field name="model">mail.canned.response</field>
             <field name="arch" type="xml">
                 <kanban class="o_kanban_mobile" sample="1">
+                    <field name="substitution_text"/>
                     <templates>
                         <t t-name="card">
                             <div class="oe_kanban_global_click p-2 d-flex flex-column gap-1">
                                 <div class="fw-bold fs-5">
                                     <field name="source" widget="shortcut"/>
                                 </div>
-                                <div class="text-truncate" t-att-title="record.substitution.value">
+                                <div class="o_line_clamp o_line_clamp_3" t-att-title="record.substitution_text.value">
                                     <field name="substitution"/>
                                 </div>
                                 <div class="pt-1">

@@ -72,6 +72,7 @@ export class MailCannedResponse extends models.ServerModel {
     }
 
     _store_canned_response_fields(res) {
-        res.extend(["source", "substitution"]);
+        res.extend(["source"]);
+        res.attr("substitution", (c) => ["markup", c.substitution]); // mock: html fields must be markup-wrapped
     }
 }

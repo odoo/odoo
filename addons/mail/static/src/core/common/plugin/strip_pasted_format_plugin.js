@@ -29,6 +29,10 @@ export class StripPastedFormatPlugin extends Plugin {
     resources = {
         // Paste and drop both end up inserting through the dom plugin.
         fragment_to_insert_processors: (fragment) => {
+            if (this.checkPredicates("keep_inserted_format_predicates", fragment)) {
+                // Another plugin inserts this content and wants to keep its format.
+                return fragment;
+            }
             for (const el of fragment.querySelectorAll(`${FORMAT_SELECTOR}, ${LINK_SELECTOR}`)) {
                 unwrapContents(el);
             }

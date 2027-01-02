@@ -6,6 +6,8 @@
  * added by livechat so it only happens when frontend modules are installed and
  * tested while livechat is not installed.
  */
+import { blockTagNames } from "@html_editor/utils/blocks";
+
 import { createElementFromContent, getInnerHtml, getOuterHtml } from "@mail/utils/common/html";
 
 import { htmlEscape, markup } from "@odoo/owl";
@@ -432,8 +434,13 @@ export function prepareBodyForEditing(body) {
  */
 export function htmlToTextContentInline(htmlString) {
     htmlString = htmlReplace(htmlString, /<br\s*\/?>/gi, () => " ");
-    return createElementFromContent(htmlString)
-        .textContent.trim()
+    const el = createElementFromContent(htmlString);
+    const blocks = el.querySelectorAll(blockTagNames.join(", "));
+    for (const block of blocks) {
+        block.append(" ");
+    }
+    return el.textContent
+        .trim()
         .replace(/[\n\r]/g, "")
         .replace(/\s\s+/g, " ");
 }

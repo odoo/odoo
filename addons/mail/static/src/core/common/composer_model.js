@@ -39,6 +39,7 @@ export class Composer extends Record {
         this.attachments.length = 0;
         this.replyToMessage = undefined;
         this.restoredFromFullComposer = false;
+        this.useAdvancedComposerOnce = false;
         this.composerHtml = markup("<div class='o-paragraph'><br></div>");
     }
 
@@ -79,6 +80,8 @@ export class Composer extends Record {
     mentionedRoles = fields.Many("res.role");
     cannedResponses = fields.Many("mail.canned.response");
     isDirty = false;
+    /** Use the advanced composer for the current message only, whatever the user's setting. */
+    useAdvancedComposerOnce = false;
     composerHtml = fields.Html(markup("<div class='o-paragraph'><br></div>"));
     isComposerHtmlEmpty = this.computed(() => isHtmlEmpty(this.composerHtml));
     /** Plain text version of `composerHtml`. */
@@ -104,6 +107,11 @@ export class Composer extends Record {
     /** When set, this means the composer content was restored from local storage, and content was saved from full composer */
     restoredFromFullComposer = false;
     replyToMessage = fields.One("mail.message", { inverse: "composerAsReplyToMessage" });
+
+    /** Whether to use the advanced composer, for rich formatting such as headings and lists. */
+    useAdvancedComposer = this.computed(
+        () => this.store.settings.useAdvancedComposer || this.useAdvancedComposerOnce
+    );
 
     get syncHtmlWithMessage() {
         return this.message && !this.isDirty;

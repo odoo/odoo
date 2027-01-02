@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import fields, models, api
-from odoo.tools import LazyTranslate
+from odoo.tools import LazyTranslate, html2plaintext
 from odoo.tools.translate import mark_as_copy
 from odoo.addons.mail.tools.discuss import Store
 
@@ -22,11 +22,12 @@ class MailCannedResponse(models.Model):
         help="Canned response that will automatically be substituted with longer content in your messages."
         " Type '::' followed by the name of your shortcut (e.g. ::hello) to use in your messages.",
     )
-    substitution = fields.Text(
+    substitution = fields.Html(
         "Substitution",
         required=True,
         help="Content that will automatically replace the shortcut of your choosing. This content can still be adapted before sending your message.",
     )
+    substitution_text = fields.Text("Substitution Text", compute="_compute_substitution_text")
     last_used = fields.Datetime("Last Used", help="Last time this canned_response was used")
     group_ids = fields.Many2many(
         "res.groups",
@@ -43,6 +44,13 @@ class MailCannedResponse(models.Model):
         string="Determines if the canned response can be edited by the current user",
         compute="_compute_is_editable"
     )
+
+    @api.depends("substitution")
+    def _compute_substitution_text(self):
+        for canned_response in self:
+            canned_response.substitution_text = html2plaintext(
+                canned_response.substitution, include_references=False,
+            )
 
     @api.depends("group_ids")
     def _compute_is_shared(self):
