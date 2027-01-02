@@ -1,4 +1,5 @@
-import { Component, onMounted, onPatched, status, useExternalListener, useRef } from "@odoo/owl";
+import { Component, onMounted, onPatched, status, useExternalListener } from "@odoo/owl";
+import { useMediaStreamVideoRef } from "@mail/utils/common/hooks";
 import { useService } from "@web/core/utils/hooks";
 
 /**
@@ -14,7 +15,9 @@ export class CallParticipantVideo extends Component {
         super.setup();
         this.rtc = useService("discuss.rtc");
         this.store = useService("mail.store");
-        this.root = useRef("root");
+        this.root = useMediaStreamVideoRef("root", {
+            listeners: { loadedmetadata: () => this.onVideoLoadedMetaData() },
+        });
         onMounted(() => this._update());
         onPatched(() => this._update());
         useExternalListener(this.env.bus, "RTC-SERVICE:PLAY_MEDIA", async () => {

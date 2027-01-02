@@ -7,6 +7,7 @@ import {
     quickVideoSettings,
 } from "@mail/discuss/call/common/call_actions";
 import { CallPermissionDialog } from "@mail/discuss/call/common/call_permission_dialog";
+import { useMediaStreamVideoRef } from "@mail/utils/common/hooks";
 import { closeStream, onChange } from "@mail/utils/common/misc";
 
 import { Component, onWillDestroy, status, useEffect, useRef, useState } from "@odoo/owl";
@@ -38,7 +39,7 @@ export class CallPreview extends Component {
         this.store = useService("mail.store");
         this.state = useState({ audioStream: null, blurManager: null, videoStream: null });
         this.audioRef = useRef("audio");
-        this.videoRef = useRef("video");
+        this.videoRef = useMediaStreamVideoRef("video");
         useEffect(
             (videoEl, audioEl, audioStream, videoStream, blurStream) => {
                 if (audioEl && !audioEl.srcObject && audioStream) {

@@ -14,6 +14,7 @@ import {
 
 import { monitorAudio } from "@mail/utils/common/media_monitoring";
 import { browser } from "@web/core/browser/browser";
+import { isIOS } from "@web/core/browser/feature_detection";
 import { OVERLAY_SYMBOL } from "@web/core/overlay/overlay_container";
 import { Deferred } from "@web/core/utils/concurrency";
 import { makeDraggableHook } from "@web/core/utils/draggable_hook_builder_owl";
@@ -698,4 +699,61 @@ export function useInDiscussCallView() {
             },
         },
     });
+}
+
+/**
+ * iOS 27 issue when painting a MediaStream <video> cloned from a <template>
+ * (WebKit bugs 320979 / 323213). Replace it by a document-created one for now.
+ * TODO: remove once the WebKit fix is shipped.
+ */
+export function useMediaStreamVideoRef(refName, { listeners = {} } = {}) {
+    const owlRef = useRef(refName);
+    if (!isIOS()) {
+        return owlRef;
+    }
+    let owlVideo = null;
+    let video = null;
+    const syncAttributes = () => {
+        if (!video) {
+            return;
+        }
+        for (const { name, value } of owlVideo.attributes) {
+            if (video.getAttribute(name) !== value) {
+                video.setAttribute(name, value);
+            }
+        }
+        for (const name of video.getAttributeNames()) {
+            if (!owlVideo.hasAttribute(name)) {
+                video.removeAttribute(name);
+            }
+        }
+    };
+    onMounted(() => {
+        owlVideo = owlRef.el;
+        if (!owlVideo) {
+            return;
+        }
+        video = document.createElement("video");
+        syncAttributes();
+        // muted attribute only sets the initial state
+        video.muted = video.defaultMuted;
+        for (const [eventName, listener] of Object.entries(listeners)) {
+            video.addEventListener(eventName, listener);
+        }
+        owlVideo.parentNode.replaceChild(video, owlVideo);
+    });
+    onPatched(syncAttributes);
+    onWillUnmount(() => {
+        if (!video) {
+            return;
+        }
+        // Owl removes its own <video>: put it back, or the new one stays in the card.
+        video.parentNode?.replaceChild(owlVideo, video);
+        video = null;
+    });
+    return {
+        get el() {
+            return video ?? owlRef.el;
+        },
+    };
 }

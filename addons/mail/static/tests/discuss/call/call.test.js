@@ -43,9 +43,11 @@ import {
     mockUserAgent,
     mockWorker,
     press,
+    queryAll,
     queryFirst,
     test,
     waitFor,
+    waitForNone,
     waitUntil,
 } from "@odoo/hoot";
 import {
@@ -2057,4 +2059,36 @@ test("another member leaving a call before we join removes their card when logRt
     );
 
     await contains(".o-discuss-CallParticipantCard", { count: 0 });
+});
+
+test("iOS: call video is created with document.createElement", async () => {
+    mockUserAgent("ios");
+    const createdVideos = new Set();
+    patchWithCleanup(document, {
+        createElement(tagName, options) {
+            const el = super.createElement(tagName, options);
+            if (el instanceof HTMLVideoElement) {
+                createdVideos.add(el);
+            }
+            return el;
+        },
+    });
+    function expectSingleDocumentVideo() {
+        const videos = queryAll("video");
+        expect(videos).toHaveLength(1);
+        expect(createdVideos.has(videos[0])).toBe(true);
+    }
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await click("[title='Turn camera on']");
+    await waitFor("video[type='camera']:count(1)");
+    expectSingleDocumentVideo();
+    await click("[title='Stop camera']");
+    await waitForNone("video");
+    await click("[title='Turn camera on']");
+    await waitFor("video[type='camera']:count(1)");
+    expectSingleDocumentVideo();
 });
