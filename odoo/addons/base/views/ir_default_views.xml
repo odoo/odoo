@@ -10,7 +10,19 @@
                 <group>
                     <group name="field_value">
                         <field name="field_id" options="{'no_create': True}"/>
-                        <field name="json_value"/>
+                        <field name="value_field_to_show" invisible="1"/>
+                        <field name="related_model_id" invisible="1"/>
+                        <field name="json_value" invisible="value_field_to_show != 'json_value'"/>
+                        <field name="boolean_value" string="Default Value" invisible="value_field_to_show != 'boolean_value'"/>
+                        <field name="integer_value" string="Default Value" invisible="value_field_to_show != 'integer_value'"/>
+                        <field name="float_value" string="Default Value" invisible="value_field_to_show != 'float_value'"/>
+                        <field name="char_value" string="Default Value" placeholder="Set a text..." invisible="value_field_to_show != 'char_value'"/>
+                        <field name="text_value" string="Default Value" placeholder="Set a text..." invisible="value_field_to_show != 'text_value'"/>
+                        <field name="html_value" string="Default Value" placeholder="Set a text..." invisible="value_field_to_show != 'html_value'"/>
+                        <field name="date_value" string="Default Value" placeholder="Set a date..." invisible="value_field_to_show != 'date_value'"/>
+                        <field name="datetime_value" string="Default Value" placeholder="Set a datetime..." invisible="value_field_to_show != 'datetime_value'"/>
+                        <field name="selection_value" string="Default Value" placeholder="Choose a value..." options="{'no_create': True, 'no_open': True}" invisible="value_field_to_show != 'selection_value'"/>
+                        <field name="many2one_value" string="Default Value" placeholder="Choose a value..." options="{'model_field': 'related_model_id', 'no_create': True, 'no_open': True}" invisible="value_field_to_show != 'many2one_value'"/>
                         <field name="condition"/>
                     </group>
                     <group name="user_company_details">
@@ -29,7 +41,8 @@
         <field name="arch" type="xml">
             <list string="User-defined Defaults">
                 <field name="field_id"/>
-                <field name="json_value"/>
+                <field name="value_display"/>
+                <field name="json_value" optional="hide"/>
                 <field name="condition" optional="hide"/>
                 <field name="user_id"/>
                 <field name="company_id" groups="base.group_multi_company"/>
