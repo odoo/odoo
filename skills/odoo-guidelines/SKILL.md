@@ -25,7 +25,12 @@ touching instead of loading whole files.
 | [Manifest](guidelines/manifest.md#manifest) | touching `__manifest__.py` |
 | [Imports](guidelines/python.md#imports) | writing Python anywhere in an addon |
 | [Naming and model layout](guidelines/python.md#naming-and-model-layout) | naming a model, field, method or variable; laying out a model class |
-| [Translate only static literals](guidelines/python.md#translate-only-static-literals) | user-facing strings in Python |
+| [Translate only static literals](guidelines/translations.md#translate-only-static-literals) | user-facing strings in Python |
+| [Translate one whole sentence per case](guidelines/translations.md#translate-one-whole-sentence-per-case) | a user-facing string, in Python or a QWeb template, whose wording changes with a state or a type |
+| [Write one string per count: 0, 1 and more](guidelines/translations.md#write-one-string-per-count-0-1-and-more) | a user-facing string, in Python or a QWeb template, with a count before a noun |
+| [Never show a repr to the user](guidelines/translations.md#never-show-a-repr-to-the-user) | putting a list, a record or any Python value in a user-facing string |
+| [Keep HTML out of a translated string](guidelines/translations.md#keep-html-out-of-a-translated-string) | a user-facing string with a tag in it (`<b>`, a link) |
+| [No `_()` in the code of an XML record](guidelines/translations.md#no-_-in-the-code-of-an-xml-record) | writing the `code` of a server action or a cron in XML |
 | [Recordsets, domains and context](guidelines/orm.md#recordsets-domains-and-context) | reading or comparing records, writing x2many values, building domains, passing context |
 | [Computes, onchange and constraints](guidelines/orm.md#computes-onchange-and-constraints) | computes, onchange, constraints, indexes, `create` overrides |
 | [End `_order` on a unique field](guidelines/orm.md#end-_order-on-a-unique-field) | setting a model's `_order`, or fixing records that come back in a random order |
