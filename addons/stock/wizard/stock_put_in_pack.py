@@ -16,6 +16,7 @@ class StockPutInPack(models.TransientModel):
     package_capacity = fields.Float('Package Size', compute='_compute_package_capacity', store=True, readonly=False)
     package_uom = fields.Char('Unit', compute='_compute_package_uom')
     show_package_capacity = fields.Boolean(compute='_compute_show_package_capacity')
+    expected_packages = fields.Integer(compute='_compute_expected_packages')
 
     @api.depends('move_line_ids')
     def _compute_package_type_id(self):
@@ -80,6 +81,11 @@ class StockPutInPack(models.TransientModel):
             package_type_id=self.package_type_id.id,
             package_capacity=self.package_capacity,
         )
+
+    @api.depends('package_capacity', 'move_line_ids.quantity', 'show_package_capacity')
+    def _compute_expected_packages(self):
+        for rec in self:
+            rec.expected_packages = rec.show_package_capacity and len(rec.move_line_ids._compute_package_quantities(rec.package_capacity))
 
     def _get_put_in_pack_context(self):
         return {

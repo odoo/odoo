@@ -16,8 +16,11 @@
                                 decoration-muted="package_capacity == 0"
                             />
                         </div>
-                        <div style="width: 100%;">
-                            <field name="package_uom" force_save="1"/>
+                        <div>
+                            <field name="package_uom" force_save="1" class="oe_inline"/>
+                            <span class="text-muted text-nowrap" invisible="not expected_packages or result_package_id">
+                                (<field name="expected_packages" class="oe_inline"/> packages)
+                            </span>
                         </div>
                     </div>
                     <field name="result_package_id"
