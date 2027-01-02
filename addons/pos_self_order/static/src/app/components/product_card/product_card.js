@@ -27,7 +27,16 @@ export class ProductCard extends Component {
     }
 
     get isProductSnoozed() {
-        return this.selfOrder.isProductSnoozed(this.props.product);
+        const productTmpl = this.productTmpl;
+        return (
+            this.selfOrder.isProductSnoozed(productTmpl) ||
+            (productTmpl.isCombo() &&
+                productTmpl.combo_ids.some((combo) =>
+                    combo.combo_item_ids.every((item) =>
+                        this.selfOrder.isProductSnoozed(item.product_id.product_tmpl_id)
+                    )
+                ))
+        );
     }
 
     get productTmpl() {

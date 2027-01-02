@@ -1,7 +1,8 @@
 import { test, expect } from "@odoo/hoot";
 import { animationFrame, click } from "@odoo/hoot-dom";
+import { mockDate } from "@odoo/hoot-mock";
 import { Component, proxy, xml } from "@odoo/owl";
-import { findComponent, mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { findComponent, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { ProductCard } from "@pos_self_order/app/components/product_card/product_card";
 import { setupSelfPosEnv } from "../utils";
 import { definePosSelfModels } from "../data/generate_model_definitions";
@@ -72,11 +73,40 @@ test("card content", async () => {
     expect(".product_info_icon").toHaveCount(1);
 });
 
+const snoozeTemplate = (store, productTemplateId) => {
+    mockDate("2025-07-29 12:00:00");
+    const snooze = store.models["pos.snooze"].create({
+        product_template_id: productTemplateId,
+        pos_config_id: store.config.id,
+        start_time: "2025-07-29 00:00:00",
+        end_time: "2025-07-30 00:00:00",
+    });
+    store.snoozeTracker.setSnoozes([snooze]);
+};
+
 test("a snoozed product is dimmed and cannot be added to the cart", async () => {
     const store = await setupSelfPosEnv();
-    const product = store.models["product.template"].get(5);
-    patchWithCleanup(store, { isProductSnoozed: () => true });
-    await mountProductCard(store, { product });
+    snoozeTemplate(store, 101);
+    // The combo page passes the combo item variant, whose id differs from its template's.
+    const variant = store.models["product.product"].get(102);
+    await mountProductCard(store, { product: variant, class: "combo_product_box" });
+
+    expect(".o_self_product_card").toHaveClass("opacity-25");
+    expect(".o_self_product_card .badge").toHaveText("Out of stock");
+
+    await click(".o_self_product_card");
+    await animationFrame();
+    expect(store.currentOrder.lines).toHaveLength(0);
+});
+
+test("a combo with a choice left with only snoozed items is snoozed", async () => {
+    const store = await setupSelfPosEnv();
+    const comboProduct = store.models["product.template"].get(7);
+    const [combo1, combo2] = [1, 2].map((id) => store.models["product.combo"].get(id));
+    combo1.combo_item_ids = [combo1.combo_item_ids[0]];
+    combo2.combo_item_ids = [combo2.combo_item_ids[0]];
+    snoozeTemplate(store, combo2.combo_item_ids[0].product_id.product_tmpl_id.id);
+    await mountProductCard(store, { product: comboProduct });
 
     expect(".o_self_product_card").toHaveClass("opacity-25");
     expect(".o_self_product_card .badge").toHaveText("Out of stock");
