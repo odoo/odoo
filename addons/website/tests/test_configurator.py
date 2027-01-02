@@ -2,6 +2,8 @@
 
 from unittest.mock import patch
 
+from lxml import etree
+
 import odoo.tests
 
 class TestConfiguratorCommon(odoo.tests.HttpCase):
@@ -71,6 +73,64 @@ class TestConfiguratorTranslation(TestConfiguratorCommon):
         active_todo = self.env['ir.actions.todo'].search([('state', '=', 'open')], limit=1)
         active_todo.update({'state': 'done'})
         self.start_tour('/website/force/%s?path=%%2Fwebsite%%2Fconfigurator' % website_fr.id, 'configurator_translation', login='admin')
+
+
+@odoo.tests.common.tagged('post_install', '-at_install')
+class TestConfiguratorApply(TestConfiguratorCommon):
+
+    def setUp(self):
+        super().setUp()
+        self.env['res.lang']._activate_lang('fr_FR')
+        # Add a background picture to the first homepage block, as themes do.
+        self.env['ir.ui.view'].create({
+            'name': 'Configurator cover shape',
+            'type': 'qweb',
+            'inherit_id': self.env.ref('website.configurator_homepage_s_cover').id,
+            'arch': """
+                <xpath expr="//section" position="inside">
+                    <div class="o_we_shape" style="background-image: url('/web_editor/shape/web_editor/Airy/04_001.svg');"/>
+                </xpath>
+            """,
+        })
+
+    def _assert_homepage_urls_have_no_lang_prefix(self, website_lang, user_lang):
+        website = self.env.ref('website.default_website')
+        website.language_ids = self.env.ref('base.lang_en') + self.env.ref('base.lang_fr')
+        website.default_lang_id = self.env['res.lang']._lang_get(website_lang)
+        self.env['ir.default'].set('res.partner', 'lang', website_lang)
+        self.env.ref('base.user_admin').lang = user_lang
+        self.authenticate('admin', 'admin', session_extra={'force_website_id': website.id})
+
+        # The URLs are only localized while serving an HTTP request.
+        self.make_jsonrpc_request('/web/dataset/call_kw/website/configurator_apply', {
+            'model': 'website',
+            'method': 'configurator_apply',
+            'args': [],
+            'kwargs': {
+                'industry_id': 1,
+                'industry_name': 'abbey',
+                'selected_features': [],
+                'selected_palette': False,
+                'theme_name': 'theme_default',
+                'website_purpose': False,
+                'website_type': 'business',
+            },
+        })
+
+        self.env.invalidate_all()
+        homepage = self.env['website'].with_context(website_id=website.id).viewref('website.homepage')
+        arch = etree.fromstring(homepage.with_context(lang=website_lang).arch)
+        self.assertIn('/contactus', arch.xpath('//a/@href'))
+        self.assertIn(
+            "background-image: url('/web_editor/shape/web_editor/Airy/04_001.svg');",
+            arch.xpath('//@style'),
+        )
+
+    def test_english_website_built_by_french_user(self):
+        self._assert_homepage_urls_have_no_lang_prefix(website_lang='en_US', user_lang='fr_FR')
+
+    def test_french_website_built_by_english_user(self):
+        self._assert_homepage_urls_have_no_lang_prefix(website_lang='fr_FR', user_lang='en_US')
 
 
 @odoo.tests.common.tagged('post_install', '-at_install')
