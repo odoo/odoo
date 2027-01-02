@@ -1422,7 +1422,7 @@ class PaymentTransaction(models.Model):
 
         :return: None
         """
-        for tx in self:
+        for tx in self.with_context(lang=None):  # The context may have the customer's language
             if message := tx._get_received_message():
                 tx._log_message_on_linked_documents(message)
 

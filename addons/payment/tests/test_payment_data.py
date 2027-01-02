@@ -105,6 +105,14 @@ class TestPaymentData(PaymentCommon):
         self._run_processing()
         self.assertTrue(process_context.get("payment_safe_write"))
 
+    def test_processing_cron_uses_customer_language(self):
+        self.env["res.lang"]._activate_lang("fr_FR")
+        self._update_transaction(self.tx, partner_lang="fr_FR")
+        process_context = {}
+        self.process_mock.side_effect = lambda tx, _data: process_context.update(tx.env.context)
+        self._run_processing()
+        self.assertEqual(process_context.get("lang"), "fr_FR")
+
     def test_processing_cron_deletes_processed_payment_data(self):
         self._run_processing()
         self.assertFalse(self.payment_data.exists())

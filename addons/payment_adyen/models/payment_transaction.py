@@ -354,6 +354,7 @@ class PaymentTransaction(models.Model):
         elif payment_state in const.RESULT_CODES_MAPPING["cancel"]:
             self._set_canceled()
         elif payment_state in const.RESULT_CODES_MAPPING["error"]:
+            merchant_env = self.with_context(lang=None).env  # Ignore the customer's language
             if event_code in ["AUTHORISATION", "REFUND"]:
                 _logger.warning(
                     "The transaction %s underwent an error. reason: %s.",
@@ -373,7 +374,7 @@ class PaymentTransaction(models.Model):
                     )
                 else:  # source tx with failed void stays in its state, could be voided again
                     self._log_message_on_linked_documents(
-                        self.env._("The void of the transaction %s failed.", self.reference)
+                        merchant_env._("The void of the transaction %s failed.", self.reference)
                     )
             else:  # 'CAPTURE', 'CAPTURE_FAILED'
                 _logger.warning(
@@ -387,7 +388,7 @@ class PaymentTransaction(models.Model):
                     )
                 else:  # source tx with failed capture stays in its state, could be captured again
                     self._log_message_on_linked_documents(
-                        self.env._("The capture of the transaction %s failed.", self.reference)
+                        merchant_env._("The capture of the transaction %s failed.", self.reference)
                     )
         elif payment_state in const.RESULT_CODES_MAPPING["refused"]:
             _logger.warning(

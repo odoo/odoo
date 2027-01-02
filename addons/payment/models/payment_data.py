@@ -5,6 +5,7 @@ import traceback
 
 from odoo import api, fields, models
 from odoo.fields import Domain
+from odoo.tools import get_lang
 from odoo.tools.sql import create_index, make_index_name
 
 _logger = logging.getLogger(__name__)
@@ -72,7 +73,8 @@ class PaymentData(models.Model):
                     # Process the payment data
                     tx.with_context(
                         # Relevant records have been locked above; no concurrent write is possible
-                        payment_safe_write=True
+                        payment_safe_write=True,
+                        lang=get_lang(self.env, tx.partner_lang).code,
                     )._process(payment_data.payload)
                     payment_data.unlink()
                     IrCron._commit_progress()  # Post-processing must not roll back the processing
