@@ -1,5 +1,4 @@
-import { render, useLayoutEffect } from "@web/owl2/utils";
-import { Component, signal, useListener, useProps } from "@odoo/owl";
+import { Component, onMounted, signal, useListener, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useThrottleForAnimation } from "@web/core/utils/timing";
@@ -9,26 +8,19 @@ class ActionsOne2ManyField extends Component {
 
     props = useProps();
     root = signal.ref();
+    hiddenActionsCount = signal(0);
     setup() {
-        let adaptCounter = 0;
-        useLayoutEffect(
-            () => {
-                this.adapt();
-            },
-            () => [adaptCounter]
-        );
-        const throttledRenderAndAdapt = useThrottleForAnimation(() => {
+        onMounted(() => this.adapt());
+        const throttledAdapt = useThrottleForAnimation(() => {
             if (!this.root()) {
                 return;
             }
-            adaptCounter++;
-            render(this);
+            this.adapt();
         });
-        useListener(window, "resize", throttledRenderAndAdapt);
+        useListener(window, "resize", throttledAdapt);
         this.currentActions = this.props.record.data[this.props.name].records;
-        this.hiddenActionsCount = 0;
     }
-    async adapt() {
+    adapt() {
         // --- Initialize ---
         // use getBoundingClientRect to get unrounded width
         // of the elements in order to avoid rounding issues
@@ -65,19 +57,17 @@ class ActionsOne2ManyField extends Component {
         }
 
         // --- Final rendering ---
-        const initialHiddenActionsCount = this.hiddenActionsCount;
-        this.hiddenActionsCount = overflowingActionId
-            ? this.currentActions.length -
-              this.currentActions.findIndex((action) => action.id === overflowingActionId)
-            : 0;
-        if (initialHiddenActionsCount !== this.hiddenActionsCount) {
-            // Render only if hidden actions count has changed.
-            return render(this);
-        }
+        // The signal only re-renders the component if the count has changed.
+        this.hiddenActionsCount.set(
+            overflowingActionId
+                ? this.currentActions.length -
+                      this.currentActions.findIndex((action) => action.id === overflowingActionId)
+                : 0
+        );
     }
     get moreText() {
-        const isPlural = this.hiddenActionsCount > 1;
-        return isPlural ? _t("%s actions", this.hiddenActionsCount) : _t("1 action");
+        const isPlural = this.hiddenActionsCount() > 1;
+        return isPlural ? _t("%s actions", this.hiddenActionsCount()) : _t("1 action");
     }
 }
 

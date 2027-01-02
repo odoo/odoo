@@ -35,7 +35,7 @@
                     <i class="oi oi-lg text-primary" data-icon="add"></i>
                 </div>
             </t>
-            <t t-if="this.hiddenActionsCount">
+            <t t-if="this.hiddenActionsCount()">
                 <div class="fs-3 align-self-center text-muted text-nowrap">
                     <t t-out="this.moreText"/>
                 </div>
