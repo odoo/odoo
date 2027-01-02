@@ -7152,3 +7152,33 @@ class TestStockMove(TestStockCommon):
             receipt.action_cancel()
             lead_days_description = loads(repl_info.with_company(company).json_lead_days)['lead_days_description']
             self.assertIn(f"{orderpoint.company_id.horizon_days:g}", lead_days_description[0][1])
+
+    def test_picking_state_after_done_and_cancel_duplication(self):
+        """Test picking state when a done or cancelled picking is
+        duplicated with a stock move having 'additional' set to True."""
+        picking_to_complete, picking_to_cancel = self.env['stock.picking'].create([{
+            'picking_type_id': self.picking_type_in.id,
+            'location_id': self.supplier_location.id,
+            'location_dest_id': self.stock_location.id,
+            'move_ids': [
+                Command.create({
+                    'product_id': self.product_consu.id,
+                    'product_uom_qty': 1,
+                    'location_id': self.supplier_location.id,
+                    'location_dest_id': self.stock_location.id,
+                }),
+                Command.create({
+                    'product_id': self.product.id,
+                    'product_uom_qty': 1,
+                    'location_id': self.supplier_location.id,
+                    'location_dest_id': self.stock_location.id,
+                    'additional': True,
+                }),
+            ],
+        } for i in range(2)])
+        picking_to_complete.button_validate()
+        done_picking_copy = picking_to_complete.copy()
+        self.assertEqual(done_picking_copy.state, 'draft')
+        picking_to_cancel.action_cancel()
+        cancelled_picking_copy = picking_to_cancel.copy()
+        self.assertEqual(cancelled_picking_copy.state, 'draft')
