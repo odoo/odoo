@@ -40,13 +40,32 @@ MAX_FIXPOINT_ITERATIONS = 10
 ENVS_SIZE = 20  # used as a reference size in a transaction's environments
 
 
+class AccessScope(typing.NamedTuple):
+    """ The adjustments of the access rights of the user of an environment.
+
+    They are made by methods like :meth:`~odoo.models.BaseModel.with_group`,
+    and are not part of the context, which comes from the clients.  They are
+    immutable and hashable, as they are part of the keys of the access caches.
+    """
+    # the effective groups of the user, fixed by with_group(), even if they
+    # equal its own groups; None if the groups are not scoped
+    group_ids: tuple[int, ...] | None = None
+
+    def __bool__(self):
+        return self.group_ids is not None
+
+
+NO_ACCESS_SCOPE = AccessScope()
+
+
 class Environment(Mapping[str, "BaseModel"]):
     """ The environment stores various contextual data used by the ORM:
 
     - :attr:`cr`: the current database cursor (for database queries);
     - :attr:`uid`: the current user id (for access rights checks);
     - :attr:`context`: the current context dictionary (arbitrary metadata);
-    - :attr:`su`: whether in superuser mode.
+    - :attr:`su`: whether in superuser mode;
+    - :attr:`access_scope`: the adjustments of the access rights of the user.
 
     It provides access to the registry by implementing a mapping from model
     names to models. It also holds a cache for records, and a data
@@ -57,10 +76,12 @@ class Environment(Mapping[str, "BaseModel"]):
     uid: int
     context: frozendict
     su: bool
+    access_scope: AccessScope
     transaction: Transaction
 
-    def __new__(cls, cr: Cursor, uid: int, context: dict, su: bool = False):
+    def __new__(cls, cr: Cursor, uid: int, context: dict, su: bool = False, access_scope: AccessScope = NO_ACCESS_SCOPE):
         assert isinstance(cr, Cursor)
+        access_scope = access_scope or NO_ACCESS_SCOPE
         if uid == SUPERUSER_ID:
             su = True
 
@@ -76,13 +97,14 @@ class Environment(Mapping[str, "BaseModel"]):
 
         else:
             # if env already exists, return it
-            env = transaction.lookup_env(uid, context, su)
+            env = transaction.lookup_env(uid, context, su, access_scope)
             if env is not None:
                 return env
 
         # otherwise create environment, and add it in the set
         self = object.__new__(cls)
         self.cr, self.uid, self.su = cr, uid, su
+        self.access_scope = access_scope
         self.context = frozendict(context)
         self.transaction = transaction
         transaction.add_env(self)
@@ -129,14 +151,20 @@ class Environment(Mapping[str, "BaseModel"]):
         user: IdType | BaseModel | None = None,
         context: dict | None = None,
         su: bool | None = None,
+        access_scope: AccessScope | None = None,
     ) -> Environment:
         """ Return an environment based on ``self`` with modified parameters.
+
+        The adjustments of the access rights (see :class:`AccessScope`) are kept
+        unless the user changes: they only concern the user they were made for.
 
         :param cr: optional database cursor to change the current cursor
         :param user: optional user/user id to change the current user
         :type user: int or :class:`res.users record<~odoo.addons.base.models.res_users.ResUsers>`
         :param dict context: optional context dictionary to change the current context
         :param bool su: optional boolean to change the superuser mode
+        :param access_scope: optional adjustments of the access rights, given
+            explicitly whatever the user is (``NO_ACCESS_SCOPE`` resets them)
         :returns: environment with specified args (new or existing one)
         """
         cr = self.cr if cr is None else cr
@@ -144,7 +172,9 @@ class Environment(Mapping[str, "BaseModel"]):
         if context is None:
             context = clean_context(self.context) if su and not self.su else self.context
         su = (user is None and self.su) if su is None else su
-        return Environment(cr, uid, context, su)
+        if access_scope is None:
+            access_scope = self.access_scope if uid == self.uid else NO_ACCESS_SCOPE
+        return Environment(cr, uid, context, su, access_scope)
 
     @typing.overload
     def ref(self, xml_id: str, raise_if_not_found: typing.Literal[True] = True) -> BaseModel:
@@ -200,7 +230,7 @@ class Environment(Mapping[str, "BaseModel"]):
     @property
     def _access_context(self) -> tuple:
         """Return the context values used by the access caches."""
-        return (self.uid, *self['ir.access']._get_access_context())
+        return (self.uid, self.access_scope, *self['ir.access']._get_access_context())
 
     @functools.cached_property
     def _access_cache(self):
@@ -490,7 +520,10 @@ class Environment(Mapping[str, "BaseModel"]):
             if key == 'company':
                 return self.company.id
             elif key == 'uid':
-                return self.uid if field.compute_sudo else (self.uid, self.su)
+                # the access scope adjusts what the user can do (and see)
+                if field.compute_sudo:
+                    return (self.uid, self.access_scope) if self.access_scope else self.uid
+                return (self.uid, self.su, self.access_scope) if self.access_scope else (self.uid, self.su)
             elif key == 'lang':
                 return get_context('lang') or None
             elif key == 'active_test':
@@ -641,12 +674,12 @@ class Transaction:
             if env := ref():
                 yield env
 
-    def lookup_env(self, uid: int, context: dict, su: bool) -> Environment | None:
+    def lookup_env(self, uid: int, context: dict, su: bool, access_scope: AccessScope = NO_ACCESS_SCOPE) -> Environment | None:
         """ Return the environment that matches the given parameters, or ``None`` if not found. """
         recent_envs = self._recent_envs
         # Look up in recently accessed environments first
         for env_index, env in enumerate(recent_envs):
-            if env.uid == uid and env.su == su and env.context == context:
+            if env.uid == uid and env.su == su and env.context == context and env.access_scope == access_scope:
                 # move env first for faster access next time
                 if env_index > 0:
                     del recent_envs[env_index]
@@ -662,7 +695,7 @@ class Transaction:
             env = ref()
             if env is None:
                 continue
-            if env.uid == uid and env.su == su and env.context == context:
+            if env.uid == uid and env.su == su and env.context == context and env.access_scope == access_scope:
                 # add to recent envs for faster access next time
                 recent_envs.appendleft(env)
                 if len(recent_envs) > ENVS_SIZE * 2:

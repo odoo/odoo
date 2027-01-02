@@ -1280,7 +1280,7 @@ class IrActionsServer(models.Model):
 
         action_groups = su_self.group_ids
         if action_groups:
-            if not (action_groups & self.env.user.all_group_ids):
+            if set(action_groups._ids).isdisjoint(self.env.user._get_group_ids()):
                 raise AccessError(_("You don't have enough access rights to run this action."))
         else:
             model_name = su_self.model_id.model
