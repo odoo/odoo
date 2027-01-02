@@ -406,6 +406,7 @@ class IrActionsReport(models.Model):
         footer_node = etree.Element('div', id='minimal_layout_report_footers')
         bodies = []
         res_ids = []
+        doc_lang = None
 
         body_parent = root.xpath('//main')[0]
         # Retrieve headers
@@ -426,6 +427,7 @@ class IrActionsReport(models.Model):
             IrQweb = self.env['ir.qweb']
             if node.get('data-oe-lang'):
                 IrQweb = IrQweb.with_context(lang=node.get('data-oe-lang'))
+                doc_lang = doc_lang or node.get('data-oe-lang')
             body = IrQweb._render(layout.id, {
                     'subst': False,
                     'body': Markup(lxml.html.tostring(node, encoding='unicode')),
@@ -450,14 +452,19 @@ class IrActionsReport(models.Model):
             if attribute[0].startswith('data-report-'):
                 specific_paperformat_args[attribute[0]] = attribute[1]
 
-        header = self.env['ir.qweb']._render(layout.id, {
+        # header/footer must use the document language too, else they get the
+        # wrong text direction and css (rtl or ltr) compared to the body
+        IrQweb = self.env['ir.qweb']
+        if doc_lang:
+            IrQweb = IrQweb.with_context(lang=doc_lang)
+        header = IrQweb._render(layout.id, {
             'subst': True,
             'body': Markup(lxml.html.tostring(header_node, encoding='unicode')),
             'base_url': base_url,
             'report_xml_id': self.xml_id,
             'debug': self.env.context.get("debug"),
         }) if len(header_node) else None
-        footer = self.env['ir.qweb']._render(layout.id, {
+        footer = IrQweb._render(layout.id, {
             'subst': True,
             'body': Markup(lxml.html.tostring(footer_node, encoding='unicode')),
             'base_url': base_url,
