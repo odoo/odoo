@@ -33,7 +33,7 @@
                         </div>
                     </setting>
                     <setting string="Splash screens" help="Personalize your splash screen by adding one or multiple media items to create a slideshow" invisible="pos_self_ordering_mode == 'nothing'">
-                        <field name="pos_self_ordering_image_home_ids" class="w-100" widget="many2many_binary" />
+                        <field name="pos_self_ordering_image_home_ids" class="w-100" widget="many2many_binary" help="Recommended: 1080×1920 px, portrait (9:16). Keep logos and text centered, as edges may be cropped." />
                     </setting>
                     <setting string="Language" help="Available interface languages" invisible="pos_self_ordering_mode == 'nothing'">
                         <div class="content-group mt-3">
@@ -52,6 +52,7 @@
                     </setting>
                     <setting string="Background" help="Personalize the Interface" invisible="pos_self_ordering_mode == 'nothing'">
                         <field name="pos_self_ordering_image_background_ids"
+                               help="Recommended: 1080×1920 px, portrait (9:16). Keep logos and text centered, as edges may be cropped."
                                class="w-100" widget="many2many_binary"
                                options="{'accepted_file_extensions': 'image/*', 'number_of_files': 1}" />
                         <div class="py-2 d-flex align-items-center">
