@@ -90,6 +90,7 @@ class MrpBom(models.Model):
     continuous = fields.Boolean('Continuous Production', default=False,
         help="If active, registering production on a work order will automatically unblock the next work order if it is blocked."
     )
+    duration = fields.Float('Duration', compute='_compute_duration', store=True, readonly=False)
 
     _qty_positive = models.Constraint(
         'check (product_qty > 0)',
@@ -121,6 +122,11 @@ class MrpBom(models.Model):
                 continue
             _, subassembly_count = bom._get_exploded_bom_data()
             bom.subassembly_count = subassembly_count
+
+    @api.depends('operation_ids.time_total')
+    def _compute_duration(self):
+        for bom in self:
+            bom.duration = sum(bom.operation_ids.mapped('time_total'))
 
     @api.onchange('product_id')
     def _onchange_product_id(self):
