@@ -75,7 +75,7 @@ list of filtered posts (by date or tag).
         <!-- Page layout -->
         <div id="o_wblog_blog_top" t-att-class="blog and 'o_wblog_single_blog_top'">
             <!-- Selectively display droppable-areas for 'all blogs' or single-blog pages -->
-            <t t-if="not tag and not date_begin and not search">
+            <t t-if="not tag and not month and not search">
                 <div id="o_wblog_blog_top_droppable"/>
                 <t t-if="blog">
                     <div t-field="blog.content" t-attf-data-editor-message.translate='Drag blocks here to customize the header of the "{{blog.name}}" category.'/>

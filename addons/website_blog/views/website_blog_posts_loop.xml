@@ -16,7 +16,7 @@ according to the enabled options.
 
         <div t-attf-class="row #{(is_split_grid_sticky or opt_blog_bordered_grid_view) and 'gx-0' or 'gx-3 gx-lg-4'} #{(opt_blog_simple_list_view or is_standard_list) and 'gy-3'} #{is_grid_view and (opt_blog_bordered_grid_view and 'gy-0' or is_split_grid_sticky and 'gy-xl-5' or not opt_blog_cards_design and 'gy-4 gy-md-5' or 'gy-4')}" t-attf-style="#{is_grid_view and '--lines-clamp: 3;'}">
             <!-- Filters -->
-            <div t-if="tag or date_begin or search" class="col-12 mb-3">
+            <div t-if="tag or month or search" class="col-12 mb-3">
                 <div t-if="posts" class="h4 mb-3">
                     <t t-out="search_count"/>
                     <t t-if="search_count &lt; 2">Article</t>
@@ -25,7 +25,7 @@ according to the enabled options.
                 <span t-if="search" class="align-items-baseline border d-inline-flex ps-2 rounded mb-2">
                     <i class="oi me-2 text-muted" data-icon="search" role="img" aria-hidden="true"/>
                     <t t-out="search"/>
-                    <a t-att-href="blog_url(search=False, tag=tag)" class="btn border-0 py-1 post_link">×</a>
+                    <a t-att-href="blog_url(tag=False, month=False, search=False)" t-att-data-post="url_for(blog_url(search=False, tag=tag))" class="btn border-0 py-1 post_link">×</a>
                 </span>
                 <t t-if="tag">
                     <!-- Show active tags with a category set -->
@@ -36,10 +36,10 @@ according to the enabled options.
                     <!-- Show active tags without a category set -->
                     <t t-call="website_blog.tags_list" tags="other_tags" dismissibleBtn="True"/>
                 </t>
-                <span t-if="date_begin" class="align-items-baseline border d-inline-flex ps-2 rounded mb-2">
+                <span t-if="month" class="align-items-baseline border d-inline-flex ps-2 rounded mb-2">
                     <i class="oi me-2 text-muted" data-icon="calendar_today" role="img" aria-hidden="true"/>
-                    <t t-out="date_begin" t-options="{'widget': 'date', 'format': 'MMM yyyy'}"/>
-                    <a t-attf-href="#{blog_url(date_begin=False, date_end=False, tag=tag)}" class="btn border-0 py-1 post_link">×</a>
+                    <t t-out="month + '-01'" t-options="{'widget': 'date', 'format': 'MMM yyyy'}"/>
+                    <a t-att-href="blog_url(tag=False, month=False, search=False)" t-att-data-post="url_for(blog_url(month=False, tag=tag))" class="btn border-0 py-1 post_link">×</a>
                 </span>
                 <hr class="mt-2"/>
             </div>
@@ -347,7 +347,8 @@ according to the enabled options.
 <template id="post_tags">
     <div t-if="len(blog_post.tag_ids)" t-attf-class="d-flex flex-wrap gap-1 #{_tags_classes}">
         <t t-foreach="blog_post.tag_ids" t-as="one_tag">
-            <a t-attf-href="#{blog_url(tag=tags_list(active_tag_ids, one_tag.id))}"
+            <a t-att-href="blog_url(tag=slug(one_tag), month=False, search=False)"
+               t-att-data-post="url_for(blog_url(tag=tags_list(active_tag_ids, one_tag.id)))"
                t-attf-class="badge o_tag o_color_#{one_tag.color} post_link"
                t-att-rel="len(active_tag_ids) and 'nofollow'"
                t-out="one_tag.name"/>

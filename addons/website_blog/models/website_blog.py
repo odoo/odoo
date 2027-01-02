@@ -1,6 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from collections import defaultdict
+from datetime import UTC, date, datetime, time
+from zoneinfo import ZoneInfo
+
+from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.fields import Domain
@@ -331,11 +335,26 @@ class BlogPost(models.Model):
         return super()._mail_get_operation_for_mail_message_operation(message_operation)
 
     @api.model
+    def _get_month_domain(self, website, month):
+        """Return the domain of the posts published during a month.
+
+        :param website: website whose timezone the month is in
+        :param str month: month, like 2026-09
+        """
+        first_day = date.fromisoformat(f'{month}-01')
+        month_begin = datetime.combine(first_day, time.min, tzinfo=ZoneInfo(website._get_tz()))
+        next_month = month_begin + relativedelta(months=1)
+
+        def to_utc(local_date):
+            return local_date.astimezone(UTC).replace(tzinfo=None)
+
+        return Domain('published_date', '>=', to_utc(month_begin)) & Domain('published_date', '<', to_utc(next_month))
+
+    @api.model
     def _search_get_detail(self, website, order, options):
         blog = options.get('blog')
         tags = options.get('tag')
-        date_begin = options.get('date_begin')
-        date_end = options.get('date_end')
+        month = options.get('month')
         state = options.get('state')
         domain = [website.website_domain()]
         if blog:
@@ -351,8 +370,8 @@ class BlogPost(models.Model):
                     [('tag_ids', 'in', ids)]
                     for ids in tags_by_category.values()
                 ])
-        if date_begin and date_end:
-            domain.append([("published_date", ">=", date_begin), ("published_date", "<=", date_end)])
+        if month:
+            domain.append(self._get_month_domain(website, month))
         if self.env.user.has_group('website.group_website_designer'):
             if state == "published":
                 domain.append([("website_published", "=", True)])

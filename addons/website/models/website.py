@@ -552,6 +552,11 @@ class Website(models.CachedModel):
         configurator_action_todo = self.env.ref('website.website_configurator_todo')
         return configurator_action_todo.action_launch()
 
+    def _get_tz(self):
+        """Return the timezone of dates that do not depend on the visitor."""
+        self.ensure_one()
+        return self.sudo().company_id.tz or 'UTC'
+
     def _is_indexable_url(self, url):
         """
         Returns True if the given url has to be indexed by search engines.
