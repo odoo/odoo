@@ -64,7 +64,7 @@ export class CrmPlsTooltipButton extends Component {
                 'dashArrayVals': dashArrayVals,
                 'low3Data': tooltipData.low_3_data,
                 'probability': tooltipData.probability,
-                'teamName': tooltipData.team_name,
+                'teamName': tooltipData.team_name || undefined,
                 'top3Data': tooltipData.top_3_data,
             });
         }
