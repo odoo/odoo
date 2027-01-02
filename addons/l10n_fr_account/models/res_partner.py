@@ -43,6 +43,13 @@ class ResPartner(models.Model):
         identifier_fields.extend(['FR_SIRET', 'FR_SIREN'])
         return identifier_fields
 
+    @api.model
+    def _get_portal_additional_identifiers(self, country_sudo, **kwargs):
+        optional, mandatory = super()._get_portal_additional_identifiers(country_sudo, **kwargs)
+        if country_sudo.code in self.env['res.company']._get_france_country_codes():
+            optional.add('FR_SIREN')
+        return optional, mandatory
+
     def _get_preferred_routing_identifier_vals(self, force_recompute=False):
         identifier_vals = super()._get_preferred_routing_identifier_vals(force_recompute=force_recompute)
         partner = self.commercial_partner_id or self
