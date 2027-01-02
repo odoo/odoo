@@ -13,6 +13,9 @@ import { _t } from "@web/core/l10n/translation";
  *   the tutorial, e.g. "2,3,1", for its progress bar
  * @property {string|import("@odoo/owl").Markup} [content]
  * @property {boolean} [invalid] whether it points at a field left invalid
+ * @property {string} [nextIcon] the icon before the label of Next, if any
+ * @property {string} [nextLabel] the label of Next instead of "Next", e.g.
+ *   the one of the button it clicks
  * @property {() => Promise<void>} [onNext]
  * @property {() => void} [onSkip]
  * @property {string} [progress] e.g. "Step 2/12"
@@ -30,6 +33,8 @@ export const HIDDEN_POINTER = {
     chapterSizes: "",
     content: "",
     invalid: false,
+    nextIcon: "",
+    nextLabel: "",
     onNext: undefined,
     progress: "",
     stepIndex: -1,
@@ -66,13 +71,16 @@ export function getStepPointer(step, trigger, onNext) {
     const { chapters, steps } = step.tutorial;
     const index = steps.indexOf(step);
     const centered = step.type === "dialog";
+    const buttonLabel = step.getButtonLabel(trigger);
     return {
         ...HIDDEN_POINTER,
         alwaysOpen: step.skippable || step.tutorial.expandMessages,
         ballHidden: step.tutorial.expandMessages,
         centered,
         chapterSizes: chapters.map((chapter) => chapter.steps.length).join(","),
-        content: step.message,
+        content: step.leadsToStep(trigger) ? step.getLeadingMessage(trigger) : step.message,
+        nextIcon: buttonLabel ? step.constructor.nextIcon : "",
+        nextLabel: buttonLabel,
         onNext,
         progress: _t("Step %(current)s/%(total)s", { current: index + 1, total: steps.length }),
         stepIndex: index,

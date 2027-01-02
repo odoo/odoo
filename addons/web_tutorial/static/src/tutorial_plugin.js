@@ -20,7 +20,7 @@ import { useThrottleForAnimation } from "@web/core/utils/timing";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 import { LazySessionPlugin } from "@web/webclient/lazy_session_plugin";
 import { MenuPlugin } from "@web/webclient/menus/menu_plugin";
-import { dialogViews } from "@web_tutorial/displayed_views";
+import { dialogViews, getControllerView, getDisplayedView } from "@web_tutorial/displayed_views";
 import {
     getInvalidFieldPointer,
     getStepPointer,
@@ -63,6 +63,8 @@ export class TutorialPlugin extends Plugin {
     #hasRun = false;
     /** Whether the plugin is destroyed, e.g. before its bootstrap ended */
     #isDestroyed = false;
+    /** Whether the running tutorials are paused, e.g. while one is edited */
+    #isPaused = false;
     /** Whether Next is doing a step, not to do it twice */
     #isPerforming = false;
     /**
@@ -88,7 +90,8 @@ export class TutorialPlugin extends Plugin {
     #observer = null;
     /**
      * Does the pointed step once no RPC is pending (e.g. a kanban view being
-     * reloaded), unless the user left its view or did it meanwhile. A button
+     * reloaded), unless the user left its view or did it meanwhile; only opens
+     * what leads to its element (e.g. the tab of its page) if pointed. A button
      * is marked done by its click, as when the user does it. Next is ignored
      * while doing a step, and does nothing if the dropdown of the step doesn't
      * open.
@@ -105,6 +108,11 @@ export class TutorialPlugin extends Plugin {
             const isViewLeft = !this.#getDisplayedSteps(root).includes(step);
             const isDoneByUserMeanwhile = step.done && step !== this.#pointedStep;
             if (isViewLeft || isDoneByUserMeanwhile) {
+                return;
+            }
+            const anchor = step.findAnchor(root);
+            if (step.leadsToStep(anchor)) {
+                anchor.click();
                 return;
             }
             if (step.type === "field" || step.skippable) {
@@ -202,8 +210,28 @@ export class TutorialPlugin extends Plugin {
         if (!this.#listeners) {
             this.#listen();
         }
-        this.#observer.observe(document, OBSERVED_CHANGES);
-        this.#update();
+        if (!this.#isPaused) {
+            this.#observer.observe(document, OBSERVED_CHANGES);
+            this.#update();
+        }
+    }
+
+    /**
+     * Pauses the running tutorials, e.g. while one is edited: hides the
+     * pointer, the user's interactions no longer doing their steps
+     */
+    pause() {
+        this.#isPaused = true;
+        this.#hidePointer();
+    }
+
+    /** Goes on with the running tutorials, once paused */
+    resume() {
+        this.#isPaused = false;
+        if (this.tutorials.length) {
+            this.#observer.observe(document, OBSERVED_CHANGES);
+            this.#update();
+        }
     }
 
     /**
@@ -315,31 +343,13 @@ export class TutorialPlugin extends Plugin {
     }
 
     /**
-     * @returns {DisplayedView | undefined} the view of the current controller,
-     *   if it's a window action
-     */
-    #getControllerView() {
-        const controller = this.#action.currentController;
-        if (controller?.view) {
-            return {
-                actionId: controller.action.id,
-                resModel: controller.action.res_model,
-                type: controller.view.type,
-            };
-        }
-    }
-
-    /**
      * @param {ParentNode} root
      * @returns {TutorialStep[]} the steps of the
      *   displayed chapters of the running tutorials (see
      *   `Tutorial.getDisplayedSteps`)
      */
     #getDisplayedSteps(root) {
-        const view =
-            root === document
-                ? this.#getControllerView()
-                : dialogViews.get(root.closest(".o_dialog")?.id)?.();
+        const view = getDisplayedView(root, this.#action);
         return this.tutorials.flatMap((tutorial) => tutorial.getDisplayedSteps(root, view));
     }
 
@@ -396,7 +406,7 @@ export class TutorialPlugin extends Plugin {
      * @param {(step: TutorialStep, root: ParentNode) => boolean} doesStep
      */
     #markDoneBy(doesStep) {
-        if (!this.tutorials.length) {
+        if (!this.tutorials.length || this.#isPaused) {
             return;
         }
         const root = this.#domUtils.getRoot();
@@ -450,10 +460,14 @@ export class TutorialPlugin extends Plugin {
 
     /**
      * Does the field steps pressed by the user; pressing the pointer itself
-     * doesn't reach the page (e.g. not to close an open dropdown)
+     * doesn't reach the page (e.g. not to close an open dropdown), but while
+     * paused (e.g. the pointer of the tutorial editor)
      * @param {PointerEvent} ev
      */
     #onPointerDown(ev) {
+        if (this.#isPaused) {
+            return;
+        }
         if (ev.target instanceof Element && ev.target.closest(".o_tutorial_pointer")) {
             ev.stopImmediatePropagation();
             return;
@@ -470,7 +484,7 @@ export class TutorialPlugin extends Plugin {
      */
     #isChapterDisplayed() {
         const views = [
-            this.#getControllerView(),
+            getControllerView(this.#action),
             ...[...dialogViews.values()].map((getView) => getView()),
         ].filter(Boolean);
         return this.tutorials.some((tutorial) =>
@@ -501,7 +515,7 @@ export class TutorialPlugin extends Plugin {
      * chapter is displayed
      */
     #update() {
-        if (!this.tutorials.length) {
+        if (!this.tutorials.length || this.#isPaused) {
             return;
         }
         const root = this.#isChapterDisplayed() && this.#domUtils.getRoot();
@@ -535,18 +549,32 @@ async function startTutorial(action) {
     const tutorialPlugin = usePlugin(TutorialPlugin);
     const actionPlugin = usePlugin(ActionPlugin);
     const menuPlugin = usePlugin(MenuPlugin);
-    const { action_id, menu_id, running_tutorials } = action.params;
+    const { running_tutorials } = action.params;
     await tutorialPlugin.run(
         running_tutorials.map((tutorial) => ({
             ...tutorial,
             steps: tutorial.steps.map((step) => ({ ...step, message: markup(step.message) })),
         }))
     );
+    await openStartingView(action.params, actionPlugin, menuPlugin);
+}
+
+/**
+ * Opens the starting action of a tutorial in the app of its menu, if any (see
+ * `web_tutorial.tutorial._get_starting_view`), its menu hidden too
+ * @param {{ action_id: number|false, app_id: number|false, menu_id: number|false }} startingView
+ * @param {ActionPlugin} actionPlugin
+ * @param {MenuPlugin} menuPlugin
+ */
+export async function openStartingView({ action_id, app_id, menu_id }, actionPlugin, menuPlugin) {
     const menu = menu_id && menuPlugin.getMenu(menu_id);
     if (menu) {
         await menuPlugin.selectMenu(menu);
-    } else {
-        await actionPlugin.doAction(action_id, { clearBreadcrumbs: true });
+    } else if (action_id) {
+        await actionPlugin.doAction(action_id, {
+            clearBreadcrumbs: true,
+            onActionReady: () => app_id && menuPlugin.setCurrentMenu(app_id),
+        });
     }
 }
 

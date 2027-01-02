@@ -6,6 +6,9 @@ import { TutorialStep } from "@web_tutorial/tutorial/tutorial_step";
  * The pointer shows the section of the navbar opening it until it's open.
  */
 export class TutorialStepNavbarItem extends TutorialStep {
+    static clicksButton = true;
+    static nextIcon = "subdirectory_arrow_right";
+
     /**
      * @param {TutorialStepDefinition} definition
      * @param {boolean} done
@@ -42,13 +45,22 @@ export class TutorialStepNavbarItem extends TutorialStep {
     }
 
     /**
-     * Opens the section for the user (Next), and clicks its menu
+     * @param {HTMLElement | null} anchor
+     * @returns {boolean} whether it's the toggle of its section, closed
+     * @override
+     */
+    leadsToStep(anchor) {
+        return Boolean(anchor?.matches(this.toggleSelector));
+    }
+
+    /**
+     * Opens the section if needed (when replayed), and clicks its menu
      * @param {ParentNode} root
      * @override
      */
     async perform(root) {
         const anchor = this.findAnchor(root);
-        if (this.skippable || !anchor?.matches(this.toggleSelector)) {
+        if (this.skippable || !this.leadsToStep(anchor)) {
             return super.perform(root);
         }
         anchor.click();

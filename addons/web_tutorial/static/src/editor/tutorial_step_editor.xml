@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="web_tutorial.TutorialStepEditor">
+        <div class="o_tutorial_step_editor d-flex flex-column gap-2 text-start" t-on-click.stop="">
+            <select class="o_tutorial_step_editor_kind form-select form-select-sm" t-on-change="(ev) => this.props.onKindChange(ev.target.value)">
+                <option t-foreach="this.props.kinds" t-as="kind" t-key="kind[0]" t-att-value="kind[0]" t-att-selected="kind[0] === this.props.kind" t-out="kind[1]"/>
+            </select>
+            <div t-if="this.props.kind === 'anchor'" class="d-flex align-items-center gap-2">
+                <button
+                    class="o_tutorial_step_editor_element_toggle form-select form-select-sm d-flex align-items-center gap-2 text-start flex-grow-1 min-w-0"
+                    t-att-data-key="this.props.anchorKey"
+                    t-on-click="(ev) => this.toggleAnchorList(ev)"
+                >
+                    <t t-if="this.anchorOption()">
+                        <span class="text-truncate flex-grow-1" t-out="this.anchorOption().label"/>
+                        <span class="badge text-bg-secondary fw-normal flex-shrink-0" t-out="this.anchorOption().typeLabel"/>
+                    </t>
+                    <span t-else="" class="text-muted flex-grow-1">Choose the element…</span>
+                </button>
+            </div>
+            <div class="o_tutorial_step_editor_message">
+                <Wysiwyg t-key="this.props.messageKey" config="this.getMessageEditorConfig()" onLoad.bind="this.onMessageEditorLoad"/>
+            </div>
+            <div t-if="this.canBeInformative()" class="form-check form-switch mb-0" title="Only show the message: Next goes on without doing the step">
+                <input
+                    id="o_tutorial_step_editor_skippable"
+                    class="o_tutorial_step_editor_skippable form-check-input"
+                    type="checkbox"
+                    t-att-checked="this.props.skippable"
+                    t-on-change="(ev) => this.props.onSkippableChange(ev.target.checked)"
+                />
+                <label class="form-check-label" for="o_tutorial_step_editor_skippable">Informative</label>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="web_tutorial.TutorialElementList">
+        <div t-on-mouseleave="() => this.props.onHover(null)">
+            <span
+                t-foreach="this.props.options"
+                t-as="option"
+                t-key="option.key"
+                t-attf-class="o_tutorial_step_editor_option dropdown-item d-flex align-items-center gap-3 {{ option.key === this.props.selectedKey ? 'active' : '' }}"
+                role="menuitem"
+                t-on-mouseenter="() => this.props.onHover(option.key)"
+                t-on-click="() => this.props.onSelect(option.key)"
+            >
+                <span class="o_tutorial_step_editor_option_label text-truncate flex-grow-1" t-out="option.label"/>
+                <span class="o_tutorial_step_editor_option_type badge text-bg-secondary fw-normal flex-shrink-0" t-out="option.typeLabel"/>
+            </span>
+        </div>
+    </t>
+</templates>

@@ -1,5 +1,9 @@
+import re
+
+from lxml import etree, html
+
 from odoo import api, fields, models, modules
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
 
 
@@ -30,10 +34,165 @@ class Tutorial(models.Model):
         help="Starts the tutorial from a link with ?tutorial=<key>; the xmlid of a tutorial defined in data",
     )
     sequence = fields.Integer(default=1000)
+    starting_menu_id = fields.Many2one(
+        'ir.ui.menu', string="Starting Menu", compute='_compute_starting_menu_id', store=True, readonly=False,
+        index='btree_not_null',
+        domain=[('action', 'like', 'ir.actions.act_window,')],
+        help="Where the tutorial starts, in its app: the menu opening the action of its first step by default",
+    )
+    starting_action_id = fields.Many2one(
+        'ir.actions.act_window', string="Starting Action", compute='_compute_starting_action_id', store=True,
+    )
     step_ids = fields.One2many("web_tutorial.step", "tutorial_id", string="Steps", copy=True)
     title = fields.Char(required=True, translate=True)
 
     _key_uniq = models.Constraint('unique(key)', "A tutorial is started from a link by its key, unique.")
+
+    @api.depends('step_ids.action_id')
+    def _compute_starting_menu_id(self):
+        for tutorial in self:
+            action = tutorial.step_ids[:1].action_id
+            if not tutorial.starting_menu_id and action:
+                tutorial.starting_menu_id = self.env['ir.ui.menu'].search(
+                    [('action', '=', f'{action._name},{action.id}')], limit=1,
+                )
+
+    @api.depends('starting_menu_id.action', 'step_ids.action_id')
+    def _compute_starting_action_id(self):
+        for tutorial in self:
+            action = tutorial.starting_menu_id.sudo().action
+            is_window_action = action and action._name == 'ir.actions.act_window'
+            tutorial.starting_action_id = action if is_window_action else tutorial.step_ids[:1].action_id
+
+    def action_open_editor(self):
+        """ Open the tutorial in the tutorial editor, on its starting view """
+        self.ensure_one()
+        self.check_access('write')
+        if not self.starting_action_id:
+            raise UserError(self.env._("Set the starting menu of the tutorial “%s” first: it's edited from it.", self.title))
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'web_tutorial.open_editor',
+            'params': {'tutorial_id': self.id},
+        }
+
+    def get_editor_data(self):
+        """ Return the tutorial for the tutorial editor: its starting view, its
+        steps labelled as in the editor, and the generic buttons """
+        self.ensure_one()
+        self.check_access('write')
+        archs = {}
+        return {
+            'generic_buttons': self.env['web_tutorial.step']._get_generic_button_options(),
+            'id': self.id,
+            'starting_view': self._get_starting_view(),
+            'steps': [
+                {**step._get_step_data(archs), 'label': step._get_editor_label(archs)}
+                for step in self.step_ids
+            ],
+            'title': self.title,
+        }
+
+    def export_xml_file(self):
+        """ Download the tutorial as the data of a module, its records referring to the ones of the data by xmlid """
+        self.ensure_one()
+        missing = []
+        messages = []
+
+        def get_ref(record):
+            xmlid = record.get_external_id()[record.id]
+            if not xmlid:
+                missing.append(record.display_name)
+            return xmlid
+
+        tutorial_xmlid = (self.key or '').rpartition('.')[2] or re.sub(r'\W', '_', self.title.lower(), flags=re.ASCII)
+        odoo_el = etree.Element('odoo')
+        tutorial_el = etree.SubElement(odoo_el, 'record', {'id': tutorial_xmlid, 'model': self._name})
+        etree.SubElement(tutorial_el, 'field', {'name': 'title'}).text = self.title
+        if not self.active:
+            etree.SubElement(tutorial_el, 'field', {'name': 'active', 'eval': 'False'})
+        etree.SubElement(tutorial_el, 'field', {'name': 'sequence'}).text = str(self.sequence)
+        if self.group_ids:
+            links = ", ".join(f"Command.link(ref('{get_ref(group)}'))" for group in self.group_ids)
+            etree.SubElement(tutorial_el, 'field', {'name': 'group_ids', 'eval': f'[{links}]'})
+        if self.starting_menu_id:
+            etree.SubElement(tutorial_el, 'field', {'name': 'starting_menu_id', 'ref': get_ref(self.starting_menu_id)})
+        if self.expand_messages:
+            etree.SubElement(tutorial_el, 'field', {'name': 'expand_messages', 'eval': 'True'})
+        if self.end_message:
+            etree.SubElement(tutorial_el, 'field', {'name': 'end_message'}).text = self.end_message
+
+        for index, step in enumerate(self.step_ids, start=1):
+            step_el = etree.SubElement(odoo_el, 'record', {
+                'id': f'{tutorial_xmlid}_step_{index}', 'model': 'web_tutorial.step',
+            })
+            etree.SubElement(step_el, 'field', {'name': 'tutorial_id', 'ref': tutorial_xmlid})
+            if step.action_id:
+                etree.SubElement(step_el, 'field', {'name': 'action_id', 'ref': get_ref(step.action_id)})
+            else:
+                etree.SubElement(step_el, 'field', {'name': 'model_id', 'ref': get_ref(step.model_id)})
+            if step.view_types:
+                etree.SubElement(step_el, 'field', {'name': 'view_types'}).text = step.view_types
+            etree.SubElement(step_el, 'field', {'name': 'sequence'}).text = str(index * 10)
+            etree.SubElement(step_el, 'field', {'name': 'type'}).text = step.type
+            if step.name:
+                etree.SubElement(step_el, 'field', {'name': 'name'}).text = step.name
+            if step.skippable:
+                etree.SubElement(step_el, 'field', {'name': 'skippable', 'eval': 'True'})
+            messages.append((etree.SubElement(step_el, 'field', {'name': 'message', 'type': 'html'}), step.message))
+
+        if missing:
+            raise UserError(self.env._(
+                "The tutorial refers to records without xmlid, defined in no module: %s", ", ".join(missing),
+            ))
+        etree.indent(odoo_el, space='    ')
+        for message_el, message in messages:
+            for fragment in html.fragments_fromstring(message or ''):
+                if isinstance(fragment, str):
+                    message_el.text = fragment
+                else:
+                    message_el.append(fragment)
+        attachment = self.env['ir.attachment'].create({
+            'raw': etree.tostring(odoo_el, pretty_print=True, xml_declaration=True, encoding='utf-8'),
+            'name': f'{tutorial_xmlid}.xml',
+            'mimetype': 'application/xml',
+            'res_model': self._name,
+            'res_id': self.id,
+        })
+        return {'type': 'ir.actions.act_url', 'url': f'/web/content/{attachment.id}?download=true'}
+
+    def save_editor_steps(self, steps):
+        """ Save the steps of the tutorial editor, in their order: written (or
+        created, without id), kept as is when sent with their id alone, the
+        others deleted
+
+        :param list steps: dicts with ``key`` (the step in the editor), ``id``
+            if saved, and its ``action_id``, ``message``, ``name``,
+            ``res_model``, ``skippable``, ``type`` and ``view_types`` (a list)
+        :return: the ids of the steps by key
+        """
+        self.ensure_one()
+        self.check_access('write')
+        written = [step for step in steps if 'type' in step]
+        models = self.env['ir.model'].search([('model', 'in', [step['res_model'] for step in written])])
+        model_ids = {model.model: model.id for model in models}
+        kept_ids = {step['id'] for step in steps if step.get('id')}
+        commands = [Command.delete(step.id) for step in self.step_ids if step.id not in kept_ids]
+        for sequence, step in enumerate(steps, 1):
+            values = {'sequence': sequence}
+            if 'type' in step:
+                values.update({
+                    'action_id': step['action_id'],
+                    'message': step['message'],
+                    'model_id': model_ids.get(step['res_model']),
+                    'name': step['name'],
+                    'skippable': step['skippable'],
+                    'type': step['type'],
+                    'view_types': ','.join(step['view_types']),
+                })
+            commands.append(Command.update(step['id'], values) if step.get('id') else Command.create(values))
+        self.step_ids = commands
+        return dict(zip((step['key'] for step in steps), self.step_ids.sorted('sequence').ids))
 
     def action_restart(self):
         """ Play the tutorial from scratch for the current user, from its
@@ -138,15 +297,6 @@ class Tutorial(models.Model):
         if not self._is_accessible():
             raise AccessError(self.env._("You can't play the tutorial “%s”.", self.title))
 
-    @api.constrains('step_ids')
-    def _check_starting_action(self):
-        for tutorial in self:
-            if tutorial.step_ids and not tutorial.step_ids[0].action_id:
-                raise ValidationError(self.env._(
-                    "The first step of the tutorial “%s” needs an action, the tutorial starting from it.",
-                    tutorial.title,
-                ))
-
     def _ensure_user_progress(self):
         """ The progress of the current user in the tutorial, created if they
         have none yet """
@@ -164,16 +314,10 @@ class Tutorial(models.Model):
         """ The action starting the tutorial in the web client, without
         reloading it: running the tutorials of the current user (among which
         it is), then opening its starting action in the app of its menu """
-        action = self._get_starting_action()
-        menu = self.env['ir.ui.menu'].search([('action', '=', f'{action._name},{action.id}')], limit=1)
         return {
             'type': 'ir.actions.client',
             'tag': 'web_tutorial.start',
-            'params': {
-                'action_id': action.id,
-                'menu_id': menu.id,
-                'running_tutorials': self.get_running_tutorials(),
-            },
+            'params': {**self._get_starting_view(), 'running_tutorials': self.get_running_tutorials()},
         }
 
     @api.model
@@ -188,10 +332,26 @@ class Tutorial(models.Model):
         started_tutorials = started_progresses.sorted('played_date', reverse=True).tutorial_id
         return started_tutorials.filtered('active')
 
+    def _get_starting_view(self):
+        """ Return where the tutorial starts in the web client: its starting
+        action, and the menu opening it (to open it in the app of the menu),
+        its starting menu if any; none without starting action. The app is
+        given too, the menu being hidden to the users without its groups """
+        action = self._get_starting_action()
+        menu = self.starting_menu_id or (
+            action and self.env['ir.ui.menu'].search([('action', '=', f'{action._name},{action.id}')], limit=1)
+        )
+        return {
+            'action_id': action.id,
+            'app_id': int(menu.sudo().parent_path.split('/')[0]) if menu else False,
+            'menu_id': menu.id if menu else False,
+        }
+
     def _get_starting_action(self):
-        """ The action the tutorial starts from: the one of its first step """
+        """ The action the tutorial starts from: the one of its starting menu,
+        the one of its first step without """
         self.ensure_one()
-        return self.step_ids[:1].action_id
+        return self.starting_action_id
 
     def _get_steps(self, step_ids):
         """ The steps of the tutorial among the ids sent by the client """
@@ -205,12 +365,13 @@ class Tutorial(models.Model):
         the current user, with its steps and their progress in it (if any)
         """
         self.ensure_one()
+        archs = {}
         return {
             'done_steps': progress.done_step_ids.ids,
             'end_message': self.end_message,
             'expand_messages': self.expand_messages,
             'id': self.id,
-            'steps': [step._get_step_data() for step in self.step_ids],
+            'steps': [step._get_step_data(archs) for step in self.step_ids],
             'title': self.title,
             'user_expand_messages': progress.expand_messages,
         }

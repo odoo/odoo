@@ -1,13 +1,16 @@
+import io
 from unittest.mock import patch
 
 from freezegun import freeze_time
+from markupsafe import Markup
 from psycopg2 import IntegrityError
 
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command
 from odoo.modules import module
 from odoo.tests import Form, TransactionCase, new_test_user
 from odoo.tools import mute_logger
+from odoo.tools.convert import convert_xml_import
 
 
 class TestWebTutorial(TransactionCase):
@@ -253,8 +256,8 @@ class TestWebTutorial(TransactionCase):
             {**self.form_values, 'type': 'menu_item', 'name': 'base.menu_action_res_users', 'message': "Open it"},
         ])
         step_data = {
-            'action_id': self.partner_action.id, 'action_name': "", 'menu_section': "",
-            'res_model': 'res.partner', 'skippable': False, 'view_types': [],
+            'action_id': self.partner_action.id, 'action_name': "", 'menu_section': "", 'notebook_page': "",
+            'res_model': 'res.partner', 'settings_app': "", 'skippable': False, 'view_types': [],
         }
         self.assertEqual(self.get_running_tutorials()[0]['steps'], [
             {**step_data, 'message': "<p>Fill in the email</p>", 'id': self.email_step.id, 'name': 'email', 'type': 'field'},
@@ -315,10 +318,6 @@ class TestWebTutorial(TransactionCase):
             list_step.view_types = 'calendar'
         with self.assertRaises(ValidationError):
             Step.create({**self.form_values, **values, 'model_id': model_step.model_id.id})
-        with self.assertRaises(ValidationError):
-            Step.create({**values, 'model_id': self.env['ir.model']._get_id('res.users'), 'sequence': 1})
-        with self.assertRaises(ValidationError):
-            self.tutorial.step_ids = [Command.unlink(step.id) for step in (self.email_step, self.phone_step, list_step)]
         self.partner_action.unlink()
         self.assertEqual(self.tutorial.step_ids, model_step)
         self.assertFalse(self.tutorial._is_accessible())
@@ -330,6 +329,16 @@ class TestWebTutorial(TransactionCase):
 
     def test_starting_action(self):
         self.assertEqual(self.tutorial._get_starting_action(), self.partner_action)
+        other_action = self.env['ir.actions.act_window'].create({
+            'name': 'Other', 'res_model': 'res.partner', 'view_mode': 'list',
+        })
+        menu = self.env['ir.ui.menu'].create({'name': "Other", 'action': f'{other_action._name},{other_action.id}'})
+        self.tutorial.starting_menu_id = menu
+        self.tutorial.step_ids = [Command.unlink(self.email_step.id)]
+        self.assertEqual(self.tutorial._get_starting_view(), {'action_id': other_action.id, 'app_id': menu.id, 'menu_id': menu.id})
+        child = self.env['ir.ui.menu'].create({'name': "Zorglub", 'parent_id': menu.id, 'action': f'{other_action._name},{other_action.id}'})
+        menus = self.env['ir.ui.menu'].with_context(web_tutorial_menu_search=True)
+        self.assertEqual(menus.search([('display_name', 'ilike', 'other zorglub')]), child)
         tutorial = self.env['web_tutorial.tutorial'].create({'title': 'empty_tutorial'})
         self.assertFalse(tutorial.with_user(self.user)._is_accessible())
         with self.assertRaises(AccessError):
@@ -364,7 +373,7 @@ class TestWebTutorial(TransactionCase):
             step = self.env['web_tutorial.step'].new({'type': step_type, 'model_id': partner_model_id})
             return [value for value, _label in step.name_selection_options]
 
-        self.assertEqual(get_values('generic_button'), ['New', 'Edit', 'Delete', 'Duplicate', 'Archive', 'Unarchive'])
+        self.assertEqual(get_values('generic_button'), ['New', 'Edit', 'Delete', 'Duplicate', 'Archive', 'Unarchive', 'Save', 'Save & New', 'Discard'])
         self.create_server_action()
         self.create_server_action(model='res.users', name='users_action')
         self.assertIn('web_tutorial.test_action', get_values('server_action'))
@@ -373,6 +382,82 @@ class TestWebTutorial(TransactionCase):
         self.assertNotIn('base.menu_administration', get_values('menu_item'))
         self.assertEqual(get_values('field'), [])
         self.assertEqual(get_values('method'), [])
+
+    def test_editor_data(self):
+        self.phone_step.message = "<p>Fill in the <b>phone</b></p>"
+        action = self.tutorial.action_open_editor()
+        self.assertEqual((action['tag'], action['params']), ('web_tutorial.open_editor', {'tutorial_id': self.tutorial.id}))
+        tutorial = self.tutorial.get_editor_data()
+        self.assertEqual(tutorial['starting_view'], {'action_id': self.partner_action.id, 'app_id': False, 'menu_id': False})
+        self.assertEqual((tutorial['id'], tutorial['title']), (self.tutorial.id, 'test_tutorial'))
+        self.assertEqual(
+            [(step['id'], step['label'], step['message']) for step in tutorial['steps']],
+            [
+                (self.email_step.id, 'Email (email)', "<p>Fill in the email</p>"),
+                (self.phone_step.id, 'Phone (phone)', "<p>Fill in the <b>phone</b></p>"),
+            ],
+        )
+        empty_tutorial = self.env['web_tutorial.tutorial'].create({'title': 'empty_tutorial'})
+        with self.assertRaises(UserError):
+            empty_tutorial.action_open_editor()
+
+        Step = self.env['web_tutorial.step']
+        self.create_server_action()
+        self.create_server_action(model='res.users', name='users_action')
+        options = [xmlid for xmlid, _name in Step.get_server_action_options('res.partner')]
+        self.assertIn('web_tutorial.test_action', options)
+        self.assertNotIn('web_tutorial.users_action', options)
+
+        ids = self.tutorial.save_editor_steps([
+            {'key': 'phone', 'id': self.phone_step.id},
+            {
+                'key': 'new', 'id': False, 'action_id': self.partner_action.id, 'message': "<p>Do it</p>",
+                'name': 'New', 'res_model': 'res.partner', 'skippable': False, 'type': 'generic_button',
+                'view_types': [],
+            },
+        ])
+        new_step = Step.browse(ids['new'])
+        self.assertEqual(ids['phone'], self.phone_step.id)
+        self.assertEqual(self.tutorial.step_ids, self.phone_step | new_step)
+        self.assertEqual((self.phone_step.message, self.phone_step.sequence), (Markup("<p>Fill in the <b>phone</b></p>"), 1))
+        self.assertEqual((new_step.name, new_step.sequence, new_step.model_id.model), ('New', 2, 'res.partner'))
+
+        with self.assertRaises(AccessError):
+            self.tutorial.with_user(self.user).save_editor_steps([])
+        with self.assertRaises(AccessError):
+            self.tutorial.with_user(self.user).action_open_editor()
+        with self.assertRaises(AccessError):
+            self.tutorial.with_user(self.user).get_editor_data()
+        with self.assertRaises(AccessError):
+            Step.with_user(self.user).get_server_action_options('res.partner')
+
+    def test_field_tabs(self):
+        Step = self.env['web_tutorial.step']
+        partner_form = self.env['ir.ui.view'].create({
+            'name': 'tuto.partner.form',
+            'model': 'res.partner',
+            'type': 'form',
+            'arch': """
+                <form>
+                    <field name="name"/>
+                    <app string="Contact" name="contact"><field name="email"/></app>
+                    <notebook>
+                        <page name="contacts" string="Contacts"><field name="child_ids"/></page>
+                        <page string="Unnamed"><field name="comment"/></page>
+                    </notebook>
+                </form>""",
+        })
+        form_action = self.env['ir.actions.act_window'].create({
+            'name': 'Tuto Partner Form', 'res_model': 'res.partner', 'view_mode': 'form', 'view_id': partner_form.id,
+        })
+        values = {'tutorial_id': self.tutorial.id, 'action_id': form_action.id, 'type': 'field', 'message': "Do it"}
+        steps = Step.create([
+            {**values, 'name': name} for name in ('child_ids', 'child_ids.email', 'name', 'comment', 'email')
+        ])
+        self.assertEqual(
+            [(data['notebook_page'], data['settings_app']) for data in (step._get_step_data({}) for step in steps)],
+            [('contacts', ""), ('contacts', ""), ("", ""), ("", ""), ("", 'contact')],
+        )
 
     def test_view_type_selection_options(self):
         Step = self.env['web_tutorial.step']
@@ -409,7 +494,7 @@ class TestWebTutorial(TransactionCase):
         Step.create({**values, 'type': 'method', 'name': 'write'})
         Step.create({**values, 'type': 'server_action', 'name': 'web_tutorial.test_action'})
         Step.create({**values, 'type': 'menu_item', 'name': 'base.menu_action_res_users'})
-        for button in ('New', 'Edit', 'Delete', 'Duplicate', 'Archive', 'Unarchive'):
+        for button in ('New', 'Edit', 'Delete', 'Duplicate', 'Archive', 'Unarchive', 'Save', 'Save & New', 'Discard'):
             Step.create({**values, 'type': 'generic_button', 'name': button})
         for invalid in [
             {'type': 'field', 'name': 'no_such_field'},
@@ -424,7 +509,42 @@ class TestWebTutorial(TransactionCase):
             {'type': 'menu_item', 'name': 'base.menu_administration'},
             {'type': 'menu_item', 'name': 'base.menu_users'},
             {'type': 'menu_item', 'name': 'web_tutorial.test_action'},
-            {'type': 'generic_button', 'name': 'Save'},
+            {'type': 'generic_button', 'name': 'Print'},
         ]:
             with self.subTest(invalid=invalid), self.assertRaises(ValidationError):
                 Step.create({**values, **invalid})
+
+    def test_export_xml_file(self):
+        tutorial = self.env['web_tutorial.tutorial'].create({
+            'title': "My Tutorial (v2)!",
+            'active': False,
+            'expand_messages': True,
+            'group_ids': [Command.link(self.env.ref('base.group_partner_manager').id)],
+            'step_ids': [
+                Command.create({
+                    'model_id': self.env.ref('base.model_res_partner').id, 'type': 'dialog',
+                    'message': "<p>Welcome &amp; <b>enjoy</b></p>", 'skippable': True,
+                }),
+                Command.create({
+                    'action_id': self.env.ref('base.action_partner_form').id, 'view_types': 'list,kanban',
+                    'type': 'generic_button', 'name': 'New', 'message': "Create one",
+                }),
+            ],
+        })
+        action = tutorial.export_xml_file()
+        attachment = self.env['ir.attachment'].browse(int(action['url'].split('/')[-1].split('?')[0]))
+        self.assertEqual(attachment.name, 'my_tutorial__v2__.xml')
+
+        xml_file = io.BytesIO(attachment.raw)
+        xml_file.name = attachment.name
+        convert_xml_import(self.env, 'web_tutorial', xml_file)
+        loaded = self.env.ref('web_tutorial.my_tutorial__v2__')
+        fields = ['title', 'active', 'expand_messages', 'group_ids', 'starting_menu_id', 'end_message']
+        self.assertEqual(loaded.read(fields)[0] | {'id': tutorial.id}, tutorial.read(fields)[0])
+        step_fields = ['action_id', 'model_id', 'view_types', 'type', 'name', 'skippable', 'message']
+        self.assertEqual(loaded.step_ids.read(step_fields, load=None), [
+            {**values, 'id': step_id} for values, step_id in zip(tutorial.step_ids.read(step_fields, load=None), loaded.step_ids.ids)
+        ])
+
+        with self.assertRaisesRegex(UserError, "Tuto Partners"):
+            self.tutorial.export_xml_file()
