@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_leave_balance_forecast_view_search" model="ir.ui.view">
+        <field name="name">hr.leave.balance.forecast.view.search</field>
+        <field name="model">hr.leave.balance.forecast</field>
+        <field name="arch" type="xml">
+            <search string="Search Balance Forecast">
+                <field name="employee_id"/>
+                <field name="time_type_id"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_leave_balance_forecast_view_graph" model="ir.ui.view">
+        <field name="name">hr.leave.balance.forecast.view.graph</field>
+        <field name="model">hr.leave.balance.forecast</field>
+        <field name="arch" type="xml">
+            <graph string="Balance Forecast" type="line" stacked="0" disable_linking="1" js_class="hr_leave_balance_forecast_graph">
+                <field name="date" interval="month"/>
+                <field name="employee_id"/>
+                <field name="time_type_id"/>
+                <field name="remaining_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="hr_leave_balance_forecast_action" model="ir.actions.act_window">
+        <field name="name">Balance Forecast</field>
+        <field name="res_model">hr.leave.balance.forecast</field>
+        <field name="view_mode">graph</field>
+        <field name="search_view_id" ref="hr_leave_balance_forecast_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Search for an employee to see their balance forecast
+            </p>
+            <p>
+                The forecast shows the remaining hours of each time type over the next months (up to 24).
+            </p>
+        </field>
+    </record>
+
+    <record id="hr_leave_balance_forecast_action_server" model="ir.actions.server">
+        <field name="name">Balance Forecast</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave_balance_forecast"/>
+        <field name="state">code</field>
+        <field name="code">
+            action = model.action_open_balance_forecast()
+        </field>
+    </record>
+</odoo>
