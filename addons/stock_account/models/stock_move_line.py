@@ -21,11 +21,14 @@ class StockMoveLine(models.Model):
         valuation_fields = ['quantity', 'location_id', 'location_dest_id', 'owner_id', 'quant_id', 'lot_id']
         valuation_trigger = any(field in vals for field in valuation_fields)
         valued_moves = self.env['stock.move']
+        old_lots = self.env['stock.lot']
         if valuation_trigger:
             valued_moves = self.move_id.filtered(lambda m: m.is_in or m.is_out)
+            old_lots = self.lot_id
         res = super().write(vals)
         if valued_moves:
             valued_moves._set_value(recompute_date=min(valued_moves.mapped('date')))
+            (old_lots - valued_moves.move_line_ids.lot_id)._update_standard_price()
         if analytic_move_to_recompute:
             self.env['stock.move'].browse(analytic_move_to_recompute).sudo()._create_analytic_move()
         return res
