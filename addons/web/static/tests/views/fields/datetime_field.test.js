@@ -481,6 +481,12 @@ test("datetime field: use picker with arabic numbering system", async () => {
     await animationFrame();
     await editTime("11:45");
     expect("[name=datetime] input").toHaveValue("٠٢/٠٨/٢٠١٧ ١١:٤٥:٠٠");
+
+    // digits of other numbering systems are read too
+    await editTime("๑๐:๓๐"); // Thai
+    expect("[name=datetime] input").toHaveValue("٠٢/٠٨/٢٠١٧ ١٠:٣٠:٠٠");
+    await editTime("০৯:১৫"); // Bengali
+    expect("[name=datetime] input").toHaveValue("٠٢/٠٨/٢٠١٧ ٠٩:١٥:٠٠");
 });
 
 test("datetime field in list view with show_seconds option", async () => {

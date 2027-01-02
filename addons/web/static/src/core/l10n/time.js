@@ -6,8 +6,12 @@ const NUMERAL_MAPS = [
     "٠١٢٣٤٥٦٧٨٩", // Arabic
     "۰۱۲۳۴۵۶۷۸۹",
     "०१२३४५६७८९", // Devanagari (Hindi)
-    "๑๒๓๔๕๖๗๘๙๐", // Thai
+    "๐๑๒๓๔๕๖๗๘๙", // Thai
     "零一二三四五六七八九", // Chinese/Japanese/Korean
+    "০১২৩৪৫৬৭৮৯", // Bengali
+    "༠༡༢༣༤༥༦༧༨༩", // Tibetan
+    "੦੧੨੩੪੫੬੭੮੯", // Gurmukhi
+    "௦௧௨௩௪௫௬௭௮௯", // Tamil
 ];
 
 /**
