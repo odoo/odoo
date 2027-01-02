@@ -12,18 +12,6 @@
         </Dialog>
     </t>
 
-    <t t-name="web.RedirectWarningDialog">
-        <Dialog title="title" size="'xl'" contentClass="'o_error_dialog'">
-            <div role="alert">
-                <p t-esc="message" class="text-prewrap"/>
-            </div>
-            <t t-set-slot="footer">
-                <button class="btn btn-primary" t-on-click="onClick" t-esc="buttonText"/>
-                <button class="btn btn-secondary" t-on-click="props.close">Close</button>
-            </t>
-        </Dialog>
-    </t>
-
     <t t-name="web.Error504Dialog">
         <Dialog title.translate="Request timeout" size="'xl'" contentClass="'o_error_dialog'">
             <div role="alert">
