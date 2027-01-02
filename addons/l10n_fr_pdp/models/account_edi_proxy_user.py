@@ -361,13 +361,41 @@ class AccountEdiProxyClientUser(models.Model):
         if not reference_moves:
             return
         additional_info = additional_info or {}
+        transmission_values = self._pdp_transmit_response(reference_moves, status, additional_info)
+        self.env['account.peppol.response'].create([
+            {
+                **transmission_values[move],
+                'response_code': status,
+                'move_id': move.id,
+                'pdp_status_info': "\n\n".join([
+                    # We only put the note since we have all other info
+                    self._format_status_info({'note': additional_info.get(move.peppol_message_uuid, {}).get('note')})
+                ]),
+                'pdp_payment_info': additional_info.get(move.peppol_message_uuid, {}).get('payments'),
+                'pdp_flow_number': '2',
+            }
+            for move in reference_moves
+            # A stored 'Paid' response counts as reported: the cron would not send a failed one again.
+            if status != 'PD' or transmission_values[move]['peppol_state'] != 'error'
+        ])
 
+    def _pdp_transmit_response(self, reference_moves, status, additional_info):
+        """ Send a response for each move to the Approved Platform and log the outcome in the chatter.
+
+        :return: a dict mapping each move to the `account.peppol.response` values describing the outcome.
+                 A response that could not be sent is in error and has no message UUID.
+        """
+        self.ensure_one()
         status_string = PDP_STATUSES.get(status)
         if not status_string:
             raise UserError(self.env._("Unsupported response status: '%s'.", status))
 
+        issue_time = fields.Datetime.now()
+        failed_values = {
+            move: {'peppol_message_uuid': False, 'peppol_state': 'error', 'pdp_issue_date': issue_time}
+            for move in reference_moves
+        }
         try:
-            issue_time = fields.Datetime.now()
             issue_time_string = fields.Datetime.to_string(issue_time)
             for move in reference_moves:
                 additional_info.setdefault(move.peppol_message_uuid, {})['issue_datetime'] = issue_time_string
@@ -390,7 +418,7 @@ class AccountEdiProxyClientUser(models.Model):
             reference_moves._message_log_batch(
                 bodies={move.id: log_message for move in reference_moves},
             )
-            return
+            return failed_values
 
         if response.get('error'):
             log_message = self.env._(
@@ -402,26 +430,14 @@ class AccountEdiProxyClientUser(models.Model):
             reference_moves._message_log_batch(
                 bodies={move.id: log_message for move in reference_moves},
             )
-            return
-        response_info = dict(zip(reference_moves, response.get('messages')))
-        responses = self.env['account.peppol.response'].create([
-            {
-                'peppol_message_uuid': message['message_uuid'],
-                'response_code': status,
-                'peppol_state': 'processing',
-                'move_id': move.id,
-                'pdp_status_info': "\n\n".join([
-                    # We only put the note since we have all other info
-                    self._format_status_info({'note': additional_info.get(move.peppol_message_uuid, {}).get('note')})
-                ]),
-                'pdp_payment_info': additional_info.get(move.peppol_message_uuid, {}).get('payments'),
-                'pdp_issue_date': issue_time,
-                'pdp_flow_number': '2',
-            }
+            return failed_values
+        response_info = dict(zip(reference_moves, response.get('messages') or []))
+        sent_values = {
+            move: {'peppol_message_uuid': message['message_uuid'], 'peppol_state': 'processing', 'pdp_issue_date': issue_time}
             for move, message in response_info.items()
             if message.get('message_uuid')
-        ])
-        sent_moves = responses.move_id
+        }
+        sent_moves = reference_moves.filtered(lambda move: move in sent_values)
         unsent_moves = reference_moves - sent_moves
 
         cpro_omitted_addendum = Markup('<br/>') + self.env._("Note: This status is not transmitted to the public entity by Chorus Pro.")
@@ -443,6 +459,7 @@ class AccountEdiProxyClientUser(models.Model):
             **{move.id: unsent_message + (Markup('<br/>') + error if (error := response_info.get(move, {}).get('error', {}).get('message')) else "") for move in unsent_moves},
         }
         reference_moves._message_log_batch(bodies=message_bodies)
+        return {**failed_values, **sent_values}
 
     def _peppol_process_new_messages(self, messages):
         self.ensure_one()
@@ -602,7 +619,7 @@ class AccountEdiProxyClientUser(models.Model):
 
         origin_peppol_lifecycle_uuid = content.get("origin_peppol_lifecycle_uuid")
         response = origin_move.peppol_response_ids.filtered(
-            lambda r: r.peppol_message_uuid == origin_peppol_lifecycle_uuid
+            lambda r: r.peppol_message_uuid and r.peppol_message_uuid == origin_peppol_lifecycle_uuid
         )[:1]
         if not response:
             _logger.warning('[Flow %s] The status response sent to the PPF with UUID %s could not be imported: Original response (UUID %s) not found.',

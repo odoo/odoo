@@ -65,6 +65,7 @@ class AccountMove(models.Model):
         copy=False,
     )
     pdp_can_send_response = fields.Boolean(compute='_compute_pdp_can_send_response')
+    pdp_can_resend_response = fields.Boolean(compute='_compute_pdp_can_resend_response', compute_sudo=True)
     pdp_is_sent = fields.Boolean(compute='_compute_pdp_is_sent')
     pdp_uses_pdp = fields.Boolean(compute='_compute_pdp_uses_pdp')
     l10n_fr_pdp_sent_in_flow_ids = fields.Many2many(
@@ -184,6 +185,11 @@ class AccountMove(models.Model):
                 and move.company_id._get_peppol_proxy_type() == 'pdp'
                 and move.partner_id.commercial_partner_id._get_pdp_receiver_identification_info()[0] == 'pdp'
             )
+
+    @api.depends('peppol_response_ids.pdp_can_resend')
+    def _compute_pdp_can_resend_response(self):
+        for move in self:
+            move.pdp_can_resend_response = any(move.peppol_response_ids.mapped('pdp_can_resend'))
 
     @api.depends('pdp_can_send_response')
     def _compute_peppol_can_send_response(self):
@@ -327,6 +333,13 @@ class AccountMove(models.Model):
             raise UserError(self.env._("Cannot send response for any of the journal entries."))
         wizard = self.env['pdp.response.wizard'].create({'move_ids': pdp_moves.ids, **wizard_kwargs})
         return wizard._get_records_action(name=self.env._("Send Response Message"), target='new')
+
+    def action_pdp_resend_response(self):
+        self.ensure_one()
+        response = self.peppol_response_ids.filtered('pdp_can_resend').sorted(lambda r: r._pdp_get_sending_order())[-1:]
+        if not response:
+            raise UserError(self.env._("There is no failed response to send again."))
+        return response.action_pdp_resend()
 
     def _post(self, soft=True):
         res = super(AccountMove, self.with_context(l10n_fr_pdp_skip_ereporting_tracking=True))._post(soft)

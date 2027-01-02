@@ -29,6 +29,10 @@
                 <field name="pdp_ref_uuid" optional="hide"/>
                 <field name="pdp_ppf_state" optional="hide"/>
             </field>
+            <field name="move_id" position="after">
+                <button name="action_pdp_resend" type="object" string="Resend" icon="fa-refresh"
+                        invisible="not pdp_can_resend"/>
+            </field>
         </field>
     </record>
 </odoo>
