@@ -169,8 +169,10 @@ class Application:
         initializing the configuration values.
         """
         initialize_sys_path()
-        from odoo.service.server import load_server_wide_modules  # noqa: PLC0415
+        from odoo.service.server import load_server_wide_modules, setup_shared_memory  # noqa: PLC0415
         load_server_wide_modules()
+        # before the WSGI server forks its workers
+        setup_shared_memory()
 
     def static_path(self, module_name: str) -> str | None:
         """

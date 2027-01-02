@@ -12,6 +12,7 @@ import time
 import typing
 
 from odoo.tools.misc import get_object_size
+from odoo.tools.shared_memory import _shared as shared_memories, serialize
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable
@@ -27,7 +28,7 @@ _logger_state: typing.Literal['wait', 'abort', 'run'] = 'wait'
 
 class ormcache_counter:
     """ Statistic counters for cache entries. """
-    __slots__ = ['cache_name', 'err', 'gen_time', 'hit', 'miss', 'tx_err', 'tx_hit', 'tx_miss']
+    __slots__ = ['cache_name', 'err', 'gen_time', 'hit', 'miss', 'shared', 'tx_err', 'tx_hit', 'tx_miss']
 
     def __init__(self):
         self.hit: int = 0
@@ -35,6 +36,7 @@ class ormcache_counter:
         self.err: int = 0
         self.gen_time: float = 0.0
         self.cache_name: str = ''
+        self.shared: bool = False
         self.tx_hit: int = 0
         self.tx_miss: int = 0
         self.tx_err: int = 0
@@ -68,6 +70,9 @@ class ormcache:
     Methods implementing this decorator should never return a Recordset,
     because the underlying cursor will eventually be closed and raise a
     `psycopg2.InterfaceError`.
+
+    The values are kept in the memory of the process; see :class:`sharedcache`
+    for values shared between the workers.
     """
     key: Callable[..., tuple]
 
@@ -112,14 +117,18 @@ class ormcache:
         tx_first_lookup = tx_key not in tx_lookups
         if tx_first_lookup:
             counter.cache_name = self.cache_name
+            counter.shared = isinstance(self, sharedcache)
             tx_lookups.add(tx_key)
 
         try:
             value = d[key]
         except KeyError:
-            counter.miss += 1
-            counter.tx_miss += tx_first_lookup
-            return cache_default
+            try:
+                value = self._fetch(model, d, key)
+            except KeyError:
+                counter.miss += 1
+                counter.tx_miss += tx_first_lookup
+                return cache_default
         counter.hit += 1
         counter.tx_hit += tx_first_lookup
         return value
@@ -154,6 +163,7 @@ class ormcache:
         tx_first_lookup = tx_key not in tx_lookups
         if tx_first_lookup:
             counter.cache_name = self.cache_name
+            counter.shared = isinstance(self, sharedcache)
             tx_lookups.add(tx_key)
 
         try:
@@ -162,23 +172,132 @@ class ormcache:
             counter.tx_hit += tx_first_lookup
             return r
         except KeyError:
-            counter.miss += 1
-            counter.tx_miss += tx_first_lookup
-            miss = True
+            pass
         except TypeError:
             _logger.warning("cache lookup error on %r", key, exc_info=True)
             counter.err += 1
             counter.tx_err += tx_first_lookup
-            miss = False
-
-        if miss:
-            start = time.monotonic()
-            value = self.method(*args, **kwargs)
-            counter.gen_time += time.monotonic() - start
-            d[key] = value
-            return value
-        else:
             return self.method(*args, **kwargs)
+
+        try:
+            r = self._fetch(model, d, key)
+            counter.hit += 1
+            counter.tx_hit += tx_first_lookup
+            return r
+        except KeyError:
+            counter.miss += 1
+            counter.tx_miss += tx_first_lookup
+
+        start = time.monotonic()
+        value = self.method(*args, **kwargs)
+        counter.gen_time += time.monotonic() - start
+        self._store(model, d, key, value)
+        return value
+
+    def _fetch(self, model: BaseModel, d: CacheLayer, key: tuple):
+        """ Return the value of ``key`` from outside the transaction cache
+        layer ``d``, and put it in ``d``; or raise ``KeyError``. """
+        raise KeyError(key)
+
+    def _store(self, model: BaseModel, d: CacheLayer, key: tuple, value) -> None:
+        """ Store the computed ``value`` of ``key`` in the transaction cache
+        layer ``d``. """
+        d[key] = value
+
+
+class sharedcache(ormcache):
+    """ An :class:`ormcache` whose values are also shared between the workers
+    of a prefork server, through the shared memory of its cache (see the
+    server option ``--shared-memory`` and :mod:`odoo.tools.shared_memory`)::
+
+        @sharedcache('ref', cache='templates')
+        def _get_template_version(self, ref):
+            ...
+
+    A lookup checks the transaction values, then the shared memory, then
+    computes. The shared memory is not used while the registry is loading,
+    before signaling was checked, or once the transaction wrote or invalidated
+    the cache, and without shared memory (no workers, or a size of 0): the
+    values are then cached like with an :class:`ormcache`.
+
+    The method must return a value that ``marshal`` supports (``bytes``,
+    ``str``, numbers, ``None``, and ``tuple``, ``list``, ``dict``, ``set``,
+    ``frozenset`` of those, or code objects), or that is pickled with the
+    classes of ``PICKLE_GLOBALS`` only (e.g. ``frozendict``, ``OrderedSet``,
+    ``Decimal``, ``date``, ``Markup``; see :mod:`odoo.tools.shared_memory`),
+    and the arguments of the key must have a ``repr`` that is the same in
+    every process: otherwise the lookup raises ``TypeError``. A value read from the shared memory is a
+    copy: like with an :class:`ormcache`, the callers must not modify it.
+
+    With shared memory, the values are kept in the transaction (and its
+    savepoints), not in the caches of the registry: they do not take the
+    slots of the :class:`ormcache` values, and a transaction reads them from
+    the shared memory again.
+    """
+
+    def __init__(self, *args: str, cache: str, **kwargs):
+        super().__init__(*args, cache=cache, **kwargs)
+        from .registry import _REGISTRY_SHM_CACHES  # noqa: PLC0415
+        assert cache in _REGISTRY_SHM_CACHES, f"sharedcache: no shared memory for cache {cache!r}"
+
+    def _fetch(self, model: BaseModel, d: CacheLayer, key: tuple):
+        shm_key = self.shared_key(model, key)
+        if shm_key is None:
+            raise KeyError(key)
+        value = shared_memories[self.cache_name].get__(shm_key)
+        d.set_local(key, value)  # in the shared memory, not in the caches of the registry
+        return value
+
+    def _store(self, model: BaseModel, d: CacheLayer, key: tuple, value) -> None:
+        shm_key = self.shared_key(model, key)
+        if shm_key is not None:
+            shared_memories[self.cache_name].set__(shm_key, value)
+        else:
+            serialize(value)  # the same values with or without the shared memory
+        if shm_key is not None:
+            # in the shared memory, not in the caches of the registry
+            d.set_local(key, value)
+        else:
+            # not shared: on the LRU, like an ormcache
+            d[key] = value
+
+    def shared_key(self, model: BaseModel, key: tuple) -> tuple | None:
+        """ Return the key of the value in the shared memory, or ``None`` if
+        the shared memory must not be used. """
+        if self.cache_name not in shared_memories:
+            return None
+        transaction = model.env.transaction
+        if transaction._wrote__:
+            return None  # the values may depend on the writes: the transaction layers only
+        if transaction._registry_invalidated:
+            return None  # the sequences may not be up to date
+        layer = transaction.ormcaches__[self.cache_name]
+        while hasattr(layer, 'parent'):  # CacheLayer
+            layer = layer.parent
+        if layer is None:
+            return None  # invalidated in this transaction
+        if not transaction.registry.ready:
+            return None  # loading
+        if not transaction._registry_caches__:
+            return None  # the signaling was not checked
+        registry_caches = transaction._registry_caches__
+        seq = sum(registry_caches[name][0] for name in self._signalings)
+        # key[1] is the method, which is not the same object in another process
+        return (
+            transaction.registry.db_name, transaction._registry_sequence, seq,
+            self._method_name, key[0], key[2:],
+        )
+
+    @functools.cached_property
+    def _signalings(self) -> tuple[str, ...]:
+        """ The signalings that invalidate the cache, e.g. 'groups' for 'templates'. """
+        from .registry import _CACHES_BY_KEY  # noqa: PLC0415
+        return tuple(name for name, deps in _CACHES_BY_KEY.items() if self.cache_name in deps)
+
+    @functools.cached_property
+    def _method_name(self) -> str:
+        """ The name of the method, the same in every process. """
+        return f'{self.method.__module__}.{self.method.__qualname__}'
 
 
 def log_ormcache_stats(sig=None, frame=None):    # noqa: ARG001 (arguments are there for signals)
@@ -252,6 +371,11 @@ def log_ormcache_stats(sig=None, frame=None):    # noqa: ARG001 (arguments are t
 
             # Output the stats
             log_msgs = ['Caches stats:']
+            if shared_memories:
+                log_msgs.extend(
+                    f" * shared memory {name}: {shm.report()}"
+                    for name, shm in shared_memories.items()
+                )
             size_column_info = (
                 f"{'Memory %':>10},"
                 f"{'Memory SUM':>12},"
@@ -292,8 +416,8 @@ def log_ormcache_stats(sig=None, frame=None):    # noqa: ARG001 (arguments are t
                         f'{stat.sz_entries_max:12d},'
                     ) if show_size else ''
                     log_msgs.append(
-                        f'{stat.counter.cache_name:>25},'
-                        f'{stat.nb_entries:7d},'
+                        f"{stat.counter.cache_name:>25},"
+                        f'{stat.nb_entries or ('share' if stat.counter.shared else '') or 0!s:>7},'
                         f'{size_data}'
                         f'{stat.counter.hit:6d},'
                         f'{stat.counter.miss:6d},'

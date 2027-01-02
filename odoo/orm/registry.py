@@ -54,22 +54,34 @@ _REGISTRY_CACHES = {
     'default': 8192,
     'assets': 512,
     'stable': 1024,
-    'templates': 1024,
     'routing': 1024,  # 2 entries per website
     'routing.rewrites': 8192,  # url_rewrite entries
-    'templates.cached_values': 2048, # arbitrary
+    'templates': 1024,  # templates digest and the pages by url (website.page)
+    'templates.code': 128,  # code by version of the template, see ir.qweb
     'groups': 64,  # see res.groups
+}
+# shared memory per cache, used by api.sharedcache (see odoo.tools.shared_memory):
+# its default size in MB (overridden by --shared-memory, 0 disables it), and the
+# expected average size of its values in bytes, which gives the size of its
+# hashtable
+# XXX if we have api.sharedcache, then we should have a setting for each cache as we decide by function
+_REGISTRY_SHM_CACHES = {
+    'default': (0, 1000),
+    'assets': (16, 650),
+    'stable': (16, 800),
+    'templates': (64, 250),  # also the urls of the requests (404, variants)
+    'templates.code': (256, 3500),  # compiled code
 }
 
 # cache invalidation dependencies, as follows:
 # { 'cache_key': ('cache_container_1', 'cache_container_3', ...) }
 _CACHES_BY_KEY = {
-    'default': ('default', 'templates.cached_values'),
-    'assets': ('assets', 'templates.cached_values'),
-    'stable': ('stable', 'default', 'templates.cached_values'),
-    'templates': ('templates', 'templates.cached_values'),
-    'routing': ('routing', 'routing.rewrites', 'templates.cached_values'),
-    'groups': ('groups', 'default', 'templates', 'templates.cached_values'),  # The processing of groups is saved in the view
+    'default': ('default',),
+    'assets': ('assets',),
+    'stable': ('stable', 'default'),
+    'templates': ('templates',),
+    'routing': ('routing', 'routing.rewrites'),
+    'groups': ('groups', 'default', 'templates'),  # The processing of groups is saved in the view
 }
 
 _REPLICA_RETRY_TIME = 20 * 60  # 20 minutes
@@ -353,7 +365,6 @@ class Registry(Mapping[str, type["BaseModel"]]):
         self.registry_sequence: int = -1
         self.registry_caches__: dict[str, tuple[int, MutableMapping]] = {}
         self.registry_cache_lock = threading.RLock()
-        self._template_code__ = LRU(_REGISTRY_CACHES['templates'])  # memo for code templates
 
         from odoo.modules import db  # noqa: PLC0415
         with closing(self.cursor()) as cr:
@@ -1281,10 +1292,12 @@ class Registry(Mapping[str, type["BaseModel"]]):
             # If another process concurrently updates the registry, the sequence
             # will actually be out-of-date, and the next call to
             # _check_signaling() will detect that and trigger a registry reload.
-            return
-
-        names = sorted(names)
-        _logger.info("Caches invalidated, signaling through the database: %s", names)
+            # The sequences of the caches are part of the keys in the shared
+            # memory, so increment all of them.
+            names = sorted(_CACHES_BY_KEY)
+        else:
+            names = sorted(names)
+            _logger.info("Caches invalidated, signaling through the database: %s", names)
         # If another process concurrently updates the cache, the sequences
         # will actually be out-of-date, and the next call to
         # _check_signaling() will detect use the new sequence.

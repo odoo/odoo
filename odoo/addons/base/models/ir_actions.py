@@ -166,7 +166,7 @@ class IrActionsActions(models.Model):
                 result[action_type] = actions
         return result
 
-    @api.ormcache('model_name', 'self.env.lang')
+    @api.sharedcache('model_name', 'self.env.lang', cache='default')
     def _get_bindings(self, model_name):
         cr = self.env.cr
 

@@ -114,7 +114,7 @@ class IrAsset(models.Model):
 
     @tools.conditional(
         'xml' not in tools.config['dev_mode'],
-        api.ormcache('bundle', 'tuple(sorted(assets_params.items()))', cache='assets'),
+        api.sharedcache('bundle', 'tuple(sorted(assets_params.items()))', cache='assets'),
     )
     def _get_asset_paths(self, bundle, assets_params):
         """
@@ -303,7 +303,7 @@ class IrAsset(models.Model):
         return self._get_installed_addons_list()
 
     @api.model
-    @api.ormcache('addons_tuple')
+    @api.sharedcache('addons_tuple', cache='default')
     def _topological_sort(self, addons_tuple):
         """Returns a list of sorted modules name accord to the spec in ir.module.module
         that is, application desc, sequence, name then topologically sorted"""

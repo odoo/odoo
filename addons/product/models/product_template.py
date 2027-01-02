@@ -1537,7 +1537,7 @@ class ProductTemplate(models.Model):
         """
         return self._create_product_variant(self._get_first_possible_combination(), log_warning)
 
-    @api.ormcache('self.id', 'frozenset(filtered_combination.ids)')
+    @api.sharedcache('self.id', 'tuple(sorted(filtered_combination.ids))', cache='default')
     def _get_variant_id_for_combination(self, filtered_combination):
         """See `_get_variant_for_combination`. This method returns an ID
         so it can be cached.

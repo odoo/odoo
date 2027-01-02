@@ -1156,7 +1156,7 @@ actual arch.
         return (bool(self.env.context.get('active_test', True)),)
 
     @api.model
-    @api.ormcache('id_or_xmlid', 'isinstance(id_or_xmlid, str) and self._get_template_minimal_cache_keys()', cache='templates')
+    @api.sharedcache('id_or_xmlid', 'isinstance(id_or_xmlid, str) and self._get_template_minimal_cache_keys()', cache='templates')
     def _get_cached_template_info(self, id_or_xmlid: int | str, *, _view: models.BaseModel | None = None):
         """Return cached template data for ``id_or_xmlid``.
 
@@ -3316,7 +3316,7 @@ class Base(models.AbstractModel):
     @api.model
     @tools.conditional(
         'xml' not in config['dev_mode'],
-        api.ormcache('self._get_view_cache_key(view_id, view_type, **options)', cache='templates'),
+        api.sharedcache('self._get_view_cache_key(view_id, view_type, **options)', cache='templates'),
     )
     def _get_view_cache(self, view_id=None, view_type='form', **options):
         """ Get the view information ready to be cached
@@ -3358,11 +3358,11 @@ class Base(models.AbstractModel):
             # TODO: only `web_studio` seems to require this. But this one on the other hand should be eliminated:
             # you just called `get_views` for that model, so obviously the web client already knows the model.
             'model': self._name,
-            # Set a frozendict and tuple for the field list to make sure the value in cache cannot be updated.
-            'models': frozendict({model: tuple(fields) for model, fields in models.items()}),
+            # a tuple for the field list: the value in cache must not be updated
+            'models': {model: tuple(fields) for model, fields in models.items()},
         }
 
-        return frozendict(result)
+        return result
 
     @api.model
     def get_view(self, view_id=None, view_type='form', **options):

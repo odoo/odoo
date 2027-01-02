@@ -172,7 +172,7 @@ class IrDefault(models.Model):
         return json.loads(default.json_value) if default else None
 
     @api.model
-    @api.ormcache('self.env.uid', 'self.env.company.id', 'model_name', 'condition')
+    @api.sharedcache('self.env.uid', 'self.env.company.id', 'model_name', 'condition', cache='default')
     # Note about ormcache invalidation: it is not needed when deleting a field,
     # a user, or a company, as the corresponding defaults will no longer be
     # requested. It must only be done when a user's company is modified.

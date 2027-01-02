@@ -408,12 +408,11 @@ class WebsitePage(models.Model):
 
     @tools.conditional(
         'xml' not in tools.config['dev_mode'],
-        api.ormcache(
+        api.sharedcache(
             'request.httprequest.path',
-            'self.env.context.get("website_id") or None',
-            'self.env.context.get("host_id") or None',
+            'self.env.context.get("website_id") or self.env.context.get("host_id") or None',
             'request.env.lang',
-            cache='templates.cached_values'
+            cache='templates',
         ),
     )
     @api.model

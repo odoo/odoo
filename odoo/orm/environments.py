@@ -1082,11 +1082,14 @@ class TransactionState(typing.NamedTuple):
 
 class CacheLayer(MutableMapping):
     """ Layered mapping for caches. """
-    __slots__ = ('data', 'parent')
+    __slots__ = ('data', 'local', 'parent')
 
     def __init__(self, parent: MutableMapping | None):
         self.parent = parent
         self.data = LRU(self.count)
+        # the keys kept in the transaction only: they are not moved to the
+        # caches of the registry (see set_local)
+        self.local: set = set()
 
     def __getitem__(self, key):
         value = self.data.get(key, SENTINEL)
@@ -1108,6 +1111,14 @@ class CacheLayer(MutableMapping):
 
     def __setitem__(self, key, value):
         self.data[key] = value
+        self.local.discard(key)
+
+    def set_local(self, key, value) -> None:
+        """ Set a value that is kept in the transaction, through its savepoints,
+        but not moved to the caches of the registry (e.g. a value of the shared
+        memory, see ``api.sharedcache``). """
+        self.data[key] = value
+        self.local.add(key)
 
     def __delitem__(self, key):
         raise NotImplementedError("cannot remove from CacheLayer")
@@ -1129,6 +1140,7 @@ class CacheLayer(MutableMapping):
         See `odoo.tests.common.flushing_cursor()`.
         """
         self.data.clear()
+        self.local.clear()
         if self.parent is not None:
             self.parent = {}
 
@@ -1136,8 +1148,18 @@ class CacheLayer(MutableMapping):
         """Move the data from this layer to the parent."""
         if self.parent is None:
             return
-        self.parent.update(self.data)
+        if isinstance(self.parent, CacheLayer):
+            self.parent.data.update(self.data)
+            if self.parent.local:
+                self.parent.local.difference_update(self.data.keys())
+            self.parent.local.update(self.local)
+        else:
+            # the caches of the registry: without the local values
+            for key in self.local:
+                self.data.pop(key, None)
+            self.parent.update(self.data)
         self.data.clear()
+        self.local.clear()
 
     def __str__(self):
         items = [len(self.data)]

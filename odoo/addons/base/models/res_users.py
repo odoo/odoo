@@ -815,7 +815,7 @@ class ResUsers(models.Model):
         return vals_list
 
     @api.model
-    @api.ormcache('self.env.uid')
+    @api.sharedcache('self.env.uid', cache='default')
     def context_get(self):
         # use read() to not read other fields: this must work while modifying
         # the schema of models res.users or res.partner
@@ -845,7 +845,7 @@ class ResUsers(models.Model):
 
         return frozendict(context)
 
-    @api.ormcache('self.id')
+    @api.sharedcache('self.id', cache='default')
     def _get_company_ids(self):
         # use search() instead of `self.company_ids` to avoid extra query for `active_test`
         domain = [('active', '=', True), ('user_ids', 'in', self.id)]
@@ -957,7 +957,7 @@ class ResUsers(models.Model):
         """Hook called after the user's HTTP session is fully authenticated."""
 
     @api.model
-    @api.ormcache('uid', 'passwd')
+    @api.ormcache('uid', 'passwd')  # XXX not sharedcache: the password would be in the shared memory (hash it?)
     def _check_uid_passwd(self, uid, passwd):
         """Verifies that the given (uid, password) is authorized and
            raise an exception if it is not."""
@@ -1250,7 +1250,7 @@ class ResUsers(models.Model):
         # for new record don't fill the ormcache
         return group_id in (self._get_group_ids() if self.id else self.all_group_ids._origin._ids)
 
-    @api.ormcache('self.id')
+    @api.sharedcache('self.id', cache='default')
     def _get_group_ids(self):
         """ Return ``self``'s group ids (as a tuple)."""
         self.ensure_one()
@@ -1698,7 +1698,7 @@ class ResUsersApikeys(models.Model):
             return None
         return uid
 
-    @api.ormcache('scope', 'key')
+    @api.ormcache('scope', 'key')  # XXX not sharedcache: the API key would be in the shared memory (hash it?)
     def _check_credentials_cached(self, scope, key):
         """ Return ``(user_id, expiration_date)`` of a valid key, or
         ``(None, None)`` otherwise. The expiration date must be checked by the

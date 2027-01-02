@@ -280,7 +280,7 @@ class Website(models.CachedModel):
         }
 
     # self.env.uid for ir.rule groups on menu
-    @api.ormcache('self.env.uid', 'self.id', cache='templates')
+    @api.sharedcache('self.env.uid', 'self.id', cache='templates')
     def is_menu_cache_disabled(self):
         """
         Checks if the website menu contains a record like url.
@@ -1455,7 +1455,7 @@ class Website(models.CachedModel):
 
     @tools.conditional(
         'xml' not in tools.config['dev_mode'],
-        api.ormcache(
+        api.sharedcache(
             'self.id',
             "tuple(sorted(self.env['ir.asset']._get_asset_params().items()))",
             cache='assets',

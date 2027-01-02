@@ -70,7 +70,8 @@ class _OdooOption(optparse.Option):
     config: "configmanager"
 
     TYPES = ['int', 'float', 'string', 'choice', 'bool', 'path', 'comma',
-             'addons_path', 'upgrade_path', 'pre_upgrade_scripts', 'without_demo']
+             'addons_path', 'upgrade_path', 'pre_upgrade_scripts', 'without_demo',
+             'sizes']
 
     @classproperty
     def TYPE_CHECKER(cls):
@@ -86,6 +87,7 @@ class _OdooOption(optparse.Option):
             'upgrade_path': cls.config._check_upgrade_path,
             'pre_upgrade_scripts': cls.config._check_scripts,
             'without_demo': cls.config._check_without_demo,
+            'sizes': cls.config._check_sizes,
         }
 
     @classproperty
@@ -102,6 +104,7 @@ class _OdooOption(optparse.Option):
             'upgrade_path': cls.config._format_list,
             'pre_upgrade_scripts': cls.config._format_list,
             'without_demo': cls.config._format_without_demo,
+            'sizes': cls.config._format_sizes,
         }
 
     def __init__(self, *opts, **attrs):
@@ -501,6 +504,15 @@ class configmanager:
                          "--gevent-workers", dest="gevent_workers", my_default=1,
                          help="Specify the number of gevent workers in prefork mode. (requires SO_REUSEPORT)",
                          type="int"))
+        group.add_option("--ormcache-sizes", dest="ormcache_sizes", type='sizes', metavar="CACHE:SIZE,...", my_default={},
+                         help="Override the maximum number of entries of the ormcache containers "
+                              "(comma-separated list, e.g. templates:64,stable:999).")
+        group.add_option(PosixOnlyOption(
+                         "--shared-memory", dest="shared_memory", my_default={},
+                         help="With workers, size in MB of the memory shared between workers, per cache "
+                        "(comma-separated list, e.g. templates:64,stable:32). "
+                        "Set a cache to 0 to disable its shared memory.",
+                         type="sizes"))
         group.add_option("--limit-memory-soft", dest="limit_memory_soft", my_default=2048 * 1024 * 1024,
                          help="Maximum allowed virtual memory per worker (in bytes), when reached the worker be "
                          "reset after the current request (default 2048MiB).",
@@ -952,6 +964,22 @@ class configmanager:
         return [v for s in value.split(',') if (v := s.strip())]
 
     @classmethod
+    def _check_sizes(cls, option, opt, value):
+        sizes = {}
+        for item in cls._check_comma(option, opt, value):
+            name, sep, size = item.partition(':')
+            name = name.strip()
+            try:
+                if not (sep and name):
+                    raise ValueError  # noqa: TRY301
+                sizes[name] = int(size)
+            except ValueError:
+                raise optparse.OptionValueError(
+                    f"option {opt}: invalid value {item!r}, expected NAME:SIZE"
+                ) from None
+        return sizes
+
+    @classmethod
     def _check_path(cls, option, opt, value):
         return cls._normalize(value)
 
@@ -984,6 +1012,10 @@ class configmanager:
     @classmethod
     def _format_list(cls, value):
         return ','.join(filter(bool, (str(elem).strip() for elem in value)))
+
+    @classmethod
+    def _format_sizes(cls, value):
+        return ','.join(f'{name}:{size}' for name, size in value.items())
 
     @classmethod
     def _format_without_demo(cls, value):
