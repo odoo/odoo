@@ -34,12 +34,19 @@ export class PosOnboardingScenarios extends Component {
         });
         onWillStart(() => updatePosKanbanViewState(this.orm, this.posState));
         this.loadScenario = useTrackedAsync(
-            async ({ functionName, isRestaurant }) =>
+            async ({ functionName, isRestaurant, withBookings }) =>
                 await this.callWithViewUpdate(async () => {
                     let isInstalledWithDemo = false;
                     if (isRestaurant && !this.posState.is_restaurant_installed) {
-                        const result = await this.orm.call("pos.config", "install_pos_restaurant");
+                        const result = await this.orm.call(
+                            "pos.config",
+                            "install_pos_restaurant",
+                            [],
+                            { with_bookings: withBookings }
+                        );
                         isInstalledWithDemo = result.installed_with_demo;
+                    } else if (withBookings) {
+                        await this.orm.call("pos.config", "install_pos_appointment");
                     }
                     if (
                         !isInstalledWithDemo ||
@@ -110,6 +117,7 @@ export class PosOnboardingScenarios extends Component {
             {
                 name: _t("Restaurant"),
                 isRestaurant: true,
+                withBookings: true,
                 description: _t("Tables, menus, kitchen display, etc."),
                 functionName: "load_onboarding_restaurant_scenario",
                 iconFile: "restaurant-icon.svg",
