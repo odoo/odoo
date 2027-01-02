@@ -4,7 +4,7 @@
     'name': 'Advanced Events',
     'category': 'Marketing',
     'summary': 'Sponsors, Tracks, Agenda, Event News',
-    'version': '1.3',
+    'version': '1.4',
     'depends': ['website_event'],
     'data': [
         'data/event_data.xml',

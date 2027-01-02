@@ -3,6 +3,10 @@ event_track_public,Event Tracks: public/portal: published,event.track,base.group
 access_event_track_employee,event.track,event.track,base.group_user,r,
 access_event_track_user,event.track.user,event.track,event.group_event_user,cru,
 access_event_track_manager,event.track.manager,event.track,event.group_event_manager,crud,
+event_track_speaker_public,Event Track Speakers: public/portal: published track,event.track.speaker,base.group_everyone,r,"[('track_id.website_published', '=', True)]"
+access_event_track_speaker_employee,event.track.speaker,event.track.speaker,base.group_user,r,
+access_event_track_speaker_user,event.track.speaker.user,event.track.speaker,event.group_event_user,crud,
+access_event_track_speaker_manager,event.track.speaker.manager,event.track.speaker,event.group_event_manager,crud,
 ir_rule_event_track_tag_public,Event Track Tag: public/portal: color = published,event.track.tag,base.group_everyone,r,"['&', ('color', '!=', False), ('color', '!=', 0)]"
 access_event_track_tag_employee,event.track.tag,event.track.tag,base.group_user,r,
 access_event_track_tag_user,event.track.tag.user,event.track.tag,event.group_event_user,cru,

@@ -6,6 +6,7 @@ from freezegun import freeze_time
 from unittest.mock import patch
 
 from odoo import fields
+from odoo.fields import Command
 from odoo.addons.website.models.ir_http import IrHttp
 from odoo.addons.website_event.tests.common import TestEventOnlineCommon
 from odoo.tests.common import tagged, users
@@ -18,7 +19,6 @@ class TestTrackData(TestEventOnlineCommon):
     def test_track_duration(self):
         """ Test updating duration / end date """
         event = self.event_0.with_env(self.env)
-        customer = self.event_customer.with_env(self.env)
 
         now = datetime(2025, 3, 5, 14, 0, 0)
         with freeze_time(now):
@@ -28,48 +28,40 @@ class TestTrackData(TestEventOnlineCommon):
                     'duration': 4.5,
                     'event_id': event.id,
                     'name': 'Date + duration',
-                    'partner_id': customer.id,
                 }, {
                     'date': now,
                     'date_end': now + timedelta(hours=6, minutes=15),
                     'event_id': event.id,
                     'name': 'Date + end',
-                    'partner_id': customer.id,
                 }, {
                     'date': now,
                     'duration': False,
                     'event_id': event.id,
                     'name': 'Start only (duration False)',
-                    'partner_id': customer.id,
                 }, {
                     'date': now,
                     'event_id': event.id,
                     'name': 'Start only (default duration)',
-                    'partner_id': customer.id,
                 }, {
                     'duration': 3.75,
                     'event_id': event.id,
                     'name': 'Duration only',
-                    'partner_id': customer.id,
                 }, {
                     'duration': False,
                     'date_end': now,
                     'event_id': event.id,
                     'name': 'End only (duration False)',
-                    'partner_id': customer.id,
                 }, {
                     'duration': 2.5,
                     'date_end': now,
                     'event_id': event.id,
                     'name': 'End + duration',
-                    'partner_id': customer.id,
                 }, {
                     'date': now,
                     'date_end': now + timedelta(hours=6, minutes=15),
                     'duration': 10,
                     'event_id': event.id,
                     'name': 'Date + end + duration (such schrizo)',
-                    'partner_id': customer.id,
                 },
             ])
 
@@ -96,87 +88,77 @@ class TestTrackData(TestEventOnlineCommon):
 
     @users('user_eventmanager')
     def test_track_partner_sync(self):
-        """ Test registration computed fields about partner """
+        """ Test speaker computed fields about partner """
         test_email = '"Nibbler In Space" <nibbler@futurama.example.com>'
         test_phone = '0456001122'
-        test_bio = '<p>UserInput</p>'
-        # test_bio_void = '<p><br/></p>'
-
-        event = self.env['event.event'].browse(self.event_0.ids)
         customer = self.env['res.partner'].browse(self.event_customer.id)
+        customer2 = self.env['res.partner'].browse(self.event_customer2.id)
 
-        # take all from partner
-        new_track = self.env['event.track'].create({
-            'event_id': event.id,
+        # take values from partner, unless given at creation
+        from_partner, with_input, manual = self.env['event.track'].create({
+            'event_id': self.event_0.id,
             'name': 'Mega Track',
-            'partner_id': customer.id,
-        })
-        self.assertEqual(new_track.partner_id, customer)
-        self.assertEqual(new_track.partner_name, customer.name)
-        self.assertEqual(new_track.partner_email, customer.email)
-        self.assertEqual(new_track.partner_phone, customer.phone)
-        self.assertEqual(new_track.partner_biography, customer.website_description)
-        self.assertIn(customer.name, new_track.partner_biography, 'Low-level test: ensure correctly updated')
+            'speaker_ids': [
+                Command.create({'partner_id': customer.id, 'sequence': 1}),
+                Command.create({'partner_id': customer.id, 'name': 'Nibbler In Space', 'email': test_email, 'sequence': 2}),
+                Command.create({'name': 'Nibbler In Space', 'phone': test_phone, 'contact_phone': test_phone, 'biography': '<p>UserInput</p>', 'sequence': 3}),
+            ],
+        }).speaker_ids.sorted()
+        self.assertEqual(
+            (from_partner.name, from_partner.email, from_partner.phone, from_partner.biography),
+            (customer.name, customer.email, customer.phone, customer.website_description))
+        self.assertEqual(
+            (with_input.name, with_input.email, with_input.phone),
+            ('Nibbler In Space', test_email, customer.phone),
+            'Speaker should take user input over computed partner value')
 
-        # partial update
-        new_track = self.env['event.track'].create({
-            'event_id': event.id,
-            'name': 'Mega Track',
-            'partner_id': customer.id,
-            'partner_name': 'Nibbler In Space',
-            'partner_email': test_email,
-        })
-        self.assertEqual(new_track.partner_id, customer)
-        self.assertEqual(
-            new_track.partner_name, 'Nibbler In Space',
-            'Track should take user input over computed partner value')
-        self.assertEqual(
-            new_track.partner_email, test_email,
-            'Track should take user input over computed partner value')
-        self.assertEqual(
-            new_track.partner_phone, customer.phone,
-            'Track should take partner value if not user input')
+        # setting or changing the partner updates the speaker information
+        for partner in customer + customer2:
+            manual.write({'partner_id': partner.id})
+            self.assertEqual(
+                (manual.name, manual.email, manual.phone, manual.biography, manual.contact_email, manual.contact_phone),
+                (partner.name, partner.email, partner.phone, partner.website_description, partner.email, partner.phone))
 
-        # already filled information should not be updated
-        new_track = self.env['event.track'].create({
-            'event_id': event.id,
-            'name': 'Mega Track',
-            'partner_name': 'Nibbler In Space',
-            'partner_phone': test_phone,
-            'partner_biography': test_bio,
-        })
-        self.assertEqual(new_track.partner_name, 'Nibbler In Space')
-        self.assertEqual(new_track.partner_email, False)
-        self.assertEqual(new_track.partner_phone, test_phone)
-        self.assertEqual(new_track.partner_biography, test_bio)
-        new_track.write({'partner_id': customer.id})
-        self.assertEqual(new_track.partner_id, customer)
-        self.assertEqual(
-            new_track.partner_name, 'Nibbler In Space',
-            'Track customer should not take over existing value')
-        self.assertEqual(
-            new_track.partner_email, customer.email,
-            'Track customer should take over empty value')
-        self.assertEqual(
-            new_track.partner_phone, test_phone,
-            'Track customer should not take over existing value')
+        # removing the partner keeps the information for manual edition
+        manual.write({'partner_id': False})
+        self.assertEqual((manual.name, manual.email), (customer2.name, customer2.email))
 
-        # contacts fields should be updated with track customer
-        new_track = self.env['event.track'].create({
-            'event_id': event.id,
-            'name': 'Mega Track',
-            'contact_phone': test_phone,
+    @users('user_eventmanager')
+    def test_track_speakers(self):
+        """ Test adding, ordering, copying and removing several speakers """
+        customer = self.env['res.partner'].browse(self.event_customer.id)
+        track = self.env['event.track'].create({
+            'event_id': self.event_0.id,
+            'name': 'Panel',
+            'speaker_ids': [
+                Command.create({'name': 'Alice', 'function': 'CEO', 'company_name': 'Acme', 'sequence': 2}),
+                Command.create({'name': 'Bob', 'company_name': 'Initech', 'sequence': 1}),
+                Command.create({'partner_id': customer.id, 'sequence': 3}),
+            ],
         })
-        self.assertEqual(new_track.contact_email, False)
-        self.assertEqual(new_track.contact_phone, test_phone)
-        new_track.write({'partner_id': customer.id})
-        self.assertEqual(new_track.partner_id, customer)
+        bob, alice = track.speaker_ids.sorted()[:2]
+        self.assertEqual(track.speaker_names, f'Bob, Alice, {customer.name}')
+        self.assertEqual(track.speaker_partner_ids, customer)
+        self.assertEqual(alice.tag_line, 'Alice, CEO at Acme')
+        self.assertEqual(bob.tag_line, 'Bob from Initech')
         self.assertEqual(
-            new_track.contact_email, customer.email,
-            'Track customer should take over empty contact email value')
-        self.assertEqual(
-            new_track.contact_phone, customer.phone,
-            'Track customer should take over existing contact phone value')
+            self.env['event.track'].search([('speaker_ids.name', 'ilike', 'alice')]), track,
+            'Tracks should be found from any of their speakers')
+
+        # reorder
+        alice.sequence = 0
+        self.assertEqual(track.speaker_names, f'Alice, Bob, {customer.name}')
+
+        # copy keeps the speakers and their details
+        track_copy = track.copy()
+        self.assertEqual(track_copy.speaker_names, f'Alice, Bob, {customer.name}')
+        self.assertEqual(track_copy.speaker_ids.sorted()[0].function, 'CEO')
+        self.assertFalse(track_copy.speaker_ids & track.speaker_ids)
+
+        # remove a speaker
+        track.write({'speaker_ids': [Command.unlink(bob.id)]})
+        self.assertFalse(bob.exists())
+        self.assertEqual(track.speaker_names, f'Alice, {customer.name}')
 
 
 class TestTrackSuggestions(TestEventOnlineCommon):
