@@ -1,14 +1,6 @@
-import {
-    Component,
-    onWillStart,
-    onWillUpdateProps,
-    proxy,
-    t,
-    usePlugin,
-    useProps,
-    xml,
-} from "@odoo/owl";
+import { Component, onWillStart, proxy, t, usePlugin, useProps, xml } from "@odoo/owl";
 import { ORM } from "@web/core/orm_plugin";
+import { useBus } from "@web/core/utils/hooks";
 import { HelpRenderer } from "@web/views/help/help_renderer";
 
 /**
@@ -29,7 +21,10 @@ export class Help extends Component {
         if (this.props.archInfo.dataMethod) {
             this.orm = usePlugin(ORM);
             onWillStart(() => this.loadData());
-            onWillUpdateProps(() => this.loadData());
+            // the data depend on the search (domain and context), not on the props
+            useBus(this.env.searchModel, "update", async () => {
+                await this.loadData();
+            });
         }
     }
 
@@ -52,12 +47,9 @@ export class Help extends Component {
                     }
                 },
             };
-            const data = await this.orm.cache(cache).call(
-                resModel,
-                this.props.archInfo.dataMethod,
-                [domain],
-                { context }
-            );
+            const data = await this.orm
+                .cache(cache)
+                .call(resModel, this.props.archInfo.dataMethod, [domain], { context });
             if (key === this.dataKey) {
                 this.state.data = data;
             }
