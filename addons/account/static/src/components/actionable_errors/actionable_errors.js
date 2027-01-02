@@ -28,6 +28,18 @@ export class ActionableErrors extends Component {
             errorData.action['views'] = errorData.action.view_mode.split(',').map(mode => [false, mode]);
             delete errorData.action['view_mode'];
         }
+        if (errorData.action?.id && typeof errorData.action.help === "string") {
+            try {
+                const { help } = await this.actionService.loadAction(errorData.action.id);
+                if (help && help.toString() === errorData.action.help) {
+                    errorData.action.help = help;
+                }
+            } catch (error) {
+                if (error.exeptionName !== "odoo.addons.web.controllers.action.MissingActionError") {
+                    throw error;
+                }
+            }
+        }
         if (errorData.action_call) {
             const [model, method, args] = errorData.action_call;
             await this.orm.call(model, method, [args]);
