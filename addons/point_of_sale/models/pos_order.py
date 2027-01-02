@@ -1519,11 +1519,15 @@ class PosOrder(models.Model):
             line_partner = payment.pos_order_id.partner_id if pm.type == 'pay_later' else partner
             key = (pm, foreign_currency, line_partner)
 
+            # 'payments' keeps the pos.payment records behind each term line, so the
+            # payment method can settle exactly them (see _create_payment_line).
             combined_currency.setdefault(key, {
                 'amount': 0.0,
                 'amount_currency': 0.0,
+                'payments': self.env['pos.payment'],
             })
             combined_currency[key]['amount'] += payment.amount
+            combined_currency[key]['payments'] |= payment
             if foreign_currency:
                 combined_currency[key]['amount_currency'] += payment.amount_currency
 
@@ -1561,6 +1565,7 @@ class PosOrder(models.Model):
                     # for the payment side (liquidity) of the accounting.
                     'foreign_currency_id': foreign_currency,
                     'amount_currency': data['amount_currency'],
+                    'payments': data['payments'],
                 },
             })
 
@@ -1763,7 +1768,11 @@ class PosOrder(models.Model):
                 metadata = payment['metadata']
                 pm = metadata['payment_method_id']
 
-                payment_line = pm._create_payment_line(
+                # The payments of this term line let a payment method settle only them
+                # (e.g. online payments). Passed through the context to keep the
+                # signature of _create_payment_line in stable.
+                # TODO master: pass them as an argument of _create_payment_line.
+                payment_line = pm.with_context(pos_payment_ids=metadata['payments'].ids)._create_payment_line(
                     session,
                     metadata['amount'],
                     self.partner_id.property_account_receivable_id,
