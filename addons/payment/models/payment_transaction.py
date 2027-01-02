@@ -178,13 +178,16 @@ class PaymentTransaction(models.Model):
         for pm, txs in self.grouped("payment_method_id").items():
             txs.primary_payment_method_id = pm.primary_payment_method_id or pm
 
+    @api.depends_context("uid")
     def _compute_payment_data_count(self):
-        rg_data = self.env["payment.data"]._read_group(
-            domain=[("transaction_id", "in", self.ids)],
-            groupby=["transaction_id"],
-            aggregates=["__count"],
-        )
-        data = {transaction.id: count for transaction, count in rg_data}
+        data = {}
+        if self.env["payment.data"].has_access("read"):
+            rg_data = self.env["payment.data"]._read_group(
+                domain=[("transaction_id", "in", self.ids)],
+                groupby=["transaction_id"],
+                aggregates=["__count"],
+            )
+            data = {transaction.id: count for transaction, count in rg_data}
         for record in self:
             record.payment_data_count = data.get(record.id, 0)
 
