@@ -15,7 +15,6 @@ class TestJpUBLPint(AccountTestInvoicingCommon):
     @AccountTestInvoicingCommon.setup_country('jp')
     def setUpClass(cls):
         super().setUpClass()
-        cls.env['ir.config_parameter'].set_param('account_edi_ubl_cii.use_new_dict_to_xml_helpers', 'False')
         cls.other_currency = cls.setup_other_currency('USD')
 
         # TIN number is required
@@ -41,7 +40,7 @@ class TestJpUBLPint(AccountTestInvoicingCommon):
         cls.startClassPatcher(freeze_time(cls.fakenow))
 
     def test_invoice(self):
-        self.env['ir.config_parameter'].set_param('account_edi_ubl_cii.use_new_dict_to_xml_helpers', 'True')
+        """ Invoice in USD: the tax breakdown in accounting currency (JPY) has its TaxSubtotals (IBG-38). """
         invoice = self.init_invoice('out_invoice', currency=self.other_currency, products=self.product_a)
         invoice.action_post()
 
@@ -49,6 +48,33 @@ class TestJpUBLPint(AccountTestInvoicingCommon):
         self.assertFalse(errors)
 
         with file_open('l10n_jp_ubl_pint/tests/expected_xmls/invoice.xml', 'rb') as f:
+            expected_xml = f.read()
+
+        self.assertXmlTreeEqual(
+            self.get_xml_tree_from_string(actual_xml),
+            self.get_xml_tree_from_string(expected_xml),
+        )
+
+    def test_credit_note_with_discount(self):
+        """ Credit note in JPY: tax amounts without decimals (aligned-ibr-jp-06), the line discount as an allowance
+        and the invoice period (aligned-ibrp-052). Dated like the invoice, before the qualified invoice
+        registration numbers of aligned-ibr-jp-01 (2023-10-01).
+        """
+        invoice = self.init_invoice('out_invoice', products=self.product_a)
+        invoice.invoice_line_ids.discount = 10
+        invoice.action_post()
+
+        reversal = self.env['account.move.reversal'].with_context(active_model='account.move', active_ids=invoice.ids).create({
+            'journal_id': invoice.journal_id.id,
+            'date': invoice.invoice_date,
+        })
+        credit_note = self.env['account.move'].browse(reversal.refund_moves()['res_id'])
+        credit_note.action_post()
+
+        actual_xml, errors = self.env['account.edi.xml.pint_jp']._export_invoice(credit_note)
+        self.assertFalse(errors)
+
+        with file_open('l10n_jp_ubl_pint/tests/expected_xmls/credit_note_with_discount.xml', 'rb') as f:
             expected_xml = f.read()
 
         self.assertXmlTreeEqual(
