@@ -113,3 +113,36 @@ class TestL10nInCompany(L10nInTestInvoicingCommon):
             self.assertFalse(self.exempt.active)
             self.assertFalse(self.sgst_sale_5.active)
             self.assertFalse(self.sgst_purchase_5.active)
+
+    def test_l10n_in_tax_type_group_by_visibility(self):
+        """
+        Ensure that the `Indian Tax Type` group by of the taxes
+        is only available when the main company is Indian.
+        """
+        AccountTax = self.env['account.tax']
+        search_view = self.env.ref('account.view_account_tax_search')
+        group_by = 'name="l10n_in_tax_type"'
+
+        in_company = self.default_company
+        in_branch, us_company = self.env['res.company'].create([
+            {'name': 'IN Branch', 'parent_id': in_company.id},
+            {'name': 'US Company', 'country_id': self.country_us.id},
+        ])
+
+        # Indian company
+        arch = AccountTax.with_company(in_company).get_view(search_view.id, 'search')['arch']
+        self.assertIn(group_by, arch)
+
+        # Foreign company, the cached view of the Indian company should not be used
+        arch = AccountTax.with_company(us_company).get_view(search_view.id, 'search')['arch']
+        self.assertNotIn(group_by, arch)
+
+        # Branch without country, the country of the main company is used
+        self.assertFalse(in_branch.country_id)
+        arch = AccountTax.with_company(in_branch).get_view(search_view.id, 'search')['arch']
+        self.assertIn(group_by, arch)
+
+        # The country of the company is changed
+        in_company.country_id = self.country_us
+        arch = AccountTax.with_company(in_company).get_view(search_view.id, 'search')['arch']
+        self.assertNotIn(group_by, arch)

@@ -14,4 +14,15 @@
             </field>
         </field>
     </record>
+
+    <record id="view_account_tax_search" model="ir.ui.view">
+        <field name="name">account.tax.search.inherit.l10n_in</field>
+        <field name="model">account.tax</field>
+        <field name="inherit_id" ref="account.view_account_tax_search"/>
+        <field name="arch" type="xml">
+            <filter name="groupfp" position="after">
+                <filter name="l10n_in_tax_type" string="Indian Tax Type" context="{'group_by': 'l10n_in_tax_type'}"/>
+            </filter>
+        </field>
+    </record>
 </odoo>

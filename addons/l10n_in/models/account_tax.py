@@ -50,6 +50,22 @@ class AccountTax(models.Model):
                         tax.l10n_in_gst_tax_type = tag_code
                         break
 
+    @api.model
+    def _get_view_cache_key(self, view_id=None, view_type='form', **options):
+        # EXTENDS 'base'
+        # The search view depends on whether the root company is Indian, see `_get_view`
+        key = super()._get_view_cache_key(view_id, view_type, **options)
+        return key + (view_type == 'search' and self.env.company.root_id.sudo().country_code == 'IN',)
+
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        # EXTENDS 'base'
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == 'search' and self.env.company.root_id.sudo().country_code != 'IN':
+            for node in arch.xpath("//filter[@name='l10n_in_tax_type']"):
+                node.getparent().remove(node)
+        return arch, view
+
     # -------------------------------------------------------------------------
     # HELPERS IN BOTH PYTHON/JAVASCRIPT (hsn_summary.js / account_tax.py)
 
