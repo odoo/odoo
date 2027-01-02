@@ -46,7 +46,7 @@
             </li>
             <li t-if="button.context" data-item="context">
                 <span class="o-tooltip--technical--title">Context:</span>
-                <t t-out="button.context || this.context"/>
+                <t t-out="button.context || context"/>
             </li>
             <li t-if="'invisible' in button" data-item="invisible">
                 <span class="o-tooltip--technical--title">Invisible:</span>

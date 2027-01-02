@@ -5,7 +5,7 @@
 
         <!-- Add a validation button in mobile view -->
         <xpath expr="." position="inside">
-            <t t-if="this.state.isSmall" t-set-slot="footer">
+            <t t-if="this.state.isSmall">
                 <div class="w-100 m-0 border-top p-3">
                     <button
                         type="button"

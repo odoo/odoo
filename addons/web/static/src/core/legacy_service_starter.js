@@ -26,9 +26,12 @@ let startServicesPromise = null;
  * each service dependencies are properly fulfilled.
  *
  * @param {OdooEnv} env
+ * @param {(fn: () => void) => void} runScope
+ * @param {() => void} [startPlugins] starts the plugins of `services` that are
+ *  not started yet
  * @returns {Promise<void>}
  */
-export async function startServices(env, runScope) {
+export async function startServices(env, runScope, startPlugins = () => {}) {
     // Wait for all synchronous code so that if new services that depend on
     // one another are added to the registry, they're all present before we
     // start them regardless of the order they're added to the registry.
@@ -48,6 +51,11 @@ export async function startServices(env, runScope) {
             // Keep it simple!
             return;
         }
+        // The code that added this service, such as a lazy loaded bundle, may
+        // also have added plugins to `services`. The plugin manager starts
+        // them in an effect, which can run after this listener: start them
+        // now, so that, as at startup, the legacy services can use them.
+        startPlugins();
         if (toStart.size) {
             const namedService = Object.assign(Object.create(service), { name });
             toStart.set(name, namedService);
@@ -143,7 +151,8 @@ export class LegacyServiceStarterPlugin extends Plugin {
 
     setup() {
         const runScope = this.scope.run.bind(this.scope);
-        onWillStart(() => startServices(this.env, runScope));
+        const startPlugins = () => this.scope.startPlugins(services.items());
+        onWillStart(() => startServices(this.env, runScope, startPlugins));
         onWillDestroy(() => registry.category("services").trigger("CLEANUP"));
     }
 }
