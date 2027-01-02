@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
+
 import psycopg2
 
 from odoo.addons.website_slides.tests import common as slides_common
@@ -97,6 +99,18 @@ class TestSlideInternals(slides_common.SlidesCase):
 
         slide.slide_category = 'document'
         self.assertFalse(slide.html_content)
+
+    @mute_logger('odoo.addons.website_slides.models.slide_slide')
+    @users('user_manager')
+    def test_fetch_external_metadata_google_app_key(self):
+        """ Managers can set an external URL: the Google key is read as sudo, they cannot read it. """
+        website = self.env.ref('base.default_website')
+        website.sudo().website_slide_google_app_key = 'test-google-key'
+        slide = self.slide.with_env(self.env).with_context(website_id=website.id)
+        with patch('odoo.addons.website_slides.models.slide_slide.requests.get') as mock_get:
+            mock_get.return_value.json.return_value = {}
+            slide.write({'slide_category': 'video', 'url': 'https://youtu.be/W0JQcpGLSFw'})
+        self.assertEqual(mock_get.call_args.kwargs['params']['key'], 'test-google-key')
 
 
 class TestVideoFromURL(slides_common.SlidesCase):
