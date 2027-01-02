@@ -808,6 +808,74 @@ class TestUpdateRecurrentEvents(TestRecurrentEvents):
             (datetime(2019, 11, 6, 1, 0), datetime(2019, 11, 6, 2, 0)),
         ])
 
+    def _get_weekdays(self, recurrence):
+        return [day for day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun') if recurrence[day]]
+
+    def test_update_future_end_local_weekday(self):
+        """ Ending the following events of a recurrence whose events fall on another day in UTC keeps the weekday of the event timezone. """
+        # Fridays at 00:30 in Madrid, Thursdays at 23:30 in UTC
+        event = self.env['calendar.event'].create({
+            'name': 'Recurrent Event',
+            'start': datetime(2026, 1, 1, 23, 30),
+            'stop': datetime(2026, 1, 2, 0, 30),
+            'recurrency': True,
+            'rrule_type': 'weekly',
+            'fri': True,
+            'interval': 1,
+            'count': 6,
+            'event_tz': 'Europe/Madrid',
+        })
+        recurrence = event.recurrence_id
+        event_3 = recurrence.calendar_event_ids.sorted('start')[2]
+        with Form(event_3) as event_form:
+            event_form.recurrence_update = 'future_events'
+            event_form.end_type = 'end_date'
+            event_form.until = date(2026, 2, 13)
+        new_recurrence = event_3.recurrence_id
+        self.assertNotEqual(new_recurrence, recurrence)
+        self.assertEqual(self._get_weekdays(recurrence), ['fri'])
+        self.assertEqual(self._get_weekdays(new_recurrence), ['fri'])
+        self.assertEventDates(recurrence.calendar_event_ids, [
+            (datetime(2026, 1, 1, 23, 30), datetime(2026, 1, 2, 0, 30)),
+            (datetime(2026, 1, 8, 23, 30), datetime(2026, 1, 9, 0, 30)),
+        ])
+        self.assertEventDates(new_recurrence.calendar_event_ids, [
+            (datetime(2026, 1, 15, 23, 30), datetime(2026, 1, 16, 0, 30)),
+            (datetime(2026, 1, 22, 23, 30), datetime(2026, 1, 23, 0, 30)),
+            (datetime(2026, 1, 29, 23, 30), datetime(2026, 1, 30, 0, 30)),
+            (datetime(2026, 2, 5, 23, 30), datetime(2026, 2, 6, 0, 30)),
+            (datetime(2026, 2, 12, 23, 30), datetime(2026, 2, 13, 0, 30)),
+        ])
+
+    def test_update_all_time_local_weekday(self):
+        """ Moving all the events of a recurrence to the next day in the event timezone, but not in UTC, keeps only the new weekday. """
+        # Thursdays at 23:30 in Madrid, 22:30 in UTC
+        event = self.env['calendar.event'].create({
+            'name': 'Recurrent Event',
+            'start': datetime(2026, 1, 1, 22, 30),
+            'stop': datetime(2026, 1, 1, 23, 0),
+            'recurrency': True,
+            'rrule_type': 'weekly',
+            'thu': True,
+            'interval': 1,
+            'count': 3,
+            'event_tz': 'Europe/Madrid',
+        })
+        recurrence_id = event.recurrence_id.id
+        event_2 = event.recurrence_id.calendar_event_ids.sorted('start')[1]
+        # Fridays at 00:30 in Madrid, still Thursdays in UTC
+        with Form(event_2) as event_form:
+            event_form.recurrence_update = 'all_events'
+            event_form.start = datetime(2026, 1, 8, 23, 30)
+            event_form.stop = datetime(2026, 1, 9, 0, 0)
+        new_recurrence = self.env['calendar.recurrence'].search([('id', '>', recurrence_id)])
+        self.assertEqual(self._get_weekdays(new_recurrence), ['fri'])
+        self.assertEventDates(new_recurrence.calendar_event_ids, [
+            (datetime(2026, 1, 1, 23, 30), datetime(2026, 1, 2, 0, 0)),
+            (datetime(2026, 1, 8, 23, 30), datetime(2026, 1, 9, 0, 0)),
+            (datetime(2026, 1, 15, 23, 30), datetime(2026, 1, 16, 0, 0)),
+        ])
+
 class TestUpdateMultiDayWeeklyRecurrentEvents(TestRecurrentEvents):
 
     @classmethod

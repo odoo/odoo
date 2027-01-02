@@ -1229,6 +1229,13 @@ class Meeting(models.Model):
             'day': event_date.day,
         }
 
+    def _get_recurrence_date(self, start, timezone):
+        """ Return the date of `start` (naive UTC datetime) in `timezone`, the timezone of the recurrence rule. """
+        self.ensure_one()
+        if self.allday:
+            return start.date()
+        return pytz.utc.localize(start).astimezone(timezone).date()
+
     def _split_recurrence(self, time_values):
         """Apply time changes to events and update the recurrence accordingly.
 
@@ -1318,8 +1325,9 @@ class Meeting(models.Model):
     def _get_updated_recurrence_values(self, new_start_date):
         """ Copy values from current recurrence and update the start date weekday. """
         [previous_recurrence_values] = self.recurrence_id.copy_data()
-        if self.start.weekday() != new_start_date.weekday():
-            previous_recurrence_values.pop(weekday_to_field(self.start.weekday()), None)
+        start_date = self._get_recurrence_date(self.start, self.recurrence_id._get_timezone())
+        if start_date.weekday() != new_start_date.weekday():
+            previous_recurrence_values.pop(weekday_to_field(start_date.weekday()), None)
         return previous_recurrence_values
 
     def _update_future_events(self, values, time_values, recurrence_values):
@@ -1332,7 +1340,7 @@ class Meeting(models.Model):
         update_dict = self._get_time_update_dict(base_event, time_values)
         time_values.update(update_dict)
         # Get base values from the previous recurrence and update the start date weekday field.
-        start_date = time_values['start'].date() if 'start' in time_values else self.start.date()
+        start_date = self._get_recurrence_date(time_values.get('start', self.start), self.recurrence_id._get_timezone())
         previous_recurrence_values = self._get_updated_recurrence_values(start_date)
 
         # Trim previous recurrence at current event, deleting following events except for the updated event.
@@ -1371,7 +1379,8 @@ class Meeting(models.Model):
 
         if self._check_values_to_sync(values) or time_values or recurrence_values:
             # Get base values from the previous recurrence and update the start date weekday field.
-            start_date = time_values['start'].date() if 'start' in time_values else self.start.date()
+            timezone = self.recurrence_id._get_timezone()
+            start_date = self._get_recurrence_date(time_values.get('start', self.start), timezone)
             old_recurrence_values = self._get_updated_recurrence_values(start_date)
 
             # Archive all events and delete recurrence, reactivate base event and apply updated values.
@@ -1388,9 +1397,10 @@ class Meeting(models.Model):
                 base_event._reset_attendees_status()
 
             # Combine parameters from previous recurrence with the new recurrence parameters.
+            # The base event has no recurrence anymore: take its date in the timezone of the previous one.
             new_values = {
                 **old_recurrence_values,
-                **base_event._get_recurrence_params(),
+                **base_event._get_recurrence_params_by_date(base_event._get_recurrence_date(base_event.start, timezone)),
                 **recurrence_values,
             }
             new_values.pop('rrule', None)
