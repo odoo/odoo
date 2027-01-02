@@ -2,6 +2,17 @@
 <odoo>
 
     <template id="report_invoice" inherit_id="account.report_invoice">
+        <xpath expr="//t[@t-call='web.html_container']" position="before">
+            <t t-set="l10n_hu_compact_header"
+               t-value="report_type == 'pdf' and not env.context.get('snailmail_layout')
+                        and all(move._get_name_invoice_report() == 'l10n_hu_edi.report_invoice_document' for move in docs)"/>
+            <t t-if="l10n_hu_compact_header">
+                <!-- Folder has the title in the header -->
+                <t t-set="data_report_margin_top"
+                   t-value="34 if env.ref('web.external_layout_folder') in docs.company_id.external_report_layout_id else 26"/>
+                <t t-set="data_report_header_spacing" t-value="data_report_margin_top"/>
+            </t>
+        </xpath>
         <xpath expr='//t[@t-call="account.report_invoice_document"]' position="after">
             <t t-if="o._get_name_invoice_report() == 'l10n_hu_edi.report_invoice_document'" t-call="l10n_hu_edi.report_invoice_document" t-lang="lang"/>
         </xpath>
