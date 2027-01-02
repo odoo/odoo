@@ -1007,6 +1007,38 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
         xml = invoice._l10n_pl_edi_render_xml()
         self.assertEqual(self._get_xml_value(xml, "//ns:Podmiot2/ns:DaneIdentyfikacyjne/ns:NIP"), '1111111111')
 
+<<<<<<< a771cc92fbcb03f1705c067a48f42a165886217a
+||||||| 8712e3cf59399722af026240e7c474eb2e36b629
+    def test_import_invoice_discount_is_correctly_set(self):
+        self._assert_import_invoice('invoice_with_discount.xml', [
+            {
+                "price_unit": 41.37,
+                "price_subtotal": 103.43
+            },
+            {
+                "price_unit": 118.3,
+                "price_subtotal": 1064.7
+            }
+        ])
+
+=======
+    def test_import_invoice_discount_is_correctly_set(self):
+        # Net prices: lines 1-2 discount per unit, lines 3-5 per line
+        self._assert_import_invoice('invoice_with_net_discount.xml', [
+            {'price_unit': 41.37, 'price_subtotal': 103.43},
+            {'price_unit': 900.0, 'price_subtotal': 18000.0},
+            {'price_unit': 41.368, 'price_subtotal': 103.42},
+            {'price_unit': 118.3, 'price_subtotal': 1064.7},
+            {'price_unit': 90.0, 'price_subtotal': -180.0},
+        ])
+        # Gross prices: line 1 discount per unit, line 2 per line, line 3 without P_11A
+        self._assert_import_invoice('invoice_with_gross_discount.xml', [
+            {'price_unit': 80.0, 'price_subtotal': 160.0},
+            {'price_unit': 80.0, 'price_subtotal': 160.0},
+            {'price_unit': 9.0, 'price_subtotal': 27.0},
+        ])
+
+>>>>>>> 05fcfaacc5ba7abadbc2abf985420b171b5205de
     def test_cron_creates_empty_move_on_parsing_error(self):
         """ Create empty journal entry for malformed XML """
 
