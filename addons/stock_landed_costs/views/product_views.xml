@@ -15,6 +15,7 @@
                         nolabel="1"
                         invisible="not landed_cost_ok or type != 'service'"
                         widget="many2many_tags"
+                        domain="[('type', '=', 'consu'), ('product_tmpl_id', '!=', id)]"
                         placeholder="All Products"
                         context="{'search_default_group_by_categ_id': 1}"/>
                     <field name="split_method_landed_cost" invisible="not landed_cost_ok or type != 'service'"/>
