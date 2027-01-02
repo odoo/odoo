@@ -39,17 +39,31 @@ patch(CustomerAddress.prototype, {
         const data = await this.waitFor(super._onChangeCountry(...arguments));
 
         let choices = [];
+        let cityId;
         if (this._getSelectedCountryEnforceCities()) {
             const cityInput = this.addressForm.city;
             cityInput.value = '';
             this._hideInput('city');
             this._showInput('city_id');
             choices = data.cities || [];
+            if (init) {
+                // At first loading, keep the rendered cities (those of the selected state)
+                // and the city
+                cityId = this.elementCities.value;
+                const ids = new Set(choices.map((city) => String(city.id)));
+                const renderedCities = [...this.elementCities.options]
+                    .filter((option) => option.value && !ids.has(option.value))
+                    .map((option) => ({ ...option.dataset, id: option.value, name: option.text }));
+                choices = [...choices, ...renderedCities];
+            }
         } else {
             this._hideInput('city_id');
             this._showInput('city');
         }
         this._changeOption(this.elementCities, choices);
+        if (cityId) {
+            this.elementCities.value = cityId;
+        }
     },
 
     _changeOption(selectElement, choices) {
