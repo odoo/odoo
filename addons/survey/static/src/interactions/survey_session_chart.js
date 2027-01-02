@@ -141,8 +141,7 @@ export class SurveySessionChart extends Interaction {
                     },
                     x: {
                         ticks: {
-                            minRotation: 20,
-                            maxRotation: 90,
+                            maxRotation: 0,
                             font: {
                                 size: "20",
                                 weight: "bold",
