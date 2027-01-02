@@ -303,6 +303,32 @@ class TestAccountAccount(TestAccountMergeCommon):
         self.assertEqual(account_to_process.account_type, 'expense')
         self.assertEqual(account_to_process.tag_ids.name, 'Test tag')
 
+    def test_get_closest_parent_account_without_cash_flow_tags(self):
+        """ The indirect cash flow tags depend on what the account is, so they are not taken from the account preceding it. """
+        trade_receivable_tag = self.env.ref('account.account_tag_wcap_trade_receivable')
+        self.env['account.account'].create({
+            'code': 99998,
+            'name': 'Receivable',
+            'account_type': 'asset_receivable',
+            'tag_ids': [Command.set(trade_receivable_tag.ids), Command.create({'name': 'Test tag'})],
+        })
+        account_to_process = self.env['account.account'].create({
+            'code': 99999,
+            'name': 'Bank',
+            'account_type': 'asset_cash',
+        })
+
+        self.assertEqual(account_to_process.tag_ids.name, 'Test tag')
+
+    def test_bank_journal_account_without_cash_flow_tags(self):
+        bank_account = self.env['account.journal'].create({
+            'name': 'Another bank',
+            'type': 'bank',
+            'code': 'BNK99',
+        }).default_account_id
+
+        self.assertNotIn(self.env.ref('account.account_tag_wcap_trade_receivable'), bank_account.tag_ids)
+
     def test_search_new_account_code(self):
         """ Test whether the account codes tested for availability are the ones we expect. """
         # pylint: disable=bad-whitespace

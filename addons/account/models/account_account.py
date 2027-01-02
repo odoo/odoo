@@ -676,7 +676,24 @@ class AccountAccount(models.Model):
     @api.depends('code')
     def _compute_account_tags(self):
         accounts_to_process = self.filtered(lambda account: account.code and not account.tag_ids)
+        if not accounts_to_process:
+            return
         self._get_closest_parent_account(accounts_to_process, 'tag_ids', default_value=[])
+        cash_flow_tags = self._get_cash_flow_indirect_tags()
+        for account in accounts_to_process:
+            account.tag_ids = account.tag_ids._origin - cash_flow_tags
+
+    def _get_cash_flow_indirect_tags(self):
+        tag_xmlids = self.env['ir.model.data'].sudo().search_fetch(
+            Domain('module', '=', 'account')
+            & Domain('model', '=', 'account.account.tag')
+            & Domain.OR([
+                *(Domain('name', '=like', f'account\\_tag\\_{prefix}\\_%') for prefix in ('adj', 'wcap', 'op', 'inv', 'fin')),
+                Domain('name', '=', 'account_tag_non_applicable'),
+            ]),
+            ['res_id'],
+        )
+        return self.env['account.account.tag'].browse(tag_xmlids.mapped('res_id'))
 
     def _get_closest_parent_account(self, accounts_to_process, field_name, default_value):
         """
