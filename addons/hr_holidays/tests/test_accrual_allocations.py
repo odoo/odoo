@@ -1320,6 +1320,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             'attendance_ids': [],
         })
         cls.employee_without_calendar = cls.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'employee without calendar',
             'resource_calendar_id': calendar_without_hours.id,
         })
@@ -1451,6 +1452,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             'unit_of_measure': 'day',
         })
         cls.dummy_test_employee = cls.env['hr.employee'].create([{
+            'date_version': '2010-01-01',
             'name': 'Department Employee 1',
             'company_id': cls.company.id,
         }])

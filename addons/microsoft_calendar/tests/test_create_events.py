@@ -638,6 +638,7 @@ class TestCreateEvents(TestCommon):
         })
         self.employee_emp = self.env['hr.employee'].create({
             'name': 'Marc Demo',
+            'date_version': '2010-01-01',
             'user_id': self.user_employee.id,
             'department_id': self.rd_dept.id,
         })

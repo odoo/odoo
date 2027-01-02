@@ -64,6 +64,7 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
             domain=[('count_as', '=', 'absence'), ('holiday_id', '=', False)],
         )
         validated = self.env.user.has_group('hr_holidays.group_hr_holidays_user') or self.work_entry_type_id.leave_validation_type == 'no_validation'
+        approver_field = 'second_approver_id' if self.work_entry_type_id.leave_validation_type == 'both' else 'first_approver_id'
         values = []
         for employee in employees:
             if work_days_data[employee.id]['days'] > 0:
@@ -75,6 +76,8 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
                     'employee_id': employee.id,
                     'state': 'validate' if validated else 'confirm',
                 }
+                if validated:
+                    employee_values[approver_field] = self.env.user.employee_id.id
                 if self.work_entry_type_request_unit == 'hour':
                     employee_values['request_hour_from'] = self.hour_from
                     employee_values['request_hour_to'] = self.hour_to
@@ -125,6 +128,12 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
             (conflicting_leaves - one_day_leaves)._split_leaves(self.date_from, self.date_to + timedelta(days=1))
 
         vals_list = self._prepare_employees_holiday_values(employees, date_from_tz, date_to_tz)
+        # create() returns one record per values, all the time off have to be validated below
+        vals_list = [
+            part_vals
+            for vals in vals_list
+            for part_vals in self.env['hr.leave'].with_context(multi_leave_request=True)._get_version_parts_vals(vals)
+        ]
         leaves = self.env['hr.leave'].with_context(
             tracking_disable=True,
             mail_activity_automation_skip=True,

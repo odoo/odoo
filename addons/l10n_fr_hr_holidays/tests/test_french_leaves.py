@@ -24,6 +24,7 @@ class TestFrenchLeaves(TransactionCase):
         })
 
         cls.employee = cls.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Louis',
             'sex': 'male',
             'birthday': '1973-03-29',
@@ -608,3 +609,31 @@ class TestFrenchLeaves(TransactionCase):
             'request_date_to': '2024-12-25',
         })
         self.assertEqual(leave.number_of_days, 4.0, 'Public holidays for French part-time employees should be considered')
+
+    def test_time_off_outside_versions_has_no_duration(self):
+        # The days before the first version count for nothing, whatever the french rules
+        employee_calendar = self.env['resource.calendar'].create({
+            'name': 'Employee Calendar',
+            'attendance_ids': [
+                (0, 0, {'dayofweek': '2', 'hour_from': 8, 'hour_to': 12}),
+                (0, 0, {'dayofweek': '2', 'hour_from': 13, 'hour_to': 17}),
+            ],
+        })
+        self.company.resource_calendar_id = self.base_calendar
+        employee = self.env['hr.employee'].create({
+            'name': 'Late arrival',
+            'company_id': self.company.id,
+            'date_version': '2021-09-06',
+            'resource_calendar_id': employee_calendar.id,
+        })
+        self.env['hr.leave'].create({
+            'name': 'Test',
+            'work_entry_type_id': self.time_off_type.id,
+            'employee_id': employee.id,
+            'request_date_from': '2021-09-01',
+            'request_date_to': '2021-09-08',
+        })
+        outside, inside = self.env['hr.leave'].search([('employee_id', '=', employee.id)], order='request_date_from')
+        self.assertEqual((outside.request_date_to.isoformat(), outside.number_of_days, outside.state), ('2021-09-05', 0, 'validate'))
+        self.assertEqual(inside.request_date_from.isoformat(), '2021-09-06')
+        self.assertTrue(inside.number_of_days)

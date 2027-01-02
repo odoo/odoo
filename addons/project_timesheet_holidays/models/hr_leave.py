@@ -22,6 +22,8 @@ class HrLeave(models.Model):
         vals_list = []
         leave_ids = []
         leaves_with_active_employee = self.filtered(lambda l: l.employee_id.active)
+        # the employee does not work outside their versions: nothing to timesheet
+        leaves_outside_versions = leaves_with_active_employee._get_leaves_outside_versions()
         calendar_leaves_data = self.env['resource.calendar.leaves']._read_group([('holiday_id', 'in', leaves_with_active_employee.ids)], ['holiday_id'], ['id:array_agg'])
         mapped_calendar_leaves = {leave: calendar_leave_ids[0] for leave, calendar_leave_ids in calendar_leaves_data}
         for leave in leaves_with_active_employee:
@@ -31,7 +33,7 @@ class HrLeave(models.Model):
                 continue
 
             leave_ids.append(leave.id)
-            if not leave.employee_id:
+            if not leave.employee_id or leave in leaves_outside_versions:
                 continue
 
             employee = leave.employee_id

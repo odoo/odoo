@@ -98,6 +98,9 @@ class HrLeaveEmployeeReport(models.Model):
             'date_from': report_record.pop('day_aligned_date_from'),
             'date_to': report_record.pop('day_aligned_date_to'),
             'employee_id': report_record['employee_id'],
+            # the day of the row, to find out whether the employee has a version on it
+            'request_date_from': report_record['working_schedule_aligned_date_from'].date(),
+            'request_date_to': report_record['working_schedule_aligned_date_from'].date(),
              **leave_info_by_id[report_record['leave_id']],
         } for report_record in report_records]
         virtual_leaves = self.env['hr.leave']

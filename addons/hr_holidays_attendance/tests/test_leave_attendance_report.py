@@ -562,6 +562,7 @@ class TestLeaveAttendanceReport(TestHrHolidaysCommon):
         })
         employee = self.env['hr.employee'].create({
             'name': 'Test User Without Version',
+            'date_version': '2025-01-01',
             'company_id': self.env.company.id,
             'resource_calendar_id': self.employee_emp.resource_calendar_id.id
         })
