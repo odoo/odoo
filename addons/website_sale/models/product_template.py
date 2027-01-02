@@ -12,7 +12,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.http import request
 from odoo.modules.db import FunctionStatus
-from odoo.tools import float_round, is_html_empty, lazy
+from odoo.tools import float_round, groupby, is_html_empty, lazy
 from odoo.tools.sql import SQL, column_exists
 from odoo.tools.translate import adapt_translated_field_value, html_translate
 
@@ -780,7 +780,7 @@ class ProductTemplate(models.Model):
             return {}
 
         currency = website.currency_id
-        pricelist_prices_and_rules = pricelist_sudo._compute_price_rule(self, 1.0)
+        pricelist_prices_and_rules = self._get_sales_prices_pricelist_prices(pricelist_sudo)
         comparison_prices_enabled = self.env["res.groups"]._is_feature_enabled(
             "website_sale.group_product_price_comparison"
         )
@@ -790,7 +790,7 @@ class ProductTemplate(models.Model):
 
         res = {}
         for template in self:
-            pricelist_price, pricelist_rule_ids = pricelist_prices_and_rules[template.id]
+            product, pricelist_price, pricelist_rule_ids = pricelist_prices_and_rules[template.id]
             pricelist_rule_id = next(iter(pricelist_rule_ids), False)
 
             # Reset the prefetch so that the taxes of other companies are not computed (e.g. their
@@ -822,7 +822,7 @@ class ProductTemplate(models.Model):
                         break
 
                 pricelist_base_price = base_rule._compute_price(
-                    product=template, quantity=1.0, uom=template._get_main_uom(), currency=currency
+                    product=product, quantity=1.0, uom=product._get_main_uom(), currency=currency
                 )
 
                 if currency.compare_amounts(pricelist_base_price, pricelist_price) == 1:
@@ -842,17 +842,50 @@ class ProductTemplate(models.Model):
                 )
 
             if uom_price_enabled:
-                product_or_template = template.product_variant_id or template
-                price_per_base_uom = product_or_template._get_main_uom()._compute_price(
-                    price=template_price_vals["price_reduce"], to_unit=product_or_template.uom_id
+                price_per_base_uom = product._get_main_uom()._compute_price(
+                    price=template_price_vals["price_reduce"], to_unit=product.uom_id
                 )
-                template_price_vals["base_unit_price"] = product_or_template._get_base_unit_price(
+                template_price_vals["base_unit_price"] = product._get_base_unit_price(
                     price_per_base_uom
                 )
 
             res[template.id] = template_price_vals
 
         return res
+
+    def _get_sales_prices_pricelist_prices(self, pricelist):
+        """Compute the shop pricelist price of each template.
+
+        Pricelist rules may target variants, so price the variant the product page opens on, or the
+        template if that variant does not exist. The priced record holds the extra prices of the
+        combination in its context, as on the product page.
+
+        :param pricelist: `product.pricelist` record, possibly empty
+        :return: {template_id: (priced variant or template, price, pricelist rule ids)}
+        :rtype: dict
+        """
+        # Fetched in batch, as the combinations are then searched one template at a time.
+        self.product_variant_ids.fetch(["active"])
+        product_by_template = {}
+        for template in self:
+            combination = template._get_first_available_combination()
+            product = template._get_variant_for_combination(combination) or template
+            product_by_template[template] = product.with_context(
+                **product._get_product_price_context(combination),
+            )
+
+        # Extra prices are given by the context: only batch the products sharing the same one.
+        prices = defaultdict(dict)
+        for (model_name, env), products in groupby(
+            product_by_template.values(), key=lambda product: (product._name, product.env),
+        ):
+            prices[model_name].update(
+                pricelist._compute_price_rule(env[model_name].concat(products), 1.0),
+            )
+        return {
+            template.id: (product, *prices[product._name][product.id])
+            for template, product in product_by_template.items()
+        }
 
     def _is_purchasable(self, product=None) -> bool:  # noqa: ARG002
         """Determine whether the given product can be sold through the eCommerce shop."""
@@ -1616,7 +1649,7 @@ class ProductTemplate(models.Model):
         website_domain = self.env.website.website_domain()
 
         for product, data in zip(self, results_data):
-            combination_info = product._get_combination_info(only_template=True)
+            combination_info = product._get_combination_info()
             values = product.attribute_line_ids.value_ids
             tags = product.product_tag_ids.filtered("visible_to_customers").read(["name"])
             categories = product.public_categ_ids.filtered_domain(website_domain).read(["name"])
@@ -2020,6 +2053,7 @@ class ProductTemplate(models.Model):
             not self.is_storable
             or self.allow_out_of_stock_order
             or not self.env.context.get("website_id")
+            or self._is_sold_out()  # Don't go through all the combinations for nothing
         ):
             return res
 

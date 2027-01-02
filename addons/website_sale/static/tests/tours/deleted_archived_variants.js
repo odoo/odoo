@@ -5,8 +5,8 @@ import { pickPills } from "@website_sale/js/tours/tour_utils";
 registry.category("web_tour.tours").add("website_sale.deleted_archived_variants", {
     steps: () => [
         {
-            content: "check price on /shop (template price)",
-            trigger: '.oe_product_cart .oe_currency_value:contains("1.00")',
+            content: "check price on /shop (first possible variant)",
+            trigger: ".oe_product_cart .oe_currency_value:text(31.00)",
             run: "click",
         },
         {
