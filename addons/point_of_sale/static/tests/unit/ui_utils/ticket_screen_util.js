@@ -12,6 +12,12 @@ export async function selectTicketOrder(reference) {
     await contains(`.ticket-screen .order-row:contains("${reference}")`).click();
 }
 
+export async function clickTicketOrderline(productName) {
+    await ensureTicketPane("cart");
+    await contains(`.ticket-screen .orderline .product-name:contains("${productName}")`).click();
+    await animationFrame();
+}
+
 export async function loadSelectedOrder() {
     if (isMobile()) {
         await ensureTicketPane("order");

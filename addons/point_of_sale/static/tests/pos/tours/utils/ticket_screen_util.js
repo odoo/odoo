@@ -29,6 +29,9 @@ export function selectOrder(orderName) {
         },
     ];
 }
+export function clickOrderline(productName, quantity = "1") {
+    return inLeftSide(ProductScreen.clickLine(productName, quantity));
+}
 export function selectOrderByPrice(price) {
     return [
         {

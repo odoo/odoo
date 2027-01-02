@@ -144,6 +144,7 @@ test("RefundStayCurrentTableTour: refund from another table creates floating ord
     await animationFrame();
     await contains('.ticket-screen .order-row:contains("001")').click();
     await animationFrame();
+    await Utils.clickTicketOrderline("TEST");
 
     if (Utils.isMobile()) {
         await Utils.clickTicketReviewButton();
