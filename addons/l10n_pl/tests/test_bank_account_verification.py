@@ -1,4 +1,3 @@
-import json
 from datetime import date, datetime
 
 from freezegun import freeze_time
@@ -13,17 +12,20 @@ from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.addons.l10n_pl.tests.utils.utils import FakeResponse
 
 
-def _make_request_patched(self, combinations, date=False):
-    return FakeResponse(combinations)
+def _make_request_patched(self, combinations):
+    # Mirror _make_request: raise on error status, otherwise return the JSON body.
+    response = FakeResponse(combinations)
+    response.raise_for_status()
+    return response.json()
 
 
-def _make_request_answering_previous_day_patched(self, endpoint, params=None):
+def _make_request_answering_previous_day_patched(self, combinations):
     # the API answers with the validity date of its data, which can differ from the requested date
-    response = FakeResponse(endpoint)
-    content = json.loads(response.content)
+    response = FakeResponse(combinations)
+    response.raise_for_status()
+    content = response.json()
     content['validity_date'] = '2026-01-30'
-    response.content = json.dumps(content).encode()
-    return response
+    return content
 
 
 @tagged('post_install', 'post_install_l10n', '-at_install')
