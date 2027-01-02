@@ -10,7 +10,7 @@ import { assets, AssetsLoadingError } from "@web/core/assets";
 import { WebClient } from "@web/webclient/webclient";
 
 import { defineHrModels } from "@hr/../tests/hr_test_helpers";
-import { HrWorkLocation } from "@hr/../tests/mock_server/mock_models/hr_work_location";
+import { HrWorkSite } from "@hr/../tests/mock_server/mock_models/hr_work_site";
 
 describe.current.tags("desktop");
 defineHrModels();
@@ -19,8 +19,8 @@ defineHrModels();
 let maps;
 
 beforeEach(() => {
-    HrWorkLocation._records = [
-        { id: 1, name: "Brussels Office", location_type: "office", latitude: 0, longitude: 0 },
+    HrWorkSite._records = [
+        { id: 1, name: "Brussels Office", latitude: 0, longitude: 0 },
     ];
     maps = [];
     patchWithCleanup(assets, {
@@ -61,7 +61,7 @@ beforeEach(() => {
             },
         },
     });
-    onRpc("hr.work.location", "write", ({ args }) => {
+    onRpc("hr.work.site", "write", ({ args }) => {
         expect.step(`write ${JSON.stringify(args)}`);
     });
 });
@@ -77,7 +77,7 @@ async function openLocationPicker(context) {
     });
 }
 
-test("location picker of a work location with coordinates", async () => {
+test("location picker of a work site with coordinates", async () => {
     await openLocationPicker({ location_latitude: 50.8503, location_longitude: 4.3517 });
 
     expect(".o_hr_location_picker form[role=search]").toHaveCount(1);
@@ -89,7 +89,7 @@ test("location picker of a work location with coordinates", async () => {
     expect(".o_hr_location_picker").toHaveCount(0);
 });
 
-test("location picker of a work location without coordinates", async () => {
+test("location picker of a work site without coordinates", async () => {
     // Without coordinates nor access to the position of the device, there is nothing to show
     await openLocationPicker({ location_latitude: 0, location_longitude: 0 });
     expect(".o_hr_location_picker .o_workplace_map").toHaveCount(0);
