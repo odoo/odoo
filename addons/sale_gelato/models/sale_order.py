@@ -104,16 +104,14 @@ class SaleOrder(models.Model):
 
         :return: None
         """
-        delivery_line = self.order_line.filtered(
-            lambda line: line.is_delivery and line.product_id.default_code in ("normal", "express")
-        )
+        gelato_delivery_method = self.carrier_id.filtered(lambda dm: dm.delivery_type == "gelato")
         payload = {
             "orderType": "draft",  # The order is confirmed/deleted later, see @post_commit hooks.
             "orderReferenceId": self.id,
             "customerReferenceId": f"Odoo Partner #{self.partner_id.id}",
             "currency": self.currency_id.name,
             "items": self._gelato_prepare_items_payload(),
-            "shipmentMethodUid": delivery_line.product_id.default_code or "cheapest",
+            "shipmentMethodUid": gelato_delivery_method.gelato_shipping_service_type or "cheapest",
             "shippingAddress": self.partner_shipping_id._gelato_prepare_address_payload(),
         }
         try:
@@ -133,6 +131,7 @@ class SaleOrder(models.Model):
                 with self.env.registry.cursor() as cr:
                     order = self.with_env(self.env(cr=cr))
                     order._delete_order_on_gelato(data["id"])
+
         except UserError as exc:
             raise UserError(
                 self.env._(

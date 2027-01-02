@@ -60,7 +60,7 @@ class TestInStoreDeliveryController(PaymentHttpCommon, ClickAndCollectCommon):
         self.assertEqual(self.cart.carrier_id, self.in_store_dm)
 
     def test_selecting_store_converts_delivery_price_to_order_currency(self):
-        self.dm_product.list_price = 5.0
+        self.in_store_dm.fixed_price = 5.0
         currency = self.setup_other_currency("GBP", rates=[("2000-01-01", 2.0)])
         order = self._create_in_store_delivery_order(
             pricelist_id=self._create_pricelist(currency_id=currency.id).id, carrier_id=False
