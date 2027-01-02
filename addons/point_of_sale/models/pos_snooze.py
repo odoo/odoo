@@ -20,13 +20,19 @@ class PosSnooze(models.Model):
     pos_config_id = fields.Many2one('pos.config', string='POS Config', ondelete="cascade", required=True, index=True)
     start_time = fields.Datetime(string='Start Time', required=True)
     end_time = fields.Datetime(string='End Time', required=False)
+    is_indefinite = fields.Boolean(string='Indefinite', help="The record stays snoozed across sessions until the snooze is stopped manually.")
     type = fields.Selection(selection=[('product', 'Product')], string="Snoozed for?",
         required=True, default="product")
+
+    _indefinite_without_end_time = models.Constraint(
+        'CHECK(NOT is_indefinite OR end_time IS NULL)',
+        "An indefinite snooze cannot have an end time.",
+    )
 
     @api.model
     def _load_pos_data_fields(self, config):
         params = super()._load_pos_data_fields(config)
-        params += ['id', 'product_template_id', 'pos_config_id', 'start_time', 'end_time', 'type']
+        params += ['id', 'product_template_id', 'pos_config_id', 'start_time', 'end_time', 'is_indefinite', 'type']
         return params
 
     def _cron_clean_records(self):

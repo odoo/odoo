@@ -13,6 +13,9 @@ export class PosSnooze extends Base {
 
     // Empty once the snooze is over.
     getCountdown(now = DateTime.now(), format = "hh:mm:ss") {
+        if (this.is_indefinite) {
+            return _t("Indefinitely");
+        }
         if (!this.end_time) {
             return _t("Next session");
         }
@@ -21,6 +24,9 @@ export class PosSnooze extends Base {
     }
 
     getLabel(now = DateTime.now()) {
+        if (this.is_indefinite) {
+            return _t("Snoozed - indefinitely");
+        }
         if (!this.end_time) {
             return _t("Snoozed - session");
         }
