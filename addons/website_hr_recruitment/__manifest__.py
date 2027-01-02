@@ -21,6 +21,7 @@
     ],
     'demo': [
         'data/hr_job_demo.xml',
+        'data/hr_applicant_demo.xml',
     ],
     'application': True,
     'auto_install': ['hr_recruitment', 'website_mail'],

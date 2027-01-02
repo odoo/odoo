@@ -312,7 +312,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertFalse(new_skill.valid_to)
         self.assertEqual(len(self.t_applicant.applicant_skill_ids), 6)
 
-        index = self.t_applicant.current_applicant_skill_ids.ids.index(new_skill.id)
+        index = applicant_form.current_applicant_skill_ids.ids.index(new_skill.id)
         with applicant_form.current_applicant_skill_ids.edit(index) as cas:
             cas.skill_level_id = self.t_skill_level_2
         applicant_form.save()
@@ -361,7 +361,7 @@ class TestApplicantSkills(TransactionCase):
             "Creating a new skill should result in the applicant having 6 skills.",
         )
 
-        index = self.t_applicant.current_applicant_skill_ids.ids.index(new_skill.id)
+        index = applicant_form.current_applicant_skill_ids.ids.index(new_skill.id)
         # Remove the brand new skill
         applicant_form.current_applicant_skill_ids.remove(index=index)
         applicant_form.save()

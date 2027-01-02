@@ -21,6 +21,7 @@ to allow you to define interviews for different jobs.
     'demo': [
         'data/survey_demo.xml',
         'data/hr_job_demo.xml',
+        'data/survey_user_input_demo.xml',
     ],
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',
