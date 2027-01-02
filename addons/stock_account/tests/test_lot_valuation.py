@@ -771,3 +771,16 @@ class TestLotValuation(TestStockValuationCommon):
             lot_form.name = 'lot4'
         self.assertEqual(lot_form.record.standard_price, 5)
         self.assertEqual(lot_form.record.total_value, 0)
+
+    def test_out_move_value_ignores_unpicked_lines(self):
+        """ Check that only the picked lines are valued when a delivery is partially picked. """
+        self._make_in_move(self.product, 5, 10, lot_ids=[self.lot1])
+        self._make_in_move(self.product, 3, 10, lot_ids=[self.lot2])
+        out_move = self._make_out_move(self.product, 8, create_picking=True, auto_validate=False)
+        unpicked_line = out_move.move_line_ids.filtered(lambda ml: ml.lot_id == self.lot2)
+        unpicked_line.picked = False
+        out_move.picking_id.with_context(skip_backorder=True).button_validate()
+        self.assertRecordValues(out_move, [{'state': 'done', 'quantity': 5, 'value': 50}])
+        backorder = out_move.picking_id.backorder_ids
+        backorder.button_validate()
+        self.assertRecordValues(backorder.move_ids, [{'state': 'done', 'quantity': 3, 'value': 30}])
