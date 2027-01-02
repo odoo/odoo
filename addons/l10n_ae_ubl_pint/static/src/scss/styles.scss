@@ -1,0 +1,16 @@
+table.o_l10n_ae_invoice_line_table {
+    font-size: 0.8rem;
+}
+
+// Five columns per line, the next ones wrap under them. Fewer than five share the full width, like the standard row.
+.o_l10n_ae_informations > .col {
+    width: 20%;
+    margin-bottom: 0.5rem;
+
+    @for $count from 1 through 4 {
+        &:first-child:nth-last-child(#{$count}),
+        &:first-child:nth-last-child(#{$count}) ~ .col {
+            width: percentage(1 / $count);
+        }
+    }
+}

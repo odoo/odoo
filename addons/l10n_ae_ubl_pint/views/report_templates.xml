@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="l10n_ae_ubl_pint_external_layout_standard" inherit_id="web.external_layout_standard">
+        <xpath expr="//div[@t-field='company.report_footer']" position="replace">
+            <div class="flex-grow-1 text-start me-2">
+                <t>$0</t>
+                <t t-out="l10n_ae_company_identifiers"/>
+            </div>
+        </xpath>
+    </template>
+    <template id="l10n_ae_ubl_pint_external_layout_boxed" inherit_id="web.external_layout_boxed">
+        <xpath expr="//*[@t-field='company.report_footer']" position="after">
+            <t t-out="l10n_ae_company_identifiers"/>
+        </xpath>
+    </template>
+    <template id="l10n_ae_ubl_pint_external_layout_bold" inherit_id="web.external_layout_bold">
+        <xpath expr="//*[@t-field='company.report_footer']" position="after">
+            <t t-out="l10n_ae_company_identifiers"/>
+        </xpath>
+    </template>
+    <template id="l10n_ae_ubl_pint_external_layout_striped" inherit_id="web.external_layout_striped">
+        <xpath expr="//*[@t-field='company.report_footer']" position="after">
+            <t t-out="l10n_ae_company_identifiers"/>
+        </xpath>
+    </template>
+    <template id="l10n_ae_ubl_pint_external_layout_folder" inherit_id="web.external_layout_folder">
+        <!-- Room for the TRN above the title, which only the taller UAE paper format has -->
+        <t t-set="header_shape_height" position="after">
+            <t t-set="header_shape_height"
+               t-if="o and o._name == 'account.move' and o.country_code == 'AE' and o.company_id.paperformat_id.header_spacing &gt;= 60"
+               t-value="'210'"/>
+        </t>
+        <xpath expr="//div[@t-field='company.report_footer']" position="replace">
+            <div class="flex-grow-1 me-2 text-start">
+                <t>$0</t>
+                <t t-out="l10n_ae_company_identifiers"/>
+            </div>
+        </xpath>
+    </template>
+    <template id="l10n_ae_ubl_pint_external_layout_wave" inherit_id="web.external_layout_wave">
+        <xpath expr="//*[@t-field='company.report_footer']" position="after">
+            <t t-out="l10n_ae_company_identifiers"/>
+        </xpath>
+    </template>
+    <template id="l10n_ae_ubl_pint_external_layout_bubble" inherit_id="web.external_layout_bubble">
+        <xpath expr="//*[@t-field='company.report_footer']" position="after">
+            <t t-out="l10n_ae_company_identifiers"/>
+        </xpath>
+    </template>
+</odoo>
