@@ -2877,6 +2877,34 @@ class TestMrpOrder(TestMrpCommon):
         production = production_form.save()
         self.assertEqual(production.workorder_ids[0].duration_expected, 30.0, "Produce 5 with capacity 2, expected is 10mn for each run -> 30mn")
 
+    def test_duration_expected_bom_uom_different_from_mo_uom(self):
+        """ Check that the expected duration remains correct when the UoM of the MO differs from
+        the UoM of its BoM. """
+        # bom_3: 2 Dozens of product_6 (in Units), operations of 60 min on workcenter_1
+        # (setup 10 + cleanup 5, efficiency 80%) -> 15 + cycles * 75 min per work order
+        self.workcenter_1.capacity_ids.unlink()
+        operations = self.bom_3.operation_ids
+        mo = self.env['mrp.production'].create({
+            'product_id': self.product_6.id,
+            'bom_id': self.bom_3.id,
+            'product_qty': 48,
+            'product_uom_id': self.uom_unit.id,
+
+        })
+        mo.action_confirm()
+        workorders = mo.workorder_ids.filtered(lambda wo: wo.operation_id in operations)
+        self.assertEqual(workorders.mapped('duration_expected'), [165, 165])
+
+        # Same for the total duration of the operations, as computed for the MO overview
+        operations_in_mo_uom = operations.with_context(product=mo.product_id, quantity=mo.product_qty, unit=mo.product_uom_id)
+        self.assertEqual(operations_in_mo_uom.mapped('time_total'), [165.0, 165.0])
+
+        # The cycle time computed from the history must also count 2 cycles for 48 Units
+        mo.workorder_ids.duration = 60
+        mo.button_mark_done()
+        operations.time_mode = 'auto'
+        self.assertEqual(operations.mapped('time_cycle'), [30.0, 30.0])
+
     def test_workorder_set_duration(self):
         """ Test that manually setting duration correctly creates/updates time_ids """
         mo = Form(self.env['mrp.production'])
