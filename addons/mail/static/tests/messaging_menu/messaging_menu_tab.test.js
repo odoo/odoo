@@ -25,7 +25,7 @@ import { messagingMenuHelpers } from "@mail/../tests/mock_server/controllers/dis
 import { toRawValue } from "@mail/utils/common/local_storage";
 
 import { describe, expect, mockPermission, test } from "@odoo/hoot";
-import { rightClick, waitFor, waitUntil } from "@odoo/hoot-dom";
+import { rightClick, waitFor, waitForNone, waitUntil } from "@odoo/hoot-dom";
 import { animationFrame, mockDate } from "@odoo/hoot-mock";
 
 import {
@@ -605,6 +605,61 @@ test("all tab counter leaves out the channel types unchecked in its filter", asy
     await click(".o-mail-MessagingMenu-allTabTypeFilter");
     await click(".o-mail-MessagingMenu-allTabType:text(Direct messages)");
     await contains(".o-mail-MessagingMenu-tab[data-id='all'] .badge:text(1)");
+});
+
+test("all tab call indicator leaves out the channel types unchecked in its filter", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["discuss.channel.rtc.session"].create({
+        channel_member_id: pyEnv["discuss.channel.member"].create({
+            channel_id: channelId,
+            partner_id: pyEnv["res.partner"].create({ name: "Alice" }),
+        }),
+        channel_id: channelId,
+    });
+    localStorage.setItem(
+        makeRecordFieldLocalId(MessagingMenu.localId(), "allTabHiddenChannelTypes"),
+        toRawValue(["channel"])
+    );
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(
+        ".o-mail-MessagingMenu-tab[data-id='channel'] .o-mail-MessagingMenu-tabCallIndicator:count(1)"
+    );
+    await waitForNone(
+        ".o-mail-MessagingMenu-tab[data-id='all'] .o-mail-MessagingMenu-tabCallIndicator"
+    );
+    await click(".o-mail-MessagingMenu-tab[data-id='all']");
+    await click(".o-mail-MessagingMenu-allTabTypeFilter");
+    await click(".o-mail-MessagingMenu-allTabType:text(Channels)");
+    await waitFor(
+        ".o-mail-MessagingMenu-tab[data-id='all'] .o-mail-MessagingMenu-tabCallIndicator:count(1)"
+    );
+});
+
+test("tab call indicator shows the self call first and follows its last action", async () => {
+    const pyEnv = await startServer();
+    const [generalId, salesId] = pyEnv["discuss.channel"].create([
+        { name: "General" },
+        { name: "Sales" },
+    ]);
+    pyEnv["discuss.channel.rtc.session"].create({
+        channel_member_id: pyEnv["discuss.channel.member"].create({
+            channel_id: salesId,
+            partner_id: pyEnv["res.partner"].create({ name: "Alice" }),
+        }),
+        channel_id: salesId,
+    });
+    mockGetMedia();
+    await start();
+    await openDiscuss(generalId);
+    const indicator =
+        ".o-mail-MessagingMenu-tab[data-id='all'] .o-mail-MessagingMenu-tabCallIndicator";
+    await waitFor(`${indicator} [data-icon='volume_up_f']:count(1)`);
+    await click("[title='Start Call']");
+    await waitFor(`${indicator} [data-icon='mic']:count(1)`);
+    await click("[title='Mute']");
+    await waitFor(`${indicator} [data-icon='mic_off']:count(1)`);
 });
 
 test("all tab stays active after a reload when the user works in it", async () => {

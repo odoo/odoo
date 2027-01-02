@@ -3,6 +3,15 @@ import { patch } from "@web/core/utils/patch";
 
 /** @type {import("models").Thread} */
 const DiscussChannelPatch = {
+    setup() {
+        super.setup(...arguments);
+        this.callIndicatorAttClass = this.computed(() =>
+            this.isSelfInCall ? this.store.rtc.lastSelfActionAttClass : {}
+        );
+        this.callIndicatorIcon = this.computed(() =>
+            this.isSelfInCall ? this.store.rtc.lastSelfActionIcon : "volume_up_f"
+        );
+    },
     get isCallDisplayedInChatWindow() {
         return (
             super.isCallDisplayedInChatWindow &&

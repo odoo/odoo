@@ -13,10 +13,10 @@
                     </div>
                     <Dropdown state="this.dropdownState">
                         <button class="o-discuss-CallMenu-actionsButton btn border-0 text-body rounded-4 rounded-start-0 m-0 o-pe-0_5" t-att-class="{ 'o-dropdown-open': this.dropdownState.isOpen }" title="Select Actions">
-                            <i class="oi o-fs-small" t-att-data-icon="this.icon" t-att-class="this.lastSelfActionAttClass"/>
+                            <i class="oi o-fs-small" t-att-data-icon="this.rtc.lastSelfActionIcon" t-att-class="this.rtc.lastSelfActionAttClass"/>
                             <div class="o-discuss-CallMenu-actionsControl position-relative d-flex align-items-center justify-content-center">
-                                <span t-if="this.lastSelfAction?.tags.includes('WARNING_BADGE')" class="o-discuss-CallMenu-warningBadge fw-bold badge p-1 rounded-circle d-inline justify-content-center align-items-center o-discuss-warningBadge bg-warning">
-                                    <i t-if="this.lastSelfAction?.badgeIcon" class="oi" t-att-class="this.lastSelfAction.badgeIconClass" t-att-data-icon="this.lastSelfAction.badgeIcon"/><span t-elif="this.lastSelfAction.badgeText" t-out="this.lastSelfAction.badgeText"/>
+                                <span t-if="this.rtc.lastSelfAction?.tags.includes('WARNING_BADGE')" class="o-discuss-CallMenu-warningBadge fw-bold badge p-1 rounded-circle d-inline justify-content-center align-items-center o-discuss-warningBadge bg-warning">
+                                    <i t-if="this.rtc.lastSelfAction?.badgeIcon" class="oi" t-att-class="this.rtc.lastSelfAction.badgeIconClass" t-att-data-icon="this.rtc.lastSelfAction.badgeIcon"/><span t-elif="this.rtc.lastSelfAction.badgeText" t-out="this.rtc.lastSelfAction.badgeText"/>
                                 </span>
                                 <div t-else="" class="o-discuss-CallMenu-actionsAudioBars">
                                     <TalkingAudioBars t-if="this.rtc.selfSession" session="this.rtc.selfSession"/>
