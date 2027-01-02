@@ -7,8 +7,8 @@ const ADD_LINE_BUTTON = ".o_field_x2many_list_row_add button:first-of-type";
 
 /**
  * A field of the form (also of the quick create of a kanban view), done once
- * focused by the user. On a x2many field showing its lines, it's done by
- * adding a line.
+ * the user leaves its input. On a x2many field showing its lines, it's done
+ * by adding a line.
  */
 export class TutorialStepField extends TutorialStep {
     /**

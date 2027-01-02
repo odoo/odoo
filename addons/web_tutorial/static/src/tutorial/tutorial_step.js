@@ -60,8 +60,8 @@ export class TutorialStep {
      * @abstract
      * @param {ParentNode} root
      * @param {Element} target
-     * @returns {boolean} whether the user's click or focus on the target does
-     *   the step
+     * @returns {boolean} whether the user's click on the target, or leaving
+     *   it (an input), does the step
      */
     isDoneBy() {
         throw new Error(`${this.constructor.name} must define isDoneBy`);
