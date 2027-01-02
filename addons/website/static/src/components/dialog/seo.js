@@ -1,4 +1,3 @@
-import { useLayoutEffect } from "@web/owl2/utils";
 import { _t } from "@web/core/l10n/translation";
 import { deduceURLfromText } from "@html_editor/main/link/utils";
 import { pyToJsLocale, jsToPyLocale } from "@web/core/l10n/utils";
@@ -24,6 +23,7 @@ import {
     t,
     useApp,
     useEffect,
+    useOnChange,
     useProps,
 } from "@odoo/owl";
 import wUtils from "@website/js/utils";
@@ -705,20 +705,22 @@ export class TitleDescription extends Component {
             { defaultTitle: this.props.defaultTitle }
         );
 
-        // Update the title when its input value changes
-        useLayoutEffect(
-            () => {
-                document.title = this.title;
-            },
-            () => [this.seoContext.title]
-        );
-
         // Restore the original title when unmounting the component
         let initialTitle;
         onMounted(() => {
             initialTitle = document.title;
+            document.title = this.title;
         });
         onWillUnmount(() => (document.title = initialTitle));
+
+        // Update the title when its input value changes
+        useOnChange(
+            () => [this.seoContext.title],
+            () => {
+                document.title = this.title;
+            },
+            { initialRun: false }
+        );
     }
 
     //--------------------------------------------------------------------------
