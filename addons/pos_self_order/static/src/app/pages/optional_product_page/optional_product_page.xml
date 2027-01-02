@@ -5,7 +5,7 @@
         <ProductInterface class="'o_self_optional_product_page'" productTemplate="product" goBack.bind="this.goBack">
             <t t-set-slot="content">
                 <!-- Optional Products -->
-                <div class="o_self_optional_product_list o_self_product_list_page overflow-y-auto o_self_fade position-relative">
+                <div class="o_self_optional_product_list o_self_product_list_page overflow-y-auto o_self_fade position-relative" t-att-class="{'mt-0': !product.showProductImageInSelf}">
                     <h1 class="text-center fw-semibold my-4 text-primary">Options</h1>
                     <div class="product_container container o_self_container product_list d-flex flex-wrap justify-content-center gap-sm-4"
                         t-att-class="{'pt-sm-3 pt-lg-4': this.selfOrder.kioskMode, 'pb-2': !this.selfOrder.kioskMode}">
