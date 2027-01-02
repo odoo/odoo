@@ -3,7 +3,7 @@
 {
     'name': 'To-Do',
     'category': 'Productivity/To-Do',
-    'summary': 'Organize your work with memos and to-do lists',
+    'summary': 'Organize your personal work with to-dos and turn them into tasks',
     'sequence': 260,
     'depends': [
         'project',

@@ -2,7 +2,10 @@
 
 {
     'name': 'Project - Purchase - Stock',
-    'description': 'Add a project link between POs and their generated stock pickings.',
+    'summary': 'Keep the project of purchase orders on receipts and replenishments',
+    'description': """
+Receipts inherit the project of their purchase order, and replenishment purchases keep the project that triggered them.
+""",
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',
     'category': 'Services/Project',

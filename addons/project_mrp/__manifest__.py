@@ -1,8 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 {
-    'name': "MRP Project",
-    'summary': "Monitor MRP using project",
+    'name': "Project Manufacturing",
+    'summary': 'Link bills of materials and manufacturing orders to projects',
     'category': 'Services/Project',
     'depends': ['mrp', 'project', 'project_stock'],
     'data': [
