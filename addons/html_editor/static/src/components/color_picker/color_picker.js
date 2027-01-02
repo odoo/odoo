@@ -1,4 +1,5 @@
 import { CustomColorPicker } from "@html_editor/components/color_picker/custom_color_picker/custom_color_picker";
+import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
 import {
     Component,
     providePlugins,
@@ -14,25 +15,104 @@ import { isMobileOS } from "@web/core/browser/feature_detection";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
+import { _t } from "@web/core/l10n/translation";
 import { useTabsKeyboardNavigation } from "@web/core/navigation/navigation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { POSITION_BUS } from "@web/core/position/position_hook";
 import { registry } from "@web/core/registry";
 import { TextTruncateTooltipPlugin } from "@web/core/tooltip/text_truncate_tooltip_plugin";
 import { isCSSColor, isColorGradient, normalizeCSSColor } from "@web/core/utils/colors";
+import { memoize } from "@web/core/utils/functions";
 import { useLayoutEffect } from "@web/owl2/utils";
 
 // These colors are already normalized as per normalizeCSSColor in @web/legacy/js/widgets/colorpicker
-export const DEFAULT_COLORS = [
-    ["#000000", "#424242", "#636363", "#9C9C94", "#CEC6CE", "#EFEFEF", "#F7F7F7", "#FFFFFF"],
-    ["#FF0000", "#FF9C00", "#FFFF00", "#00FF00", "#00FFFF", "#0000FF", "#9C00FF", "#FF00FF"],
-    ["#F7C6CE", "#FFE7CE", "#FFEFC6", "#D6EFD6", "#CEDEE7", "#CEE7F7", "#D6D6E7", "#E7D6DE"],
-    ["#E79C9C", "#FFC69C", "#FFE79C", "#B5D6A5", "#A5C6CE", "#9CC6EF", "#B5A5D6", "#D6A5BD"],
-    ["#E76363", "#F7AD6B", "#FFD663", "#94BD7B", "#73A5AD", "#6BADDE", "#8C7BC6", "#C67BA5"],
-    ["#CE0000", "#E79439", "#EFC631", "#6BA54A", "#4A7B8C", "#3984C6", "#634AA5", "#A54A7B"],
-    ["#9C0000", "#B56308", "#BD9400", "#397B21", "#104A5A", "#085294", "#311873", "#731842"],
-    ["#630000", "#7B3900", "#846300", "#295218", "#083139", "#003163", "#21104A", "#4A1031"],
+// Their names are based on the CSS named colors.
+const DEFAULT_COLOR_SWATCHES = [
+    [
+        { color: "#000000", name: _t("Black") },
+        { color: "#424242", name: _t("Dim gray") },
+        { color: "#636363", name: _t("Gray") },
+        { color: "#9C9C94", name: _t("Silver") },
+        { color: "#CEC6CE", name: _t("Light gray") },
+        { color: "#EFEFEF", name: _t("White smoke") },
+        { color: "#F7F7F7", name: _t("Ghost white") },
+        { color: "#FFFFFF", name: _t("White") },
+    ],
+    [
+        { color: "#FF0000", name: _t("Red") },
+        { color: "#FF9C00", name: _t("Orange") },
+        { color: "#FFFF00", name: _t("Yellow") },
+        { color: "#00FF00", name: _t("Lime") },
+        { color: "#00FFFF", name: _t("Cyan") },
+        { color: "#0000FF", name: _t("Blue") },
+        { color: "#9C00FF", name: _t("Blue violet") },
+        { color: "#FF00FF", name: _t("Magenta") },
+    ],
+    [
+        { color: "#F7C6CE", name: _t("Pink") },
+        { color: "#FFE7CE", name: _t("Blanched almond") },
+        { color: "#FFEFC6", name: _t("Lemon chiffon") },
+        { color: "#D6EFD6", name: _t("Honeydew") },
+        { color: "#CEDEE7", name: _t("Powder blue") },
+        { color: "#CEE7F7", name: _t("Alice blue") },
+        { color: "#D6D6E7", name: _t("Lavender") },
+        { color: "#E7D6DE", name: _t("Misty rose") },
+    ],
+    [
+        { color: "#E79C9C", name: _t("Light coral") },
+        { color: "#FFC69C", name: _t("Peach puff") },
+        { color: "#FFE79C", name: _t("Pale goldenrod") },
+        { color: "#B5D6A5", name: _t("Light green") },
+        { color: "#A5C6CE", name: _t("Light blue") },
+        { color: "#9CC6EF", name: _t("Light sky blue") },
+        { color: "#B5A5D6", name: _t("Plum") },
+        { color: "#D6A5BD", name: _t("Thistle") },
+    ],
+    [
+        { color: "#E76363", name: _t("Indian red") },
+        { color: "#F7AD6B", name: _t("Sandy brown") },
+        { color: "#FFD663", name: _t("Gold") },
+        { color: "#94BD7B", name: _t("Dark sea green") },
+        { color: "#73A5AD", name: _t("Cadet blue") },
+        { color: "#6BADDE", name: _t("Cornflower blue") },
+        { color: "#8C7BC6", name: _t("Medium purple") },
+        { color: "#C67BA5", name: _t("Pale violet red") },
+    ],
+    [
+        { color: "#CE0000", name: _t("Crimson") },
+        { color: "#E79439", name: _t("Dark orange") },
+        { color: "#EFC631", name: _t("Goldenrod") },
+        { color: "#6BA54A", name: _t("Medium sea green") },
+        { color: "#4A7B8C", name: _t("Teal") },
+        { color: "#3984C6", name: _t("Steel blue") },
+        { color: "#634AA5", name: _t("Slate blue") },
+        { color: "#A54A7B", name: _t("Medium violet red") },
+    ],
+    [
+        { color: "#9C0000", name: _t("Dark red") },
+        { color: "#B56308", name: _t("Chocolate") },
+        { color: "#BD9400", name: _t("Dark goldenrod") },
+        { color: "#397B21", name: _t("Green") },
+        { color: "#104A5A", name: _t("Dark slate gray") },
+        { color: "#085294", name: _t("Dark blue") },
+        { color: "#311873", name: _t("Indigo") },
+        { color: "#731842", name: _t("Purple") },
+    ],
+    [
+        { color: "#630000", name: _t("Maroon") },
+        { color: "#7B3900", name: _t("Saddle brown") },
+        { color: "#846300", name: _t("Olive") },
+        { color: "#295218", name: _t("Dark green") },
+        { color: "#083139", name: _t("Dark teal") },
+        { color: "#003163", name: _t("Navy") },
+        { color: "#21104A", name: _t("Midnight blue") },
+        { color: "#4A1031", name: _t("Dark violet red") },
+    ],
 ];
+
+export const DEFAULT_COLORS = DEFAULT_COLOR_SWATCHES.map((swatches) =>
+    swatches.map((swatch) => swatch.color)
+);
 
 export const DEFAULT_GRAYSCALES = {
     solid: ["black", "900", "800", "600", "400", "200", "100", "white"],
@@ -87,7 +167,7 @@ export class ColorPicker extends Component {
             .getAll()
             .filter((tab) => this.props.enabledTabs.includes(tab.id));
 
-        this.DEFAULT_COLORS = DEFAULT_COLORS;
+        this.DEFAULT_COLOR_SWATCHES = DEFAULT_COLOR_SWATCHES;
         this.grayscales = Object.assign({}, DEFAULT_GRAYSCALES, this.props.grayscales);
         this.DEFAULT_THEME_COLOR_VARS = this.props.useDefaultThemeColors
             ? DEFAULT_THEME_COLOR_VARS
@@ -110,6 +190,7 @@ export class ColorPicker extends Component {
             isHoverPreviewActive: false,
         });
         this.usedCustomColors = this.props.getUsedCustomColors();
+        this.resetColorHexCache();
         useLayoutEffect(
             () => {
                 // Recompute the positioning of the popover if any.
@@ -153,6 +234,8 @@ export class ColorPicker extends Component {
 
     setTab(tab) {
         this.state.activeTab = tab;
+        // Read the colors again, as theme colors can be applied from another tab.
+        this.resetColorHexCache();
         // Reset the preview revert callback, as it is tab-specific.
         this.setOperationCallbacks({ onPreviewRevertCallback: () => {} });
         this.applyColorResetPreview();
@@ -296,6 +379,19 @@ export class ColorPicker extends Component {
         }
 
         return false;
+    }
+
+    resetColorHexCache() {
+        this.getColorHex = memoize((color) =>
+            isCSSColor(color)
+                ? normalizeCSSColor(color)
+                : getCSSVariableValue(this.props.cssVarColorPrefix + color, getHtmlStyle(document))
+        );
+    }
+
+    getColorTooltip(color, name) {
+        const hex = this.getColorHex(color);
+        return name ? `${name}\n${hex}` : hex;
     }
 
     colorPickerNavigation(ev) {

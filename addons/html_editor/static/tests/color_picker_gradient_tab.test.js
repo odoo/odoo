@@ -19,6 +19,52 @@ test("custom gradient must be defined", async () => {
     expect(".gradient-colors input[type='range']").toHaveCount(2);
 });
 
+test("gradients show their type, angle and colors as tooltip", async () => {
+    await mountWithCleanup(ColorPicker, {
+        props: {
+            state: {
+                selectedColor: "",
+                defaultTab: "gradient",
+            },
+            applyColor() {},
+            enabledTabs: ["gradient"],
+            getUsedCustomColors: () => [
+                "radial-gradient(circle farthest-corner at 25% 25%, rgb(255, 0, 0) 0%, rgb(0, 0, 255) 100%)",
+                "conic-gradient(from 90deg at 50% 50%, rgb(255, 0, 0) 0%, rgb(0, 0, 255) 100%)",
+            ],
+        },
+    });
+    expect(
+        "button[data-color='linear-gradient(135deg, rgb(255, 204, 51) 0%, rgb(226, 51, 255) 100%)']"
+    ).toHaveAttribute("title", "Linear gradient 135°: #FFCC33, #E233FF");
+    expect("button[data-color^='radial-gradient']").toHaveAttribute(
+        "title",
+        "Radial gradient: #FF0000, #0000FF"
+    );
+    expect("button[data-color^='conic-gradient']").toHaveAttribute(
+        "title",
+        "Conic gradient 90°: #FF0000, #0000FF"
+    );
+});
+
+test("gradient color stops show their hexadecimal value as tooltip", async () => {
+    await mountWithCleanup(ColorPicker, {
+        props: {
+            state: {
+                selectedColor:
+                    "linear-gradient(135deg, rgb(255, 204, 51) 0%, rgb(226, 51, 255) 100%)",
+                defaultTab: "gradient",
+            },
+            applyColor() {},
+            enabledTabs: ["gradient"],
+        },
+    });
+    await click(".o_custom_gradient_button");
+    await animationFrame();
+    expect(".gradient-colors input[type='range']:eq(0)").toHaveAttribute("title", "#FFCC33");
+    expect(".gradient-colors input[type='range']:eq(1)").toHaveAttribute("title", "#E233FF");
+});
+
 async function openCustomGradient(type) {
     await mountWithCleanup(ColorPicker, {
         props: {

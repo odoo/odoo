@@ -9,6 +9,7 @@ export class ColorPickerSolidTab extends Component {
 
     props = useProps({
         colorPickerNavigation: t.function(),
+        getColorTooltip: t.function(),
         onColorClick: t.function(),
         onColorPointerOver: t.function(),
         onColorPointerOut: t.function(),
@@ -17,7 +18,7 @@ export class ColorPickerSolidTab extends Component {
         currentCustomColor: t.string().optional(),
         defaultColorSet: t.or([t.string(), t.boolean()]).optional(),
         cssVarColorPrefix: t.string().optional(),
-        defaultColors: t.array(),
+        defaultColorSwatches: t.array(),
         defaultThemeColorVars: t.array(),
     });
 }
