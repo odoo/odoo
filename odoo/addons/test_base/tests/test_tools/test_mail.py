@@ -586,6 +586,7 @@ class TestHtmlTools(BaseCase):
             '<p style="margin: 4px"></p>',
             '<div style="margin: 4px"></div>',
             '<p class="oe_testing"><br></p>',
+            '<body lang="EN-US"><p><br></p></body>',
             '<p><span style="font-weight: bolder;"><font style="color: rgb(255, 0, 0);" class=" "></font></span><br></p>',
         ]
         for content in void_html_samples:
