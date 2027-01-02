@@ -56,14 +56,14 @@
                                 </p>
                             </div>
                             <div
-                                t-if="this.attendance.check_out and this.overtimeToday()"
+                                t-if="this.attendance.check_out and this.props.employeeData.display_overtime"
                                 class="alert alert-warning w-100 mb-0 text-center"
                             >
                                 <h5 class="small fw-bolder text-uppercase">
                                     Extra hours
                                 </h5>
                                 <p class="mb-0">Today: <strong t-out="this.overtimeToday()"/></p>
-                                <p t-if="this.totalOvertime()" class="mb-0">Total: <strong t-out="this.totalOvertime()"/></p>
+                                <p class="mb-0">Total: <strong t-out="this.totalOvertime()"/></p>
                             </div>
                         </div>
                         <div class="d-flex flex-column gap-2 mt-4">

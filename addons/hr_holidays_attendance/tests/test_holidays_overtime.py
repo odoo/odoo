@@ -201,3 +201,48 @@ class TestHolidaysOvertimeKiosk(HrHolidaysOvertimeCommon, HttpCase):
             places=1,
             msg="Kiosk should show total_overtime matching the overtime of the attendances",
         )
+
+    def test_employee_kiosk_total_overtime_compensation(self):
+        """The extra hours taken back as compensation time off are deducted from the kiosk total: the
+        time off types the time rules allocate the extra hours to. Another time off is not deducted.
+        """
+        legal_leave = self.env.ref('hr_work_entry.us_work_entry_type_legal_leave')
+        type_values = {'requires_allocation': True, 'time_off_selectable': True, 'request_unit': 'day'}
+        recovery_type = legal_leave.copy({'name': 'Recovery', 'code': 'RECOVERY', **type_values})
+        holiday_type = legal_leave.copy({'name': 'Holidays', 'code': 'HOLIDAYS', **type_values})
+        self.daily_rule.write({'allocation_type_id': recovery_type.id, 'leave_compensation_rate': 1.0})
+
+        # 9h on Saturday and Sunday, 0h scheduled: 18h of overtime, allocated to the recovery time off
+        self.new_attendance(check_in=datetime(2021, 1, 2, 8), check_out=datetime(2021, 1, 2, 17))
+        self.new_attendance(check_in=datetime(2021, 1, 3, 8), check_out=datetime(2021, 1, 3, 17))
+
+        def take_day_off(work_entry_type, day):
+            leave = self.env['hr.leave'].create({
+                'employee_id': self.employee.id,
+                'work_entry_type_id': work_entry_type.id,
+                'request_date_from': day,
+                'request_date_to': day,
+            })
+            leave.action_approve()
+            return leave
+
+        def kiosk_total_overtime():
+            return self.make_jsonrpc_request('/hr_attendance/attendance_employee_data', {
+                'token': self.employee.company_id.attendance_kiosk_key,
+                'employee_id': self.employee.id,
+            })['total_overtime']
+
+        # 8h of recovery on Monday: 18 - 8 = 10h left
+        take_day_off(recovery_type, datetime(2021, 1, 4))
+        self.assertAlmostEqual(self.employee.total_overtime, 18, places=1)
+        self.assertAlmostEqual(kiosk_total_overtime(), 10, places=1)
+
+        # 8h of holidays on Tuesday: not taken from the extra hours
+        self.env['hr.leave.allocation'].create({
+            'employee_id': self.employee.id,
+            'work_entry_type_id': holiday_type.id,
+            'number_of_days': 1,
+            'date_from': '2021-01-01',
+        }).action_approve()
+        take_day_off(holiday_type, datetime(2021, 1, 5))
+        self.assertAlmostEqual(kiosk_total_overtime(), 10, places=1)
