@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import api, fields, models, _
+from odoo import Command, api, fields, models, _
 from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT, get_lang
 
 
@@ -214,3 +214,20 @@ class PurchaseOrderLine(models.Model):
                 name += '\n' + requisition_line.product_description_variants
             pol.name = name
         super(PurchaseOrderLine, po_lines_without_requisition)._compute_price_unit_and_date_planned_and_name()
+
+    def save_section_template(self):
+        # this section line and everything under it gets saved as a purchase.section.template
+        section_lines = self._get_section_lines()
+        template = self.env['purchase.section.template'].create({
+            'name': self.name,
+            'line_ids': [
+                Command.create({
+                    'sequence': line.sequence,
+                    'name': line.name,
+                    'product_id': line.product_id.id,
+                    'product_qty': line.product_qty,
+                })
+                for line in section_lines
+            ],
+        })
+        return template.id
