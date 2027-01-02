@@ -4,6 +4,7 @@ import logging
 from odoo import _
 from odoo.exceptions import UserError, MissingError, AccessError
 from odoo.http import Controller, request, route
+from odoo.service.server import thread_local
 from .utils import clean_action
 from werkzeug.exceptions import BadRequest
 
@@ -55,6 +56,8 @@ class Action(Controller):
         if context:
             request.update_context(**context)
         action = request.env['ir.actions.server'].browse([action_id])
+        if type(action_id) is int:
+            thread_local.rpc_model_method = f'ir.actions.server({action_id})'
         result = action.run()
         return clean_action(result, env=action.env) if isinstance(result, dict) and result else False
 
