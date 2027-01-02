@@ -343,6 +343,19 @@ class Image(Binary):
                     ['description', '=', 'resize: %s' % max(self.max_width, self.max_height)],
                 ]
                 resized = Attachment.sudo().search(resized_domain, limit=1)
+                if not resized:
+                    # Resized variants are siblings when the input is itself
+                    # a resized version of the original uploaded attachment.
+                    parent_ids = {
+                        attachment.res_id
+                        for attachment in origins
+                        if attachment.res_model == 'ir.attachment'
+                        and attachment.res_id
+                        and (attachment.description or '').startswith('resize: ')
+                    }
+                    if parent_ids:
+                        resized_domain[2] = ['res_id', 'in', list(parent_ids)]
+                        resized = Attachment.sudo().search(resized_domain, limit=1)
                 if resized:
                     # Fallback on non-resized image (value).
                     return resized.datas or value

@@ -383,3 +383,43 @@ class TestImage(TransactionCase):
         image1 = Image.new('P', (1, 1), color='red')
         image2 = Image.new('RGB', (1, 1), color='red')
         self.assertEqual(tools.image_apply_opt(image1, 'JPEG'), tools.image_apply_opt(image2, 'JPEG'))
+
+    def test_webp_related_images_find_sibling_variants(self):
+        """Related image fields must find variants linked to the uploaded original."""
+        # Valid lossless WebP images generated at each of the dimensions below.
+        images = {
+            2048: (
+                b'UklGRqgAAABXRUJQVlA4TJwAAAAv/8d/AQfQlLYWrP8BIUHi/+12Ivqf8Z///Oc///nPf/7zn//85z//'
+                b'+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7z'
+                b'n//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+7wE='
+            ),
+            1920: (
+                b'UklGRpgAAABXRUJQVlA4TIsAAAAvf8dnAQfQlLYWrP8BAUnS//9hRP8z/vOf//znP//5z3/+85///Oc/'
+                b'//nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+'
+                b'85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///F8KAA=='
+            ),
+            1024: (
+                b'UklGRkQAAABXRUJQVlA4TDgAAAAv/8O/AAfQlLYWrP8BgUCyP/kGRfQ/4z//+c9//vOf//znP//5z3/+'
+                b'85///Oc///nPf/7zn//83w=='
+            ),
+            512: b'UklGRiwAAABXRUJQVlA4TB8AAAAv/8FfAAfQlLYWrP8BgUCyP/cORfQ/4z//+c9//vN/AA==',
+            256: b'UklGRiYAAABXRUJQVlA4TBkAAAAv/8AvAAfQlLYWrP8BAUni//9RRP/T/vcfAA==',
+            128: b'UklGRiQAAABXRUJQVlA4TBcAAAAvf8AXAAfQlLYWrP9hABLC//1SRP9T/wA=',
+        }
+        attachments = self.env['ir.attachment']
+        origin = attachments.create({
+            'name': 'original.webp', 'datas': images[2048], 'mimetype': 'image/webp',
+        })
+        for size in (1920, 1024, 512, 256, 128):
+            attachments.create({
+                'name': 'variant.webp', 'datas': images[size], 'mimetype': 'image/webp',
+                'res_model': 'ir.attachment', 'res_id': origin.id,
+                'description': f'resize: {size}',
+            })
+
+        partner = self.env['res.partner'].create({'name': 'WebP image test', 'image_1920': images[2048]})
+        for size in (1920, 1024, 512, 256, 128):
+            with self.subTest(size=size):
+                value = partner[f'image_{size}']
+                self.assertEqual(value, images[size])
+                self.assertEqual(tools.get_webp_size(base64.b64decode(value)), (size, size * 3 // 4))
