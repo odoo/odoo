@@ -602,10 +602,28 @@ class StockGenerateCommon(TransactionCase):
         # Check that the asequence was not updated
         self.assertEqual(serial_sequence.next_by_id(), '0000039')
 
+        serial_sequence.number_increment = 100
+        serial_sequence._get_current_sequence().invalidate_recordset(['number_next_actual'])
+        move_line_vals = receipt.move_ids.action_generate_lot_line_vals(
+            {
+                'default_company_id': self.env.company.id,
+                'default_date': '2020-11-12 12:00:00',
+                'default_tracking': 'serial',
+                'default_product_id': product.id,
+                'default_picking_id': receipt.id,
+                'default_picking_type_id': warehouse.in_type_id.id,
+                'default_location_id': self.ref('stock.stock_location_suppliers'),
+                'default_location_dest_id': warehouse.lot_stock_id.id,
+                'default_quantity': 3,
+        }, 'generate', '0000139', 3, 'test')
+        self.assertEqual([val.get('lot_name') for val in move_line_vals], ['0000139', '0000239', '0000339'])
+        self.assertEqual(serial_sequence._get_current_sequence().number_next_actual, 439)
+
     @freeze_time('2026-05-26')
     def test_lot_names_generation(self):
         """
-        Test to ensure that suffix and prefix are ignored when generating lot names
+        Test to ensure that suffix and prefix are ignored when generating lot names, and that the
+        step of the sequence only applies to lot names having its prefix and suffix
         """
         seq = self.env.ref('stock.sequence_production_lots')
         seq.prefix = "%(year)s-"
@@ -617,3 +635,13 @@ class StockGenerateCommon(TransactionCase):
             "2026-2-05",
         ]
         self.assertEqual([lot_name.get('lot_name') for lot_name in lot_names], expected_lots_names)
+
+        seq.number_increment = 100
+        lot_names = self.env['stock.lot'].generate_lot_names("2026-0001-05", 3)
+        self.assertEqual([lot_name.get('lot_name') for lot_name in lot_names], [
+            "2026-0001-05",
+            "2026-0101-05",
+            "2026-0201-05",
+        ])
+        lot_names = self.env['stock.lot'].generate_lot_names("SN-01", 3)
+        self.assertEqual([lot_name.get('lot_name') for lot_name in lot_names], ["SN-01", "SN-02", "SN-03"])

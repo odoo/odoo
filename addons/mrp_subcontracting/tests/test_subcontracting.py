@@ -1893,6 +1893,14 @@ class TestSubcontractingSerialMassReceipt(TransactionCase):
         third_mo.action_confirm()
         third_serials_wizard = Form.from_action(self.env, third_mo.action_generate_serial())
         self.assertEqual(third_serials_wizard.lot_name, 'TEST0000006')
+        self.finished.lot_sequence_id.number_increment = 100
+        third_serials_wizard.save().action_generate_serial_numbers()
+        third_serials_wizard.save().action_apply()
+        self.assertRecordValues(third_mo._get_subcontract_move().lot_ids.sorted('name'), [
+            {'name': 'TEST0000006'},
+            {'name': 'TEST0000106'},
+        ])
+        self.assertEqual(self.finished.with_context(complete_next_serial=True).next_serial, 'TEST0000206')
 
     @freeze_time('2024-02-03')
     def test_use_interpolated_prefix_in_subcontracting_productions(self):
