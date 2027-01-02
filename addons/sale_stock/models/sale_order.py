@@ -265,6 +265,15 @@ class SaleOrder(models.Model):
         invoice_vals['delivery_date'] = self.effective_date
         return invoice_vals
 
+    def _create_invoices(self, grouped=False, final=False, date=None):
+        moves = super()._create_invoices(grouped=grouped, final=final, date=date)
+        # The delivery date of `_prepare_invoice` is the date of the first delivery of the order, while the
+        # invoice may only invoice a later one.
+        for move in moves:
+            if delivery_date := move._sale_stock_get_delivery_date():
+                move.delivery_date = delivery_date
+        return moves
+
     def _log_decrease_ordered_quantity(self, documents, cancel=False):
 
         def _render_note_exception_quantity_so(rendering_context):
