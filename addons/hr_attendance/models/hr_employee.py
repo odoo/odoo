@@ -397,8 +397,8 @@ class HrEmployee(models.Model):
         now = fields.Datetime.now()
         tz = ZoneInfo(self.tz or 'UTC')
         now_tz = now.replace(tzinfo=datetime.UTC).astimezone(tz)
-        month_start = now_tz.replace(day=1, hour=0, minute=0, second=0, microsecond=0).astimezone(datetime.UTC).replace(tzinfo=None)
-        month_end = (now_tz + relativedelta(months=1)).replace(day=1, hour=0, minute=0, second=0, microsecond=0).astimezone(datetime.UTC).replace(tzinfo=None)
+        period_start = (now_tz + relativedelta(months=-3, day=1, hour=0, minute=0, second=0, microsecond=0)).astimezone(datetime.UTC).replace(tzinfo=None)
+        period_end = (now_tz + relativedelta(months=1, day=1, hour=0, minute=0, second=0, microsecond=0)).astimezone(datetime.UTC).replace(tzinfo=None)
         # Same rights as hr.attendance._compute_can_edit and the access rules: the own attendances can be created and
         # edited with the "Self Attendance Edit" right, but only deleted by their attendance manager or an officer
         user = self.env.user
@@ -410,8 +410,9 @@ class HrEmployee(models.Model):
             "name": _("Attendances This Month"),
             "res_model": "hr.attendance",
             "views": [[False, "list"], [False, "form"]],
-            "domain": [('employee_id', '=', self.id), ('check_in', '>=', month_start), ('check_in', '<', month_end)],
+            "domain": [('employee_id', '=', self.id), ('check_in', '>=', period_start), ('check_in', '<', period_end)],
             "context": {
+                "search_default_check_in_filter": 1,
                 "group_by": ["check_in:week"],
                 "default_employee_id": self.id,
                 "create": can_edit,
