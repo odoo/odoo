@@ -1,0 +1,56 @@
+<odoo>
+  <record id="group_transport_user" model="res.groups">
+    <field name="name">Transport Dispatcher</field>
+    <field name="implied_ids" eval="[Command.link(ref('mg_logistics_core.group_logistics_user')), Command.link(ref('fleet.fleet_group_user'))]"/>
+  </record>
+  <record id="group_transport_manager" model="res.groups">
+    <field name="name">Transport Manager</field>
+    <field name="implied_ids" eval="[Command.link(ref('group_transport_user')), Command.link(ref('mg_logistics_core.group_logistics_manager'))]"/>
+  </record>
+
+  <record id="rule_mg_driver_license_category_company" model="ir.rule">
+    <field name="name">mg.driver.license.category: company isolation</field>
+    <field name="model_id" ref="model_mg_driver_license_category"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_mg_transport_driver_company" model="ir.rule">
+    <field name="name">mg.transport.driver: company isolation</field>
+    <field name="model_id" ref="model_mg_transport_driver"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_mg_transport_route_company" model="ir.rule">
+    <field name="name">mg.transport.route: company isolation</field>
+    <field name="model_id" ref="model_mg_transport_route"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_mg_transport_order_company" model="ir.rule">
+    <field name="name">mg.transport.order: company isolation</field>
+    <field name="model_id" ref="model_mg_transport_order"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_mg_transport_order_line_company" model="ir.rule">
+    <field name="name">mg.transport.order.line: company isolation</field>
+    <field name="model_id" ref="model_mg_transport_order_line"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_mg_transport_trip_company" model="ir.rule">
+    <field name="name">mg.transport.trip: company isolation</field>
+    <field name="model_id" ref="model_mg_transport_trip"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_mg_transport_trip_stop_company" model="ir.rule">
+    <field name="name">mg.transport.trip.stop: company isolation</field>
+    <field name="model_id" ref="model_mg_transport_trip_stop"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_mg_transport_load_company" model="ir.rule">
+    <field name="name">mg.transport.load: company isolation</field>
+    <field name="model_id" ref="model_mg_transport_load"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_mg_transport_pod_company" model="ir.rule">
+    <field name="name">mg.transport.pod: company isolation</field>
+    <field name="model_id" ref="model_mg_transport_pod"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+</odoo>

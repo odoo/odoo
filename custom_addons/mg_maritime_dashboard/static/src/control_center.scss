@@ -1,0 +1,60 @@
+.o_mg_maritime_workspace {
+    --mg-navy: #102a43;
+    --mg-blue: #1565a8;
+    --mg-teal: #087e95;
+    --mg-cyan: #21b8d5;
+    --mg-gold: #c6a36a;
+    --mg-bg: #f4f7fa;
+    --mg-slate: #334155;
+    --mg-white: #fff;
+    --mg-border: #d9e2ec;
+    --mg-muted: #52667a;
+    --mg-danger: #a73535;
+    --mg-radius: 16px;
+    --mg-space: 24px;
+    background: var(--mg-bg);
+    color: var(--mg-navy);
+    min-height: 100%;
+    overflow: auto;
+    padding: clamp(16px, 2.2vw, 36px);
+    font-family: inherit;
+
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid var(--mg-teal); outline-offset: 4px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.6rem, 2.4vw, 2.5rem); font-weight: 700; letter-spacing: -.025em; }
+    h2 { font-size: 1.2rem; font-weight: 700; }
+    .fa-arrow-right, .fa-angle-right { [dir="rtl"] & { transform: scaleX(-1); } }
+    .btn-link { color: var(--mg-blue); text-decoration: none; }
+}
+.o_mg_maritime_header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 8px 0 28px; border-bottom: 1px solid var(--mg-border); }
+.o_mg_maritime_identity { display: flex; align-items: center; gap: 18px; p:last-child { color: var(--mg-muted); margin-top: 8px; } }
+.o_mg_maritime_mark { display: grid; place-items: center; width: 66px; height: 66px; flex: 0 0 auto; background: var(--mg-navy); color: var(--mg-gold); border-radius: 20px; font-size: 30px; box-shadow: 0 8px 20px #102a4314; }
+.o_mg_maritime_eyebrow { color: var(--mg-muted); font-size: .72rem; font-weight: 700; letter-spacing: .12em; margin-bottom: 8px !important; }
+.o_mg_maritime_refresh { display: flex; align-items: center; gap: 8px; background: var(--mg-white); color: var(--mg-slate); border: 1px solid var(--mg-border); border-radius: 10px; padding: 10px 16px; }
+.o_mg_maritime_context { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 20px 0; color: var(--mg-muted); font-size: .85rem; .fa { margin-inline-end: 6px; } }
+.o_mg_maritime_metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.o_mg_maritime_metric { text-align: start; border: 1px solid var(--mg-border); border-top: 3px solid var(--mg-navy); border-radius: var(--mg-radius); background: var(--mg-white); padding: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--mg-navy); transition: transform .15s, box-shadow .15s; &:hover { transform: translateY(-2px); box-shadow: 0 6px 24px #102a430d; } >strong { font-size: 2.4rem; line-height: 1.2; } }
+.o_mg_tone_teal { border-top-color: var(--mg-teal); }.o_mg_tone_blue { border-top-color: var(--mg-blue); }.o_mg_tone_gold { border-top-color: var(--mg-gold); }.o_mg_tone_red { border-top-color: var(--mg-danger); }
+.o_mg_maritime_metric_top { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; font-weight: 600; .fa { color: var(--mg-muted); } }
+.o_mg_maritime_metric_detail { font-size: .78rem; color: var(--mg-muted); }
+.o_mg_maritime_metric_action { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; margin-top: auto; border-top: 1px solid #edf2f7; color: var(--mg-blue); font-size: .78rem; }
+.o_mg_maritime_middle { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(0, 1.7fr); gap: var(--mg-space); margin-top: var(--mg-space); }
+.o_mg_maritime_panel { background: var(--mg-white); border: 1px solid var(--mg-border); border-radius: var(--mg-radius); padding: 24px; }
+.o_mg_maritime_panel_heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; >.fa { color: var(--mg-teal); font-size: 1.6rem; } }
+.o_mg_maritime_availability { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; >strong { color: var(--mg-teal); font-size: 2rem; } >span { color: var(--mg-muted); font-size: .83rem; } }
+.o_mg_maritime_statuses { list-style: none; margin: 0; padding: 0; li { display: flex; justify-content: space-between; border-bottom: 1px solid #edf2f7; padding: 10px 0; color: var(--mg-slate); strong { color: var(--mg-navy); } } }
+.o_mg_maritime_note { color: var(--mg-muted); font-size: .76rem; line-height: 1.7; margin-top: 18px !important; }
+.o_mg_maritime_voyage_list { display: grid; gap: 4px; }
+.o_mg_maritime_voyage { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; border: 0; border-bottom: 1px solid #edf2f7; background: transparent; padding: 12px 0; text-align: start; color: var(--mg-slate); &:hover { background: var(--mg-bg); } }
+.o_mg_maritime_voyage_main { display: grid; gap: 3px; strong { color: var(--mg-blue); } span { font-size: .85rem; } small { color: var(--mg-muted); } }
+.o_mg_maritime_voyage_meta { display: grid; justify-items: end; gap: 8px; time { font-size: .78rem; color: var(--mg-muted); } }
+.o_mg_maritime_badge { border-radius: 20px; background: #eaf4f6; color: #086376; font-size: .72rem; padding: 4px 10px; }
+.o_mg_maritime_empty, .o_mg_maritime_loading { padding: 35px 12px; color: var(--mg-muted); text-align: center; line-height: 1.8; .fa { font-size: 26px; margin-bottom: 12px; } }
+.o_mg_maritime_navigation { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: var(--mg-space); }
+.o_mg_maritime_link { display: flex; align-items: center; gap: 12px; background: var(--mg-white); border: 1px solid var(--mg-border); border-radius: 12px; padding: 18px; text-align: start; color: var(--mg-navy); >span:nth-child(2) { flex: 1; display: grid; gap: 5px; } strong { font-size: .9rem; } small { color: var(--mg-muted); font-size: .76rem; line-height: 1.5; } &:hover { border-color: var(--mg-teal); } }
+.o_mg_maritime_link_icon { background: #edf4fa; color: var(--mg-blue); border-radius: 10px; display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 auto; font-size: 18px; }
+.o_mg_maritime_footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; color: var(--mg-muted); font-size: .75rem; padding: 24px 0 8px; >div { display: flex; flex-wrap: wrap; gap: 12px; } }
+@media (max-width: 1100px) { .o_mg_maritime_metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }.o_mg_maritime_navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .o_mg_maritime_header { align-items: flex-start; }.o_mg_maritime_identity { gap: 12px; }.o_mg_maritime_mark { width: 44px; height: 44px; border-radius: 12px; font-size: 22px; }.o_mg_maritime_refresh { padding: 10px; span { display: none; } }.o_mg_maritime_metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }.o_mg_maritime_metric { padding: 16px; }.o_mg_maritime_middle { grid-template-columns: 1fr; }.o_mg_maritime_navigation { grid-template-columns: 1fr; }.o_mg_maritime_panel { padding: 18px; }.o_mg_maritime_voyage { align-items: flex-start; } }
+@media (prefers-reduced-motion: reduce) { .o_mg_maritime_metric { transition: none; &:hover { transform: none; } } }

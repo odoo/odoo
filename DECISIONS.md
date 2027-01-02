@@ -1,0 +1,154 @@
+# MG-MMS architectural decisions
+
+## ADR-001 — Continue existing identities (2026-12-02)
+
+Keep existing model names, table identities and XML IDs. New maritime modules
+extend compatible records. Recreating the same vessel/port/company would split
+the source of truth and invalidate historical relations. Old addons and releases
+remain preserved; new profile installation does not uninstall old applications.
+
+## ADR-002 — Maritime profile without land coupling
+
+`mg_maritime_suite` installs shared core, approval, vessel, voyage and shipment
+via the maritime core, governance and dashboard. It does not install
+`mg_land_transport`, `mg_container` or `mg_logistics_accounting`. The latter
+currently depends on land models; an independent maritime accounting bridge
+belongs to MG-SP15, with migration assessment before any later extraction.
+
+## ADR-003 — Enterprise target, evidence tied to actual runtime
+
+The source currently available is Community 19.0. Common foundation APIs are
+verified there. Enterprise installation, proprietary app hooks and Odoo.sh builds
+are Blocked until licensed source and access are available. This foundation
+does not impersonate Enterprise, and no fake Enterprise package is created to
+satisfy dependency checks. Public CI is the common-code compatibility gate;
+Enterprise/Odoo.sh staging remains a separate mandatory gate.
+
+## ADR-004 — No invented company policy or production reference data
+
+Kuala Lumpur management and a Turkish legal entity are business context, not
+authority to create legal entities, charts, currencies, ships or delegates.
+All operating identities and financial thresholds are configured by authorized
+owners. General cargo limits are source-referenced master data, not engineering
+certification or a substitute for approved stability/stress software.
+
+## ADR-005 — Reuse standard applications and isolate optional bridges
+
+Use standard Odoo accounting, analytic distribution, stock, maintenance, HR,
+purchase and sales. Enterprise Assets/Documents/Sign/Payroll extensions are
+separate future bridges after actual-source review. Customer freight does not
+become company-owned inventory merely by creating cargo records.
+
+## ADR-006 — Foundation controls are not full governance acceptance
+
+Inherited approval states and audit remain protected. Job titles alone grant
+no money authority. New role aliases and functional access are explicit.
+Full delegation, vessel-specific policy, risk routing, splitting detection and
+security penetration acceptance are MG-SP02/SP19 work, not implied here.
+
+## ADR-007 — Real-data native presentation
+
+OWL uses native services and ORM authorization. The scoped maritime design
+system uses supplied colors and system fonts without external font dependency.
+Overview counts come from enabled companies and accessible records; unsupported
+financial metrics are omitted. Complete eight-dashboard BI is MG-SP18.
+
+## ADR-008 — Preserve upstream licensing and use feature review
+
+The verified remote is public fork `yalnajjar2/odoo1`, default branch19.0,
+matching the local assessed SHA. Development uses a feature branch; no direct
+production/default-branch mutation. Upstream code, LICENSE and requirements are
+preserved. New custom addons remain LGPL-3, without proprietary source or data.
+Pushing a feature branch is code review preparation, not Odoo.sh deployment.
+
+
+## ADR-009 — Additive shared approval evidence and live authority
+
+MG-SP02 retains `mg.approval.policy`/mixin and source identities. Append-only
+request, decision and policy-version models capture normalized material and
+policy digests. Public state/import/context mutation cannot confer authority.
+Live consumers recheck material, policy, scope, route eligibility and expiry;
+a policy edit invalidates usability without rewriting history. Legacy approved
+records are not retrospectively certified; explicit ongoing reapproval preserves
+operational state. Sequential principal order remains the existing user-ID order.
+
+## ADR-010 — Static vessel scope intersects accumulated functional access
+
+The explicit Assigned Vessels Only group activates global conditional rules.
+A static user/vessel relation and an explicit fleet-wide override avoid deriving
+scope from mutable creator or voyage assignment history. Company isolation
+always intersects. Governance officers cannot alter their own scope; typed
+single-field administration avoids granting native user-administrator rights.
+Attachments and binary token delivery recheck original source authorization.
+
+## ADR-011 — Deterministic aggregation and independent delegation
+
+Configured company/model/beneficiary/time-window exposure sums base amounts of
+pending/approved requests. A common company lock and protected revision serialize
+submissions across policies/vessels. This is deliberately not fuzzy fraud
+prediction or a parallel budget ledger. Delegation is dated, optionally capped,
+independently activated and non-transitive; distinct actor/principal uniqueness
+prevents a delegate from filling multiple quorum seats. Emergency routes and
+review activities never waive statutory readiness or grant financial posting.
+
+## ADR-012 — Audit permissions without credential payloads
+
+Extend successful native security mutations after their standard authorization.
+Record original actor, permission IDs/bits and rule-domain hashes in the retained
+company audit sink. Omit logins, passwords and API-key metadata/secrets. Elevate
+only typed technical revisions, history/audit appends, authorized assignment and
+minimal permission/source metadata, as listed in `docs/sp02_design.md`.
+Database administrators and trusted addon code remain explicit trust boundaries.
+
+## ADR13 · SP03 immutable contract versions (2026-12-03)
+
+Use one `mg.vessel.agreement` record per company/reference/version. Amendments
+copy explicit terms to a new draft; independent approval precedes manager activation.
+A recorded cutover preserves old declared dates and snapshots. Activation authority
+is checked once; later administrative approval expiry does not erase binding terms.
+No contract type allocates financial responsibility implicitly. Missing/ambiguous
+responsibility, including hidden matches, fails closed. Future postings/payments
+must apply their own financial approval and localization gates.
+
+## ADR14 · All-vessel scope and document bytes
+
+Shared contract versions require every covered vessel. Native domain AST `any!` /
+`not any!` checks only authorized-scope IDs including archived ships; ordinary
+related-record rules must not hide an excluded vessel. Typed agreement links
+protect generic approval requests/decisions. Stored binary evidence and checksums
+enter material snapshots; submission freezes bytes permanently. URL references
+are rejected as immutable evidence. Native attachment delivery remains authorized
+as the original user. Metadata-only lookups are described in `docs/sp03_design.md`.
+
+## ADR15 · Vessel360 follows implemented native sources
+
+Extend the existing vessel card and history. Expose actual contracts, voyages,
+cargo, equipment, maintenance, crew, stock locations and analytic lines under
+native permissions. Analytic drilldown uses Odoo19 `auto_account_id` across plans.
+No inferred fuel balance, budget, accounting profit or future-domain button is
+installed. Added MMSI uniqueness requires duplicate preflight on existing data.
+
+Cancelled agreement versions remain terminal history. The agreement override
+blocks the inherited reset action; replacement amendments receive a new version
+number. A regression test covers cancellation followed by another amendment and
+an attempted reset/resubmission of the old version.
+
+## ADR16 · Native Sales is the sole fixture billing path
+
+A fixture binds one existing quotation permanently, while an activated agreement may support many fixtures and vessels. Native CRM opportunities, Sales pricing/taxes and native invoices retain their own models. Independent source approval precedes explicit manager confirmation; imported states and public context flags convey no authority. Quote edits invalidate unconsumed authority. Fixed terms and invoice counter inputs are protected. Native billing rechecks source authority and current quotation metadata; expired authority or changed tax/UOM/product policy fails closed. Post-fix downpayment line creation and financial reapproval/amendment are deferred, rather than accepted through a context exemption.
+
+## ADR17 · Estimates preserve separate commercial and accounting bases
+
+Original, forecast and scenario are separate records. The native revision wizard allocates monotonically increasing numbers under a shared original row/revision lock. Captured FX uses real native company rates; no missing-rate fallback is accepted. TCE uses an explicit dated company policy whose formula freezes on approval. Actuals read original-actor-visible posted native analytic distributions in company currency. Their scope is the selected analytic account, not a complete voyage close or inferred recognized commercial profit.
+
+## ADR18 · Whole commercial source scope and immutable uploaded evidence
+
+Global ID-only native any!/not any! scopes intersect company and native Sales/CRM rules, requiring every fixture/contract vessel including archived assets. The finite CRM/fixture expression has no recursive rule expansion. Typed source links protect approval snapshots. Stored binary commercial evidence freezes permanently on submission; native quotation sharing retains native Sales semantics and is not converted into private maritime attachment behavior. No public screenshots are included in GitHub source delivery.
+
+## ADR19 · Voyage control bridge preserves source identities
+
+A higher-level mg_voyage_control depends on commercial estimation without adding reverse dependencies to foundational mg_voyage. It inherits existing operational models and introduces port-call/evidence records only. Cargo allocation remains mg.voyage.cargo. Planned child terms and typed actual facts use separate hooks/revisions; public context flags grant no transition authority.
+
+## ADR20 · Execution and report facts do not manufacture financial completion
+
+Actual vessel exclusivity is checked independently of planned reservations. Executed identity cannot return to draft. Filed reports and bytes are permanent with linked correction revisions and source-authorized UUID replay. Readiness is configured administrative evidence; planning baselines consume approved estimates and administrative close captures review. None creates a financial budget balance, journal entry, technical certification or offline client.

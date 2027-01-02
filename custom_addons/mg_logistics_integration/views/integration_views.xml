@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_connector_list" model="ir.ui.view">
+        <field name="name">mg.integration.connector.list</field>
+        <field name="model">mg.integration.connector</field>
+        <field name="arch" type="xml">
+            <list><field name="name"/><field name="adapter"/><field name="company_id" groups="base.group_multi_company"/><field name="max_attempts"/><field name="retry_minutes"/><field name="active"/></list>
+        </field>
+    </record>
+    <record id="view_connector_form" model="ir.ui.view">
+        <field name="name">mg.integration.connector.form</field>
+        <field name="model">mg.integration.connector</field>
+        <field name="arch" type="xml">
+            <form><sheet>
+                <div class="alert alert-info" role="status">This connector simulates delivery. It does not connect to an external provider.</div>
+                <group><group><field name="name"/><field name="company_id" groups="base.group_multi_company"/><field name="adapter"/><field name="active"/></group><group><field name="max_attempts"/><field name="retry_minutes"/><field name="mock_failures"/></group></group>
+            </sheet></form>
+        </field>
+    </record>
+    <record id="action_connectors" model="ir.actions.act_window">
+        <field name="name">Integration Connectors (Mock)</field><field name="res_model">mg.integration.connector</field><field name="view_mode">list,form</field>
+    </record>
+    <record id="view_message_list" model="ir.ui.view">
+        <field name="name">mg.integration.message.list</field>
+        <field name="model">mg.integration.message</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-danger="state == 'dead'" decoration-success="state == 'done'">
+                <field name="idempotency_key"/><field name="connector_id"/><field name="company_id" groups="base.group_multi_company"/><field name="state" widget="badge"/><field name="attempts"/><field name="next_attempt_at"/><field name="correlation_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_message_search" model="ir.ui.view">
+        <field name="name">mg.integration.message.search</field>
+        <field name="model">mg.integration.message</field>
+        <field name="arch" type="xml">
+            <search><field name="idempotency_key"/><field name="correlation_id"/><field name="connector_id"/>
+                <filter name="pending" string="Pending" domain="[('state', '=', 'pending')]"/>
+                <filter name="retry" string="Retry scheduled" domain="[('state', '=', 'retry')]"/>
+                <filter name="dead" string="Dead letters" domain="[('state', '=', 'dead')]"/>
+                <filter name="done" string="Mock delivered" domain="[('state', '=', 'done')]"/>
+                <group><filter name="group_state" string="Status" context="{'group_by': 'state'}"/><filter name="group_connector" string="Connector" context="{'group_by': 'connector_id'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="view_message_form" model="ir.ui.view">
+        <field name="name">mg.integration.message.form</field>
+        <field name="model">mg.integration.message</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_process" type="object" string="Process" groups="mg_logistics_integration.group_integration_manager" invisible="state not in ('pending', 'retry')"/>
+                    <button name="action_retry" type="object" string="Release dead letter" groups="mg_logistics_integration.group_integration_manager" invisible="state != 'dead'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group><group><field name="idempotency_key"/><field name="connector_id"/><field name="company_id" groups="base.group_multi_company"/><field name="correlation_id"/><field name="payload_digest"/></group>
+                    <group><field name="attempts"/><field name="next_attempt_at"/><field name="processed_at"/><field name="receipt"/><field name="last_error"/></group></group>
+                    <notebook><page string="Payload"><field name="payload" widget="json"/></page><page string="Delivery history"><field name="attempt_ids"><list create="0" delete="0"><field name="attempt"/><field name="attempted_at"/><field name="success"/><field name="detail"/></list></field></page></notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_outbox" model="ir.actions.act_window">
+        <field name="name">Integration Outbox (Mock)</field><field name="res_model">mg.integration.message</field><field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_integration" name="Integration" parent="mg_logistics_core.menu_mg_root" sequence="80" groups="mg_logistics_core.group_logistics_user"/>
+    <menuitem id="menu_outbox" name="Outbox (Mock)" parent="menu_integration" action="action_outbox" sequence="10"/>
+    <menuitem id="menu_connectors" name="Connectors (Mock)" parent="menu_integration" action="action_connectors" sequence="20" groups="mg_logistics_integration.group_integration_manager"/>
+</odoo>
