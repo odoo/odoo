@@ -486,3 +486,171 @@ class TestReInvoice(TestSaleCommon):
 
         sol = self.sale_order.order_line.filtered(lambda l: l.product_id == product)
         self.assertTrue(sol, "Move line distributed across multiple analytic accounts should be mapped to the matching SO.")
+
+    def test_reinvoice_bill_distributed_on_project_and_other_plan_accounts(self):
+        """ With the analytic accounting option enabled, a project linked to an
+        analytic account of another plan also gets an analytic account in the
+        project plan.
+        A vendor bill distributed on both accounts is reinvoiced
+        on the sale order of the project.
+
+        Scenario:
+        1. Enable the analytic accounting option.
+        2. Create a project linked to an analytic account of another plan.
+        3. Check that the project also gets an analytic account in the project plan.
+        4. Create a sale order for this project and confirm it.
+        5. Create a vendor bill for a reinvoiceable product, distributed on both
+           analytic accounts of the project, and post it.
+        6. Check that a new line for this product is added to the sale order.
+        """
+        self.env.user.group_ids = [Command.link(self.env.ref('analytic.group_analytic_accounting').id)]
+        # can't reuse self.project as its AA has been removed in the setUp ; could put an AA back
+        # but it would ruin the purpose of this test, ie check that the AA is automatically created
+        project = self.env['project.project'].create({
+            'name': 'Project Doom',
+            self.analytic_plan._column_name(): self.analytic_account.id,
+        })
+        self.assertTrue(project.account_id, "An analytic account should have been created for the project")
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'partner_invoice_id': self.partner_a.id,
+            'partner_shipping_id': self.partner_a.id,
+            'project_id': project.id,
+        })
+        sale_order.action_confirm()
+        product = self.company_data['product_order_cost']
+        vendor_bill = self.env['account.move'].with_context(default_move_type='in_invoice').create({
+            'partner_id': self.partner_a.id,
+            'invoice_date': sale_order.date_order,
+            'invoice_line_ids': [
+                Command.create({
+                    'name': product.name,
+                    'product_id': product.id,
+                    'quantity': 1,
+                    'price_unit': product.standard_price,
+                    'analytic_distribution': {
+                        f"{project.account_id.id},{self.analytic_account.id}": 100,
+                    },
+                }),
+            ],
+        })
+        vendor_bill.action_post()
+        expense_line = sale_order.order_line.filtered_domain([
+            ('product_id', '=', product.id),
+            ('is_expense', '=', True),
+        ])
+        self.assertEqual(len(expense_line), 1, "The vendor bill should add one new line for this product on the sale order.")
+
+    def test_reinvoice_bill_created_from_project_with_analytic_accounts(self):
+        """ With the analytic accounting option enabled, a vendor bill created
+        from a project gets all the analytic accounts of the project in its
+        distribution and is reinvoiced on the sale order of the project.
+
+        Scenario:
+        1. Enable the analytic accounting option.
+        2. Create a project linked to an analytic account of another plan.
+        3. Create a sale order for this project and confirm it.
+        4. Create a vendor bill from the project for a reinvoiceable product,
+           without setting any analytic distribution, and post it.
+        5. Check that the vendor bill line is distributed on both analytic
+           accounts of the project.
+        6. Check that a new line for this product is added to the sale order.
+        """
+        self.env.user.group_ids = [Command.link(self.env.ref('analytic.group_analytic_accounting').id)]
+        project = self.env['project.project'].create({
+            'name': 'Project Doom',
+            self.analytic_plan._column_name(): self.analytic_account.id,
+        })
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'partner_invoice_id': self.partner_a.id,
+            'partner_shipping_id': self.partner_a.id,
+            'project_id': project.id,
+        })
+        sale_order.action_confirm()
+        product = self.company_data['product_order_cost']
+        vendor_bill = self.env['account.move'].with_context(default_move_type='in_invoice', project_id=project.id).create({
+            'partner_id': self.partner_a.id,
+            'invoice_date': sale_order.date_order,
+            'invoice_line_ids': [
+                Command.create({
+                    'name': product.name,
+                    'product_id': product.id,
+                    'quantity': 1,
+                    'price_unit': product.standard_price,
+                }),
+            ],
+        })
+        distribution_account_ids = {
+            int(account_id)
+            for key in vendor_bill.invoice_line_ids.analytic_distribution
+            for account_id in key.split(',')
+        }
+        self.assertEqual(
+            distribution_account_ids,
+            {project.account_id.id, self.analytic_account.id},
+            "The vendor bill line should be distributed on both analytic accounts of the project.",
+        )
+        vendor_bill.action_post()
+
+        expense_line = sale_order.order_line.filtered_domain([
+            ('product_id', '=', product.id),
+            ('is_expense', '=', True),
+        ])
+        self.assertEqual(len(expense_line), 1, "The vendor bill should add one new line for this product on the sale order.")
+
+    def test_no_reinvoice_bill_created_from_project_without_analytic_account(self):
+        """ With the analytic accounting option disabled, a project created
+        without any analytic account has none. A vendor bill created from this
+        project gets no analytic distribution, so it is not reinvoiced on the
+        sale order of the project.
+
+        Scenario:
+        1. Disable the analytic accounting option.
+        2. Create a project without any analytic account.
+        3. Create a sale order for this project and confirm it.
+        4. Create a vendor bill from the project for a reinvoiceable product,
+           without setting any analytic distribution, and post it.
+        5. Check that the vendor bill line has no analytic distribution.
+        6. Check that no line for this product is added to the sale order.
+        """
+        analytic_accounting_group_id = self.env.ref('analytic.group_analytic_accounting').id
+        self.env.user.group_ids = [Command.unlink(analytic_accounting_group_id)]
+        self.env.ref('base.group_user').implied_ids = [Command.unlink(analytic_accounting_group_id)]
+        self.assertFalse(self.env.user.has_group('analytic.group_analytic_accounting'), "The Analytic Accounting option must be disabled.")
+        project = self.env['project.project'].create({
+            'name': 'Project Doom',
+        })
+        # remove the analytic account created for a timesheetable project if hr_timesheet is installed
+        project.account_id = False
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'partner_invoice_id': self.partner_a.id,
+            'partner_shipping_id': self.partner_a.id,
+            'project_id': project.id,
+        })
+        sale_order.action_confirm()
+        product = self.company_data['product_order_cost']
+        vendor_bill = self.env['account.move'].with_context(
+            default_move_type='in_invoice',
+            project_id=project.id,
+        ).create({
+            'partner_id': self.partner_a.id,
+            'invoice_date': sale_order.date_order,
+            'invoice_line_ids': [
+                Command.create({
+                    'name': product.name,
+                    'product_id': product.id,
+                    'quantity': 1,
+                    'price_unit': product.standard_price,
+                }),
+            ],
+        })
+        self.assertFalse(vendor_bill.invoice_line_ids.analytic_distribution, "The vendor bill line should have no analytic distribution.")
+        vendor_bill.action_post()
+
+        expense_line = sale_order.order_line.filtered_domain([
+            ('product_id', '=', product.id),
+            ('is_expense', '=', True),
+        ])
+        self.assertFalse(expense_line, "The vendor bill should not be reinvoiced on the sale order of the project.")
