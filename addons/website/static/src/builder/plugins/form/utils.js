@@ -5,6 +5,19 @@ import { generateHTMLId } from "@web/core/utils/strings";
 import { isSmallInteger } from "@html_builder/utils/utils";
 
 const DESCRIPTION_POSITION_PREFIX = "s_website_form_description_";
+const AUTOCOMPLETE_BY_FILL_WITH = {
+    name: "name",
+    email: "email",
+    phone: "tel",
+    parent_name: "organization",
+    commercial_company_name: "organization",
+    street: "address-line1",
+    street2: "address-line2",
+    city: "address-level2",
+    zip: "postal-code",
+    state_id: "address-level1",
+    country_id: "country-name",
+};
 export const VISIBILITY_DATASET = [
     "visibilityDependency",
     "visibilityCondition",
@@ -97,6 +110,7 @@ export function renderField(field, renderToElement) {
         field.id = generateHTMLId();
     }
     const params = { field: { ...field } };
+    params.field.autocomplete = AUTOCOMPLETE_BY_FILL_WITH[field.fillWith];
     if (["url", "email", "tel"].includes(field.type)) {
         params.field.inputType = field.type;
     }
@@ -321,6 +335,7 @@ export function setActiveProperties(fieldEl, field) {
 export function replaceFieldElement(oldFieldEl, fieldEl) {
     const inputEl = oldFieldEl.querySelector("input");
     const dataFillWith = inputEl ? inputEl.dataset.fillWith : undefined;
+    const autocomplete = inputEl?.getAttribute("autocomplete");
     const hasConditionalVisibility = oldFieldEl.classList.contains(
         "s_website_form_field_hidden_if"
     );
@@ -364,6 +379,9 @@ export function replaceFieldElement(oldFieldEl, fieldEl) {
     const newInputEl = oldFieldEl.querySelector("input");
     if (newInputEl && previousName === newName && previousType === newType) {
         newInputEl.dataset.fillWith = dataFillWith;
+        if (autocomplete) {
+            newInputEl.setAttribute("autocomplete", autocomplete);
+        }
     }
 }
 
