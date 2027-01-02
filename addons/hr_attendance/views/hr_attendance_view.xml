@@ -179,6 +179,7 @@
         <field name="model">hr.attendance</field>
         <field name="arch" type="xml">
             <kanban js_class="attendance_kanban_view" class="o_attendance_kanban" sample="1"
+                    quick_create_view="hr_attendance.hr_attendance_quick_create_form_view"
                     help_id="%(hr_attendance.hr_attendance_view_help)d">
                 <field name="check_in"/>
                 <field name="check_out"/>
@@ -383,6 +384,21 @@
                         invisible="not id or not is_manager"/>
                 </footer>
             </form>
+        </field>
+    </record>
+
+    <record id="hr_attendance_quick_create_form_view" model="ir.ui.view">
+        <field name="name">hr.attendance.quick.create.form</field>
+        <field name="model">hr.attendance</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="replace"/>
+            <xpath expr="//field[@name='resource_calendar_id']" position="replace"/>
+            <xpath expr="//sheet" position="replace">
+                <xpath expr="//group[@name='group_employee']" position="move"/>
+            </xpath>
+            <xpath expr="//chatter" position="replace"/>
         </field>
     </record>
 
