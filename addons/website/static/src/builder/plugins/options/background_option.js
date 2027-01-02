@@ -4,11 +4,16 @@ import {
     BackgroundOption,
     backgroundOptionProps,
 } from "@html_builder/plugins/background_option/background_option";
+import { BackgroundPositionOption } from "@html_builder/plugins/background_option/background_position_option";
 import { ParallaxOption } from "./parallax_option";
 import { BgBlurOption } from "./bg_blur_option_plugin";
 import { useBackgroundOption } from "@html_builder/plugins/background_option/background_hook";
 import { registry } from "@web/core/registry";
 import { useProps, t } from "@odoo/owl";
+
+export class WebsiteBackgroundPositionOption extends BackgroundPositionOption {
+    static template = "website.BackgroundPositionOption";
+}
 
 export class WebsiteBackgroundOption extends BaseOptionComponent {
     static id = "website_background_option";
@@ -18,6 +23,7 @@ export class WebsiteBackgroundOption extends BaseOptionComponent {
         ...BackgroundOption.components,
         ParallaxOption,
         BgBlurOption,
+        WebsiteBackgroundPositionOption,
     };
     props = useProps({
         ...backgroundOptionProps,

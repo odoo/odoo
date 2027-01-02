@@ -51,10 +51,21 @@
     </xpath>
     <xpath expr="//BackgroundPositionOption" position="replace">
         <BuilderContext applyTo="this.websiteBgOptionDomState.applyTo">
-            <BackgroundPositionOption/>
+            <WebsiteBackgroundPositionOption/>
         </BuilderContext>
     </xpath>
     <!-- TODO: the same for BackgroundOptimize-->
+</t>
+
+<t t-name="website.BackgroundPositionOption" t-inherit="html_builder.BackgroundPositionOption">
+    <xpath expr="//BuilderSelectItem[@actionValue=&quot;'cover'&quot;]" position="after">
+        <BuilderSelectItem action="'backgroundZoom'" id="'background_zoom_opt'">Zoom</BuilderSelectItem>
+    </xpath>
+    <xpath expr="//BuilderRow[@label.translate='Position']" position="after">
+        <BuilderRow t-if="this.isActiveItem('background_zoom_opt')" label.translate="Zoom Level" level="3">
+            <BuilderRange action="'backgroundZoomLevel'" min="101" max="300" step="1" unit="'%'" applyWithUnit="false" withNumberInput="true"/>
+        </BuilderRow>
+    </xpath>
 </t>
 
 </templates>

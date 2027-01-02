@@ -1044,6 +1044,12 @@ font[class*='bg-'] {
     &.o_bg_img_opt_repeat_y {
         background-repeat: repeat-y;
     }
+
+    // "Zoom" position: --o-bg-zoom-size is computed by the background_zoom
+    // interaction, "cover" is the fallback until it runs.
+    &.o_bg_img_opt_zoom {
+        background-size: var(--o-bg-zoom-size, cover), cover;
+    }
 }
 
 /* Prevent nested snippets from inheriting the blur values of their parents. */
