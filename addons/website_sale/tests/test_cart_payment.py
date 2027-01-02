@@ -70,6 +70,23 @@ class WebsiteSaleCartPayment(PaymentHttpCommon, WebsiteSaleCommon):
         with self.assertRaises(JsonRpcException, msg="odoo.exceptions.ValidationError"):
             self.make_jsonrpc_request(url, route_kwargs)
 
+    @mute_logger("odoo.http")
+    def test_express_checkout_is_refused_if_provider_does_not_support_order_anymore(self):
+        self.cart.partner_id.write(self.dummy_partner_address_values.copy())
+        self.cart._set_delivery_method(self.free_delivery)
+        self.provider.maximum_amount = 1  # Lower than the order total
+        route_kwargs = {
+            "access_token": self.cart._portal_ensure_token(),
+            "provider_id": self.provider.id,
+            "payment_method_id": self.payment_method_id,
+            "token_id": None,
+            "flow": "direct",
+            "tokenization_requested": False,
+            "landing_route": "/shop/payment/validate",
+        }
+        with self.assertRaisesRegex(JsonRpcException, "ValidationError"):
+            self.make_jsonrpc_request(f"/shop/payment/transaction/{self.cart.id}", route_kwargs)
+
     def test_pay_cart_with_service_product_and_commitment_date(self):
         """Test paying for a cart containing a service product with a commitment date."""
         self.cart.partner_id.write(self.dummy_partner_address_values.copy())

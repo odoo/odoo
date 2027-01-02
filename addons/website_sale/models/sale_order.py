@@ -1535,6 +1535,24 @@ class SaleOrder(models.Model):
 
         return dashboard_data
 
+    def _find_available_payment_providers(self, **kwargs):
+        """Return the payment providers available to pay the order in its current state."""
+        self.ensure_one()
+        return (
+            self
+            .env["payment.provider"]
+            .sudo()
+            ._find_available_providers(
+                self.company_id.id,
+                self.partner_id.id,
+                self.amount_to_pay - self.amount_paid,
+                currency_id=self.currency_id.id,
+                sale_order_id=self.id,
+                website_id=self.website_id.id,
+                **kwargs,
+            )
+        )
+
     def _allow_express_checkout(self):
         return True
 
@@ -1783,6 +1801,8 @@ class SaleOrder(models.Model):
             # The products of the cart, which the accessories and the order history leave out:
             # they're loaded again when these change, rather than on each cart update.
             "product_ids": sorted(self.website_order_line.product_id.ids),
+            # The accessories are also loaded again when it changes, as it sets their prices
+            "pricelist_id": self.pricelist_id.id,
         }
 
     def _get_cart_totals_data(self) -> dict:

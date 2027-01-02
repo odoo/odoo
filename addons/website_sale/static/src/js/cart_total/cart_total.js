@@ -1,4 +1,5 @@
 import { Component, onWillStart, providePlugins, proxy, t, useProps, usePlugin } from "@odoo/owl";
+import { location } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
@@ -71,6 +72,11 @@ export class CartTotal extends Component {
             });
         }
         if (data.success) {
+            if (data.cart_data.currency_id !== this.cart.state.currency_id) {
+                // The rest of the page, e.g. the express checkout, is still in the old currency
+                location.reload();
+                return;
+            }
             await this.cart.refreshCart(data);
         }
         this.state.promoCode = "";
