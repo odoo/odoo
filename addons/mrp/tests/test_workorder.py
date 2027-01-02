@@ -338,3 +338,35 @@ class TestWorkorder(TestMrpCommon):
         })
         self.assertEqual(mo.date_start, datetime(2024, 9, 4, 15, 0, 0))
         self.assertEqual(mo.date_finished, datetime(2024, 9, 4, 16, 0, 0))
+
+    def test_workorder_states(self):
+        self.bom_3.continuous = False
+        mo = self.env['mrp.production'].create({'bom_id': self.bom_3.id})
+        mo.action_confirm()
+        workorders = mo.workorder_ids
+
+        workorders.qty_produced = 1
+        self.assertEqual(workorders.mapped('state'), ['ready', 'blocked', 'blocked'])
+
+        workorders[0].button_start()
+        self.assertEqual(workorders[0].state, 'progress')
+        workorders[0].button_finish()
+        self.assertEqual(workorders.mapped('state'), ['done', 'ready', 'blocked'])
+        # The done blocking workorder must not be seen as unfinished while editing the MO
+        with Form(mo) as mo_form:
+            with mo_form.workorder_ids.edit(1) as wo_form:
+                wo_form.qty_produced = 1
+                self.assertEqual(wo_form.state, 'ready')
+        workorders[1].action_cancel()
+        self.assertEqual(workorders.mapped('state'), ['done', 'cancel', 'ready'])
+
+        # Continuous: a blocking workorder with produced quantity unblocks the next one
+        self.bom_3.continuous = True
+        mo = self.env['mrp.production'].create({'bom_id': self.bom_3.id})
+        mo.action_confirm()
+        workorders = mo.workorder_ids
+
+        workorders[0].qty_produced = 1
+        self.assertEqual(workorders.mapped('state'), ['ready', 'ready', 'blocked'])
+        workorders[1].qty_produced = 1
+        self.assertEqual(workorders.mapped('state'), ['ready', 'ready', 'ready'])
