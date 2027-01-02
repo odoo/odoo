@@ -1,13 +1,37 @@
 # -*- coding: utf-8 -*-
 
+from dateutil.relativedelta import relativedelta
+
+from odoo import fields
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.mail.tools.discuss import Store
-from odoo.tests import tagged
+from odoo.tests import HttpCase, tagged
 
 from odoo.addons.project.tests.test_project_sharing import TestProjectSharingCommon
 
 @tagged('post_install', '-at_install')
-class TestPortalTimesheet(TestProjectSharingCommon):
+class TestPortalTimesheet(HttpCase, TestProjectSharingCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.employee = cls.env['hr.employee'].create({'name': 'Portal Timesheet Employee'})
+        today = fields.Date.today()
+        cls.timesheets = cls.env['account.analytic.line'].create([{
+            'name': name,
+            'project_id': project.id,
+            'task_id': task.id,
+            'employee_id': cls.employee.id,
+            'date': date,
+            'unit_amount': unit_amount,
+        } for name, project, task, date, unit_amount in [
+            ('foo meeting', cls.project_portal, cls.task_portal, today, 1),
+            ('bar meeting', cls.project_portal, cls.task_portal, today, 2),
+            ('foo old', cls.project_portal, cls.task_portal, today - relativedelta(years=2), 3),
+            # not visible to the portal user
+            ('foo private', cls.project_no_collabo, cls.task_no_collabo, today, 4),
+        ]])
+        cls.timesheet_foo, cls.timesheet_bar, cls.timesheet_old, cls.timesheet_private = cls.timesheets
 
     def test_ensure_fields_view_get_access(self):
         """ Ensure that the method _fields_view_get is accessible without
@@ -178,3 +202,77 @@ class TestPortalTimesheet(TestProjectSharingCommon):
             store.as_dict()["mail.thread"][0]["collaborator_ids"],
             [self.partner_portal.id],
         )
+
+    def _timesheet_download(self, timesheets=None, **params):
+        """ Call the download route and return the response and the timesheets,
+            among the setup ones and the given ones, printed in the report.
+            In test mode, the report is rendered as HTML instead of PDF.
+        """
+        timesheets = self.timesheets | (timesheets or self.env['account.analytic.line'])
+        response = self.url_open('/my/timesheets/download', params=params)
+        self.assertEqual(response.status_code, 200)
+        return response, timesheets.filtered(lambda timesheet: timesheet.name in response.text)
+
+    def test_portal_timesheet_download_filtered(self):
+        self.authenticate(self.user_portal.login, self.user_portal.login)
+        response, timesheets = self._timesheet_download()
+        self.assertEqual(timesheets, self.timesheet_foo | self.timesheet_bar | self.timesheet_old)
+        self.assertIn('attachment', response.headers['Content-Disposition'])
+
+        _response, timesheets = self._timesheet_download(filterby='year', search_in='name', search='foo')
+        self.assertEqual(timesheets, self.timesheet_foo)
+
+        _response, timesheets = self._timesheet_download(filterby='not_a_filter', search_in='name', search='foo')
+        self.assertEqual(timesheets, self.timesheet_foo | self.timesheet_old, "An unknown filter falls back on 'all'.")
+
+    def test_portal_timesheet_download_parent_task(self):
+        subtask = self.env['project.task'].create({
+            'name': 'Portal Subtask',
+            'project_id': self.project_portal.id,
+            'parent_id': self.task_portal.id,
+        })
+        timesheet_subtask = self.env['account.analytic.line'].create({
+            'name': 'subtask work',
+            'project_id': self.project_portal.id,
+            'task_id': subtask.id,
+            'employee_id': self.employee.id,
+            'unit_amount': 1,
+        })
+        self.authenticate(self.user_portal.login, self.user_portal.login)
+        _response, timesheets = self._timesheet_download(timesheet_subtask, parent_task_id=self.task_portal.id)
+        self.assertEqual(timesheets, timesheet_subtask)
+
+    def test_portal_timesheet_download_access(self):
+        self.authenticate(self.user_portal.login, self.user_portal.login)
+        _response, timesheets = self._timesheet_download(search_in='name', search='private')
+        self.assertFalse(timesheets, "Timesheets outside the portal domain must never be printed.")
+
+    def test_portal_timesheet_download_multi_company(self):
+        company_b = self.env['res.company'].create({'name': 'Company B'})
+        project_b = self.env['project.project'].create({
+            'name': 'Portal B',
+            'privacy_visibility': 'portal',
+            'partner_id': self.user_portal.partner_id.id,
+            'company_id': company_b.id,
+        })
+        employee_b = self.env['hr.employee'].create({
+            'name': 'Employee B',
+            'company_id': company_b.id,
+        })
+        timesheet_b = self.env['account.analytic.line'].with_company(company_b).create({
+            'name': 'company b work',
+            'project_id': project_b.id,
+            'employee_id': employee_b.id,
+            'unit_amount': 1,
+        })
+        self.authenticate(self.user_portal.login, self.user_portal.login)
+        _response, timesheets = self._timesheet_download(timesheet_b)
+        self.assertEqual(timesheets, self.timesheet_foo | self.timesheet_bar | self.timesheet_old | timesheet_b)
+
+    def test_portal_timesheet_download_button(self):
+        self.authenticate(self.user_portal.login, self.user_portal.login)
+        response = self.url_open('/my/timesheets')
+        self.assertIn('/my/timesheets/download', response.text)
+
+        response = self.url_open('/my/timesheets', params={'search_in': 'name', 'search': 'nothing matches'})
+        self.assertNotIn('/my/timesheets/download', response.text)

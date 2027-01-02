@@ -8,10 +8,27 @@
         </xpath>
     </template>
 
+    <!-- Mobile: the searchbar body is collapsed, show the download button next to its toggler -->
+    <template id="portal_searchbar_timesheet_download" name="Portal Search Bar: timesheet download" inherit_id="portal.portal_searchbar">
+        <xpath expr="//button[hasclass('navbar-toggler')]" position="before">
+            <a t-if="timesheet_download_url" class="btn btn-light d-lg-none ms-auto me-2" role="button"
+               t-att-href="timesheet_download_url" title="Download" aria-label="Download">
+                <i class="oi" data-icon="download"/> Download
+            </a>
+        </xpath>
+    </template>
+
     <template id="portal_my_timesheets" name="My Timesheets">
         <t t-call="portal.portal_layout" breadcrumbs_searchbar="True">
 
-            <t t-call="portal.portal_searchbar" breadcrumbs_searchbar="True" title.translate="Timesheets"/>
+            <t t-if="grouped_timesheets" t-set="timesheet_download_url"
+               t-value="'/my/timesheets/download?' + keep_query('filterby', 'search', 'search_in', 'parent_task_id')"/>
+            <t t-call="portal.portal_searchbar" breadcrumbs_searchbar="True" title.translate="Timesheets">
+                <a t-if="timesheet_download_url" class="btn btn-light d-none d-lg-inline-block order-first me-2" role="button"
+                   t-att-href="timesheet_download_url" title="Download" aria-label="Download">
+                    <i class="oi" data-icon="download"/>
+                </a>
+            </t>
             <t t-if="not grouped_timesheets">
                 <div class="alert alert-warning" role="alert">
                     There are no timesheets.
