@@ -1573,3 +1573,121 @@ test("check subsections' collapse_ fields' drag and drop logic", async () => {
     await clickSave();
     expect.verifySteps(["web_save"]);
 });
+
+test("section totals include the lines of the next pages", async () => {
+    InvoiceLine._fields.aggregated_field = fields.Float({ default: 3.0 });
+
+    onRpc("invoice_line", "read", ({ args }) => {
+        expect.step("read");
+
+        expect(args).toEqual([[8, 9, 10, 11, 12, 13], ["display_type", "aggregated_field"]], {
+            message: "Only the fields needed for the totals should be read on the next pages",
+        });
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "invoice",
+        resId: 1,
+        arch: `
+            <form>
+                <field
+                    name="invoice_line_ids"
+                    widget="section_and_note_one2many"
+                    options="{'subsections': True}"
+                    aggregated_fields="aggregated_field"
+                >
+                    <list editable="bottom" limit="7">
+                        <control>
+                            <create name="add_line_control" string="Add a line"/>
+                            <create name="add_section_control" string="Add a section" context="{'default_display_type': 'line_section'}"/>
+                            <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>
+                        </control>
+                        <field name="sequence" widget="handle"/>
+                        <field name="name"/>
+                        <field name="aggregated_field"/>
+                        <field name="display_type" column_invisible="1"/>
+                    </list>
+                </field>
+            </form>
+        `,
+    });
+    await animationFrame();
+    expect.verifySteps(["read"]);
+    expect(queryAllTexts(".o_data_row")).toEqual([
+        "r1 3.00",
+        "r2 3.00",
+        "A 6.00",
+        "A1 3.00",
+        "A2 3.00",
+        "B 12.00",
+        "B1 3.00",
+    ]);
+
+    await contains(".o_field_widget[name='invoice_line_ids'] .o_pager_next").click();
+    expect(queryAllTexts(".o_data_row")).toEqual([
+        "B2 3.00",
+        "Ba 6.00",
+        "Ba1 3.00",
+        "Ba2 3.00",
+        "C 3.00",
+        "C1 3.00",
+    ]);
+
+    await contains(".o_data_row:contains(B2) > td[name='aggregated_field']").click();
+    await edit("10");
+    await contains(getFixture()).click();
+    await contains(".o_field_widget[name='invoice_line_ids'] .o_pager_previous").click();
+    expect(queryAllTexts(".o_data_row")).toEqual([
+        "r1 3.00",
+        "r2 3.00",
+        "A 6.00",
+        "A1 3.00",
+        "A2 3.00",
+        "B 19.00",
+        "B1 3.00",
+    ]);
+    expect.verifySteps([]);
+});
+
+test("next pages are not read when there is no section in the page", async () => {
+    InvoiceLine._fields.aggregated_field = fields.Float({ default: 3.0 });
+
+    onRpc("invoice_line", "read", () => {
+        expect.step("read");
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "invoice",
+        resId: 1,
+        arch: `
+            <form>
+                <field
+                    name="invoice_line_ids"
+                    widget="section_and_note_one2many"
+                    options="{'subsections': True}"
+                    aggregated_fields="aggregated_field"
+                >
+                    <list editable="bottom" limit="2">
+                        <control>
+                            <create name="add_line_control" string="Add a line"/>
+                            <create name="add_section_control" string="Add a section" context="{'default_display_type': 'line_section'}"/>
+                            <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>
+                        </control>
+                        <field name="sequence" widget="handle"/>
+                        <field name="name"/>
+                        <field name="aggregated_field"/>
+                        <field name="display_type" column_invisible="1"/>
+                    </list>
+                </field>
+            </form>
+        `,
+    });
+    await animationFrame();
+    expect(queryAllTexts(".o_data_row")).toEqual([
+        "r1 3.00",
+        "r2 3.00",
+    ]);
+    expect.verifySteps([]);
+});
