@@ -516,6 +516,7 @@
                                 name="currency_id"
                                 options="{'no_open': True, 'no_create': True}"
                                 readonly="state in ['cancel', 'sale']"
+                                required="1"
                             />
                         </div>
                         <field name="currency_id" invisible="1"/> <!-- Needed by monetary widgets on this order to display the currency symbol -->
