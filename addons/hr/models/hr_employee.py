@@ -452,32 +452,6 @@ class HrEmployee(models.Model):
         """
         return DAYS[fields.Date.context_today(self).weekday()]
 
-    def _prepare_create_values(self, vals_list):
-        """Drop the values of inherited ``hr.version`` fields the current user cannot write.
-
-        Default values of version fields restricted to other groups (e.g. ``wage``
-        for non-managers) would otherwise make the creation of the delegated
-        version raise an ``AccessError``. Values of employee fields are kept as is.
-        """
-        result = super()._prepare_create_values(vals_list)
-        new_vals_list = []
-        Version = self.env['hr.version']
-        version_fields = [fname for fname, field in Version._fields.items() if Version.has_field_access(field, 'write')]
-        for vals in result:
-            employee_vals = {}
-            version_vals = {}
-            for fname, value in vals.items():
-                employee_field = self._fields.get(fname)
-                if not (employee_field and employee_field.inherited and employee_field.related_field.model_name == 'hr.version'):
-                    employee_vals[fname] = value
-                else:
-                    version_vals[fname] = value
-            new_vals_list.append({
-                **employee_vals,
-                **{k: v for k, v in version_vals.items() if k in version_fields},
-            })
-        return new_vals_list
-
     @api.depends('user_id')
     def _compute_is_approver(self):
         users = self.user_id
