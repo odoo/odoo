@@ -115,22 +115,22 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
                 'tax_ids': [self.company_data_2['default_tax_sale'].id]
             }, {
                 'product_id': products[0].id,
-                'name': 'Awesome Product',
+                'name': '[1234] XYZ\nAwesome Product',
                 'product_uom_id': self.uom_units.id,
                 'tax_ids': [self.company_data_2['default_tax_sale'].id],
             }, {
                 'product_id': products[1].id,
-                'name': 'XYZ',
+                'name': '[5678] XYZ',
                 'product_uom_id': self.uom_units.id,
                 'tax_ids': [self.company_data_2['default_tax_sale'].id],
             }, {
                 'product_id': products[2].id,
-                'name': 'XXX',
+                'name': '[1111] XXX',
                 'product_uom_id': self.uom_units.id,
                 'tax_ids': [self.company_data_2['default_tax_sale'].id],
             }, {
                 'product_id': products[3].id,
-                'name': 'YYY',
+                'name': '[1111] YYY',
                 'product_uom_id': self.uom_units.id,
                 'tax_ids': [self.company_data_2['default_tax_sale'].id],
             },
@@ -177,7 +177,7 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
         last_line_product = xml_tree.find('./{*}SupplyChainTradeTransaction/{*}IncludedSupplyChainTradeLineItem[8]/{*}SpecifiedTradeProduct')
         self.assertEqual(last_line_product.find('./{*}GlobalID').text, '00002')
         self.assertEqual(last_line_product.find('./{*}SellerAssignedID').text, '1111')
-        self.assertEqual(last_line_product.find('./{*}Name').text, 'YYY')
+        self.assertEqual(last_line_product.find('./{*}Name').text, '[1111] YYY')
 
         attachment.raw = etree.tostring(xml_tree)
         new_invoice = invoice.journal_id._create_document_from_attachment(attachment.ids)

@@ -281,12 +281,11 @@ class AccountEdiCii(models.AbstractModel):
 
     def _cii_get_line_specified_trade_product_node(self, vals, base_line):
         product = base_line['product_id']
-        line_name = base_line['name'] or ''
-        name, description = line_name, None
+        line_name = name = base_line['name'] or ''
+        description = None
         if product:
-            line_without_name = line_name.removeprefix(f'{product.display_name}\n')
-            if line_without_name != line_name:
-                name, description = product.display_name, line_without_name.strip()
+            name = product.display_name
+            description = line_name.replace(name, '').strip()  # Remove the redundant product's name from the description.
         return {
             'ram:GlobalID': {
                 '_text': product.barcode,
@@ -1229,13 +1228,28 @@ class AccountEdiCii(models.AbstractModel):
             }
 
     def _import_cii_invoice_line_add_name(self, collected_values):
+        """
+        In Factur-X, Name is mandatory and there is at most one Description (none in the BASIC profile).
+        In the generic CII schema, both are optional and Description can be repeated.
+        """
         line_tree = collected_values['line_tree']
-        name = collected_values['name'] = (
-            line_tree.findtext('.//{*}SpecifiedTradeProduct/{*}Name')
-            or line_tree.findtext('.//{*}SpecifiedTradeProduct/{*}Description')
-        )
-        if name:
+        item_ref = line_tree.findtext('.//{*}SpecifiedTradeProduct/{*}SellerAssignedID')
+        name = line_tree.findtext('.//{*}SpecifiedTradeProduct/{*}Name')
+        if item_ref and name and f'[{item_ref}]' not in name:
+            name = f"[{item_ref}] {name}"
+        collected_values['name'] = name
+
+        description = ''
+        for description_elem in line_tree.iterfind('.//{*}SpecifiedTradeProduct/{*}Description'):
+            if description_elem.text:
+                description += description_elem.text + '\n'
+
+        if name and description:
+            collected_values['to_write']['name'] = f'{name}\n{description.strip()}'
+        elif name:
             collected_values['to_write']['name'] = name
+        elif description:
+            collected_values['to_write']['name'] = description.strip()
 
     def _import_cii_invoice_line_add_price_unit_quantity_discount(self, collected_values):
         file_document_sign = collected_values['file_document_sign']
