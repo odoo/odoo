@@ -13,8 +13,7 @@ const { toNormalizedPivotValue, toNumber, isDateOrDatetimeField, pivotTimeAdapte
 const { DEFAULT_LOCALE } = constants;
 
 /**
- * @typedef {import("@odoo/o-spreadsheet").PivotTableColumn} PivotTableColumn
- * @typedef {import("@odoo/o-spreadsheet").PivotTableRow} PivotTableRow
+ * @typedef {import("@odoo/o-spreadsheet").PivotTableGroup} PivotTableGroup
  * @typedef {import("@odoo/o-spreadsheet").PivotDomain} PivotDomain
  * @typedef {import("@odoo/o-spreadsheet").PivotMeasure} PivotMeasure
  */
@@ -397,8 +396,7 @@ export class OdooPivotModel extends PivotModel {
      */
     _buildTableStructure(mode) {
         const cols = this._getSpreadsheetCols();
-        const rows = this._getSpreadsheetRows(this.data.rowGroupTree);
-        rows.push(rows.shift()); //Put the Total row at the end.
+        const rows = this._getSpreadsheetRows();
         const measures = this.getDefinition()
             .measures.filter((measure) => !measure.isHidden)
             .map((measure) => measure.id);
@@ -615,100 +613,56 @@ export class OdooPivotModel extends PivotModel {
     }
 
     /**
-     * Get the row structure
-     * @returns {PivotTableRow[]}
+     * Get the groups of a dimension, as a depth-first pre-order list starting
+     * with the grand total group.
+     *
+     * @param {object} tree the group tree of the dimension
+     * @param {string[]} groupBys the group bys of the dimension
+     * @returns {PivotTableGroup[]}
      */
-    _getSpreadsheetRows(tree) {
-        /**@type {PivotTableRow[]}*/
-        const rows = [];
+    _getSpreadsheetGroups(tree, groupBys) {
+        /**@type {PivotTableGroup[]}*/
+        const groups = [];
         const group = tree.root;
-        const indent = group.labels.length;
-        const rowGroupBys = this.metaData.fullRowGroupBys;
+        const depth = group.values.length;
 
-        rows.push({
-            fields: rowGroupBys.slice(0, indent),
+        groups.push({
+            fields: groupBys.slice(0, depth),
             values: group.values.map((val) => val),
-            indent,
         });
 
         const subTreeKeys = tree.sortedKeys || [...tree.directSubTrees.keys()];
         subTreeKeys.forEach((subTreeKey) => {
             const subTree = tree.directSubTrees.get(subTreeKey);
-            rows.push(...this._getSpreadsheetRows(subTree));
+            groups.push(...this._getSpreadsheetGroups(subTree, groupBys));
         });
+        return groups;
+    }
+
+    /**
+     * Get the row structure
+     * @returns {PivotTableGroup[]}
+     */
+    _getSpreadsheetRows() {
+        const rows = this._getSpreadsheetGroups(
+            this.data.rowGroupTree,
+            this.metaData.fullRowGroupBys
+        );
+        rows.push(rows.shift()); // Put the Total row at the end.
         return rows;
     }
 
     /**
      * Get the col structure
-     * @returns {PivotTableColumn[][]}
+     * @returns {PivotTableGroup[]}
      */
     _getSpreadsheetCols() {
-        const colGroupBys = this.metaData.fullColGroupBys;
-        const height = colGroupBys.length;
-        const measures = this.getDefinition().measures.filter((measure) => !measure.isHidden);
-        const measureCount = measures.length;
-        const leafCounts = this._getLeafCounts(this.data.colGroupTree);
-
-        const headers = new Array(height).fill(0).map(() => []);
-
-        function generateTreeHeaders(tree, fields) {
-            const group = tree.root;
-            const rowIndex = group.values.length;
-            if (rowIndex !== 0) {
-                const row = headers[rowIndex - 1];
-                const leafCount = leafCounts[JSON.stringify(tree.root.values)];
-                const cell = {
-                    fields: colGroupBys.slice(0, rowIndex),
-                    values: group.values.map((val) => val),
-                    width: leafCount * measureCount,
-                };
-                row.push(cell);
-            }
-
-            [...tree.directSubTrees.values()].forEach((subTree) => {
-                generateTreeHeaders(subTree, fields);
-            });
-        }
-
-        generateTreeHeaders(this.data.colGroupTree, this.metaData.fields);
-        const hasColGroupBys = this.metaData.colGroupBys.length;
-
-        // 2) generate measures row
-        const measureRow = [];
-
-        if (hasColGroupBys) {
-            headers[headers.length - 1].forEach((cell) => {
-                measures.forEach((measure) => {
-                    const measureCell = {
-                        fields: [...cell.fields, "measure"],
-                        values: [...cell.values, measure.id],
-                        width: 1,
-                    };
-                    measureRow.push(measureCell);
-                });
-            });
-        }
-        measures.forEach((measure) => {
-            const measureCell = {
-                fields: ["measure"],
-                values: [measure.id],
-                width: 1,
-            };
-            measureRow.push(measureCell);
-        });
-        headers.push(measureRow);
-        // 3) Add the total cell
-        if (headers.length === 1) {
-            headers.unshift([]); // Will add the total there
-        }
-        headers[headers.length - 2].push({
-            fields: [],
-            values: [],
-            width: measures.length,
-        });
-
-        return headers;
+        const cols = this._getSpreadsheetGroups(
+            this.data.colGroupTree,
+            this.metaData.fullColGroupBys
+        );
+        cols.push(cols.shift()); // Put the Total column at the end.
+        return cols;
     }
 
     /**

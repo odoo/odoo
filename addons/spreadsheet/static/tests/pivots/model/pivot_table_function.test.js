@@ -291,6 +291,63 @@ test("Pivot in tabular form", async function () {
         ]);
 });
 
+test("Pivot with the measures in rows", async function () {
+    const [pivotId] = model.getters.getPivotIds();
+    updatePivot(model, pivotId, {
+        style: { measurePosition: "row" },
+    });
+    await waitForDataLoaded(model);
+
+    setCellContent(model, "A1", `=PIVOT(1)`, "42");
+    // the measure gets its own row under each row header, and the column
+    // headers lose their measure row
+    // prettier-ignore
+    expect(getEvaluatedGrid(model, "A1:D11", "42")).toEqual([
+        ["Partner Pivot", "xphone",   "xpad", "Total"],
+        [1,               "",         "",     ""     ],
+        ["Probability",   "",         11,     11     ],
+        [2,               "",         "",     ""     ],
+        ["Probability",   "",         15,     15     ],
+        [12,              "",         "",     ""     ],
+        ["Probability",   10,         "",     10     ],
+        [17,              "",         "",     ""     ],
+        ["Probability",   "",         95,     95     ],
+        ["Total",         "",         "",     ""     ],
+        ["Probability",   10,         121,    131    ],
+    ]);
+});
+
+test("Pivot with the measures in rows has a measure row for each subtotal", async function () {
+    const [pivotId] = model.getters.getPivotIds();
+    updatePivot(model, pivotId, {
+        rows: [
+            { fieldName: "product_id", order: "asc" },
+            { fieldName: "bar", order: "asc" },
+        ],
+        columns: [],
+        style: { measurePosition: "row" },
+    });
+    await waitForDataLoaded(model);
+
+    setCellContent(model, "A1", `=PIVOT(1)`, "42");
+    // prettier-ignore
+    expect(getEvaluatedGrid(model, "A1:B13", "42")).toEqual([
+        ["Partner Pivot", "Total"],
+        ["xphone",        ""     ],
+        ["Probability",   10     ],
+        ["Yes",           ""     ],
+        ["Probability",   10     ],
+        ["xpad",          ""     ],
+        ["Probability",   121    ],
+        ["No",            ""     ],
+        ["Probability",   15     ],
+        ["Yes",           ""     ],
+        ["Probability",   106    ],
+        ["Total",         ""     ],
+        ["Probability",   131    ],
+    ]);
+});
+
 test("Pivot collapsed headers are ignored in tabular form", async function () {
     const [pivotId] = model.getters.getPivotIds();
     updatePivot(model, pivotId, {
