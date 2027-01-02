@@ -3,7 +3,7 @@
     'name': 'China - Accounting',
     'icon': '/account/static/description/l10n.png',
     'countries': ['cn'],
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Accounting/Localizations/Account Charts',
     'author': 'openerp-china',
     'maintainer': 'jeff@osbzr.com',
@@ -39,6 +39,7 @@ correctly when the cn2an library is installed. (e.g. with pip3 install cn2an)
     'auto_install': ['account'],
     'data': [
         'data/account_tax_report_data.xml',
+        'data/account_tax_report_2027_data.xml',
         'data/res_city_data.xml',
         'data/res_country_data.xml',
 
