@@ -881,6 +881,12 @@ class StockPicking(models.Model):
         moves._action_assign()
         return True
 
+    def do_cancel(self):
+        done = self.filtered(lambda p: p.state == 'done')
+        return {'type': 'ir.actions.client', 'tag': 'stock.confirm_cancel', 'params': {
+            'picking_ids': (self - done).ids, 'done_picking_ids': done.ids,
+        }}
+
     def action_cancel(self):
         self.move_ids._action_cancel()
         self.write({'is_locked': True})
