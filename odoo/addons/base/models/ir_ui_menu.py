@@ -156,6 +156,10 @@ class IrUiMenu(models.Model):
             vals['web_icon_data'] = self._compute_web_icon_data(vals.get('web_icon'))
         return super().write(vals)
 
+    def _load_records_is_unchanged(self, values):
+        # web_icon_data is read again from the icon file whenever web_icon is written
+        return 'web_icon' not in values and super()._load_records_is_unchanged(values)
+
     def _compute_web_icon_data(self, web_icon):
         """ Returns the image associated to ``web_icon``.
 
