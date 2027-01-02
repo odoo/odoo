@@ -1316,3 +1316,16 @@ class TestChartTemplate(AccountTestInvoicingCommon):
         ):
             self.env['account.chart.template'].try_loading('test', company=company, install_demo=False)
         self.assertIn("reloading the CoA for 'deleted_xmlid'", log_cm.output[0])
+
+    def test_vat_disabled_no_account_sale_tax_id(self):
+        def local_get_data(self, template_code, demo=False):
+            data = test_get_data(self, template_code)
+            del data['res.company'][self.env.company.id]['account_sale_tax_id']
+            return data
+
+        company = self.env['res.company'].create({'name': 'Test Company', 'country_id': self.env.ref('base.pl').id})
+        with patch.object(AccountChartTemplate, '_get_chart_template_data', side_effect=local_get_data, autospec=True):
+            self.env['account.chart.template'].try_loading('test', company=company, install_demo=False)
+
+        company.vat_disabled = False
+        self.assertFalse(company.vat_disabled)
