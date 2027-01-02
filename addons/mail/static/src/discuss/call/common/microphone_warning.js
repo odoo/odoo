@@ -15,10 +15,19 @@ export class MicrophoneWarning extends Component {
     onClickClose() {
         if (this.rtc.showMicrophonePermissionWarning) {
             this.rtc.isMicrophonePermissionWarningDismissed = true;
+        } else if (this.rtc.showMicrophoneSilentWarning) {
+            this.rtc.isMicrophoneSilentWarningDismissed = true;
         } else if (this.rtc.showPttMutedWarning) {
             this.rtc.isPttMutedWarningDismissed = true;
             this.rtc.showPttMutedWarning = false;
+        } else if (this.rtc.showTalkWhileMutedSuggestion) {
+            this.rtc.dismissTalkWhileMutedSuggestion();
         }
+        this.props.close();
+    }
+
+    onClickDisableTalkWhileMutedSuggestion() {
+        this.rtc.disableTalkWhileMutedSuggestion();
         this.props.close();
     }
 }

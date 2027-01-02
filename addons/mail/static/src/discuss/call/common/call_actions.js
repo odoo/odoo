@@ -51,7 +51,7 @@ export function registerCallAction(id, definition) {
 export const muteAction = {
     badge: ({ store }) =>
         store.rtc.microphonePermission !== "granted" ||
-        store.rtc.showMicrophoneSilentWarning ||
+        (store.rtc.isMicAudioTrackMuted && !store.rtc.selfSession?.isMute) ||
         store.rtc.showPttMutedWarning,
     badgeIcon: "priority_high",
     condition: ({ ancestors, channel, store }) =>
@@ -69,17 +69,20 @@ export const muteAction = {
     onSelected: ({ action, store }) => store.rtc.toggleMicrophone({ rootRef: action.actionRef }),
     sequence: 10,
     sequenceGroup: 100,
-    setup({ action, store }) {
+    setup({ action, ancestors, store }) {
         const popover = usePopover(MicrophoneWarning, {
             closeOnClickAway: false,
             closeOnEscape: false,
             position: "top-middle",
+            setActiveElement: false,
         });
         useEffect(() => {
             const hasWarning =
                 store.rtc.showMicrophonePermissionWarning ||
-                store.rtc.showMicrophoneSilentWarning ||
-                store.rtc.showPttMutedWarning;
+                store.rtc.showPttMutedWarning ||
+                ((store.rtc.showMicrophoneSilentWarning ||
+                    store.rtc.showTalkWhileMutedSuggestion) &&
+                    !ancestors.inCallMenu);
             if (!untrack(popover.isOpen) && action.actionRef() && hasWarning) {
                 popover.open(action.actionRef(), {});
             } else {
