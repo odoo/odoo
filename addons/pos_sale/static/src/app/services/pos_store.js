@@ -15,6 +15,12 @@ patch(PosStore.prototype, {
         await this._processSaleOrder(sale_order);
     },
     async _processSaleOrder(sale_order) {
+        if (this.getOrder().isRefund) {
+            this.addNewOrder({
+                partner_id: sale_order.partner_id,
+            });
+            this.notification.add(_t("A new order has been created."));
+        }
         const currentSaleOrigin = this.getOrder()
             .getOrderlines()
             .find((line) => line.sale_order_origin_id)?.sale_order_origin_id;
