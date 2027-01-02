@@ -17,6 +17,7 @@ declare module "models" {
         isLastMessageFromCustomer: Readonly<boolean>;
         livechat_operator_id: ResPartner;
         livechatWelcomeMessage: Message;
+        persistedThread: Thread;
         readyToSwapDeferred: Deferred;
         requested_by_operator: boolean;
         storeAsActiveLivechats: Store;

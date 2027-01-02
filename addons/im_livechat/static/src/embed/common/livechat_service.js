@@ -1,6 +1,7 @@
 import { expirableStorage } from "@im_livechat/core/common/expirable_storage";
 
 import { reactive } from "@odoo/owl";
+import { browser } from "@web/core/browser/browser";
 import { rpc } from "@web/core/network/rpc";
 
 import { _t } from "@web/core/l10n/translation";
@@ -73,9 +74,13 @@ export class LivechatService {
         if (this._persistDeferred) {
             return this._persistDeferred;
         }
+        if (thread.persistedThread) {
+            return thread.persistedThread;
+        }
         this._persistDeferred = new Deferred();
         try {
             const temporaryThread = thread;
+            const { composer } = temporaryThread;
             const deleteTemporary = async () => {
                 await this.store.chatHub.initPromise;
                 await this.store.ChatWindow.get({ thread: temporaryThread })?.close({
@@ -88,6 +93,7 @@ export class LivechatService {
                 await deleteTemporary();
                 return;
             }
+            temporaryThread.persistedThread = savedThread;
             savedThread.fetchNewMessages();
             this.env.services["mail.store"].initialize();
             savedThread.readyToSwapDeferred.then(async () => {
@@ -98,8 +104,19 @@ export class LivechatService {
                 // flickering, we do not want another load that would result in the
                 // same issue.
                 savedThread.scrollUnread = false;
+                const { activeElement, body } = document;
+                const isPageFocused =
+                    activeElement &&
+                    activeElement !== body &&
+                    !activeElement.closest(".o-livechat-root, .o-mail-ChatWindow");
+                // Move the text being typed to the persisted thread.
+                if (composer.composerText) {
+                    savedThread.composer.composerText = composer.composerText;
+                    Object.assign(savedThread.composer.selection, composer.selection);
+                    browser.localStorage.removeItem(composer.localId);
+                }
                 deleteTemporary();
-                savedThread.openChatWindow({ focus: true });
+                savedThread.openChatWindow({ focus: !isPageFocused });
             });
             this._persistDeferred.resolve(savedThread);
             return savedThread;

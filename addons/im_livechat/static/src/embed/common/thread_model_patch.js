@@ -49,10 +49,12 @@ patch(Thread.prototype, {
                 }
             },
         });
+        this.persistedThread = fields.One("Thread");
         /**
          * Deferred that resolves once a newly persisted thread is ready to swap
-         * with its temporary counterpart (i.e. when the actions following the
-         * persist call are done to avoid flickering).
+         * with its temporary counterpart (i.e. when the first message is displayed
+         * or, with a chatbot, when the actions following the persist call are done
+         * to avoid flickering).
          *
          * @type {Deferred}
          */
@@ -126,6 +128,13 @@ patch(Thread.prototype, {
     get hasWelcomeMessage() {
         return this.channel_type === "livechat" && !this.chatbot && !this.requested_by_operator;
     },
+    /** @override */
+    onNewSelfMessage() {
+        super.onNewSelfMessage(...arguments);
+        if (!this.chatbot) {
+            this.readyToSwapDeferred.resolve();
+        }
+    },
     /** @returns {Promise<import("models").Message} */
     async post(body, postData, extraData = {}) {
         if (
@@ -151,6 +160,7 @@ patch(Thread.prototype, {
                 author_guest_id: authorModelName === "mail.guest" ? this.store.self : undefined,
                 body: await generateEmojisOnHtml(body, { allowEmojiLoading: false }),
                 id: this.store.getNextTemporaryId(),
+                isPending: !this.chatbot,
                 model: "discuss.channel",
                 res_id: this.id,
                 thread: this,
