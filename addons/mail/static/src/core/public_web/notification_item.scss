@@ -1,16 +1,45 @@
 .o-mail-NotificationItem {
     --mail-NotificationItem-lineHeight: 1.15rem;
     --list-group-bg: transparent;
+    --mail-NotificationItem-opacity: 1;
     outline: 1px solid transparent;
     outline-offset: -1px;
     --border-opacity: 0;
 
     &:not(.o-interest) {
+<<<<<<< 170e4daefc28da65bbdaf6d23df160cb89eac9ef
         opacity: var(--mail-NotificationItem-notInterestOpacity, .875);
+||||||| 5624d481ccaac18c290cfb87c0f893ec1ccefb76
+        --border-opacity: .35;
+        opacity: var(--mail-NotificationItem-notInterestOpacity, .875);
+=======
+        --mail-NotificationItem-opacity: var(--mail-NotificationItem-notInterestOpacity, .875);
+        --border-opacity: calc(.35 * var(--mail-NotificationItem-opacity));
+
+        /* Fade the children, since Chrome can paint other rows' names over a row with opacity. */
+        > * {
+            opacity: var(--mail-NotificationItem-opacity);
+        }
     }
+    &.o-muted {
+        --mail-NotificationItem-opacity: .5;
+>>>>>>> 237c2861ca951f9d290d1090752a313a792ab2e6
+    }
+<<<<<<< 170e4daefc28da65bbdaf6d23df160cb89eac9ef
     &.focus:focus-visible, .o-mail-Discuss &:focus-visible {
         outline-color: rgba($o-action, var(--mail-NotificationItem-activeOutlineOpacity, .5));
+||||||| 5624d481ccaac18c290cfb87c0f893ec1ccefb76
+    &.o-active {
+        outline-color: rgba($o-action, var(--mail-NotificationItem-activeOutlineOpacity, 0.5));
+=======
+    &.o-active {
+        outline-color: rgba(
+            $o-action,
+            calc(var(--mail-NotificationItem-activeOutlineOpacity, 0.5) * var(--mail-NotificationItem-opacity))
+        );
+>>>>>>> 237c2861ca951f9d290d1090752a313a792ab2e6
     }
+<<<<<<< 170e4daefc28da65bbdaf6d23df160cb89eac9ef
     &:hover, &.o-active, .o-mail-MessagingMenuItem[data-right-clicking] & {
 
         &:not(:has(.o-mail-MessagingMenu-actions button:hover)), &.o-active {
@@ -18,6 +47,13 @@
             backdrop-filter: contrast(var(--mail-NotificationItem-activeBackdropFilterContrast, .85));
         }
 
+||||||| 5624d481ccaac18c290cfb87c0f893ec1ccefb76
+    &:hover, &.o-active {
+        backdrop-filter: contrast(.9);
+=======
+    &:hover, &.o-active {
+        background-color: rgba($o-gray-600, calc(.1 * var(--mail-NotificationItem-opacity)));
+>>>>>>> 237c2861ca951f9d290d1090752a313a792ab2e6
     }
 
     &.bg-warning, &.bg-info {
