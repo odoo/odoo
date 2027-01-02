@@ -242,7 +242,7 @@ export class Message extends Component {
                     this.prepareMessageBody(this.messageBody.el);
                 }
             },
-            () => [this.isEditing, this.message.richBody]
+            () => [this.isEditing, this.message.richBody, this.message.showTranslation]
         );
     }
 

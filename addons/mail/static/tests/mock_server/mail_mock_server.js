@@ -701,6 +701,41 @@ async function mail_message_update_content(request) {
         msg_values.subject = update_data.subject;
     }
     MailMessage.write([message_id], msg_values);
+<<<<<<< f3a83ff012728da74b98707ca1cdb67ad6eecc98
+||||||| bf661c7eff7265adae5af07b5ada5dfa00681b46
+    const res = {
+        attachment_ids: mailDataHelpers.Store.many(IrAttachment.browse(message.attachment_ids)),
+        body: ["markup", message.body],
+        parent_id: mailDataHelpers.Store.one(MailMessage.browse(message.parent_id)),
+        partner_ids: mailDataHelpers.Store.many(
+            this.env["res.partner"].browse(message.partner_ids),
+            makeKwArgs({ fields: ["avatar_128", "name"] })
+        ),
+        pinned_at: message.pinned_at,
+        message_link_preview_ids: message.message_link_preview_ids,
+    };
+    if ("subject" in update_data) {
+        res.subject = message.subject;
+    }
+=======
+    const res = {
+        attachment_ids: mailDataHelpers.Store.many(IrAttachment.browse(message.attachment_ids)),
+        body: ["markup", message.body],
+        parent_id: mailDataHelpers.Store.one(MailMessage.browse(message.parent_id)),
+        partner_ids: mailDataHelpers.Store.many(
+            this.env["res.partner"].browse(message.partner_ids),
+            makeKwArgs({ fields: ["avatar_128", "name"] })
+        ),
+        pinned_at: message.pinned_at,
+        message_link_preview_ids: message.message_link_preview_ids,
+    };
+    if ("subject" in update_data) {
+        res.subject = message.subject;
+    }
+    if (update_data.body !== null) {
+        res.translationValue = false;
+    }
+>>>>>>> 9ad1ce8cd4c6c4f25f16c9fc690c6c1b7ac21ec0
     BusBus._sendone(
         MailMessage._bus_notification_target(message.id),
         "mail.record/insert",
