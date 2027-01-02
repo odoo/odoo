@@ -30,13 +30,7 @@ export class ControlButtons extends Component {
         this.clickPrintBill = useAsyncLockedMethod(this.clickPrintBill.bind(this));
     }
     async clickPrintBill() {
-        this.pos.addPendingOrder([this.currentOrder.id]);
-        await this.pos.syncAllOrders();
-        // Need to await to have the result in case of automatic skip screen.
-        await this.pos.ticketPrinter.printOrderReceipt({
-            order: this.pos.getOrder(),
-            printBillActionTriggered: true,
-        });
+        await this.pos.printBill(this.currentOrder);
     }
     get partner() {
         return this.currentOrder?.getPartner();

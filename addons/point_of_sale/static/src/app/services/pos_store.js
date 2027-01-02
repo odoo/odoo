@@ -2954,6 +2954,15 @@ export class PosStore extends WithLazyGetterTrap {
         await validation.validateOrder(false);
     }
 
+    async printBill(order) {
+        this.addPendingOrder([order.id]);
+        await this.syncAllOrders();
+        await this.ticketPrinter.printOrderReceipt({
+            order,
+            printBillActionTriggered: true,
+        });
+    }
+
     clickSaveOrder() {
         const order = this.getOrder();
         const promise = this.syncAllOrders({ orders: [order] });

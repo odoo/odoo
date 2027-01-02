@@ -26,9 +26,14 @@
                 <span t-if="this.currentOrder.preset_id?.name" t-out="this.currentOrder.preset_id?.name" />
                 <span t-else="">Preset</span>
             </button>
-            <button aria-label="Save order" t-if="!this.pos.ui.isMedium()" t-att-disabled="this.pos.getOrder().isEmpty()" t-attf-class="{{ this.buttonClass }} ms-auto" t-on-click="() => this.pos.clickSaveOrder()">
-                <i class="oi" data-icon="upload" aria-hidden="true"/>
-            </button>
+            <t t-if="!this.pos.ui.isMedium()">
+                <button t-if="this.pos.config.iface_printbill and this.pos.config.module_pos_restaurant" aria-label="Print bill" title="Print bill" t-att-disabled="this.currentOrder.isEmpty()" t-attf-class="{{ this.buttonClass }} ms-auto" t-on-click="this.clickPrintBill">
+                    <i class="oi" data-icon="receipt_long" aria-hidden="true"/>
+                </button>
+                <button t-else="" aria-label="Save order" t-att-disabled="this.pos.getOrder().isEmpty()" t-attf-class="{{ this.buttonClass }} ms-auto" t-on-click="() => this.pos.clickSaveOrder()">
+                    <i class="oi" data-icon="upload" aria-hidden="true"/>
+                </button>
+            </t>
             <button aria-label="More options" t-if="!this.pos.ui.isMedium() and this.props.onClickMore" class="more-btn btn btn-secondary btn-lg flex-shrink-0 lh-lg" t-on-click="this.props.onClickMore">
                 <i class="oi oi-fw" data-icon="more_vert" aria-hidden="true" />
             </button>
@@ -43,8 +48,16 @@
                     label.translate="Customer Note"
                     class="'btn-secondary '"
                     icon="'sticky_note_2'"/>
+                <t t-if="this.pos.config.iface_printbill and this.pos.config.module_pos_restaurant">
+                    <t t-call="point_of_sale.controlButton"
+                        icon="'upload'"
+                        btnText.translate="Save For Later"
+                        btnClasses="'btn-secondary '"
+                        disabled="this.currentOrder.isEmpty()"
+                        onClick="() => this.pos.clickSaveOrder()"/>
+                </t>
                 <!-- Bill Button -->
-                <t t-if="this.pos.config.iface_printbill">
+                <t t-elif="this.pos.config.iface_printbill">
                     <t t-call="point_of_sale.controlButton"
                         icon="'print'"
                         btnText.translate="Bill"
