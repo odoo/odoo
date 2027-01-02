@@ -17,9 +17,6 @@ test("totalTicketSeats: tickets with seats_max=0 show unlimited when event not l
     const comp = await mountWithCleanup(ProductCard, {
         props: {
             product,
-            name: product.display_name,
-            productId: product.id,
-            imageUrl: false,
         },
     });
     // When ticket has seats_max=0 and event is not limited, should return 0 (unlimited)
@@ -37,9 +34,6 @@ test("totalTicketSeats: tickets with seats_max=0 respect event limit when event 
     const comp = await mountWithCleanup(ProductCard, {
         props: {
             product,
-            name: product.display_name,
-            productId: product.id,
-            imageUrl: false,
         },
     });
     // When ticket has seats_max=0 but event is limited, should use event's seats_available
@@ -58,9 +52,6 @@ test("totalTicketSeats: tickets with seats_max=0 show sold out only when event h
     const comp = await mountWithCleanup(ProductCard, {
         props: {
             product,
-            name: product.display_name,
-            productId: product.id,
-            imageUrl: false,
         },
     });
     // When event has no seats available, should return -1 (sold out)
@@ -76,9 +67,6 @@ test("totalTicketSeats: tickets with seats_max>0 work normally", async () => {
     const comp = await mountWithCleanup(ProductCard, {
         props: {
             product,
-            name: product.display_name,
-            productId: product.id,
-            imageUrl: false,
         },
     });
     // Normal case: should sum ticket seats_available
