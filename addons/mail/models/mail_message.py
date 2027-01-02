@@ -1105,7 +1105,8 @@ class MailMessage(models.Model):
                 "partner_id": partner.id,
                 "guest_id": guest.id,
             }
-            self.env["mail.message.reaction"].create(create_values)
+            reaction = self.env["mail.message.reaction"].create(create_values)
+            self._notify_reaction_by_web_push(reaction)
         if action == "remove" and reaction:
             content = reaction.content
             reaction.unlink()
@@ -1115,9 +1116,26 @@ class MailMessage(models.Model):
         # send the reaction group to bus for logged in users
         self._bus_send_reaction_group(content)
 
+    def _notify_reaction_by_web_push(self, reaction):
+        """ Push the new reaction to the author of the message.
+
+        :param reaction: the new ``mail.message.reaction`` record;
+        """
+        thread = self.env[self.model or "mail.thread"].browse(self.res_id)
+        if not hasattr(thread, "_notify_reaction_by_web_push"):
+            # the message is on a document that does not inherit from mail.thread
+            thread = self.env["mail.thread"]
+        thread._notify_reaction_by_web_push(self, reaction)
+
     def _bus_send_reaction_group(self, content):
         store = Store(bus_channel=self)
         store.add(self, "_store_reaction_group_fields", fields_params={"content": content})
+        if self.model != "discuss.channel":
+            # the bus channel of the message is the current user, the author sees the reactions too
+            for user in self.author_id._bus_channels() - self.env.user:
+                Store(bus_channel=user).add(
+                    self, "_store_reaction_group_fields", fields_params={"content": content},
+                )
 
     def _store_reaction_group_fields(self, res: Store.FieldList, *, content=None):
         """Build field list to group reactions by content for each message.

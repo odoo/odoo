@@ -65,6 +65,15 @@ export class Chatter extends Component {
                 this.load(thread, this.requestList);
             }
         });
+        useOnChange(
+            () => [this.thread()],
+            (thread) => {
+                if (thread) {
+                    thread.displayedChatterCounter++;
+                    return () => thread.displayedChatterCounter--;
+                }
+            }
+        );
     }
 
     get afterPostRequestList() {

@@ -212,6 +212,8 @@ export class Thread extends Record {
         return this.isFocusedCounter !== 0;
     }
     isFocusedCounter = 0;
+    /** @type {number} amount of chatters showing the thread */
+    displayedChatterCounter = 0;
     isLoadingAttachments = false;
     isLoadedPromise = new Promise((resolve) => (this._resolveIsLoaded = resolve));
     isLoaded = false;

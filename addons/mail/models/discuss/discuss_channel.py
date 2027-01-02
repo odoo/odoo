@@ -1526,6 +1526,29 @@ class DiscussChannel(models.Model):
             self, message, [r for r in recipients_data if r["notif"] == "push"],
         )
 
+    def _notify_reaction_by_web_push(self, message, reaction):
+        """ Push the reaction only to an author who is still a member, did not
+        mute the channel and did not turn its notifications off. """
+        if not message.author_id:
+            return
+        # sudo: discuss.channel.member - read the notification settings of the author of the message
+        member = self.env["discuss.channel.member"].sudo().search_fetch(
+            [("channel_id", "=", self.id), ("partner_id", "=", message.author_id.id)],
+            ["custom_notifications", "mute_until_dt", "partner_id"],
+        )
+        if not member or member.mute_until_dt:
+            return
+        if self.channel_type == "channel" and not member._allow_channel_notifications():
+            return
+        MailThread._notify_reaction_by_web_push(self, message, reaction)
+
+    def _notify_reaction_by_web_push_prepare_payload(self, message, reaction):
+        payload = MailThread._notify_reaction_by_web_push_prepare_payload(self, message, reaction)
+        if self.channel_type == "chat":
+            payload["title"] = (reaction.partner_id or reaction.guest_id).name
+        payload["options"]["data"]["action"] = "mail.action_discuss"
+        return payload
+
     def _get_allowed_message_params(self):
         return MailThread._get_allowed_message_params(self) | {"special_mentions", "parent_id"}
 
@@ -1591,20 +1614,10 @@ class DiscussChannel(models.Model):
                 ("channel_id", "=", self.parent_channel_id.id),
                 ("partner_id", "in", message.partner_ids.ids),
             ])
-
-            def wants_channel_notifications(partner):
-                return not partner.user_ids or any(
-                    user.res_users_settings_id.channel_notifications != "no_notif"
-                    for user in partner.user_ids
-                )
-
-            to_invite = members.filtered(lambda m:
-                m.custom_notifications != "no_notif" if m.custom_notifications
-                else wants_channel_notifications(m.partner_id)
-            ).partner_id
+            to_invite = members.filtered(lambda m: m._allow_channel_notifications()).partner_id
             if self.parent_channel_id.channel_type == "channel":
                 to_invite |= (message.partner_ids - members.partner_id).filtered(
-                    wants_channel_notifications
+                    lambda p: p._allow_channel_notifications()
                 )
             self._add_members(partners=to_invite)
         return MailThread._message_post_after_hook(self, message)
@@ -1718,9 +1731,19 @@ class DiscussChannel(models.Model):
     #     -> MailThread._notify_get_recipients_for_push
     #   -> DiscussChannel._notify_by_web_push_prepare_payload
     #     -> MailThread._notify_by_web_push_prepare_payload -> _notify_by_push_get_body
+    #       -> _notify_by_push_get_message_text
     # mail_mobile's OCN payload calls _notify_by_push_get_body too.
+    # reaction web push: mail.message._notify_reaction_by_web_push
+    # -> DiscussChannel._notify_reaction_by_web_push
+    #   -> MailThread._notify_reaction_by_web_push
+    #   -> DiscussChannel._notify_reaction_by_web_push_prepare_payload
+    #     -> MailThread._notify_reaction_by_web_push_prepare_payload
+    #       -> _notify_by_push_get_message_text
     def _notify_by_push_get_body(self, *args, **kwargs):
         return MailThread._notify_by_push_get_body(self, *args, **kwargs)
+
+    def _notify_by_push_get_message_text(self, *args, **kwargs):
+        return MailThread._notify_by_push_get_message_text(self, *args, **kwargs)
 
     def _notify_thread_by_web_push(self, *args, **kwargs):
         MailThread._notify_thread_by_web_push(self, *args, **kwargs)

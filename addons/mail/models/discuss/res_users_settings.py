@@ -17,10 +17,15 @@ class ResUsersSettings(models.Model):
         "Channel Notifications",
         help="This setting will only be applied to channels. Mentions only if not specified.",
     )
+    reaction_notifications = fields.Boolean(
+        "Reaction Notifications",
+        default=True,
+        help="Receive a push notification when someone reacts to your messages.",
+    )
 
     def _store_settings_fields(self, res: Store.FieldList):
         """Fields to send to the store settings singleton. Modules override to add theirs."""
-        res.extend(["channel_notifications"])
+        res.extend(["channel_notifications", "reaction_notifications"])
         res.many("volume_settings_ids", "_store_volume_fields")
 
     def _sync_field_names(self, res):
