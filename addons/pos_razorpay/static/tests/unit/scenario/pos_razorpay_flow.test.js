@@ -72,7 +72,7 @@ test("PosRazorpayCancelTour: a cancelled payment can be retried", async () => {
     await animationFrame();
 
     expect(".payment-screen").toHaveCount(1);
-    expect(order.payment_ids[0].payment_status).toBe("retry");
+    expect(order.payment_ids[0].payment_status).toBe("failed");
 
     await Utils.clickPaymentAction("retry");
     await waitFor(".feedback-screen");

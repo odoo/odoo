@@ -15,11 +15,7 @@ export class PaymentSumup extends PaymentInterface {
                 (line) => line.transaction_id === data.client_transaction_id
             );
 
-            if (
-                paymentLine &&
-                !paymentLine.isDone() &&
-                paymentLine.getPaymentStatus() !== "retry"
-            ) {
+            if (paymentLine?.isProcessing) {
                 paymentLine.payment_method_id.payment_interface.handleSumupStatusResponse(
                     paymentLine,
                     data
@@ -31,7 +27,7 @@ export class PaymentSumup extends PaymentInterface {
     async sendPaymentRequest(line) {
         await super.sendPaymentRequest(...arguments);
 
-        const isRefund = line.amount < 0;
+        const isRefund = line.isRefund;
         const method = isRefund ? "sumup_refund" : "sumup_pay";
         const params = [[this.payment_method_id.id], line.amount];
         if (isRefund) {
@@ -70,7 +66,7 @@ export class PaymentSumup extends PaymentInterface {
             [this.payment_method_id.id],
         ]);
         if (cancelSumup) {
-            line.setPaymentStatus("retry");
+            line.payment_status = "failed";
             return true;
         }
     }

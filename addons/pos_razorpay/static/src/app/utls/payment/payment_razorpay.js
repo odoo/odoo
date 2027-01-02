@@ -24,7 +24,7 @@ export class PaymentRazorpay extends PaymentInterface {
     }
 
     pendingRazorpayline() {
-        return this.pos.getPendingPaymentLine("razorpay");
+        return this.pos.getProcessingPaymentLine("razorpay");
     }
 
     async sendPaymentCancel(line) {
@@ -42,7 +42,7 @@ export class PaymentRazorpay extends PaymentInterface {
         // handle timeout
         const line = this.pendingRazorpayline();
         if (line) {
-            line.setPaymentStatus("retry");
+            line.payment_status = "failed";
         }
         this._showError(
             _t(
@@ -60,17 +60,17 @@ export class PaymentRazorpay extends PaymentInterface {
     _razorpayHandleResponse(response) {
         const line = this.pendingRazorpayline();
         if (response.error) {
-            line.setPaymentStatus("force_done");
+            line.payment_status = "unknown";
             this.payment_stopped
                 ? this._showError(_t("Transaction failed due to inactivity"))
                 : this._showError(response.error);
             if (response.payment_messageCode === "P2P_DEVICE_CANCELED") {
-                line.setPaymentStatus("retry");
+                line.payment_status = "failed";
             }
             this._removePaymentHandler();
             return Promise.resolve(false);
         }
-        line.setPaymentStatus("waitingCard");
+        line.payment_status = "waiting_card";
         line.razorpay_p2p_request_id = response.p2pRequestId;
         return this._waitForPaymentConfirmation();
     }
@@ -92,7 +92,7 @@ export class PaymentRazorpay extends PaymentInterface {
     _razorpayHandleRefundResponse(response) {
         const paymentLine = this.pendingRazorpayline();
         if (response?.error) {
-            paymentLine.setPaymentStatus("retry");
+            paymentLine.payment_status = "failed";
             this._showError(response.error);
             this._removePaymentHandler();
             return false;
@@ -108,7 +108,7 @@ export class PaymentRazorpay extends PaymentInterface {
         } else if (resultCode === "REFUNDED" || resultCode === "VOIDED") {
             this._updatePaymentLine(paymentLine, response);
             paymentLine.payment_date = this._getPaymentDate(response?.postingDate - 19800000);
-            paymentLine.setPaymentStatus("done");
+            paymentLine.payment_status = "done";
             this._removePaymentHandler();
         }
         return Promise.resolve(true);
@@ -133,7 +133,7 @@ export class PaymentRazorpay extends PaymentInterface {
         const order = this.pos.getOrder();
         const line = order.getSelectedPaymentline();
 
-        if (line.amount < 0 && !order.isRefund) {
+        if (line.isRefund && !order.isRefund) {
             this._showError(_t("Cannot process transactions with negative amount."));
             return Promise.resolve();
         }
@@ -145,8 +145,8 @@ export class PaymentRazorpay extends PaymentInterface {
             `${this.pos.config.id}/${order.uuid}/${this.payment_method_id.id}/${this.pos.config.currency_id.name}/${line.amount}/${sequenceNumber}`
         );
         line.payment_ref_no = referenceId;
-        if (order.isRefund) {
-            line.setPaymentStatus("waitingCard");
+        if (line.isRefund) {
+            line.payment_status = "waiting_card";
             const data = {
                 amount: Math.abs(line.amount),
                 externalRefNumber: line.payment_ref_no,
@@ -223,7 +223,7 @@ export class PaymentRazorpay extends PaymentInterface {
 
     async _waitForPaymentConfirmation() {
         const paymentLine = this.pos.getOrder().getSelectedPaymentline();
-        if (!paymentLine || paymentLine.payment_status == "retry") {
+        if (!paymentLine || paymentLine.payment_status == "failed") {
             return false;
         }
         const data = { p2pRequestId: paymentLine?.razorpay_p2p_request_id };
@@ -240,7 +240,7 @@ export class PaymentRazorpay extends PaymentInterface {
             //Within 90 seconds, inactivity will result in transaction cancellation and payment termination.
             if (this.payment_stopped) {
                 this._razorpayCancel().then(() => {
-                    paymentLine.setPaymentStatus("retry");
+                    paymentLine.payment_status = "failed";
                     this.payment_stopped = false;
                 });
                 return resolve(false);

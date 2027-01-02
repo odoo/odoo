@@ -28,7 +28,7 @@ test("pending payment line is not sent to the terminal when the payment screen o
 
 test("payment line waiting for the terminal resumes polling when the payment screen opens", async () => {
     const { store, order, paymentLine } = await setupPineLabsPaymentLine();
-    paymentLine.setPaymentStatus("waitingCard");
+    paymentLine.payment_status = "waiting_card";
     paymentLine.pine_labs_plutus_transaction_ref = "123";
     // Polling only runs while the router is on the payment screen of this order
     store.router.navigate("PaymentScreen", { orderUuid: order.uuid });
