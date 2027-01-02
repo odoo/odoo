@@ -1,6 +1,7 @@
 import io
 import logging
 import sys
+import threading
 import time
 import typing
 from contextlib import suppress
@@ -16,10 +17,10 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 import odoo
 import odoo.release
-from odoo.tools import config
+from odoo.tools import config, real_time
 
 from .router import root
-from .server_log import _logger, http_log, reset_thread_info
+from .server_log import _logger, http_log, reset_thread_info, server_timing
 
 if typing.TYPE_CHECKING:
     from collections.abc import Buffer
@@ -231,6 +232,8 @@ class HTTPSocket:
             return
         else:
             # We got our request.
+            if 'server-timing' in config['dev_mode']:
+                threading.current_thread().server_timing_t0 = real_time()
             self._log(logging.DEBUG, '[REQ] ')  # request line + headers
 
         # If the request has header "Expect: 100-continue". Send a 100
@@ -347,6 +350,9 @@ class HTTPSocket:
         if get_header(b'date') is None:
             date = format_date_time(time.time()).encode()
             response_headers.insert(0, (b'date', date))
+
+        if timing := server_timing():
+            response_headers.append((b'server-timing', timing))
 
         # Send and log the response
         h11response_cls = (
