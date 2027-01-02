@@ -319,23 +319,24 @@ class IrFieldsConverter(models.AbstractModel):
         return value, warnings
 
     @api.model
+    def _get_boolean_values(self):
+        trues = {word.lower() for word in itertools.chain(
+            ['1', 'true', 'yes'],
+            self._get_boolean_translations('true'),
+            self._get_boolean_translations('yes'),
+        )}
+        falses = {word.lower() for word in itertools.chain(
+            ['', '0', 'false', 'no'],
+            self._get_boolean_translations('false'),
+            self._get_boolean_translations('no'),
+        )}
+        return trues, falses
+
+    @api.model
     def _str_to_boolean(self, model, field, value, savepoint):
-        # all translatables used for booleans
-        # potentially broken casefolding? What about locales?
-        trues = set(word.lower() for word in itertools.chain(
-            [u'1', u"true", u"yes"], # don't use potentially translated values
-            self._get_boolean_translations(u"true"),
-            self._get_boolean_translations(u"yes"),
-        ))
+        trues, falses = self._get_boolean_values()
         if value.lower() in trues:
             return True, []
-
-        # potentially broken casefolding? What about locales?
-        falses = set(word.lower() for word in itertools.chain(
-            [u'', u"0", u"false", u"no"],
-            self._get_boolean_translations(u"false"),
-            self._get_boolean_translations(u"no"),
-        ))
         if value.lower() in falses:
             return False, []
 

@@ -1795,7 +1795,7 @@ class Base_ImportImport(models.TransientModel):
                     }
                 }
         """
-        # add possible selection values into our fallback dictionary for fields of type "selection"
+
         for field_string in fallback_values:
             if fallback_values[field_string]['field_type'] != "selection":
                 continue
@@ -1803,10 +1803,13 @@ class Base_ImportImport(models.TransientModel):
             target_field = field_path[-1]
             target_model = self.env[fallback_values[field_string]['field_model']]
 
-            selection_values = [value.lower() for (key, value) in target_model.fields_get([target_field])[target_field]['selection']]
+            selection_values = [value.lower() for (key, value) in
+                                target_model.fields_get([target_field])[target_field]['selection']]
             fallback_values[field_string]['selection_values'] = selection_values
 
-        # check fallback values
+        trues, falses = self.env['ir.fields.converter']._get_boolean_values()
+        valid_booleans = trues | falses
+
         for record_index, records in enumerate(input_file_data):
             for column_index, value in enumerate(records):
                 field = import_field[column_index]
@@ -1815,10 +1818,11 @@ class Base_ImportImport(models.TransientModel):
                     fallback_value = fallback_values[field]['fallback_value']
                     # Boolean
                     if fallback_values[field]['field_type'] == "boolean":
-                        value = value if value.lower() in ('0', '1', 'true', 'false') else fallback_value
+                        value = value if value.lower() in valid_booleans else fallback_value
                     # Selection
-                    elif fallback_values[field]['field_type'] == "selection" and value.lower() not in fallback_values[field]["selection_values"]:
-                        value = fallback_value if fallback_value != 'skip' else None  # don't set any value if we skip
+                    elif fallback_values[field]['field_type'] == "selection" and value.lower() not in \
+                            fallback_values[field]["selection_values"]:
+                        value = fallback_value if fallback_value != 'skip' else None
 
                     input_file_data[record_index][column_index] = value
 
