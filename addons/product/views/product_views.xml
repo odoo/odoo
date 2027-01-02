@@ -68,7 +68,7 @@
                                     <field name="sale_ok" widget="boolean_checkbox" class="w-auto"/>
                                     <label for="sale_ok"/>
                                 </span>
-                                <span name="purchase_option" class="d-inline-flex" invisible="type == 'combo'">
+                                <span name="purchase_option" class="d-inline-flex" invisible="1 or type == 'combo'">
                                     <field name="purchase_ok" widget="boolean_checkbox" class="w-auto"/>
                                     <label for="purchase_ok"/>
                                 </span>
@@ -85,7 +85,7 @@
                             <group>
                                 <group name="group_general">
                                     <field name="active" invisible="1"/> <!-- drives the web_ribbon "Archived" invisible="active" modifier above -->
-                                    <field name="type" widget="radio" options="{'horizontal': True}"/>
+                                    <field string="Type" name="type" widget="radio" options="{'horizontal': True}"/>
                                     <field
                                         name="combo_ids"
                                         widget="many2many_tags"

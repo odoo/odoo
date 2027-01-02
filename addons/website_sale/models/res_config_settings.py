@@ -123,6 +123,13 @@ class ResConfigSettings(models.TransientModel):
             # the website-specific setting.
             self.website_show_reference_price = False
 
+    @api.onchange("show_line_subtotals_tax_selection")
+    def _onchange_show_line_subtotals_tax_selection(self):
+        # Onchanges also run when the settings are opened, only follow an actual change
+        tax_selection = self.show_line_subtotals_tax_selection
+        if tax_selection != self.website_id.show_line_subtotals_tax_selection:
+            self.account_price_include = tax_selection
+
     # === CRUD METHODS === #
 
     def set_values(self):

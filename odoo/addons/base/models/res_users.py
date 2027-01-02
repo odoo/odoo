@@ -506,8 +506,13 @@ class ResUsers(models.Model):
 
     @api.depends('name')
     def _compute_signature(self):
-        for user in self.filtered(lambda user: user.name and is_html_empty(user.signature)):
-            user.signature = Markup('<div>%s</div>') % user['name']
+        admin = self.env.ref('base.user_admin', raise_if_not_found=False)
+        for user in self.filtered('name'):
+            if is_html_empty(user.signature):
+                user.signature = Markup('<div>%s</div>') % user['name']
+            # The admin keeps the signature set at database creation until it gets its real name
+            elif user == admin and user.signature == Markup('<div>Administrator</div>'):
+                user.signature = Markup('<div>%s - %s</div>') % (user.name, user.company_id.name)
 
     # To avoid a cache memory error, we do not use @api.depends('all_group_ids').
     # This update is made manually during group implying updates.
