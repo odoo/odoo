@@ -654,8 +654,8 @@ test("always show the current custom color", async () => {
     );
     await click(hexInputEl);
     await animationFrame();
-    expect(".o_colorpicker_section:nth-of-type(1) button").toHaveCount(1);
-    expect(".o_colorpicker_section:nth-of-type(1) button").toHaveStyle(
+    expect(".o_colorpicker_section:first button").toHaveCount(1);
+    expect(".o_colorpicker_section:first button").toHaveStyle(
         { backgroundColor: defaultTextColor },
         { message: "backgroundColor is the default black" }
     );
@@ -664,15 +664,15 @@ test("always show the current custom color", async () => {
     await animationFrame();
     // When we edit the hex value, we only preview the color, so there should
     // be two buttons now: the previously applied one and the preview one.
-    expect(".o_colorpicker_section:nth-of-type(1) button").toHaveCount(2);
-    expect(".o_colorpicker_section:nth-of-type(1) button.selected").toHaveStyle({
+    expect(".o_colorpicker_section:first button").toHaveCount(2);
+    expect(".o_colorpicker_section:first button.selected").toHaveStyle({
         backgroundColor: "rgb(1, 126, 132)",
     });
 
-    await hover(".o_colorpicker_section:nth-of-type(2) button:first");
+    await hover(".o_colorpicker_section button[data-color='black']");
     await animationFrame();
     expect(".o_colorpicker_section:first button").toHaveCount(2);
-    expect(".o_colorpicker_section:nth-of-type(1) button.selected").toHaveStyle({
+    expect(".o_colorpicker_section:first button.selected").toHaveStyle({
         backgroundColor: "rgb(1, 126, 132)",
     });
 });
@@ -1204,6 +1204,8 @@ test("custom tab color navigation using keys", async () => {
     await press("Tab"); // Delete button
     await press("Tab");
     expect(`.o_font_color_selector button[data-color="#FF0000"]`).toBeFocused();
+    await press("ArrowDown");
+    expect(".o_font_color_selector .o_favorite_color_add").toBeFocused();
     await press("ArrowDown");
     expect('.o_font_color_selector button[data-color="black"]').toBeFocused();
     await press("ArrowDown");

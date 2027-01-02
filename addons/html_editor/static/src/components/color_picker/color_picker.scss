@@ -74,6 +74,14 @@
     margin-bottom: 3px;
 }
 
+.o_font_color_selector .o_colorpicker_section_title {
+    margin-bottom: 2px;
+
+    &:not(:first-child) {
+        margin-top: 5px;
+    }
+}
+
 .o_font_color_selector {
     --o-color-picker-grid-columns: 8;
     .o_colorpicker_section, .o_color_section {
@@ -98,4 +106,9 @@
     @each $color, $value in $grays {
         @include print-variable($color, $value);
     }
+}
+
+/* While a sub panel is open, it replaces the tabs, which stay mounted. */
+.o_color_picker_sub_panel_open > :not(.o_color_picker_sub_panel) {
+    display: none !important;
 }
