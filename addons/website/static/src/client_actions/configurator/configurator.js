@@ -1,4 +1,4 @@
-import { useEnv, useLayoutEffect, useSubEnv } from "@web/owl2/utils";
+import { useEnv, useSubEnv } from "@web/owl2/utils";
 import { AutoComplete } from "@web/core/autocomplete/autocomplete";
 import { delay } from "@web/core/utils/concurrency";
 import { getDataURLFromFile, redirect } from "@web/core/utils/urls";
@@ -17,9 +17,11 @@ import {
     Component,
     computed,
     onMounted,
+    onPatched,
     onWillDestroy,
     onWillStart,
     proxy,
+    shallowEqual,
     signal,
     t,
     useEffect,
@@ -279,21 +281,27 @@ export class DescriptionScreen extends Component {
         onMounted(() => this.onMounted());
 
         // Autofocus the next field once the current one is confirmed.
-        useLayoutEffect(
-            (selectedType, selectedIndustry) => {
-                if (selectedType && !selectedIndustry) {
-                    this.industrySelection()?.querySelector("input").focus();
+        let lastSelectionDeps;
+        const focusNextField = () => {
+            const currentDeps = [this.state.selectedType, this.state.selectedIndustry];
+            if (shallowEqual(currentDeps, lastSelectionDeps)) {
+                return;
+            }
+            lastSelectionDeps = currentDeps;
+            const [selectedType, selectedIndustry] = currentDeps;
+            if (selectedType && !selectedIndustry) {
+                this.industrySelection()?.querySelector("input").focus();
+            }
+            if (selectedIndustry) {
+                const el = this.positioningDropdownRef();
+                if (el) {
+                    this.bootstrap.getOrCreateInstance(window.Dropdown, el).show();
                 }
-                if (selectedIndustry) {
-                    const el = this.positioningDropdownRef();
-                    if (el) {
-                        this.bootstrap.getOrCreateInstance(window.Dropdown, el).show();
-                    }
-                    this.purposeSelectionRef()?.focus();
-                }
-            },
-            () => [this.state.selectedType, this.state.selectedIndustry]
-        );
+                this.purposeSelectionRef()?.focus();
+            }
+        };
+        onMounted(focusNextField);
+        onPatched(focusNextField);
 
         this.safariHackFocusedOutDropdown = null;
         this.fetchResourcesRequestId = 0;
