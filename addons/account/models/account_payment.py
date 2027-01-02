@@ -471,6 +471,9 @@ class AccountPayment(models.Model):
         for payment in self:
             if not payment.state:
                 payment.state = 'draft'
+            # the payment is still to be confirmed, which posts its journal entry
+            if payment.state == 'in_process' and payment.move_id.state == 'draft':
+                continue
             # in_process --> paid
             if (move := payment.move_id) and payment.state in ('paid', 'in_process'):
                 liquidity, _counterpart, _writeoff = payment._seek_for_lines()
