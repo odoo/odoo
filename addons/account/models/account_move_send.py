@@ -468,6 +468,17 @@ class AccountMoveSend(models.AbstractModel):
         }
         self._send_mails(to_send_mail)
 
+        # Invoices whose PDF is generated now are marked as sent in _link_invoice_documents.
+        # Mark also the ones that already had a PDF, if they were sent by at least one method.
+        for move, move_data in moves_data.items():
+            if move_data.get('pdf_attachment_values') or not move.invoice_pdf_report_id:
+                continue
+            if move_data.get('mail_sent') or any(
+                method != 'email' and self._is_applicable_to_move(method, move, **move_data)
+                for method in move_data['sending_methods']
+            ):
+                move.is_move_sent = True
+
     @api.model
     def _send_mail(self, move, mail_template, **kwargs):
         """ Send the journal entry passed as parameter by mail. """
@@ -604,6 +615,7 @@ class AccountMoveSend(models.AbstractModel):
                 email_from=email_from,
                 **mail_params,
             )
+            move_data['mail_sent'] = True
 
     @api.model
     def _can_commit(self):

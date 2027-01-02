@@ -1152,6 +1152,23 @@ class TestAccountMoveSend(TestAccountMoveSendCommon):
         invoice.invoice_pdf_report_id.unlink()
         self.assertTrue(invoice.is_move_sent)
 
+    def test_is_move_sent_with_existing_pdf(self):
+        invoice = self.init_invoice("out_invoice", amounts=[1000], post=True)
+        self.create_send_and_print(invoice, sending_methods=['email']).action_send_and_print()
+        self.assertTrue(invoice.invoice_pdf_report_id)
+        invoice.is_move_sent = False
+        self.create_send_and_print(invoice, sending_methods=['email']).action_send_and_print()
+        self.assertTrue(invoice.is_move_sent)
+
+    def test_is_move_sent_with_existing_pdf_no_recipient(self):
+        invoice = self.init_invoice("out_invoice", amounts=[1000], post=True)
+        self.create_send_and_print(invoice, sending_methods=['email']).action_send_and_print()
+        self.assertTrue(invoice.invoice_pdf_report_id)
+        invoice.is_move_sent = False
+        self.partner_a.email = None
+        self.create_send_and_print(invoice, sending_methods=['email']).action_send_and_print()
+        self.assertFalse(invoice.is_move_sent)
+
     def test_no_sending_method_selected(self):
         invoice = self.init_invoice("out_invoice", amounts=[1000], post=True)
         self.assertFalse(invoice.invoice_pdf_report_id)

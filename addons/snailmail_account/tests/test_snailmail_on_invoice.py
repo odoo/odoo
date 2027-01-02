@@ -50,3 +50,31 @@ class TestSnailmailOnInvoice(TransactionCase):
             ('res_id', '=', invoice.id),
         ], limit=1)
         self.assertTrue(letter)
+
+    def test_snailmail_is_move_sent_with_existing_pdf(self):
+        partner = self.env['res.partner'].create({
+            'name': 'Partner_without_email',
+            'country_id': self.env.ref('base.us').id,
+            'street': 'Test street',
+            'zip': '12345',
+            'city': 'testcity',
+        })
+        product = self.env['product.product'].create({'name': 'product'})
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': partner.id,
+            'invoice_date': '2019-01-01',
+            'invoice_line_ids': [Command.create({'product_id': product.id})],
+        })
+        invoice.action_post()
+        self.env['account.move.send.wizard'].create({
+            'move_id': invoice.id,
+            'sending_methods': ['snailmail'],
+        }).action_send_and_print()
+        self.assertTrue(invoice.invoice_pdf_report_id)
+        invoice.is_move_sent = False
+        self.env['account.move.send.wizard'].create({
+            'move_id': invoice.id,
+            'sending_methods': ['snailmail'],
+        }).action_send_and_print()
+        self.assertTrue(invoice.is_move_sent)
