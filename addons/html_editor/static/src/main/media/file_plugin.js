@@ -239,7 +239,7 @@ export class FilePlugin extends Plugin {
         return renderStaticFileBox(filename, mimetype, url, id, this.document);
     }
 
-    onClickFileImage(fileImage) {
+    async onClickFileImage(fileImage) {
         const fileBox = closestElement(fileImage, ".o_file_box");
         // We use the url text content as file name.
         const fileName =
@@ -248,13 +248,14 @@ export class FilePlugin extends Plugin {
             id: fileBox.dataset.attachmentId,
             name: fileName,
             mimetype: fileImage.dataset.mimetype,
+            url: fileBox.dataset.url,
         });
         if (fileModel.isViewable) {
             this.attachmentViewer.open(fileModel);
         } else {
             // If not viewable, download it
             try {
-                downloadFile(fileModel.downloadUrl);
+                await downloadFile(fileModel.downloadUrl);
             } catch {
                 this.services.dialog.add(AlertDialog, {
                     body: _t(

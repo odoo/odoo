@@ -95,7 +95,8 @@ export class DocumentSelector extends FileSelector {
             attachment.mimetype,
             downloadUrl,
             attachment.id,
-            document
+            document,
+            attachment.type === "url" ? attachment.url : undefined
         );
     }
 }
@@ -105,12 +106,16 @@ export function renderStaticFileBox(
     mimetype,
     downloadUrl,
     id,
-    document = window.document
+    document = window.document,
+    url
 ) {
     const rootSpan = document.createElement("span");
     rootSpan.classList.add("o_file_box", "o-contenteditable-false");
     rootSpan.contentEditable = false;
     rootSpan.dataset.attachmentId = id;
+    if (url) {
+        rootSpan.dataset.url = url;
+    }
     const parts = filename.split(".");
     rootSpan.dataset.extension = parts.length > 1 ? parts.pop() : "";
     const bannerElement = renderToElement("html_editor.StaticFileBox", {

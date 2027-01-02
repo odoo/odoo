@@ -12,6 +12,7 @@ import {
     waitFor,
 } from "@odoo/hoot-dom";
 import { onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { downloadFile } from "@web/core/network/download";
 import { setupEditor, testEditor } from "./_helpers/editor";
 import { deleteBackward, insertText } from "./_helpers/user_actions";
 import { getContent, setSelection } from "./_helpers/selection";
@@ -270,6 +271,28 @@ describe("file command", () => {
             await click(fileImage);
             await expectElementCount(".o-FileViewer", 1);
         });
+
+        test("Should show a dialog on file icon click when the file is missing", async () => {
+            patchWithCleanup(downloadFile, {
+                _download: () => Promise.reject(new Error("Not found")),
+            });
+            const { editor } = await setupEditor("<p>[]<br></p>");
+            patchWithCleanup(editor.services.uploadLocalFiles, {
+                async upload() {
+                    return [{ id: 1, name: "file.zip", mimetype: "application/zip" }];
+                },
+            });
+
+            // Upload a non viewable file and wait until the file image is
+            // rendered.
+            execCommand(editor, "uploadFile");
+            const fileImage = await waitFor(".o_file_box .o_file_image");
+
+            // Click the file icon to download the missing file
+            await click(fileImage);
+            await waitFor(".modal-title:contains('Missing File')");
+            expect(".modal-body").toHaveText(/could not be found/);
+        });
     });
 
     test.tags("desktop");
@@ -421,6 +444,40 @@ describe("document tab in media dialog", () => {
             await click(".o_we_attachment_highlight .o_button_area");
             expect(".odoo-editor-editable .o_file_box a:contains('file.txt')").toHaveCount(1);
         });
+    });
+});
+
+describe("URL attachment in document tab of media dialog", () => {
+    onRpc("ir.attachment", "search_read", () => [
+        {
+            id: 1,
+            name: "video",
+            mimetype: "application/octet-stream",
+            public: true,
+            image_src: "",
+            type: "url",
+            url: "https://www.youtube.com/watch?v=abc",
+        },
+    ]);
+
+    test("file icon click should preview the URL in the file viewer", async () => {
+        const { editor } = await setupEditor("<p>[]<br></p>");
+        execCommand(editor, "insertMedia");
+        await animationFrame();
+        await click(".nav-link:contains('Documents')");
+        await animationFrame();
+        await click(".o_we_attachment_highlight .o_button_area");
+        await animationFrame();
+        expect(".odoo-editor-editable .o_file_box").toHaveAttribute(
+            "data-url",
+            "https://www.youtube.com/watch?v=abc"
+        );
+
+        await click(".o_file_box .o_file_image");
+        await expectElementCount(
+            ".o-FileViewer iframe[data-src='https://www.youtube.com/embed/abc']",
+            1
+        );
     });
 });
 
