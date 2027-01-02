@@ -80,6 +80,9 @@ class TeamMember(models.Model):
         :param bool force_quota: see ``CrmTeam._action_assign_leads()``;
         """
         quota = float_round(self.assignment_max / 30.0, precision_digits=0, rounding_method='HALF-UP')
+        if not quota and self.assignment_max > self.lead_month_count:
+            # less than one lead every two days: one a day, until the capacity on 30 days is reached
+            quota = 1
         if force_quota:
             return quota
         return quota - self.lead_day_count
