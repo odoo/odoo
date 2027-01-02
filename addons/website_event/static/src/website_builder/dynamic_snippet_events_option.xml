@@ -14,6 +14,12 @@
     <xpath expr="//BuilderRow[*[@id=&quot;'template_opt'&quot;]]" position="after">
         <t t-call="website_event.EventsTemplateOption"/>
     </xpath>
+    <xpath expr="//BuilderRow[*[@id=&quot;'record_opt'&quot;]]" position="attributes">
+        <attribute name="t-if">isSingleMode and !this.templateKeyState.isEventBadge</attribute>
+    </xpath>
+    <xpath expr="//BuilderRow[@id='this.number_of_records_opt_row']" position="attributes">
+        <attribute name="t-if">(!!this.dynamicOptionParams.domState.filterId or isSingleMode) and !this.templateKeyState.isEventBadge</attribute>
+    </xpath>
 </t>
 
 <t t-inherit="website.BuilderOptions" t-inherit-mode="extension">

@@ -15,6 +15,8 @@ export class DynamicSnippetEventsOption extends BaseOptionComponent {
         this.dynamicOptionParams = useDynamicSnippetOption(this.modelNameFilter);
         this.templateKeyState = useDomState((el) => ({
             templateKey: el.dataset.templateKey,
+            isEventBadge:
+                el.classList.contains("s_event_event_single_badge") && !!el.dataset.filterId,
         }));
     }
     showCoverImageOption() {
