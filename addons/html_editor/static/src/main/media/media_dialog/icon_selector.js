@@ -107,6 +107,72 @@ export class IconSelector extends Component {
         await this.props.save();
     }
 
+    onKeydown(ev) {
+        if (ev.key !== "Tab" || ev.shiftKey || !ev.target.matches(".o_we_search")) {
+            return;
+        }
+        const firstIcon = this.getIcons(ev.currentTarget)[0];
+        if (firstIcon) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            firstIcon.focus();
+        }
+    }
+
+    onKeydownIcon(ev, icon, filled) {
+        if (ev.key === "Tab" && ev.shiftKey) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.focusSearch(ev.currentTarget);
+            return;
+        }
+        if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.onClickIcon(icon, filled);
+            return;
+        }
+        if (ev.key.length === 1 && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.focusSearch(ev.currentTarget, ev.key);
+            return;
+        }
+        const step = {
+            ArrowLeft: -1,
+            ArrowRight: 1,
+        }[ev.key];
+        if (!step && ev.key !== "ArrowUp" && ev.key !== "ArrowDown") {
+            return;
+        }
+        const icons = this.getIcons(ev.currentTarget);
+        const rowSize = icons.findIndex((icon) => icon.offsetTop > icons[0].offsetTop) || icons.length;
+        const offset = step || { ArrowUp: -rowSize, ArrowDown: rowSize }[ev.key];
+        if (offset) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            icons[icons.indexOf(ev.currentTarget) + offset]?.focus();
+        }
+    }
+
+    getIcons(el) {
+        return [...(el.closest(".font-icons-icons") || el).querySelectorAll(".font-icons-icon")];
+    }
+
+    focusSearch(iconEl, key) {
+        const input = iconEl.parentElement.previousElementSibling.querySelector(".o_we_search");
+        input.focus();
+        if (key) {
+            input.setRangeText(
+                key,
+                input.selectionStart ?? input.value.length,
+                input.selectionEnd ?? input.value.length,
+                "end"
+            );
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+    }
+
     /**
      * Utility methods, used by the MediaDialog component.
      */

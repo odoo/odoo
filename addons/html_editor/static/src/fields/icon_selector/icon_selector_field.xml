@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="html_editor.IconSelectorField">
+        <t t-set="selectedIcon" t-value="this.selectedIcon"/>
+        <t t-if="this.props.readonly">
+            <i
+                t-if="selectedIcon"
+                class="oi"
+                t-att-class="{ 'oi-filled': selectedIcon.filled }"
+                t-att-data-icon="selectedIcon.dataIcon"
+                t-att-title="this.iconValue"
+                t-att-aria-label="this.iconValue"
+            />
+        </t>
+        <t t-else="">
+            <div class="o_field_icon_selector_container d-inline-flex align-items-center w-100">
+                <Dropdown state="this.dropdown">
+                    <button
+                        class="o_field_icon_selector o_input d-inline-flex align-items-center flex-grow-1"
+                        type="button"
+                        t-att-id="this.props.id"
+                        t-att-title="this.iconValue"
+                        t-att-aria-label="this.iconValue || this.props.placeholder"
+                    >
+                        <i
+                            t-if="selectedIcon"
+                            class="oi"
+                            t-att-class="{ 'oi-filled': selectedIcon.filled }"
+                            t-att-data-icon="selectedIcon.dataIcon"
+                        />
+                        <span t-elif="this.props.placeholder" class="o_field_icon_selector_placeholder" t-out="this.props.placeholder"/>
+                        <span class="o_field_icon_selector_caret o_caret_down ms-auto"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <div class="o_field_icon_selector_menu">
+                            <IconSelector
+                                id="'icons'"
+                                selectedMedia="this.selectedMedia()"
+                                selectMedia.bind="this.onIconSelect"
+                                save="() => {}"
+                            />
+                        </div>
+                    </t>
+                </Dropdown>
+                <button
+                    t-if="selectedIcon"
+                    class="btn oi p-0 ms-2"
+                    type="button"
+                    data-icon="close"
+                    title="Clear"
+                    aria-label="Clear"
+                    t-on-click.stop="this.clear"
+                />
+            </div>
+        </t>
+    </t>
+
+</templates>
