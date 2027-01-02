@@ -907,10 +907,20 @@ export class Composer extends Component {
                 }
             }
         }
+<<<<<<< 31f77844c205873fce4f253f016481af49d74e79
         const attachmentIds = isEditing
             ? message.attachment_ids.map((a) => a.id)
             : this.props.composer().attachments.map((attachment) => attachment.id);
         let default_body = this.props.composer().composerHtml;
+||||||| 9b4c03e6e596ba05a1268865dcb68968fa1d170a
+        const attachmentIds = isEditing
+            ? message.attachment_ids.map((a) => a.id)
+            : this.props.composer.attachments.map((attachment) => attachment.id);
+        let default_body = this.props.composer.composerHtml;
+=======
+        const attachmentIds = this.props.composer.attachments.map((attachment) => attachment.id);
+        let default_body = this.props.composer.composerHtml;
+>>>>>>> 2b7354d661b5bb56ca73ec2a96b2127d14e02c1a
         if (!isEditing) {
             if (isHtmlEmpty(default_body)) {
                 // Reset signature when recovering an empty body.
@@ -1008,6 +1018,12 @@ export class Composer extends Component {
     }
 
     async onClickFullComposer(ev) {
+        if (this.props.composer.attachments.some(({ uploading }) => uploading)) {
+            this.notification.add(_t("Please wait while the file is uploading."), {
+                type: "warning",
+            });
+            return;
+        }
         const { action, options } = await this.onClickFullComposerGetAction();
         await this.env.services.action.doAction(action, options);
         this.state.isFullComposerOpen = true;

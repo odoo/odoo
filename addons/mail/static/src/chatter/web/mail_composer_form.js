@@ -106,7 +106,57 @@ export class MailComposerFormRenderer extends formView.Renderer {
         const doUpload = useMailComposerAttachmentsUploader(() => this.props.record);
         useCustomDropzone(this.rootRef, MailAttachmentDropzone, {
             /** @param {Event} event */
+<<<<<<< 31f77844c205873fce4f253f016481af49d74e79
             onDrop: (event) => doUpload(event.dataTransfer.files),
+||||||| 9b4c03e6e596ba05a1268865dcb68968fa1d170a
+            onDrop: async (event) => {
+                const uploadFiles = async () => {
+                    // attachments are copied to each record on send: upload them once
+                    const [thread] = getActiveMailThreads();
+                    // Use an isolated composer object instead of thread.composer to
+                    // avoid pushing into the main thread's composer.attachments list,
+                    // which is observed by the chatter.
+                    const composer =
+                        this.props.record.resModel === "mail.scheduled.message"
+                            ? { attachments: [] }
+                            : thread.composer;
+                    for (const file of event.dataTransfer.files) {
+                        const attachment = await this.attachmentUploadService.upload(
+                            thread,
+                            composer,
+                            file
+                        );
+                        await this.operations.saveRecord([attachment.id]);
+                    }
+                };
+                await doUpload(uploadFiles());
+            },
+=======
+            onDrop: async (event) => {
+                const uploadFiles = async () => {
+                    // attachments are copied to each record on send: upload them once
+                    const [thread] = getActiveMailThreads();
+                    // Use an isolated composer object instead of thread.composer to
+                    // avoid pushing into the main thread's composer.attachments list,
+                    // which is observed by the chatter. Same when editing a message:
+                    // the files belong to that message, not to the next one posted.
+                    const composer =
+                        this.props.record.resModel === "mail.scheduled.message" ||
+                        this.props.record.context.default_message_id
+                            ? { attachments: [] }
+                            : thread.composer;
+                    for (const file of event.dataTransfer.files) {
+                        const attachment = await this.attachmentUploadService.upload(
+                            thread,
+                            composer,
+                            file
+                        );
+                        await this.operations.saveRecord([attachment.id]);
+                    }
+                };
+                await doUpload(uploadFiles());
+            },
+>>>>>>> 2b7354d661b5bb56ca73ec2a96b2127d14e02c1a
         });
 
         /** @param {function} */
