@@ -38,7 +38,7 @@ class TestL10nKrEdiCashReceipt(TestL10nKrEdiCommon):
         self._register_payment(invoice, amount=invoice.amount_residual)
 
         self.assertFalse(self.env['l10n_kr_edi.document']._get_cash_receipt_errors(invoice))
-        self.assertEqual(self.env['l10n_kr_edi.document']._prepare_cash_receipt_values(invoice)['IdentityNum'], '0100001234')
+        self.assertEqual(self._create_kr_document(invoice, status=False)._prepare_cash_receipt_values()['IdentityNum'], '0100001234')
         alerts = self.create_send_and_print(invoice).alerts
         self.assertIn('l10n_kr_edi_self_issued_cash_receipts', alerts)
         self.assertNotIn('l10n_kr_edi_unpaid_cash_receipts', alerts)
@@ -55,7 +55,7 @@ class TestL10nKrEdiCashReceipt(TestL10nKrEdiCommon):
         self._register_payment(invoice, amount=invoice.amount_residual)
         document = self._create_kr_document(invoice, status=False)
 
-        values = self.env['l10n_kr_edi.document']._prepare_cash_receipt_values(invoice, document.mgt_num)
+        values = document._prepare_cash_receipt_values()
 
         self.assertDictEqual(
             {key: values[key] for key in ('MgtKey', 'FranchiseCorpNum', 'FranchiseMemberID', 'IdentityNum', 'TradeDate', 'TradeType', 'TradeUsage', 'TradeMethod', 'ItemName', 'Amount', 'Tax')},
@@ -82,7 +82,7 @@ class TestL10nKrEdiCashReceipt(TestL10nKrEdiCommon):
         self._register_payment(old_invoice, amount=old_invoice.amount_residual, payment_date='2026-11-22')
 
         self.assertFalse(self.env['l10n_kr_edi.document']._get_cash_receipt_errors(invoice))
-        self.assertEqual(self.env['l10n_kr_edi.document']._prepare_cash_receipt_values(invoice)['TradeDate'], '20261123')
+        self.assertEqual(self._create_kr_document(invoice, status=False)._prepare_cash_receipt_values()['TradeDate'], '20261123')
         self.assertEqual(self.env['l10n_kr_edi.document']._get_cash_receipt_errors(old_invoice), ["A cash receipt can only be issued for payments made today or yesterday."])
 
     def test_cash_receipt_without_payment(self):
@@ -118,7 +118,7 @@ class TestL10nKrEdiCashReceipt(TestL10nKrEdiCommon):
                 self._register_payment(invoice)
 
                 self.assertFalse(self.env['l10n_kr_edi.document']._get_cash_receipt_errors(invoice))
-                values = self.env['l10n_kr_edi.document']._prepare_cash_receipt_values(invoice)
+                values = self._create_kr_document(invoice, status=False)._prepare_cash_receipt_values()
                 self.assertEqual((values['Amount'], values['Tax']), (expected_amount, expected_tax))
 
         invoices = self._create_invoice_one_line(product_id=self.product_a, quantity=2, partner_id=self.partner_b, invoice_payment_term_id=payment_term.id, post=True)

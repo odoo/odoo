@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.l10n_kr_edi_barobill</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <group name="other_preferences" position="inside">
+                <field name="l10n_kr_edi_barobill_id" invisible="share or not l10n_kr_edi_is_activated"/>
+            </group>
+        </field>
+    </record>
+</odoo>

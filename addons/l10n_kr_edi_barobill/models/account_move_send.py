@@ -10,15 +10,12 @@ class AccountMoveSend(models.AbstractModel):
 
     @api.model
     def _is_kr_edi_sendable(self, move):
-        company = move.company_id.sudo()
         return (
-            move.country_code == 'KR'
+            move.company_id._l10n_kr_edi_is_activated()
             and move.move_type in ('out_invoice', 'out_refund')
             and move.state == 'posted'
             and move.l10n_kr_edi_status not in L10N_KR_EDI_ACTIVE_STATES
             and (move.l10n_kr_edi_status or not move.l10n_kr_edocument_number)
-            and company.l10n_kr_edi_barobill_id
-            and company.l10n_kr_edi_certificate_key
         )
 
     @api.model
@@ -176,12 +173,13 @@ class AccountMoveSend(models.AbstractModel):
             selected_kr_edi = self._get_selected_kr_edi(invoice_data)
             if not selected_kr_edi:
                 continue
+            EdiDocument = self.env['l10n_kr_edi.document'].with_user(invoice_data['author_user_id']).sudo()
             if error := invoice._l10n_kr_edi_get_amendment_issuance_error():
                 errors = [error]
             elif selected_kr_edi == 'kr_edi_cash_receipt':
-                errors = self.env['l10n_kr_edi.document']._issue_cash_receipt(invoice)
+                errors = EdiDocument._issue_cash_receipt(invoice)
             else:
-                errors = self.env['l10n_kr_edi.document']._issue_tax_invoice(invoice)
+                errors = EdiDocument._issue_tax_invoice(invoice)
             if errors:
                 invoice_data['error'] = {
                     'error_title': self.env._("Error when sending the document to Barobill."),

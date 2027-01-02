@@ -69,6 +69,7 @@ class L10n_Kr_EdiDocument(models.Model):
         readonly=True,
     )
     mgt_num = fields.Char(string="Barobill Management Number", required=True, readonly=True)
+    issuer_id = fields.Many2one(comodel_name='res.users', string="Issued by", readonly=True)
     status = fields.Selection(
         selection=[
             ('issued', "Issued"),
@@ -178,6 +179,12 @@ class L10n_Kr_EdiDocument(models.Model):
                     _logger.exception("Could not refresh the Barobill status of %s", batch)
                 if not self.env['ir.cron']._commit_progress(len(batch)):
                     return
+
+    def _get_barobill_id(self):
+        """ Return the Barobill ID to issue this document with: the issuer's, or the company's when they have none. """
+        self.ensure_one()
+        company = self.company_id
+        return self.issuer_id.with_company(company).l10n_kr_edi_barobill_id or company.sudo().l10n_kr_edi_barobill_id or ''
 
     @api.model
     def _fetch_barobill_statuses(self, company, document_type, mgt_nums):
@@ -329,7 +336,7 @@ class L10n_Kr_EdiDocument(models.Model):
         document, error = self._get_pending_document(move)
         if error:
             return [error]
-        invoice_values = self._prepare_tax_invoice_values(move, document.mgt_num)
+        invoice_values = document._prepare_tax_invoice_values()
         document._store_sent_values('RegistAndIssueTaxInvoice', {'Invoice': invoice_values})
         _result, error = call_barobill_api(
             move.company_id,
@@ -373,13 +380,13 @@ class L10n_Kr_EdiDocument(models.Model):
                     'CancelServiceCharge': '0',
                 })
         else:
-            operation, values = 'RegistAndIssueCashBill', {'Invoice': self._prepare_cash_receipt_values(move, document.mgt_num)}
+            operation, values = 'RegistAndIssueCashBill', {'Invoice': document._prepare_cash_receipt_values()}
         document._store_sent_values(operation, values)
         _result, error = call_barobill_api(
             move.company_id,
             'CASHBILL',
             operation,
-            UserID=move.company_id.sudo().l10n_kr_edi_barobill_id,
+            UserID=document._get_barobill_id(),
             SMSSendYN=False,
             MailTitle='',
             **values,
@@ -408,6 +415,7 @@ class L10n_Kr_EdiDocument(models.Model):
                 'move_id': move.id,
                 'document_type': document_type,
                 'mgt_num': uuid.uuid4().hex[:24],
+                'issuer_id': self.env.user.id,
             }), None
         statuses, error = self._fetch_barobill_statuses(move.company_id, document.document_type, [document.mgt_num])
         if error:
@@ -416,7 +424,7 @@ class L10n_Kr_EdiDocument(models.Model):
         if status.BarobillState > 0:
             document._update_status(status)
             return document, self.env._("This invoice was already issued on Barobill. Its status has been updated.")
-        document.document_type = document_type
+        document.write({'document_type': document_type, 'issuer_id': self.env.user.id})
         return document, None
 
     def _store_sent_values(self, operation, values):
@@ -446,7 +454,6 @@ class L10n_Kr_EdiDocument(models.Model):
         if not error:
             self._update_status(status)
 
-    @api.model
     def _prepare_party_values(self, partner, contact):
         return {
             'MgtNum': '',
@@ -479,14 +486,15 @@ class L10n_Kr_EdiDocument(models.Model):
     # BAROBILL TAX INVOICE
     # -------------------------------------------------------------------------
 
-    @api.model
-    def _prepare_tax_invoice_values(self, move, mgt_num=''):
+    def _prepare_tax_invoice_values(self):
+        self.ensure_one()
+        move = self.move_id
         company_partner = move.company_id.partner_id
         invoicer = self._prepare_party_values(company_partner, company_partner)
         invoicer.update({
-            'MgtNum': mgt_num,
-            'ContactID': move.company_id.sudo().l10n_kr_edi_barobill_id or '',
-            'ContactName': (move.invoice_user_id or self.env.user).name,
+            'MgtNum': self.mgt_num,
+            'ContactID': self._get_barobill_id(),
+            'ContactName': self.issuer_id.name,
         })
         invoicee = self._prepare_party_values(move.commercial_partner_id, move.partner_id)
         origin = move.l10n_kr_edi_origin_move_id
@@ -514,17 +522,18 @@ class L10n_Kr_EdiDocument(models.Model):
             'Ho': '',
             'SerialNum': move.name[:27],
             'TaxInvoiceTradeLineItems': {
-                'TaxInvoiceTradeLineItem': self._prepare_line_values(move),
+                'TaxInvoiceTradeLineItem': self._prepare_line_values(),
             },
         }
 
-    @api.model
-    def _prepare_line_values(self, move):
+    def _prepare_line_values(self):
         """ Prepare the trade lines of the e-Tax Invoice.
 
         Amounts and taxes come from the base lines rounded against the invoice's tax journal items, so each line
         carries the tax actually booked, while the unit price comes from the raw amount, which is not rounded.
         """
+        self.ensure_one()
+        move = self.move_id
         AccountTax = self.env['account.tax']
         sign = -1 if move.move_type == 'out_refund' else 1
         base_lines, _tax_lines = move._get_rounded_base_and_tax_lines()
@@ -637,8 +646,9 @@ class L10n_Kr_EdiDocument(models.Model):
     # BAROBILL CASH RECEIPT
     # -------------------------------------------------------------------------
 
-    @api.model
-    def _prepare_cash_receipt_values(self, move, mgt_num=''):
+    def _prepare_cash_receipt_values(self):
+        self.ensure_one()
+        move = self.move_id
         company_partner = move.company_id.partner_id
         franchise = self._prepare_party_values(company_partner, company_partner)
         trade_method, identity_number = self._get_cash_receipt_identity(move)
@@ -648,10 +658,10 @@ class L10n_Kr_EdiDocument(models.Model):
             item_name = self.env._("%(item)s and %(count)s more", item=item_name, count=len(product_lines) - 1)
         amount, tax = self._get_cash_receipt_amounts(move)
         return {
-            'MgtKey': mgt_num,
+            'MgtKey': self.mgt_num,
             'NTSConfirmNum': '',
             'FranchiseCorpNum': franchise['CorpNum'],
-            'FranchiseMemberID': move.company_id.sudo().l10n_kr_edi_barobill_id or '',
+            'FranchiseMemberID': self._get_barobill_id(),
             'FranchiseCorpName': franchise['CorpName'],
             'FranchiseCEOName': franchise['CEOName'],
             'FranchiseAddr': franchise['Addr'],
