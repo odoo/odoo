@@ -2,15 +2,17 @@ from __future__ import annotations
 
 import functools
 import re
+import typing
 import warnings
-from collections.abc import Reversible
 from collections.abc import Set as AbstractSet
 
 import dateutil.relativedelta
 
 from odoo.exceptions import ValidationError
 from odoo.tools import SQL, unique
-from odoo.tools.misc import freehash
+
+if typing.TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator
 
 regex_alphanumeric = re.compile(r'^[a-z0-9_]+$', re.IGNORECASE)
 regex_object_name = re.compile(r'^[a-z0-9_.]+$')
@@ -121,149 +123,120 @@ def parse_field_expr(field_expr: str) -> tuple[str, str | None]:
     return field_expr, property_name
 
 
-def expand_ids(id0, ids):
-    """ Return an iterator of unique ids from the concatenation of ``[id0]`` and
-        ``ids``, and of the same kind (all real or all new).
-    """
-    yield id0
-    seen = {id0}
-    kind = bool(id0)
-    for id_ in ids:
-        if id_ not in seen and bool(id_) == kind:
-            yield id_
-            seen.add(id_)
-
-
 #
-# The value of records._prefetch_ids must be iterable and reversible
+# The value of records._prefetch_ids is either a tuple or a Prefetch object
 #
-
-class PrefetchRelational(Reversible):  # noqa: PLW1641
-    """ A prefetch object for the values of a relational field. """
-    __slots__ = ('_fallback', '_field', '_records')
-
-    def __init__(self, field, records, fallback=()):
-        self._fallback = fallback
-        self._field = field
-        self._records = records
-
-    def __eq__(self, other):
-        return (
-            isinstance(other, PrefetchRelational)
-            and self._field is other._field
-            and self._records._prefetch_ids == other._records._prefetch_ids
-        )
-
-    def __hash__(self):
-        return hash(self._field) ^ freehash(self._records._prefetch_ids)
-
-    def __iter__(self):
-        field_cache = self._field._get_cache(self._records.env)
-        if not field_cache:
-            yield from self._fallback
-            return
-        if self._field.type == 'many2one':
-            for id_ in self._records._prefetch_ids:
-                if (coid := field_cache.get(id_)) is not None:
-                    yield coid
-        else:
-            for id_ in unique(self._records._prefetch_ids):
-                if (coids := field_cache.get(id_)):
-                    yield from coids
-
-    def __reversed__(self):
-        field_cache = self._field._get_cache(self._records.env)
-        if not field_cache:
-            yield from self._fallback
-            return
-        if self._field.type == 'many2one':
-            for id_ in reversed(self._records._prefetch_ids):
-                if (coid := field_cache.get(id_)) is not None:
-                    yield coid
-        else:
-            for id_ in unique(reversed(self._records._prefetch_ids)):
-                if (coids := field_cache.get(id_)):
-                    yield from coids
-
-
-class OriginIds(Reversible):  # noqa: PLW1641
-    """ A reversible iterable returning the origin ids of a collection of ``ids``.
-        Actual ids are returned as is, and ids without origin are not returned.
-    """
-    __slots__ = ['ids']
-
-    def __init__(self, ids):
-        self.ids = ids
-
-    def __eq__(self, other):
-        return isinstance(other, OriginIds) and self.ids == other.ids
-
-    def __hash__(self):
-        return freehash(self.ids) ^ 1
-
-    def __iter__(self):
-        for id_ in self.ids:
-            if id_ := id_ or id_.origin:
-                yield id_
-
-    def __reversed__(self):
-        for id_ in reversed(self.ids):
-            if id_ := id_ or id_.origin:
-                yield id_
-
-
-class PrefetchUnion(Reversible):
-    """ A prefetch object for the concatenation/union of recordsets. """
-    __slots__ = ('_prefetches',)
-
-    def __init__(self, *prefetches: Reversible):
-        self._prefetches = prefetches
-
-    def __iter__(self):
-        for it in self._prefetches:
-            yield from it
-
-    def __reversed__(self):
-        for it in reversed(self._prefetches):
-            yield from reversed(it)
-
 
 class Prefetch:
-    relational = PrefetchRelational
-    origin = OriginIds
+    """ Base class for prefetch object. """
+    __slots__ = ('_arg',)
+
+    def __init__(self, ids):
+        self._arg = tuple(ids)
 
     @staticmethod
-    def union(*prefetches: Reversible) -> Reversible:
+    def iter(prefetch, env) -> Iterator:
+        """ Return an iterator on the given prefetch object. """
+        return iter(prefetch) if hasattr(prefetch, '__iter__') else prefetch._iter(env)
+
+    def _iter(self, env) -> Iterator:
+        return iter(self._arg)
+
+    @staticmethod
+    def expand_ids(records, prefetch: Iterable | None = None) -> Iterator:
+        """ Return an iterator of unique ids from the concatenation of ``ids``
+        and ``prefetch``, and of the same kind (all real or all new).
+        """
+        ids = records._ids
+        seen = set()
+        kind = not ids or bool(ids[0])  # True if empty
+        for id_ in ids:
+            if id_ not in seen and bool(id_) == kind:
+                yield id_
+                seen.add(id_)
+
+        if prefetch is None:
+            prefetch = records._prefetch_ids
+        ids = prefetch if hasattr(prefetch, '__iter__') else prefetch._iter(records.env)
+        for id_ in ids:
+            if id_ not in seen and bool(id_) == kind:
+                yield id_
+                seen.add(id_)
+
+    @staticmethod
+    @functools.lru_cache
+    def relational(field, prefetch):
+        return PrefetchRelational(field, prefetch)
+
+    @staticmethod
+    @functools.lru_cache
+    def origin(prefetch):
+        return PrefetchOrigin(prefetch)
+
+    @staticmethod
+    def union(prefetches: Iterable):
         """ A prefetch object for the concatenation/union of recordsets. """
         if not prefetches:
             return ()
         ps = {
-            Prefetch.__AlwaysHash(p): p
-            for prefetch in prefetches
-            for p in (prefetch._prefetches if isinstance(prefetch, PrefetchUnion) else (prefetch,))
+            q: None
+            for p in prefetches
+            for q in (p._arg if isinstance(p, PrefetchUnion) else (p,))
         }
         if len(ps) == 1:
-            return next(iter(ps.values()))
-        return PrefetchUnion(*ps.values())
+            return next(iter(ps))
+        return PrefetchUnion(ps)
 
-    class __AlwaysHash:
-        __slots__ = ('obj',)
 
-        def __new__(cls, obj):
-            try:
-                hash(obj)
-                return obj
-            except TypeError:  # unhashable
-                pass
-            r = object.__new__(cls)
-            r.obj = obj
-            return r
+class PrefetchRelational(Prefetch):
+    """ A prefetch object for the values of a relational field. """
+    __slots__ = ('_fallback', '_field')
 
-        def __eq__(self, value):
-            return isinstance(value, self.__class__) and self.obj == value.obj
+    def __init__(self, field, parent):
+        self._field = field
+        self._arg = parent
+        self._fallback = ()  # may be changed by caller
 
-        def __hash__(self):
-            return id(self.obj)
+    def _iter(self, env):
+        field_cache = self._field._get_cache(env)
+        if not field_cache:
+            yield from self._fallback
+            return
+        ids = self._arg if hasattr(self._arg, '__iter__') else self._arg._iter(env)
+        if self._field.type == 'many2one':
+            for id_ in ids:
+                if (coid := field_cache.get(id_)) is not None:
+                    yield coid
+        else:
+            for id_ in unique(ids):
+                if (coids := field_cache.get(id_)):
+                    yield from coids
+
+
+class PrefetchOrigin(Prefetch):
+    """ A prefetch object returning the origin ids of a collection of ``ids``.
+        Actual ids are returned as is, and ids without origin are not returned.
+    """
+    __slots__ = ()
+
+    def __init__(self, parent):
+        self._arg = parent
+
+    def _iter(self, env):
+        ids = self._arg if hasattr(self._arg, '__iter__') else self._arg._iter(env)
+        return (oid for id_ in ids if (oid := id_ or id_.origin))
+
+
+class PrefetchUnion(Prefetch):
+    """ A prefetch object for the concatenation/union of recordsets. """
+    __slots__ = ()
+
+    def __init__(self, prefetches: Iterable):
+        self._arg = tuple(prefetches)
+
+    def _iter(self, env):
+        for prefetch in self._arg:
+            yield from (prefetch if hasattr(prefetch, '__iter__') else prefetch._iter(env))
 
 
 @functools.total_ordering

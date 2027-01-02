@@ -12,7 +12,7 @@ from PIL import Image
 
 from odoo import Command, fields, models
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
-from odoo.fields import Domain
+from odoo.fields import Domain, Prefetch
 from odoo.tests import TransactionCase, new_test_user, tagged, users
 from odoo.tools import BinaryBytes, mute_logger, sql
 from odoo.tools.image import binary_to_image, image_data_uri
@@ -2225,12 +2225,12 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         cat2 = Category.create({'name': 'ACCESS', 'parent': cat1.id})
         cats = cat1 + cat2
 
-        self.env.transaction.clear()
+        self.env.invalidate_all()
 
         cat1, cat2 = cats
         self.assertEqual(cat2.name, 'ACCESS')
         # both categories should be ready for prefetching
-        self.assertEqual(set(cat2._prefetch_ids), set(cats.ids))
+        self.assertEqual(set(Prefetch.iter(cat2._prefetch_ids, self.env)), set(cats.ids))
         # but due to our (lame) overwrite of `read`, it should not forbid us to read records we have access to
         self.assertFalse(cat2.discussions)
         self.assertEqual(cat2.parent, cat1)

@@ -1,4 +1,4 @@
-from odoo import Command
+from odoo.fields import Command, Prefetch
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 from odoo.tools.constants import BIG_RECORDSET_SIZE, IN_MAX
@@ -8,7 +8,7 @@ from odoo.addons.base.tests.common import SavepointCaseWithUserDemo
 
 
 @tagged('at_install', '-post_install')
-class TestPrefecth(TestOrmPartnerCommon, SavepointCaseWithUserDemo):
+class TestPrefetch(TestOrmPartnerCommon, SavepointCaseWithUserDemo):
     _test_user_groups = None  # FIXME list needed groups
 
     @classmethod
@@ -32,12 +32,12 @@ class TestPrefecth(TestOrmPartnerCommon, SavepointCaseWithUserDemo):
 
         # The recordset operations below share the prefetch set
         self.assertEqual(prefetch_ids, partners.browse(partners.ids)._prefetch_ids)
-        self.assertEqual(prefetch_ids, partners.with_user(self.user_demo)._prefetch_ids)
-        self.assertEqual(prefetch_ids, partners.with_context(active_test=False)._prefetch_ids)
-        self.assertEqual(prefetch_ids, partners_subset.with_prefetch(prefetch_ids)._prefetch_ids)
-        self.assertEqual(set(prefetch_ids), set(partners.filtered('country_id')._prefetch_ids))
-        self.assertEqual(prefetch_ids, partners[0]._prefetch_ids)
-        self.assertEqual(set(prefetch_ids), set(partners[:5]._prefetch_ids))
+        self.assertIs(prefetch_ids, partners.with_user(self.user_demo)._prefetch_ids)
+        self.assertIs(prefetch_ids, partners.with_context(active_test=False)._prefetch_ids)
+        self.assertIs(prefetch_ids, partners_subset.with_prefetch(prefetch_ids)._prefetch_ids)
+        self.assertIs(prefetch_ids, partners.filtered('country_id')._prefetch_ids)
+        self.assertIs(prefetch_ids, partners[0]._prefetch_ids)
+        self.assertIs(prefetch_ids, partners[:5]._prefetch_ids)
 
     @mute_logger('odoo.models')
     def test_prefetch_model_relational_fields(self):
@@ -61,10 +61,10 @@ class TestPrefecth(TestOrmPartnerCommon, SavepointCaseWithUserDemo):
 
         # Iteration and relational fields should use the same prefetch set
         for partner in partners:
-            self.assertEqual(partner._prefetch_ids, partners._prefetch_ids)
-            self.assertEqual(set(partner.country_id._prefetch_ids), set(partners.country_id._prefetch_ids))
-            self.assertEqual(set(partner.user_ids._prefetch_ids), set(partners.user_ids._prefetch_ids))
-            self.assertEqual(set(partner.category_id._prefetch_ids), set(partners.category_id._prefetch_ids))
+            self.assertIs(partner._prefetch_ids, partners._prefetch_ids)
+            self.assertIs(partner.country_id._prefetch_ids, partners.country_id._prefetch_ids)
+            self.assertIs(partner.user_ids._prefetch_ids, partners.user_ids._prefetch_ids)
+            self.assertIs(partner.category_id._prefetch_ids, partners.category_id._prefetch_ids)
 
     @mute_logger('odoo.models')
     def test_prefetch_model_operations(self):
@@ -75,29 +75,29 @@ class TestPrefecth(TestOrmPartnerCommon, SavepointCaseWithUserDemo):
         ners = partners.browse(partners.ids[5:])
         self.assertNotEqual(part._prefetch_ids, ners._prefetch_ids)
 
-        self.assertEqual(set(prefetch_ids), set((partners & ners)._prefetch_ids))
-        self.assertEqual(set(prefetch_ids), set((partners - ners)._prefetch_ids))
+        self.assertIs(prefetch_ids, (partners & ners)._prefetch_ids)
+        self.assertIs(prefetch_ids, (partners - ners)._prefetch_ids)
 
         # Those are not the same prefetch object, but they return the same ids
         self.assertNotEqual(prefetch_ids, (part + ners)._prefetch_ids)
         self.assertNotEqual(prefetch_ids, (part | ners)._prefetch_ids)
-        self.assertEqual(set(prefetch_ids), set((part + ners)._prefetch_ids))
-        self.assertEqual(set(prefetch_ids), set((part | ners)._prefetch_ids))
+        self.assertEqual(set(prefetch_ids), set(Prefetch.expand_ids(part + ners)))
+        self.assertEqual(set(prefetch_ids), set(Prefetch.expand_ids(part | ners)))
 
         # Combining concatenation and union with relational fields
         child_ids = partners.child_ids._ids
-        self.assertEqual(set(child_ids), set(partners.child_ids._prefetch_ids))
-        self.assertEqual(set(child_ids), set((part.child_ids + ners.child_ids)._prefetch_ids))
-        self.assertEqual(set(child_ids), set((part.child_ids | ners.child_ids)._prefetch_ids))
+        self.assertEqual(set(child_ids), set(Prefetch.expand_ids(partners.child_ids)))
+        self.assertEqual(set(child_ids), set(Prefetch.expand_ids(part.child_ids + ners.child_ids)))
+        self.assertEqual(set(child_ids), set(Prefetch.expand_ids(part.child_ids | ners.child_ids)))
 
         prefetch_ids = partners.child_ids._prefetch_ids
         children = [partner.child_ids[:1] for partner in partners]
 
         for child in children:
-            self.assertEqual(set(prefetch_ids), set(child._prefetch_ids))
+            self.assertIs(prefetch_ids, child._prefetch_ids)
 
-        self.assertEqual(set(prefetch_ids), set(partners.browse().concat(children)._prefetch_ids))
-        self.assertEqual(set(prefetch_ids), set(partners.browse().union(children)._prefetch_ids))
+        self.assertIs(prefetch_ids, partners.browse().concat(children)._prefetch_ids)
+        self.assertIs(prefetch_ids, partners.browse().union(children)._prefetch_ids)
 
     def test_prefetch_model_performance(self):
         # number of records, and number of children per record
@@ -113,36 +113,39 @@ class TestPrefecth(TestOrmPartnerCommon, SavepointCaseWithUserDemo):
         } for i in range(RECORDS)
         ])
 
+        def get_prefetch_ids(records):
+            return list(Prefetch.iter(records._prefetch_ids, records.env))
+
         with self.subTest("Prefetch size"):
             # incremental concatenation/union should not cause a recursion error
             result = partners.browse()
             for partner in partners:
                 result += partner.with_prefetch()
             main_size = RECORDS  # prefetched ids
-            self.assertEqual(len(list(result._prefetch_ids)), main_size)
+            self.assertEqual(len(get_prefetch_ids(result)), main_size)
 
             # get the children
             children = partners[0].child_ids
             main_size = RECORDS * CHILDREN  # total number of children
-            self.assertEqual(len(list(children._prefetch_ids)), main_size)
+            self.assertEqual(len(get_prefetch_ids(children)), main_size)
 
             # union with all children
             children |= children.parent_id.child_ids
             main_size *= 2  # because PrefetchUnion has both prefetch
-            self.assertEqual(len(list(children._prefetch_ids)), main_size)
+            self.assertEqual(len(get_prefetch_ids(children)), main_size)
 
             # now incrementally build
             result = partners.browse()
             for child in children:
                 result += child
-            self.assertEqual(len(list(result._prefetch_ids)), main_size)
+            self.assertEqual(len(get_prefetch_ids(result)), main_size)
 
             # country of first child (harder case)
             result = partners.country_id.browse()
             for partner in partners[:11]:
                 result += partner.child_ids[0].country_id
             main_size = RECORDS * CHILDREN
-            self.assertEqual(len(list(result._prefetch_ids)), main_size)
+            self.assertEqual(len(get_prefetch_ids(result)), main_size)
 
         # when building subsets of large recordsets, prefetch in priority the
         # records in the subset
@@ -154,28 +157,28 @@ class TestPrefecth(TestOrmPartnerCommon, SavepointCaseWithUserDemo):
             records.mapped('name')
             fetched_ids = records._fields['name']._get_all_cache_ids(records.env)
             self.assertTrue(set(records._ids).issubset(set(fetched_ids)))
-            self.assertEqual(set(records._prefetch_ids), set(fetched_ids))
+            self.assertEqual(set(Prefetch.expand_ids(records)), set(fetched_ids))
 
             records = children[500 : RECORDS + 500]
             records.invalidate_model(['name'])
             records.mapped('name')
             fetched_ids = records._fields['name']._get_all_cache_ids(records.env)
             self.assertTrue(set(records._ids).issubset(set(fetched_ids)))
-            self.assertEqual(set(records._prefetch_ids), set(fetched_ids))
+            self.assertEqual(set(Prefetch.expand_ids(records)), set(fetched_ids))
 
             records = children - children[500 : RECORDS + 500]
             records.invalidate_model(['name'])
             records.mapped('name')
             fetched_ids = records._fields['name']._get_all_cache_ids(records.env)
             self.assertTrue(set(records._ids).issubset(set(fetched_ids)))
-            self.assertEqual(set(records._prefetch_ids), set(fetched_ids))
+            self.assertEqual(set(Prefetch.expand_ids(records)), set(fetched_ids))
 
             records = self.env['test_orm.partner'].concat(partner.child_ids[0] for partner in partners)
             records.invalidate_model(['name'])
             records.mapped('name')
             fetched_ids = records._fields['name']._get_all_cache_ids(records.env)
             self.assertTrue(set(records._ids).issubset(set(fetched_ids)))
-            self.assertEqual(set(records._prefetch_ids), set(fetched_ids))
+            self.assertEqual(set(Prefetch.expand_ids(records)), set(fetched_ids))
 
     @mute_logger('odoo.models')
     def test_big_recordset(self):
@@ -230,7 +233,7 @@ class TestPrefecth(TestOrmPartnerCommon, SavepointCaseWithUserDemo):
 
         with self.subTest("__reversed__ shares prefetch_ids"):
             for record in reversed(partners):
-                self.assertEqual(set(record._prefetch_ids), set(partners._prefetch_ids))
+                self.assertIs(record._prefetch_ids, partners._prefetch_ids)
                 break
 
     @mute_logger('odoo.models')

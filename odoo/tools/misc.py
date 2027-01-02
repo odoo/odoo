@@ -25,7 +25,7 @@ import unicodedata
 import warnings
 import zlib
 from collections import defaultdict
-from collections.abc import Collection, Iterable, Iterator, Mapping, MutableMapping, MutableSet, Reversible, Set as AbstractSet
+from collections.abc import Collection, Iterable, Iterator, Mapping, MutableMapping, MutableSet, Set as AbstractSet
 from contextlib import ContextDecorator, contextmanager
 from difflib import HtmlDiff
 from functools import lru_cache, reduce, wraps
@@ -1170,20 +1170,6 @@ class Callbacks:
 
     def __len__(self) -> int:
         return len(self._funcs)
-
-
-class ReversedIterable[T](Reversible[T]):
-    """ An iterable implementing the reversal of another iterable. """
-    __slots__ = ['iterable']
-
-    def __init__(self, iterable: Reversible[T]):
-        self.iterable = iterable
-
-    def __iter__(self):
-        return reversed(self.iterable)
-
-    def __reversed__(self):
-        return iter(self.iterable)
 
 
 def groupby[K, T](iterable: Iterable[T], key: Callable[[T], K] = lambda arg: arg) -> Iterable[tuple[K, list[T]]]:

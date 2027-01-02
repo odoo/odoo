@@ -809,7 +809,6 @@ def _initialize_safe_whitelist():
     safe_whitelist.add_class('odoo.tools.json._ScriptSafe')
     safe_whitelist.add_class('odoo.tools.json.JSON')
     safe_whitelist.add_class('odoo.tools.profiler.QwebTracker')
-    safe_whitelist.add_instance('odoo.tools.misc.ReversedIterable')
     safe_whitelist.add_instance('odoo.tools.query.Query')
     safe_whitelist.add_instance('odoo.tools.translate.LazyGettext')
     safe_whitelist.add_function('odoo.tools.float_utils.float_compare')
