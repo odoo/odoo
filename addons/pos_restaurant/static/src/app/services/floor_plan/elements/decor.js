@@ -55,6 +55,8 @@ export class Decor extends FloorElement {
             if (this.color) {
                 style += `background-color: ${getColorRGBA(this.color, this.opacity)};`;
             }
+        } else if (this.opacity < 1) {
+            style += `opacity:${this.opacity};`;
         }
         if (this.allowBorder && this.borderWidth) {
             if (this.borderColor) {
@@ -141,6 +143,8 @@ export class Decor extends FloorElement {
 
         if (this.allowBackground) {
             result.color = this.color;
+            result.opacity = this.opacity;
+        } else if (this.opacity !== 1) {
             result.opacity = this.opacity;
         }
         if (this.allowBorder) {

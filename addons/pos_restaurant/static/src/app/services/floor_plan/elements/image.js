@@ -4,6 +4,14 @@ import {
     removeNullishAndDefault,
     STATIC_IMG_BASE_URL,
 } from "@pos_restaurant/app/services/floor_plan/utils/utils";
+import {
+    DECOR_COLORS,
+    getStaticSvgUrl,
+    getSvgAsset,
+    getSvgImageUrl,
+} from "@pos_restaurant/app/services/floor_plan/utils/decor_colors";
+
+const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 const defaults = {
     allowText: false,
@@ -18,14 +26,37 @@ export class Image extends Decor {
         this.allowBorder = false;
         this.allowText = false;
         this.shape = "image";
+        this.colors = { ...data.colors };
         if (!this.url) {
             this.url = this.name ? STATIC_IMG_BASE_URL + "/" + this.name : "/web/image/" + this.id;
         }
     }
 
+    get svgAsset() {
+        const url = getStaticSvgUrl(this.name);
+        const asset = url && url === this.url ? getSvgAsset(url) : null;
+        return asset?.tokens.length ? asset : null;
+    }
+
+    get colorTokens() {
+        return this.svgAsset?.tokens || [];
+    }
+
+    getColor(token) {
+        const color = this.colors[token];
+        return HEX_COLOR_RE.test(color) ? color : DECOR_COLORS[token];
+    }
+
     getCssStyle() {
         let style = super.getCssStyle();
-        if (this.url) {
+        const asset = this.svgAsset;
+        if (asset) {
+            const url = getSvgImageUrl(asset, (token) => this.getColor(token));
+            style += `background-image: url("${url}");`;
+            style += `background-size: cover;`;
+            style += `background-position: center;`;
+            style += `background-repeat: no-repeat;`;
+        } else if (this.url) {
             style += `background-image: url('${this.url}');`;
             style += `background-size: cover;`;
             style += `background-position: center;`;
@@ -55,6 +86,7 @@ export class Image extends Decor {
             url: this.url,
             name: this.name,
             id: this.id,
+            colors: Object.keys(this.colors).length ? { ...this.colors } : null,
         };
         return removeNullishAndDefault(data, defaults);
     }
