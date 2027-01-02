@@ -127,6 +127,13 @@ class TestMailTemplateTools(TestMailTemplateCommon):
 
         self.assertListEqual(sorted(form.recipient_names.split(', ')), sorted(expected_recipients_names))
 
+        # A contact without a name or email address falls back to its display name
+        partner = self.env['res.partner'].create({'type': 'invoice', 'parent_id': self.partner_2.id})
+        self.test_template.partner_to = '%s,%s' % (self.test_template.partner_to, partner.id)
+        form = Form(self.test_template_preview.with_context(default_resource_ref=self.test_record))
+
+        self.assertIn(partner.display_name, form.recipient_names)
+
     @users('employee')
     def test_mail_template_preview_recipients_use_default_to(self):
         self.test_template.use_default_to = True
