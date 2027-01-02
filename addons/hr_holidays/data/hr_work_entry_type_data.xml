@@ -912,6 +912,99 @@
         <field name="count_days_as">calendar</field>
     </record>
 
+<!-- DZ : Algeria -->
+    <!-- Overtime and work on a rest day or public holiday are encoded by HR, not requested by the employees -->
+    <record id="hr_work_entry.dz_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.dz"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_dz_work_entry_type_rest_day_work" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.dz"/>
+    </record>
+
+    <!-- Time off of the same duration for the work on a rest day or public holiday (Law 90-11, art. 36) -->
+    <record id="hr_work_entry.dz_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">hour</field>
+        <field name="unit_of_measure">hour</field>
+        <field name="country_id" ref="base.dz"/>
+    </record>
+
+    <!-- Sick leave: the contract is suspended and the CNAS pays the daily allowances, the public holidays included (Law 90-11,
+         art. 64) -->
+    <record id="hr_work_entry.dz_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.dz"/>
+    </record>
+
+    <!-- Annual leave: 2.5 calendar days per month of work, at most 30 a year, from 1 July to 30 June, and at least 10 more days
+         in the South (Law 90-11, art. 40 to 42) -->
+    <record id="hr_work_entry.dz_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="country_id" ref="base.dz"/>
+    </record>
+
+    <!-- Construction companies: the paid leave fund pays the annual leave (Law 90-11, art. 52 bis) -->
+    <record id="hr_work_entry.l10n_dz_work_entry_type_fund_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.dz"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_dz_work_entry_type_work_accident" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.dz"/>
+    </record>
+
+    <!-- Maternity leave: 150 consecutive days since July 2025, 98 before, paid by the CNAS (Law 83-11, art. 29, as amended by
+         the Law 25-08) -->
+    <record id="hr_work_entry.l10n_dz_work_entry_type_maternity_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.dz"/>
+    </record>
+
+    <!-- Family events: 3 paid working days for the marriage of the employee or of a descendant, a birth, the circumcision of a
+         child, the death of a close relative (Law 90-11, art. 54) -->
+    <record id="hr_work_entry.l10n_dz_work_entry_type_family_event_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.dz"/>
+    </record>
+
+    <!-- Pilgrimage to Mecca: paid once in the career, the law gives no number of days (Law 90-11, art. 54) -->
+    <record id="hr_work_entry.l10n_dz_work_entry_type_pilgrimage_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.dz"/>
+    </record>
+
 <!-- EG: Egypt -->
     <record id="hr_work_entry.l10n_eg_work_entry_type_marriage" model="hr.work.entry.type">
         <field name="name">Marriage Leave</field>
