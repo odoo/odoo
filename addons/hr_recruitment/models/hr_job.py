@@ -402,7 +402,7 @@ class HrJob(models.Model):
 
     def action_open_employees(self):
         self.ensure_one()
-        if self.env['hr.employee'].has_access('read'):
+        if self.env['hr.employee'].has_access('read') and self.env.user.has_group('hr.group_hr_user'):
             res_model = "hr.employee"
         else:
             res_model = "hr.employee.public"
