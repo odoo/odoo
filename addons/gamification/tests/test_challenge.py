@@ -4,6 +4,7 @@ import datetime
 from freezegun import freeze_time
 from datetime import timedelta
 
+from odoo import Command
 from odoo.addons.gamification.tests.common import TransactionCaseGamification
 from odoo.addons.mail.tests.common import mail_new_test_user, MailCase
 from odoo.exceptions import UserError, ValidationError
@@ -32,6 +33,16 @@ class TestGamificationCommon(TransactionCaseGamification):
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class test_challenge(TestGamificationCommon):
+
+    def test_discard_challenge_keeps_other_invitees(self):
+        challenge = self.env['gamification.challenge'].create({
+            'name': 'Invitation test',
+            'invited_user_ids': [Command.set((self.robot | self.user_demo).ids)],
+        })
+
+        challenge.with_user(self.robot).discard_challenge()
+
+        self.assertEqual(challenge.invited_user_ids, self.user_demo)
 
     def test_00_join_challenge(self):
         challenge = self.env.ref('gamification.challenge_base_discover')

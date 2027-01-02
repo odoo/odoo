@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from dateutil.relativedelta import MO, relativedelta
 from markupsafe import Markup
 
-from odoo import _, api, exceptions, fields, models
+from odoo import _, Command, api, exceptions, fields, models
 from odoo.http.session import SESSION_LIFETIME
 from odoo.tools import SQL
 
@@ -649,7 +649,7 @@ class GamificationChallenge(models.Model):
         user = self.env.user
         sudoed = self.sudo()
         sudoed.message_post(body=_("%s has refused the challenge", user.name))
-        return sudoed.write({'invited_user_ids': (3, user.id)})
+        return sudoed.write({'invited_user_ids': [Command.unlink(user.id)]})
 
     def _check_challenge_reward(self, force=False):
         """Actions for the end of a challenge
