@@ -150,8 +150,8 @@ class TestHrLeaveBalanceReport(TestHrHolidaysCommon):
     def test_04_accrual_allocation_leaves_in_current_period(self):
         """
         Accrual plan: 2 days at start of every month.
-        Allocation started 4 months ago. Leave taken in the past.
-        Expected: allocated = accrued days, left = accrued - leave_days
+        Allocation started 4 months ago. Leave taken in the past, then another one in the future.
+        Expected: allocated = accrued days, left = accrued - past leave days
         """
         today = date.today()
         alloc_start = (today - relativedelta(months=4)).replace(day=1)
@@ -182,41 +182,11 @@ class TestHrLeaveBalanceReport(TestHrHolidaysCommon):
         self.assertEqual(allocated, accrued_days)
         self.assertEqual(left, accrued_days - leave.number_of_days)
 
-    @freeze_time("2026-06-15")
-    def test_05_accrual_allocation_leaves_in_future_period(self):
-        """
-        Accrual plan: 2 days at start of every month.
-        Allocation started 4 months ago. Leave taken in the future (next month).
-        Expected: allocated = accrued days, left = accrued (future leave NOT deducted)
-        """
-        today = date.today()
-        alloc_start = (today - relativedelta(months=4)).replace(day=1)
-
-        allocation = self.env['hr.leave.allocation'].with_user(
-            self.user_hrmanager_id
-        ).with_context(tracking_disable=True).create({
-            'name': 'Test Accrual Allocation',
-            'employee_id': self.employee_emp.id,
-            'work_entry_type_id': self.leave_type.id,
-            'accrual_plan_id': self.accrual_plan.id,
-            'date_from': alloc_start,
-            'number_of_days': 0,
-        })
-        allocation._update_accrual()
-        allocation.flush_recordset()
-        accrued_days = allocation.number_of_days
-        self.assertTrue(accrued_days > 0, "Accrual should have generated days by now")
-
-        # Take a leave in the future (next month) — should NOT be deducted
-        future_start = date(2026, 12, 1)
-        future_end = date(2026, 12, 2)
-        self._create_leave(
-            self.employee_emp, self.leave_type, future_start, future_end,
-        )
-
+        # A leave taken in the future is not deducted
+        self._create_leave(self.employee_emp, self.leave_type, date(2026, 12, 1), date(2026, 12, 2))
         allocated, left = self._get_report_data(self.employee_emp, self.leave_type)
         self.assertEqual(allocated, accrued_days)
-        self.assertEqual(left, accrued_days)  # future leave with accrual → not deducted  # future accrual leave not deducted
+        self.assertEqual(left, accrued_days - leave.number_of_days)
 
     @freeze_time("2026-06-15")
     def test_06_leave_consumed_by_expired_allocation_not_deducted(self):

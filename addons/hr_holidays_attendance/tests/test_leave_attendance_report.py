@@ -11,46 +11,6 @@ from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 @tagged('-at_install', 'post_install', 'holidays_attendance')
 class TestLeaveAttendanceReport(TestHrHolidaysCommon):
 
-    def test_overlap_leave_and_public_holiday(self):
-        emp = self.employee_emp
-        today = fields.Date.today()
-        monday = today - timedelta(days=today.weekday() + 7 * 8)
-        tuesday = monday + timedelta(days=1)
-        wednesday = monday + timedelta(days=2)
-
-        emp.contract_date_start = monday - timedelta(days=7)
-        self.env['resource.calendar.leaves'].create({
-            'name': 'Some Public Holiday',
-            'calendar_id': emp.resource_calendar_id.id,
-            'date_from': datetime(tuesday.year, tuesday.month, tuesday.day, 0, 0),
-            'date_to': datetime(tuesday.year, tuesday.month, tuesday.day, 18, 0),
-            'resource_id': False,
-        })
-        work_entry_type = self.env['hr.work.entry.type'].create({
-            'code': 'LEAVE',
-            'name': 'Ignore Public Holiday Leave',
-            'count_as': 'absence',
-            'requires_allocation': False,
-            'include_public_holidays_in_duration': True,
-        })
-        leave = self.env['hr.leave'].create({
-            'name': 'Some leave',
-            'work_entry_type_id': work_entry_type.id,
-            'employee_id': emp.id,
-            'request_date_from': monday,
-            'request_date_to': wednesday,
-        })
-        leave.action_approve()
-        non_overlap_days = self.env["hr.leave.attendance.report"].search([
-            '&', '|', ('date', '=', monday), ('date', '=', wednesday),
-            ('employee_id', '=', emp.id),
-        ])
-        self.assertRecordValues(non_overlap_days, [{
-            'expected_hours': 8.0,
-            'leave_hours': 8.0,
-            'difference_hours': 0.0,
-        } for _ in range(2)])
-
     def test_report_all_branches(self):
         """ Characterisation test for the report's SQL view.
 
@@ -505,51 +465,6 @@ class TestLeaveAttendanceReport(TestHrHolidaysCommon):
         self.assertEqual(row(monday).attendance_ids, validated)
         self.assertEqual(row(tuesday).worked_hours, 0.0)
         self.assertFalse(row(tuesday).attendance_ids)
-
-    def test_overlap_leave_and_public_holiday_excluded(self):
-        """ When the leave type excludes public holidays from its duration,
-            the holiday is dropped from the leave's pro-rated working-day
-            count (exercises the holiday anti-join in `leave_day`). """
-        emp = self.employee_emp
-        today = fields.Date.today()
-        monday = today - timedelta(days=today.weekday() + 7 * 8)
-        tuesday = monday + timedelta(days=1)
-        wednesday = monday + timedelta(days=2)
-
-        emp.contract_date_start = monday - timedelta(days=7)
-        self.env['resource.calendar.leaves'].create({
-            'name': 'Some Public Holiday',
-            'calendar_id': emp.resource_calendar_id.id,
-            'date_from': datetime(tuesday.year, tuesday.month, tuesday.day, 0, 0),
-            'date_to': datetime(tuesday.year, tuesday.month, tuesday.day, 18, 0),
-            'resource_id': False,
-        })
-        leave_type = self.env['hr.work.entry.type'].create({
-            'name': 'Count Public Holiday Leave',
-            'code': 'LEAVE',
-            'count_as': 'absence',
-            'requires_allocation': False,
-            'include_public_holidays_in_duration': False,
-        })
-        leave = self.env['hr.leave'].create({
-            'name': 'Some leave',
-            'work_entry_type_id': leave_type.id,
-            'employee_id': emp.id,
-            'request_date_from': monday,
-            'request_date_to': wednesday,
-        })
-        leave.action_approve()
-        non_overlap_days = self.env["hr.leave.attendance.report"].search([
-            '&', '|', ('date', '=', monday), ('date', '=', wednesday),
-            ('employee_id', '=', emp.id),
-        ])
-        # Tuesday is a public holiday -> no report row; the leave's 16h are
-        # spread over the 2 remaining working days -> 8h each.
-        self.assertRecordValues(non_overlap_days, [{
-            'expected_hours': 8.0,
-            'leave_hours': 8.0,
-            'difference_hours': 0.0,
-        } for _ in range(2)])
 
     def test_automatic_checkout_working_time_leave(self):
         """

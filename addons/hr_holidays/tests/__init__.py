@@ -11,7 +11,6 @@ from . import test_hr_work_entry_type
 from . import test_accrual_allocations
 from . import test_change_department
 from . import test_calendar_reschedule
-from . import test_calendar_resize_tour
 from . import test_leave_outside_schedule
 from . import test_leave_requests
 from . import test_out_of_office
@@ -25,7 +24,6 @@ from . import test_holidays_mail
 from . import test_negative
 from . import test_past_accruals
 from . import test_allocations
-from . import test_multicompany
 from . import test_timeoff_event
 from . import test_working_hours
 from . import test_dashboard

@@ -71,23 +71,6 @@ class TestRecruitmentSkills(TransactionCase):
             )
         cls.create_applicant_from_talent = create_applicant_from_talent
 
-    def test_add_a_skill_to_applicant(self):
-        """
-        Test that adding a skill to an applicant works
-        """
-        app_form = Form(self.t_applicant)
-        with app_form.current_applicant_skill_ids.new() as skill:
-            skill.skill_type_id = self.t_skill_type
-            skill.skill_id = self.t_skill_1
-            skill.skill_level_id = self.t_skill_level_1
-        app_form.save()
-
-        expected_skill = {"id": self.t_skill_1, "level": self.t_skill_level_1, "type": self.t_skill_type}
-        app_skill = self.get_applicant_skill(self.t_applicant)
-
-        self.assertTrue(self.t_applicant.applicant_skill_ids, "The applicant should have a skill")
-        self.assertEqual(expected_skill, app_skill, "The applicant should have the test skill")
-
     def test_add_a_skill_to_applicant_twice(self):
         """
         Assert that adding the same skill twice to an applicant does not work
@@ -135,28 +118,6 @@ class TestRecruitmentSkills(TransactionCase):
 
         talent_pool_applicants = self.t_talent_pool.talent_ids
         self.assertEqual(len(talent_pool_applicants), 1)
-
-    def test_one_skill_is_copied_from_applicant_to_talent_and_linked_applicants(self):
-        """
-        Assert that a skill is copied from the applicant to the talent and linked applicants when they are created.
-        """
-        app_1_form = Form(self.t_applicant)
-        with app_1_form.current_applicant_skill_ids.new() as skill:
-            skill.skill_type_id = self.t_skill_type
-            skill.skill_id = self.t_skill_1
-            skill.skill_level_id = self.t_skill_level_1
-        app_1_form.save()
-
-        talent = self.create_talent(self.t_applicant, self.t_talent_pool)
-        app_2 = self.create_applicant_from_talent(talent, self.t_job_2)
-
-        expected = {"id": self.t_skill_1, "level": self.t_skill_level_1, "type": self.t_skill_type}
-        talent_skill = self.get_applicant_skill(talent)
-        app_1_skill = self.get_applicant_skill(self.t_applicant)
-        app_2_skill = self.get_applicant_skill(app_2)
-        self.assertEqual(expected, talent_skill, f"The talent should have the following skill: ${expected} instead of {talent_skill}")
-        self.assertEqual(expected, app_2_skill, f"The linked applicant should have the following skill: ${expected} instead of {app_1_skill}")
-        self.assertEqual(app_1_skill, talent_skill, "The skill from the applicant should have been copied to the talent")
 
     def test_multi_skill_is_copied_from_applicant_to_talent_and_linked_applicants(self):
         """
@@ -223,25 +184,9 @@ class TestRecruitmentSkills(TransactionCase):
             "After updating a skill on the applicant that already existed on the talent, the talent and the applicant should have the same skill",
         )
 
-    def test_delete_skill_on_applicant_with_talent_and_linked_applicants(self):
-        """
-        This test ensures that when a skill is deleted on an applicant,
-        the same skill is also deleted on the talent and linked applicants.
-        """
-        app_1_form = Form(self.t_applicant)
-        with app_1_form.current_applicant_skill_ids.new() as skill:
-            skill.skill_type_id = self.t_skill_type
-            skill.skill_id = self.t_skill_1
-            skill.skill_level_id = self.t_skill_level_1
-        app_1_form.save()
-
-        talent = self.create_talent(self.t_applicant, self.t_talent_pool)
-        app_2 = self.create_applicant_from_talent(talent, self.t_job_2)
-
-        app_1_form.current_applicant_skill_ids.remove(0)
-
-        app_1_form.save()
-
+        # A skill deleted on the applicant is deleted on the talent and the linked applicants too
+        with Form(self.t_applicant) as app_1_form:
+            app_1_form.current_applicant_skill_ids.remove(0)
         self.assertFalse(self.t_applicant.applicant_skill_ids, "The applicant should not have any skills")
         self.assertFalse(
             talent.applicant_skill_ids,
@@ -273,33 +218,6 @@ class TestRecruitmentSkills(TransactionCase):
         self.assertEqual(app_skill, talent_skill, "Adding a skill on a talent should add the skill on its linked applicants as well")
         return
 
-    def test_updating_a_skill_on_a_talent_updates_applicants(self):
-        """
-        This test ensures that when a skill is updated on a talent, the skill is updated for linked applicants as well.
-        """
-        app_form = Form(self.t_applicant)
-        with app_form.current_applicant_skill_ids.new() as skill:
-            skill.skill_type_id = self.t_skill_type
-            skill.skill_id = self.t_skill_1
-            skill.skill_level_id = self.t_skill_level_1
-        app_form.save()
-
-        talent = self.create_talent(self.t_applicant, self.t_talent_pool)
-        talent_form = Form(talent)
-        with talent_form.current_applicant_skill_ids.edit(0) as skill:
-            skill.skill_type_id = self.t_skill_type
-            skill.skill_id = self.t_skill_1
-            skill.skill_level_id = self.t_skill_level_2
-        talent_form.save()
-
-        expected = {"id": self.t_skill_1, "level": self.t_skill_level_2, "type": self.t_skill_type}
-
-        talent_skill = self.get_applicant_skill(talent)
-        app_skill = self.get_applicant_skill(self.t_applicant)
-
-        self.assertEqual(expected, talent_skill, "The skill on the talent should have updated")
-        self.assertEqual(expected, app_skill, "The skill on the applicant should have updated")
-
     def test_removing_a_skill_on_a_talent_removes_it_from_applicants(self):
         """
         This test ensures that when a skill is deleted on a talent, it is also removed for linked applicants as well.
@@ -312,6 +230,16 @@ class TestRecruitmentSkills(TransactionCase):
         app_form.save()
 
         talent = self.create_talent(self.t_applicant, self.t_talent_pool)
+        # A skill updated on the talent is updated on the linked applicants as well
+        with Form(talent) as talent_form:
+            with talent_form.current_applicant_skill_ids.edit(0) as skill:
+                skill.skill_type_id = self.t_skill_type
+                skill.skill_id = self.t_skill_1
+                skill.skill_level_id = self.t_skill_level_2
+        expected = {"id": self.t_skill_1, "level": self.t_skill_level_2, "type": self.t_skill_type}
+        self.assertEqual(expected, self.get_applicant_skill(talent), "The skill on the talent should have updated")
+        self.assertEqual(expected, self.get_applicant_skill(self.t_applicant), "The skill on the applicant should have updated")
+
         with Form(talent) as talent_form:
             talent_form.current_applicant_skill_ids.remove(0)
 
@@ -364,26 +292,3 @@ class TestRecruitmentSkills(TransactionCase):
         self.env.flush_all()
         matching_skill_ids = self.t_applicant.with_user(interviewer_user).matching_skill_ids
         self.assertEqual(matching_skill_ids, self.t_applicant.matching_skill_ids, "The interviewer should see the skills of the applicant")
-
-    def test_applicant_from_talent_preserve_skills(self):
-        """
-        Verify that when an applicant is created from a talent pool applicant, the new applicant
-        has the same skills as the talent and the talent retains all its skills.
-        """
-        talent = self.create_talent(self.t_applicant, self.t_talent_pool)
-        talent_form = Form(talent)
-        with talent_form.current_applicant_skill_ids.new() as skill:
-            skill.skill_type_id = self.t_skill_type
-            skill.skill_id = self.t_skill_1
-            skill.skill_level_id = self.t_skill_level_1
-        talent_form.save()
-
-        applicant = self.create_applicant_from_talent(talent, self.t_job_1)
-
-        self.assertEqual(applicant.applicant_skill_ids.skill_type_id, self.t_skill_type)
-        self.assertEqual(applicant.applicant_skill_ids.skill_level_id, self.t_skill_level_1)
-        self.assertEqual(applicant.applicant_skill_ids.skill_id, self.t_skill_1)
-
-        self.assertEqual(talent.applicant_skill_ids.skill_type_id, applicant.applicant_skill_ids.skill_type_id)
-        self.assertEqual(talent.applicant_skill_ids.skill_level_id, applicant.applicant_skill_ids.skill_level_id)
-        self.assertEqual(talent.applicant_skill_ids.skill_id, applicant.applicant_skill_ids.skill_id)

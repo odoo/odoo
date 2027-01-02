@@ -87,6 +87,19 @@ class TestSelfAccessPreferences(TestHrCommon):
         internal_user = new_test_user(self.env, login='mireille', groups='base.group_user', name='Mireille', email='mireille@example.com')
         self.env['hr.employee'].with_user(internal_user).search([]).read([])
 
+    def test_read_public_employee_of_inaccessible_company(self):
+        """ The public employees are readable whatever their company: their companies are computed as superuser. """
+        main_company = self.env.ref('base.main_company')
+        employee = self.env['hr.employee'].create({'name': 'Other Company Employee', 'company_id': self.env.ref('base.test_company').id})
+        internal_user = new_test_user(
+            self.env, login='main_company_user', groups='base.group_user',
+            company_id=main_company.id, company_ids=[Command.set(main_company.ids)],
+        )
+        self.env.invalidate_all()
+        public_employee = self.env['hr.employee.public'].with_user(internal_user).browse(employee.id)
+        # reading the companies computes them: it must not raise, even if the company itself stays hidden
+        self.assertEqual(public_employee.read(['name', 'version_company_ids'])[0]['name'], 'Other Company Employee')
+
     def test_open_preferences_with_group_without_external_id(self):
         """Test opening preferences when the user belongs to a group without an external ID."""
         self.env['hr.employee'].create({

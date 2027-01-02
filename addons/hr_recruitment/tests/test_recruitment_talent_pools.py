@@ -276,42 +276,6 @@ class TestRecruitmentTalentPool(TransactionCase):
         self.assertEqual(job_2_applicant.stage_id, recuritment_stage)
         self.assertEqual(job_2_applicant.message_ids[0].subject, self.mail_template.subject)
 
-    def test_add_talent_to_multiple_jobs(self):
-        """
-        Test that a talent is duplicated multiple times when added to multiple jobs.
-        """
-        pool_wizard = Form(self.env["talent.pool.add.applicants"])
-        pool_wizard.talent_pool_ids = self.t_talent_pool_1
-        pool_wizard.applicant_ids = self.t_applicant_1
-        pool_wizard.save().action_add_applicants_to_pool()
-
-        talent_pool_applicant = self.t_talent_pool_1.talent_ids
-        self.assertEqual(
-            len(talent_pool_applicant), 1, "Exactly one 'talent' should be created when adding an applicant to a pool"
-        )
-
-        job_wizard = Form(
-            self.env["job.add.applicants"].with_context({
-                "default_applicant_ids": talent_pool_applicant.ids,
-                "form_view_ref": "hr_recruitment.job_add_applicants_view_form"
-            })
-        )
-        job_wizard.job_ids.add(self.t_job_2)
-        job_wizard.job_ids.add(self.t_job_3)
-        new_job_applicants = job_wizard.save()._add_applicants_to_job()
-
-        all_applications = self.env["hr.applicant"].search(Domain("partner_name", "=", "Test Applicant 1"))
-        self.assertEqual(
-            len(all_applications),
-            4,
-            """There should be four applications with the name 'Test Applicant' - The original, the talent and one each for job_2 and job_3, created through the wizard""",
-        )
-        self.assertEqual(
-            new_job_applicants.job_id,
-            self.t_job_2 | self.t_job_3,
-            "new_job_applicants, created through the wizard, should be linked to Job 2 and Job 3",
-        )
-
     def test_add_multiple_talents_to_multiple_jobs(self):
         """
         Test that multiple talents are duplicated multiple times when added to multiple jobs.

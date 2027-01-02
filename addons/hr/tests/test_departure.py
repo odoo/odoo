@@ -2,7 +2,6 @@
 
 from datetime import date, datetime
 
-from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
 
 from odoo import Command
@@ -24,7 +23,7 @@ class TestDeparture(MailCase, TestHrCommon):
             'contract_date_start': date.today(),
         })
 
-        cls.emp_A, cls.emp_B, cls.emp_C, cls.emp_D = cls.env['hr.employee'].create([
+        cls.emp_A, cls.emp_D = cls.env['hr.employee'].create([
             {
                 'name': f'Employee {code}',
                 'parent_id': cls.emp_boss.id,
@@ -32,7 +31,7 @@ class TestDeparture(MailCase, TestHrCommon):
                 'work_email': f'employee_{code}@example.com',
                 'contract_date_start': date(2025, 2, 1),
                 'contract_date_end': False,
-            } for code in ['A', 'B', 'C', 'D']
+            } for code in ['A', 'D']
         ])
 
         cls.user_A = cls.env['res.users'].create({
@@ -43,18 +42,6 @@ class TestDeparture(MailCase, TestHrCommon):
             'employee_ids': cls.emp_A.ids,
         })
 
-    @freeze_time('2025-06-01')
-    def test_immediate_departure(self):
-        departure = self.env['hr.employee.departure'].create([{
-            'employee_id': self.emp_A.id,
-            'dismissal_date': date.today() + relativedelta(days=-1),
-            'departure_reason_id': self.env.ref('hr.departure_fired').id,
-            'departure_description': "Didn't bring coffee",
-        }])
-        self.assertTrue(departure.apply_immediately)
-        departure.action_register()
-        self.assertEqual(departure.apply_date, date.today(), "The departure should have been applied.")
-
     @freeze_time('2025-06-02')
     def test_departure_actions_to_true(self):
         dep_date = date(2025, 6, 1)
@@ -62,7 +49,9 @@ class TestDeparture(MailCase, TestHrCommon):
             'employee_id': self.emp_A.id,
             'dismissal_date': dep_date,
         }])
+        self.assertTrue(departure.apply_immediately)
         departure.action_register()
+        self.assertEqual(departure.apply_date, date.today(), "The departure should have been applied.")
         self.assertFalse(self.emp_A.active, "Employee A should be archived.")
         self.assertFalse(self.user_A.active, "Employee A's user should be archived.")
         self.assertEqual(self.emp_A.contract_date_end, dep_date, "Employee A's contract dates should end at the departure date.")
@@ -150,39 +139,24 @@ class TestDeparture(MailCase, TestHrCommon):
 
     @freeze_time('2025-06-01')
     def test_cancel_departure_restores_contract_end_date(self):
-        initial_end_date = date(2025, 12, 31)
-        self.emp_D.contract_date_end = initial_end_date
+        # with or without (open-ended contract) an end date before the departure
+        for initial_end_date in (date(2025, 12, 31), False):
+            with self.subTest(initial_end_date=initial_end_date):
+                self.emp_D.contract_date_end = initial_end_date
 
-        self.env['hr.employee.departure'].create([{
-            'employee_id': self.emp_D.id,
-            'dismissal_date': date(2025, 5, 1),
-            'departure_reason_id': self.env.ref('hr.departure_fired').id,
-        }])
+                self.env['hr.employee.departure'].create([{
+                    'employee_id': self.emp_D.id,
+                    'dismissal_date': date(2025, 5, 1),
+                    'departure_reason_id': self.env.ref('hr.departure_fired').id,
+                }])
 
-        self.emp_D.action_cancel_departure()
+                self.emp_D.action_cancel_departure()
 
-        self.assertEqual(
-            self.emp_D.contract_date_end,
-            initial_end_date,
-            "The employee's contract end date should be restored to its original date after cancelling the departure."
-        )
-
-    @freeze_time('2025-06-01')
-    def test_cancel_departure_resets_empty_contract_end_date(self):
-        self.emp_D.contract_date_end = False
-
-        self.env['hr.employee.departure'].create([{
-            'employee_id': self.emp_D.id,
-            'dismissal_date': date(2025, 5, 1),
-            'departure_reason_id': self.env.ref('hr.departure_fired').id,
-        }])
-
-        self.emp_D.action_cancel_departure()
-
-        self.assertFalse(
-            self.emp_D.contract_date_end,
-            "The employee's contract end date should revert to False after cancelling the departure."
-        )
+                self.assertEqual(
+                    self.emp_D.contract_date_end,
+                    initial_end_date,
+                    "The employee's contract end date should be restored to its original value after cancelling the departure.",
+                )
 
     @freeze_time('2025-11-17')
     def test_departure_of_an_ended_contract(self):

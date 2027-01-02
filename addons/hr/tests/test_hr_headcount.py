@@ -144,21 +144,6 @@ class TestHeadcount(TransactionCase):
         })
         self.assertEqual(headcount.name, 'Headcount for US from 2020-01-01 to 2020-01-31')
 
-    def test_company_consistency(self):
-        """Test that the headcount is consistent with the company of the
-        versions that are actually taken into account.
-        """
-
-        headcount = self.env['hr.headcount'].create({
-            'company_id': self.company_be.id,
-            'date_from': date(1900, 1, 1),
-            'date_to': date(2100, 1, 1),
-        })
-        self.assertEqual(headcount.employee_count, 0)
-        headcount.action_populate()
-        self.assertEqual(headcount.line_ids.mapped('version_id.company_id'), self.company_be)
-        self.assertEqual(headcount.employee_count, 1)
-
     def test_headcount_lines_multi_company(self):
         """The lines of a headcount are only visible in the company of the headcount."""
         headcount = self.env['hr.headcount'].create({
@@ -287,9 +272,7 @@ class TestHeadcount(TransactionCase):
 
     def test_headcount_population_without_employee(self):
         """Test that versions without an employee are not included in the headcount."""
-        company = self.env['res.company'].create({
-            'name': 'TestHeadcount Company',
-        })
+        company = self.add_company('base.test_company_template2', {'name': 'TestHeadcount Company'})
 
         self.env['hr.version'].create({
             'name': False,

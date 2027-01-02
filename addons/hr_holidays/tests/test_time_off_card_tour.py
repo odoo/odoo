@@ -1,8 +1,8 @@
-from odoo.tests import HttpCase, tagged, users
+from odoo.tests import TransactionCase, tagged, users
 from odoo.addons.hr.tests.test_utils import get_admin_employee
 
 @tagged('post_install', '-at_install')
-class TestTimeOffCardTour(HttpCase):
+class TestTimeOffCardTour(TransactionCase):
 
     @users('admin')
     def test_time_off_card_tour(self):
@@ -22,4 +22,17 @@ class TestTimeOffCardTour(HttpCase):
             'work_entry_type_id': work_entry_type.id,
             'type_request_unit': 'half_day',
         })
-        self.start_tour('/odoo', 'time_off_card_tour', login='admin')
+
+        # the dashboard shows a card for the allocated type, nothing taken nor requested yet
+        dashboard = self.env['hr.employee'].with_context(from_dashboard=True).get_time_off_dashboard_data()
+        cards = [
+            (card_data, requires_allocation)
+            for _name, card_data, requires_allocation, work_entry_type_id in dashboard['allocation_data']
+            if work_entry_type_id == work_entry_type.id
+        ]
+        self.assertEqual(len(cards), 1)
+        card_data, requires_allocation = cards[0]
+        self.assertTrue(requires_allocation)
+        self.assertEqual(card_data['max_leaves'], 1.0)
+        self.assertEqual(card_data['leaves_approved'], 0)
+        self.assertEqual(card_data['leaves_requested'], 0)
