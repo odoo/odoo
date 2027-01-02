@@ -117,10 +117,12 @@ class HrVersion(models.Model):
                     time_on_raw[rid].append((check_in, check_out, dummy))
                 # exclude break from worked time
                 work_check_out = check_out - timedelta(hours=att.break_duration) if att.break_duration else check_out
-                if work_check_out > check_in:
+                work_check_in = max(check_in, start_dt)
+                work_check_out = min(work_check_out, end_dt)
+                if work_check_out > work_check_in:
                     wet = att.work_entry_type_id or self.env['hr.work.entry.type'].browse(default_wet_id)
-                    raw_att.append((check_in, work_check_out, wet))
-                    att_by_range[check_in, work_check_out] = att
+                    raw_att.append((work_check_in, work_check_out, wet))
+                    att_by_range[work_check_in, work_check_out] = att
 
             # priority-resolve attendance against wt-leave intervals (lower sequence wins)
             combined = raw_att + wt_iv_by_rid.get(rid, [])
