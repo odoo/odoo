@@ -53,6 +53,14 @@ class ResourceCalendarAttendance(models.Model):
         return super()._to_dict_fields() + ['work_entry_type_id']
 
     def _is_work_period(self):
+<<<<<<< 577c5b7f1ad45c3dfa141a0188be5c1fac580bec
         self.ensure_one()
         work_entry_type_sudo = self.sudo().work_entry_type_id
         return ((not work_entry_type_sudo) or work_entry_type_sudo.count_as == 'working_time') and super()._is_work_period()
+||||||| a18577ac8394b8bbf5a2fc8b273105d6861b0472
+        return self.work_entry_type_id.count_as == 'working_time' and super()._is_work_period()
+=======
+        return (
+            not self.work_entry_type_id or self.work_entry_type_id.count_as == 'working_time'
+        ) and super()._is_work_period()
+>>>>>>> 31fe912743b3107abc23f33af665e413d45e4e87
