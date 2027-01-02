@@ -12,8 +12,10 @@ import { DebugModePlugin } from "@web/core/debug_mode_plugin";
  * - Trigger the 'new content' dialogs when 'CREATE' button is clicked.
  * - Add a website selector on ControlPanel (that will be used by the renderer
  * to filter content).
+ * - Refresh the previous homepage when a page is saved, as publishing a page
+ * can make it the homepage.
  */
-export function usePageManager({ resModel, createAction }) {
+export function usePageManager({ model, resModel, createAction }) {
     const env = useEnv();
     const website = useService("website");
     const dialog = useService("dialog");
@@ -23,6 +25,14 @@ export function usePageManager({ resModel, createAction }) {
     const state = proxy({
         activeWebsite: undefined,
     });
+
+    for (const name of ["onRecordSaved", "onSavedMulti"]) {
+        const hook = model.hooks[name];
+        model.hooks[name] = (...args) => {
+            model.root.records.filter((r) => r.data.is_homepage).forEach((r) => r.load());
+            return hook(...args);
+        };
+    }
 
     onWillStart(async () => {
         // `fetchWebsites()` already done by parent PageSearchModel

@@ -269,6 +269,9 @@ class IrUiView(models.Model):
                 'publish_on': page.publish_on,
             })
             page.menu_ids.filtered(lambda m: m.website_id.id == website.id).page_id = new_page.id
+            if website in page.future_homepage_website_ids:
+                new_page.future_homepage_website_ids = website
+                page.future_homepage_website_ids -= website
 
     def get_view_hierarchy(self):
         self.ensure_one()

@@ -11,6 +11,7 @@ export class PageKanbanController extends kanbanView.Controller {
     setup() {
         super.setup();
         this.pageManager = usePageManager({
+            model: this.model,
             resModel: this.props.resModel,
             createAction: this.props.context.create_action,
         });

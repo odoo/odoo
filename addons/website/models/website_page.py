@@ -50,6 +50,9 @@ class WebsitePage(models.Model):
     menu_ids = fields.One2many('website.menu', 'page_id', 'Related Menus')
     is_in_menu = fields.Boolean(compute='_compute_website_menu')
     is_homepage = fields.Boolean(compute='_compute_is_homepage', string='Homepage')
+    future_homepage_website_ids = fields.Many2many('website', copy=False,
+        compute='_compute_future_homepage_website_ids', store=True, readonly=False,
+        help="Websites that use this page as their homepage once the page is published.")
     is_visible = fields.Boolean(compute='_compute_visible', string='Is Visible')
     is_new_page_template = fields.Boolean(string="New Page Template", help='Add this page to the "+New" page templates. It will be added to the "Custom" category.')
     parent_id = fields.Many2one('website.page', string="Parent Page")
@@ -85,6 +88,17 @@ class WebsitePage(models.Model):
         website_default_lang = website.default_lang_id.code
         for page in self:
             page.is_homepage = page.with_context(lang=website_default_lang).url == (website.homepage_url or page.website_id == website and '/')
+
+    # A page moved to another website drops the plan of its old website.
+    @api.depends('website_id')
+    def _compute_future_homepage_website_ids(self):
+        for page in self.filtered('website_id'):
+            page.future_homepage_website_ids &= page.website_id
+
+    def _set_as_homepage(self, website):
+        self.ensure_one()
+        website.homepage_url = self.with_context(lang=website.default_lang_id.code).url
+        self.future_homepage_website_ids -= website
 
     def _compute_visible(self):
         for page in self:
@@ -262,6 +276,11 @@ class WebsitePage(models.Model):
                 key = self.env['ir.http']._slugify(page_en.name or '')
                 key = self.env['website'].with_context(website_id=page_en.website_id.id).get_unique_key(key)
                 super(WebsitePage, page_en).write({'key': key})
+
+        if vals.get('is_published'):
+            for page in self:
+                for website in page.future_homepage_website_ids:
+                    page._set_as_homepage(website)
 
         return res
 

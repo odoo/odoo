@@ -314,6 +314,38 @@ registry.category("web_tour.tours").add("website_page_manager_direct_access", {
                 "~ .o_data_cell[name=website_id]:contains('Test Website')",
         },
         ...verifySelectedWebsiteFilter("Test Website"),
+        {
+            content: "Select a page planned as the new homepage",
+            trigger: ".o_data_row:contains('Diwali') .o_list_record_selector input",
+            run: "click",
+        },
+        {
+            content: "Publish it from the list",
+            trigger: ".o_data_row:contains('Diwali') .o_data_cell[name=is_published]",
+            run: "click",
+        },
+        {
+            content: "Check that only the new homepage has the home icon",
+            trigger:
+                ".o_list_renderer:has(.o_data_row:contains('Diwali') [data-icon='home'])" +
+                ":has([data-icon='home']:count(1))",
+        },
+        {
+            content: "Click on Kanban View",
+            trigger: ".o_cp_switch_buttons .o_kanban",
+            run: "click",
+        },
+        {
+            content: "Publish the page planned as the new homepage",
+            trigger: ".o_kanban_record:contains('Uttarayan') [name='website_published'] input",
+            run: "click",
+        },
+        {
+            content: "Check that only the new homepage has the home icon",
+            trigger:
+                ".o_kanban_renderer:has(.o_kanban_record:contains('Uttarayan') [data-icon='home'])" +
+                ":has([data-icon='home']:count(1))",
+        },
     ],
 });
 

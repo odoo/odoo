@@ -21,6 +21,7 @@ export class PageListController extends listView.Controller {
         this.orm = useService("orm");
         this.dialog = useService("dialog");
         this.pageManager = usePageManager({
+            model: this.model,
             resModel: this.props.resModel,
             createAction: this.props.context.create_action,
         });
