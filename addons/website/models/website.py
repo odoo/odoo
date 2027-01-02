@@ -2110,6 +2110,8 @@ class Website(models.CachedModel):
         :param order: order on which to sort results within a model type
         :param options: search options from the submitted form containing:
             - allowFuzzy: boolean indicating whether the fuzzy matching must be done
+            - rankByRelevance: boolean indicating whether the results must be ranked
+                by relevance to the search before `order` is applied
             - other options used by `_search_get_details()`
 
         :return: tuple containing:
@@ -2120,6 +2122,9 @@ class Website(models.CachedModel):
         """
         fuzzy_term = False
         search_details = self._search_get_details(search_type, order, options)
+        if options.get('rankByRelevance'):
+            for search_detail in search_details:
+                search_detail.setdefault('rank_by_relevance', True)
         if search and options.get('allowFuzzy', True):
             count, results = self._search_exact(search_details, search, limit, order)
             if not count:

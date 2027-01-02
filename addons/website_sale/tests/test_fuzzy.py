@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo.tests import TransactionCase, tagged
+from lxml import html
+
+from odoo.tests import HttpCase, TransactionCase, tagged
 
 from odoo.addons.product.tests.common import ProductVariantsCommon
 from odoo.addons.website_sale.controllers.main import WebsiteSale
@@ -161,3 +163,143 @@ class TestWebsiteSaleFuzzy(TransactionCase):
         self.assertFalse(fuzzy_term)
         self.assertEqual(count, 1)
         self.assertEqual(details[0]['results'].ids, self.valid_product.ids)
+
+
+@tagged('post_install', '-at_install')
+class TestWebsiteSaleSearchRelevance(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.website = cls.env.ref('website.default_website')
+        cls.options = {
+            'allowFuzzy': False,
+            'displayDescription': False,
+            'displayDetail': False,
+            'displayExtraLink': False,
+            'displayImage': False,
+        }
+
+    def _create_products(self, names, **values):
+        return self.env['product.template'].create([{
+            'name': name,
+            'is_published': True,
+            'website_sequence': sequence,
+            **values,
+        } for sequence, name in enumerate(names, start=1)])
+
+    def _search(self, term, limit=None, order='website_sequence asc, id desc', rank=True, lang=None):
+        website = self.website.with_context(lang=lang) if lang else self.website
+        _count, details, _fuzzy = website._search_with_fuzzy(
+            'products_only', term, limit, order, dict(self.options, rankByRelevance=rank),
+        )
+        return details[0]['results']
+
+    def test_exact_match_first_before_limit(self):
+        ingredients = [
+            'Bacon', 'Cheddar', 'Avocado', 'Jalapeno', 'Mushroom',
+            'Onion', 'Tomato', 'Pickles', 'Egg', 'Truffle',
+        ]
+        products = self._create_products([f'Gizmo with {i}' for i in ingredients])
+        truffle = products[-1]
+
+        # Without ranking, the default sort cuts the exact match from the top 5
+        self.assertNotIn(truffle, self._search('Gizmo with Truffle', limit=5, rank=False))
+
+        results = self._search('Gizmo with Truffle', limit=5)
+        self.assertEqual(len(results), 5)
+        self.assertEqual(results[0], truffle)
+
+    def test_exact_then_prefix_then_matched_words(self):
+        deluxe_xl, other, deluxe, gizmo, deluxe_other = self._create_products([
+            'Gizmo Quixo Zyx', 'Super Gizmo', 'Gizmo Quixo', 'Gizmo', 'Quixo Gizmo Box',
+        ])
+        # Exact, then prefixes in the default order, then the rest
+        self.assertEqual(
+            self._search('Gizmo').ids,
+            (gizmo + deluxe_xl + deluxe + other + deluxe_other).ids,
+        )
+        self.assertEqual(
+            self._search('Gizmo Quixo').ids,
+            (deluxe + deluxe_xl + deluxe_other).ids,
+        )
+        # 3+ words only need a partial match: more matched words ranks higher
+        self.assertEqual(
+            self._search('Quixo Gizmo Zyx').ids,
+            (deluxe_xl + deluxe + deluxe_other).ids,
+        )
+
+    def test_customer_sort_applied_strictly(self):
+        cheap, expensive = self._create_products(['Gizmo Pro Max', 'Gizmo Pro'])
+        cheap.list_price = 1
+        expensive.list_price = 15
+        # Default sort: the exact match comes first
+        self.assertEqual(
+            self._search('Gizmo Pro', order='list_price asc, id desc').ids,
+            (expensive + cheap).ids,
+        )
+        # Sort chosen by the customer: no pinning
+        self.assertEqual(
+            self._search('Gizmo Pro', order='list_price asc, id desc', rank=False).ids,
+            (cheap + expensive).ids,
+        )
+        self.assertEqual(
+            self._search('Gizmo Pro', order='name desc, id desc', rank=False).ids,
+            (cheap + expensive).ids,
+        )
+
+    def test_shop_ranks_only_without_chosen_sort(self):
+        with MockRequest(self.env, website=self.website):
+            controller = WebsiteSale()
+            self.assertTrue(controller._get_search_options()['rankByRelevance'])
+            self.assertTrue(controller._get_search_options(order='')['rankByRelevance'])
+            self.assertFalse(
+                controller._get_search_options(order='list_price asc')['rankByRelevance']
+            )
+
+    def test_relevance_uses_visitor_language(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        gizmo_en, gizmo_fr = self._create_products(['Gizmo', 'Gizmo Rouge'])
+        gizmo_en.with_context(lang='fr_FR').name = 'Gizmo Bleu'
+        gizmo_fr.with_context(lang='fr_FR').name = 'Gizmo'
+
+        self.assertEqual(self._search('Gizmo', lang='en_US')[:2].ids, (gizmo_en + gizmo_fr).ids)
+        self.assertEqual(self._search('Gizmo', lang='fr_FR')[:2].ids, (gizmo_fr + gizmo_en).ids)
+
+
+@tagged('post_install', '-at_install')
+class TestWebsiteSaleSearchbarOrder(HttpCase):
+
+    def _get_order_inputs(self, url):
+        response = self.url_open(url)
+        self.assertEqual(response.status_code, 200)
+        return html.fromstring(response.content).xpath(
+            "//form[contains(@class, 'o_wsale_products_searchbar_form')]//input[@name='order']"
+        )
+
+    def test_shop_searchbar_submits_only_chosen_order(self):
+        """The shop searchbar must not submit a default order, otherwise every
+        search would look like a sort chosen by the customer."""
+        order_input = self._get_order_inputs('/shop')[0]
+        self.assertIsNotNone(order_input.get('disabled'))
+
+        order_input = self._get_order_inputs('/shop?order=list_price+asc')[0]
+        self.assertIsNone(order_input.get('disabled'))
+        self.assertEqual(order_input.get('value'), 'list_price asc')
+
+    def test_shop_search_ranks_exact_match_first(self):
+        products = self.env['product.template'].create([{
+            'name': f'Gizmo with {ingredient}',
+            'is_published': True,
+            'website_sequence': sequence,
+        } for sequence, ingredient in enumerate(
+            ['Bacon', 'Cheddar', 'Avocado', 'Egg', 'Truffle'], start=1,
+        )])
+        response = self.url_open('/shop?search=Gizmo+with+Truffle')
+        names = [
+            title.text_content().strip()
+            for title in html.fromstring(response.content).xpath(
+                "//*[contains(@class, 'o_wsale_products_item_title')]"
+            )
+        ]
+        self.assertEqual(names[0], products[-1].name)
