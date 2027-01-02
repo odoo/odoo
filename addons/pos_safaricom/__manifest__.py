@@ -14,6 +14,9 @@
         "web.assets_tests": [
             "pos_safaricom/static/tests/tours/**/*",
         ],
+        "web.assets_unit_tests": [
+            "pos_safaricom/static/tests/unit/**/*",
+        ],
     },
     "author": "Odoo S.A.",
     'license': 'LGPL-3',
