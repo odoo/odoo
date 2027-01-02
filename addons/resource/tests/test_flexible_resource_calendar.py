@@ -2,6 +2,7 @@
 from datetime import datetime, date, UTC
 
 from odoo.tests.common import tagged, TransactionCase
+from odoo.tools.intervals import Intervals
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -84,6 +85,46 @@ class TestFlexibleResourceCalendar(TransactionCase):
         hours = resource._get_flexible_resource_work_hours(work_intervals[resource.id], hours_per_day[resource.id], hours_per_week[resource.id])
         self.assertAlmostEqual(hours, 38.0, 2)
         self.assertAlmostEqual(hours_per_week[resource.id][2025, 31], 38.0, 2)
+
+        # flexible resource with only hours per week set (no hours per day): the company's
+        # daily hours (8h) are used as daily cap, never below hours_per_week / 7
+        resource.write({'hours_per_week': 35.0, 'hours_per_day': 0.0})
+        self.assertFalse(resource._is_fully_flexible())
+        start_dt = datetime(2026, 11, 16, tzinfo=UTC)
+        end_dt = datetime(2026, 11, 20, 23, 59, 59, tzinfo=UTC)
+        work_intervals, hours_per_day, hours_per_week = resource._get_flexible_resource_valid_work_intervals(start_dt, end_dt)
+        self.assertAlmostEqual(hours_per_day[resource.id][date(2026, 11, 16)], 8.0, 2)
+        self.assertEqual(hours_per_week[resource.id][2026, 47], 35.0)
+
+        # an 8h shift is fully counted
+        shift = Intervals([(
+            datetime(2026, 11, 16, 8, tzinfo=UTC),
+            datetime(2026, 11, 16, 16, tzinfo=UTC),
+            self.env['resource.calendar.attendance'],
+        )])
+        hours = resource._get_flexible_resource_work_hours(shift, hours_per_day[resource.id], hours_per_week[resource.id])
+        self.assertAlmostEqual(hours, 8.0, 2)
+
+        # the whole week is capped by the weekly hours (5 * 8h = 40h -> 35h), not 7 * 24h = 168h
+        hours = resource._get_flexible_resource_work_hours(work_intervals[resource.id], hours_per_day[resource.id], hours_per_week[resource.id])
+        self.assertAlmostEqual(hours, 35.0, 2)
+
+        # a leave removes the daily hours (8h) from the weekly cap
+        self.env['resource.calendar.leaves'].create({
+            'resource_id': resource.id,
+            'date_from': datetime(2026, 11, 17, 8),
+            'date_to': datetime(2026, 11, 17, 17),
+        })
+        work_intervals, hours_per_day, hours_per_week = resource._get_flexible_resource_valid_work_intervals(start_dt, end_dt)
+        self.assertAlmostEqual(hours_per_day[resource.id][date(2026, 11, 17)], 0.0, 2)
+        self.assertAlmostEqual(hours_per_week[resource.id][2026, 47], 27.0, 2)
+        hours = resource._get_flexible_resource_work_hours(work_intervals[resource.id], hours_per_day[resource.id], hours_per_week[resource.id])
+        self.assertAlmostEqual(hours, 27.0, 2)
+
+        # the daily cap is never below the weekly average, else 60h could never be reached
+        resource.write({'hours_per_week': 60.0, 'hours_per_day': 0.0})
+        _dummy, hours_per_day, _dummy = resource._get_flexible_resource_valid_work_intervals(start_dt, end_dt)
+        self.assertAlmostEqual(hours_per_day[resource.id][date(2026, 11, 16)], 60 / 7, 2)
 
     def test_flexible_resource_work_intervals(self):
         start_dt = datetime(2025, 7, 28).astimezone(UTC)
