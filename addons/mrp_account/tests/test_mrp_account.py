@@ -55,6 +55,31 @@ class TestMrpAccount(TestBomPriceCommon, TestMrpCommon):
         # 1 table head at 468.75 + 4 table leg at 25 + 1 glass at 100 + 5 screw at 10 + 1*20 (extra cost)
         self.assertEqual(move_value, 738.75, 'Thing should have the correct price')
 
+    def test_compute_price_byproduct_apply_on_variants(self):
+        """ Only the by-products that apply to the variant should reduce its cost. """
+        self.product_1.sudo().standard_price = 100  # setup master-data
+        self.product_7_template.sudo().bom_ids = [Command.create({  # setup master-data
+            'bom_line_ids': [Command.create({'product_id': self.product_1.id, 'product_qty': 1})],
+            'byproduct_ids': [
+                Command.create({
+                    'product_id': self.product_2.id,
+                    'product_qty': 1,
+                    'cost_share': 40,
+                    'bom_product_template_attribute_value_ids': [Command.set(self.product_7_attr1_v1.ids)],
+                }),
+                Command.create({
+                    'product_id': self.product_3.id,
+                    'product_qty': 1,
+                    'cost_share': 10,
+                    'bom_product_template_attribute_value_ids': [Command.set(self.product_7_attr1_v2.ids)],
+                }),
+            ],
+        })]
+        self.product_7_1.sudo().button_bom_cost()
+        self.product_7_2.sudo().button_bom_cost()
+        self.assertEqual(self.product_7_1.standard_price, 60)
+        self.assertEqual(self.product_7_2.standard_price, 90)
+
     def test_stock_user_without_account_permissions_can_create_bom(self):
         mrp_manager = new_test_user(
             self.env['res.users'].sudo().env, 'temp_mrp_manager', 'mrp.group_mrp_manager,product.group_product_variant',  # setup master-data: user creation

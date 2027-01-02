@@ -96,7 +96,7 @@ class ProductProduct(models.Model):
             if byproduct_cost_share and product_uom_qty:
                 return total * byproduct_cost_share / 100 / product_uom_qty
         else:
-            byproduct_cost_share = sum(bom.byproduct_ids.mapped('cost_share'))
+            byproduct_cost_share = sum(bom.byproduct_ids.filtered(lambda b: not b._skip_byproduct_line(self)).mapped('cost_share'))
             if byproduct_cost_share:
                 total *= float_round(1 - byproduct_cost_share / 100, precision_rounding=0.0001)
             return bom.uom_id._compute_price(total / bom.product_qty, self.uom_id)
