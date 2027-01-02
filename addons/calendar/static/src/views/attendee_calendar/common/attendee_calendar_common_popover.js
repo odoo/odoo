@@ -102,4 +102,15 @@ export class AttendeeCalendarCommonPopover extends CalendarCommonPopover {
         await this.props.model.load();
         this.props.close();
     }
+
+    goToFormView() {
+        return this.actionService.doAction(
+            {
+                type: "ir.actions.act_window",
+                res_model: "calendar.event",
+                views: [[false, "form"]],
+                res_id: this.props.record.id || false,
+            },
+        );
+    }
 }
