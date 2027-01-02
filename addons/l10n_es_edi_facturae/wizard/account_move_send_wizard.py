@@ -10,5 +10,6 @@ class AccountMoveSendWizard(models.TransientModel):
         if 'es_facturae' in checkboxes and checkboxes['es_facturae']['checked']:
             # Set partner's invoice_edi_format to 'es_facturae' after sending
             partner = self.move_id.commercial_partner_id
-            partner.invoice_edi_format = 'es_facturae'
+            if partner.invoice_edi_format != 'es_facturae':
+                partner.sudo().invoice_edi_format = 'es_facturae'
         return action

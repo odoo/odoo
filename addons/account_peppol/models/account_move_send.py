@@ -233,7 +233,7 @@ class AccountMoveSend(models.AbstractModel):
                 inverse_endpoint = f'BE{partner.routing_endpoint}' if partner.routing_scheme == '0208' else partner.routing_endpoint.removeprefix('BE')
                 inverse_identifier = f'{inverse_scheme}:{inverse_endpoint}'
                 if partner._get_peppol_verification_state(inverse_identifier, invoice_edi_format) == 'valid':
-                    partner.write({
+                    partner.sudo().write({
                         'routing_scheme': inverse_scheme,
                         'routing_endpoint': inverse_endpoint,
                     })

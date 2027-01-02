@@ -269,14 +269,20 @@ class ResPartner(models.Model):
 
         self_partner = self.with_company(company)
         old_value = self_partner.nemhandel_verification_state
-        self_partner.nemhandel_verification_state = self_partner._get_nemhandel_verification_state(self_partner.invoice_edi_format)
-        if self_partner.nemhandel_verification_state == 'valid' and not self_partner.invoice_sending_method:
-            self_partner.invoice_sending_method = 'nemhandel'
+        new_value = self_partner._get_nemhandel_verification_state(self_partner.invoice_edi_format)
+        # Sending runs this check, also for users who may not edit contacts
+        vals = {}
+        if old_value != new_value:
+            vals['nemhandel_verification_state'] = new_value
+        if new_value == 'valid' and not self_partner.invoice_sending_method:
+            vals['invoice_sending_method'] = 'nemhandel'
+        if vals:
+            self_partner.sudo().write(vals)
 
-        if old_value != self_partner.nemhandel_verification_state:
+        if old_value != new_value:
             self._track_add(
                 initial_values={self.id: {'nemhandel_verification_state': old_value}},
-                end_values={self.id: {'nemhandel_verification_state': self_partner.nemhandel_verification_state}},
+                end_values={self.id: {'nemhandel_verification_state': new_value}},
             )
 
         return False
@@ -293,6 +299,8 @@ class ResPartner(models.Model):
             return 'not_valid'
 
         if self._check_nemhandel_participant_exists(participant_info, edi_identification):
-            self.nemhandel_supported_documents = [service['document_id'] for service in participant_info.get('services', []) if service.get('document_id')]
+            supported_documents = [service['document_id'] for service in participant_info.get('services', []) if service.get('document_id')]
+            if set(supported_documents) != set(self.nemhandel_supported_documents or []):
+                self.sudo().nemhandel_supported_documents = supported_documents
             return 'valid'
         return 'not_valid'
