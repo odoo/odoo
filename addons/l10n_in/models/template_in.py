@@ -44,6 +44,25 @@ class AccountChartTemplate(models.AbstractModel):
                 'payable_account_id': 'p11211',
                 'withholding_tax_base_account_id': 'p100595',
                 'tax_calculation_rounding_method': 'round_per_line',
+                'account_stock_valuation_id': 'p10031',
+            },
+        }
+
+    @template('in', 'account.account')
+    def _get_in_account_account(self):
+        return {
+            'p10031': {
+                'account_stock_expense_id': 'p2122',
+                'account_stock_variation_id': 'p2123',
+            },
+        }
+
+    @template('in_sch3', 'account.account')
+    def _get_in_sch3_account_account(self):
+        return {
+            'p10031': {
+                'account_stock_expense_id': 'p40000051',
+                'account_stock_variation_id': 'p40000201',
             },
         }
 
