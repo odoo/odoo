@@ -551,6 +551,11 @@ class MailThread(models.AbstractModel):
                         else record[fname]
                     )
                     values.setdefault(fname, value)
+                    if (field := record._fields[fname]).type == 'monetary':
+                        # keep the old currency too, it can change with the amount
+                        currency_fname = field.get_currency_field(record)
+                        if currency_fname:
+                            values.setdefault(f'{fname}.{currency_fname}', record[currency_fname].id)
 
     def _track_discard(self):
         """ Prevent any tracking of fields on ``self``. """

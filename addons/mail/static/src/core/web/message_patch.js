@@ -86,7 +86,7 @@ patch(Message.prototype, {
     /**
      * @returns {string}
      */
-    formatTracking(trackingFieldInfo, trackingValue) {
+    formatTracking(trackingFieldInfo, trackingValue, { old = false } = {}) {
         switch (trackingFieldInfo.fieldType) {
             case "boolean":
                 return trackingValue ? _t("Yes") : _t("No");
@@ -117,7 +117,9 @@ patch(Message.prototype, {
                 return formatText(trackingValue);
             case "monetary":
                 return formatMonetary(trackingValue, {
-                    currencyId: trackingFieldInfo.currencyId,
+                    currencyId: old
+                        ? trackingFieldInfo.oldCurrencyId || trackingFieldInfo.currencyId
+                        : trackingFieldInfo.currencyId,
                 });
             default:
                 return trackingValue;
@@ -127,8 +129,8 @@ patch(Message.prototype, {
     /**
      * @returns {string}
      */
-    formatTrackingOrNone(trackingFieldInfo, trackingValue) {
-        const formattedValue = this.formatTracking(trackingFieldInfo, trackingValue);
+    formatTrackingOrNone(trackingFieldInfo, trackingValue, { old = false } = {}) {
+        const formattedValue = this.formatTracking(trackingFieldInfo, trackingValue, { old });
         return formattedValue
             ? this.props.messageSearch?.highlight(formattedValue) ?? formattedValue
             : _t("None");

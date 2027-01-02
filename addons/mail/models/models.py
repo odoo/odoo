@@ -281,7 +281,7 @@ class Base(models.AbstractModel):
                 [0, 0, self.env['mail.tracking.value']._create_tracking_values(
                     initial_value, new_value,
                     col_name, tracked_fields[col_name],
-                    self
+                    self, initial_values=initial_values,
                 )])
 
         return updated, tracking_value_ids

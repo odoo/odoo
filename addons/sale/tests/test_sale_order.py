@@ -924,6 +924,38 @@ class TestSaleOrder(SaleCommon):
         order_copy = order.copy()
         self.assertEqual(len(order_copy.order_line), 2)
 
+    def test_tracking_keeps_old_currency_when_pricelist_changes(self):
+        """ Old amount must keep its own currency in the tracking values """
+        order = self.empty_order.with_context(tracking_disable=False, mail_notrack=False)
+        order.order_line = [Command.create({
+            'product_id': self.product.id,
+            'product_uom_qty': 1,
+            'price_unit': 100.0,
+        })]
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        old_currency = order.currency_id
+        new_currency = self.env.ref('base.EUR') if old_currency != self.env.ref('base.EUR') else self.env.ref('base.USD')
+        new_currency.active = True
+        pricelist = self.env['product.pricelist'].create({
+            'name': 'Other currency pricelist',
+            'currency_id': new_currency.id,
+        })
+
+        order.pricelist_id = pricelist
+        order.order_line.price_unit = 80.0
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+
+        tracking = order.message_ids.tracking_value_ids.filtered(
+            lambda t: t.field_id.name == 'amount_untaxed')
+        self.assertTrue(tracking)
+        self.assertEqual(tracking[0].currency_id, new_currency)
+        self.assertEqual(tracking[0].old_value_integer, old_currency.id)
+        formatted = tracking[0]._tracking_value_format()[0]['fieldInfo']
+        self.assertEqual(formatted['currencyId'], new_currency.id)
+        self.assertEqual(formatted['oldCurrencyId'], old_currency.id)
+
 
 @tagged('post_install', '-at_install')
 class TestSaleOrderInvoicing(AccountTestInvoicingCommon, SaleCommon):
