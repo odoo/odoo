@@ -379,26 +379,22 @@ export class SpacingPlugin extends Plugin {
         const filteredStyleInfo = this.filterStyleInfo(styleInfo, referenceNode, rules);
         // TODO EGGMAIL: this is incomplete CSS value parsing, would be unnecessary
         // if we have a complete value parser.
-        const longhandStyleInfo = new StyleInfo();
-        const shorthandStyleInfo = new StyleInfo();
-        const setShorthandPropertyValues = (propertyName, values, priority, sequence) => {
-            DIRECTION_VARIANTS.forEach((suffix, index) => {
-                const name = `${propertyName}-${suffix}`;
-                shorthandStyleInfo.setProperty(name, values[index], priority, sequence);
-            });
-        };
+        const spacingStyleInfo = new StyleInfo();
         for (const [
             propertyName,
             { value, priority, sequence },
         ] of filteredStyleInfo.getSortedEntries()) {
             if (propertyName === "padding" || propertyName === "margin") {
                 const values = this.decomposeSpacingShorthandValue(value);
-                setShorthandPropertyValues(propertyName, values, priority, sequence);
+                DIRECTION_VARIANTS.forEach((suffix, index) => {
+                    const name = `${propertyName}-${suffix}`;
+                    spacingStyleInfo.setProperty(name, values[index], priority, sequence);
+                });
             } else {
-                longhandStyleInfo.setProperty(propertyName, value, priority, sequence);
+                spacingStyleInfo.setProperty(propertyName, value, priority, sequence);
             }
         }
-        return shorthandStyleInfo.merge(longhandStyleInfo);
+        return spacingStyleInfo;
     }
 
     provideMarginStyleRules(rules) {
