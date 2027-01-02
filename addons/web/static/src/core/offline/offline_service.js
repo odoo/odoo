@@ -12,6 +12,7 @@ import { NonSecureContextError } from "../errors/non_secure_context_error";
 import { _t } from "../l10n/translation";
 
 const IS_READY = Symbol("ready");
+export const ORM_SYNC_CHANNEL = "offline_orm_sync";
 
 class FakeIndexedDB {
     // used in non secure context to disable the offline features as data can't be encrypted
@@ -42,6 +43,7 @@ class OfflineManager extends Reactive {
 
         this.env = env;
         this.orm = orm;
+        this._channel = new BroadcastChannel(ORM_SYNC_CHANNEL);
         this._idb = window.isSecureContext
             ? markRaw(new IndexedDB("offline", session.registry_hash + CRYPTO_ALGO))
             : new FakeIndexedDB();
@@ -433,8 +435,14 @@ class OfflineManager extends Reactive {
                     await new Promise((r) => browser.setTimeout(r, 1000)); // Waits 1 second
                 }
                 try {
-                    await this.orm.silent.call(value.model, value.method, value.args, value.kwargs);
+                    const result = await this.orm.silent.call(
+                        value.model,
+                        value.method,
+                        value.args,
+                        value.kwargs
+                    );
                     this.removeScheduledORM(key);
+                    this._channel.postMessage({ key, result });
                 } catch (e) {
                     if (e instanceof ConnectionLostError) {
                         break;
