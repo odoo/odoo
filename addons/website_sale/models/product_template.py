@@ -1688,7 +1688,6 @@ class ProductTemplate(models.Model):
         return (
             product_or_template._is_purchasable()
             and product_or_template._is_published()
-            and bool(product_or_template._get_available_uoms())
             and (
                 not website.prevent_sale
                 or not website._prevent_product_sale(
@@ -1931,6 +1930,7 @@ class ProductTemplate(models.Model):
             return res
         if self.env.context.get("website_id") and self.type != "combo":
             uoms = self._get_available_uoms()
+            # TODO remove guard in master as _get_available_uoms will always return at least the default uom
             if uoms:
                 return self.uom_id not in uoms
         return res
@@ -1939,14 +1939,15 @@ class ProductTemplate(models.Model):
         """Return a recordset of uoms configured for the product that are available for the current
         website.
 
-        :returns: uoms available on the product for the current website.
+        :returns: uoms available on the product for the current website. Falls back to the default
+        uom if all uoms are restricted on the current website.
         :rtype: recordset of `uom.uom`
         """
         all_uoms = super()._get_available_uoms()
         if self.env["res.groups"]._is_feature_enabled("uom.group_uom") and self.env.context.get(
             "website_id"
         ):
-            return all_uoms - self.env.website.restricted_uom_ids
+            return (all_uoms - self.env.website.restricted_uom_ids) or self.uom_id
         return all_uoms
 
     def _get_main_uom(self):
