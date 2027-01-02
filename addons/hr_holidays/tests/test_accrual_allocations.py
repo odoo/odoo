@@ -3691,6 +3691,33 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             # Expiration date: 5 days are expiring, then 2 days are accrued for December
             self.assertEqual(allocation.number_of_days, 7 - 5 + 2)
 
+    def test_accrual_carried_over_days_taken_beyond_expiring(self):
+        """ Assert the time off taken beyond the carried over days by their expiration date is not given back """
+        with freeze_time('2024-11-15'):
+            allocation = self._create_form_test_accrual_allocation(
+                self.work_entry_type, '2024-08-01', self.employee_emp,
+                self.accrual_plan_monthly_start_carryover_limited_expiring,
+            )
+            allocation.action_approve()
+            # 5 days carried over on November 1st + accrual for November
+            self.assertEqual(allocation.number_of_days, 7)
+
+            # 6 days taken before the 5 carried over days expire
+            leave = self.env['hr.leave'].create({
+                'name': 'leave',
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': self.work_entry_type.id,
+                'request_date_from': '2024-11-18',
+                'request_date_to': '2024-11-25',
+            })
+            leave.action_approve()
+            self.assertEqual(leave.number_of_days, 6)
+
+        with freeze_time('2024-12-01'):
+            self._run_update_accrual_cron()
+            # All the carried over days were taken: nothing expires, 2 days are accrued for December
+            self.assertEqual(allocation.number_of_days, 7 + 2)
+
     def test_modify_cap_accrued_days(self):
         """ Assert the virtual remaining leaves of the employee drop to `maximum_leave` when setting
             `cap_accrued_time` of the accrual plan to `True` and the virtual remaining leaves was
