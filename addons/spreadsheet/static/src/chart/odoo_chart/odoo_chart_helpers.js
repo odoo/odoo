@@ -100,6 +100,19 @@ export function onTreemapOdooChartItemClick(getters, chartId) {
     });
 }
 
+export function onHeatmapOdooChartItemClick(getters, chartId) {
+    return navigateInOdooMenuOnClick(getters, chartId, (chartJsItem, chartData) => {
+        const { datasets, labels } = chartData;
+        const { datasetIndex, index } = chartJsItem;
+        const dataset = datasets[datasets.length - 1 - datasetIndex];
+        const domain = dataset.domains[index];
+        if (!domain.length) {
+            return {};
+        }
+        return { name: `${labels[index]} / ${dataset.label}`, domain };
+    });
+}
+
 function navigateInOdooMenuOnClick(getters, chartId, getDomainFromChartItem) {
     return async (event, items, chartJSChart) => {
         const env = getters.getOdooEnv();
