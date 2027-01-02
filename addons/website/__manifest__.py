@@ -403,6 +403,8 @@
             'website/static/src/js/highlight_utils.js',
             'website/static/src/client_actions/*/*',
             ('remove', 'website/static/src/client_actions/*/*.dark.css'),
+            ('remove', 'website/static/src/client_actions/configurator/*'),
+            'website/static/src/client_actions/configurator/configurator_loader.js',
             ('remove', 'website/static/src/client_actions/website_preview/website_builder_action_test_mode.js'),
             'website/static/src/components/fields/*',
             'website/static/src/components/fullscreen_indication/fullscreen_indication.js',
@@ -509,6 +511,10 @@
 
             # Don't include dark mode files in light mode
             ('remove', 'website/static/src/components/dialog/*.dark.css'),
+        ],
+        'website.assets_configurator': [
+            'website/static/src/client_actions/configurator/*',
+            ('remove', 'website/static/src/client_actions/configurator/configurator_loader.js'),
         ],
         'website.website_builder_assets': [
             ('include', 'html_builder.assets'),

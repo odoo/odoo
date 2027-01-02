@@ -249,3 +249,8 @@ class IrQweb(models.AbstractModel):
                 visible_from, visible_until = self._get_visibility_datetime_range(el)
                 el.set('t-if', f"check_datetime_visibility({visible_from!r}, {visible_until!r})")
         return super()._compile_node(el, compile_context, level)
+
+    def _get_bundles_to_pregenarate(self):
+        js_assets, css_assets, bin_assets = super()._get_bundles_to_pregenarate()
+        assets = {'website.assets_configurator'}
+        return (js_assets | assets, css_assets | assets, bin_assets)

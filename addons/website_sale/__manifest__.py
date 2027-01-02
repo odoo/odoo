@@ -152,7 +152,6 @@
             "website_sale/static/src/js/product_comparison_bottom_bar/*",
         ],
         "web.assets_backend": [
-            "website_sale/static/src/js/client_actions/**/*",
             "website_sale/static/src/js/tours/tour_utils.js",
             "website_sale/static/src/js/website_sale_video_field_preview.js",
             "website_sale/static/src/scss/website_sale_backend.css",
@@ -160,6 +159,9 @@
             "website_sale/static/src/js/product_image/**/*",
             "website_sale/static/src/xml/website_sale.xml",
             "website_sale/static/src/scss/kanban_record.css",
+        ],
+        "website.assets_configurator": [
+            "website_sale/static/src/js/client_actions/configurator/*",
         ],
         "website.website_builder_assets": [
             "website_sale/static/src/website_builder/**/*",

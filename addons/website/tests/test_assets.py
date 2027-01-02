@@ -327,3 +327,12 @@ class TestWebAssets(odoo.tests.HttpCase):
             [base_url_versioned, website_url_versioned],
             'base asset is expected to be present',
         )
+
+    def test_configurator_not_in_backend(self):
+        def get_paths(bundle):
+            return {path for path, *_ in self.env['ir.asset']._get_asset_paths(bundle, {})}
+
+        self.assertFalse(
+            get_paths('website.assets_configurator') & get_paths('web.assets_backend'),
+            "These files are loaded on demand with the configurator. Remove them from the backend bundle.",
+        )
