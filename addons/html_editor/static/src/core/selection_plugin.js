@@ -21,8 +21,10 @@ import {
     firstLeaf,
     getCommonAncestor,
     lastLeaf,
+    selectElements,
 } from "@html_editor/utils/dom_traversal";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
+import { hasTouch } from "@web/core/browser/feature_detection";
 import { Plugin, shared } from "../plugin";
 import { DIRECTIONS, leftPos, nodeSize, rightPos } from "../utils/position";
 import {
@@ -214,6 +216,8 @@ export class SelectionPlugin extends Plugin {
         user_commands: { id: "selectAll", run: this.selectAll.bind(this) },
         shortcuts: [{ hotkey: "control+a", commandId: "selectAll" }],
         history_commit_data_properties: ["activeElementId", "selection", "selectionAfter"],
+        system_attributes: ["inputmode"],
+        clean_for_save_processors: this.removeInputModeAttribute.bind(this),
 
         on_will_reset_history_handlers: () => {
             this.resetStagedData();
@@ -382,6 +386,40 @@ export class SelectionPlugin extends Plugin {
         // correct editable selection and prevent scrolling when not needed.
         this.editableOriginalFocus = this.editable.focus;
         this.editable.focus = () => this.focusEditable();
+
+        if (hasTouch()) {
+            // Formatting a selection needs no virtual keyboard: keep it closed
+            // when the focus comes back by code, until a tap in the editable.
+            this.addDomListener(this.editable, "focusout", (ev) => {
+                const selection = this.getEditableSelection();
+                if (!this.editable.contains(ev.relatedTarget) && !selection.isCollapsed) {
+                    closestElement(
+                        selection.commonAncestorContainer,
+                        "[contenteditable='true']"
+                    )?.setAttribute("inputmode", "none");
+                }
+            });
+            // Some taps send only pointer events, some only mouse events. A scroll
+            // sends `pointerdown` but no `pointerup`.
+            for (const eventType of ["pointerup", "mousedown"]) {
+                this.addDomListener(this.editable, eventType, () =>
+                    this.removeInputModeAttribute(this.editable)
+                );
+            }
+        }
+    }
+
+    /**
+     * Lets the virtual keyboard open again in the root and its nested editables.
+     *
+     * @param {HTMLElement} root
+     * @returns {HTMLElement}
+     */
+    removeInputModeAttribute(root) {
+        for (const el of selectElements(root, '[inputmode="none"]')) {
+            el.removeAttribute("inputmode");
+        }
+        return root;
     }
 
     destroy() {
