@@ -72,18 +72,27 @@ const threadPatch = {
                 });
             }
         } else {
-            actionService.doAction(this.openRecordActionRequest).catch((error) => {
-                if (options?.fromMessagingMenu) {
-                    this.store.inbox.highlightMessage = this.needactionMessages.at(-1);
-                    actionService.doAction({
-                        context: { active_id: "mail.box_inbox" },
-                        tag: "mail.action_discuss",
-                        type: "ir.actions.client",
-                    });
-                } else {
-                    throw error;
+            actionService.doAction(this.openRecordActionRequest).then(
+                () => {
+                    // only after the record is opened, so that the notification stays
+                    // in the inbox if there is an access error
+                    if (options?.markAsReadOnOpen && this.needactionMessages.length > 0) {
+                        this.markAllMessagesAsRead();
+                    }
+                },
+                (error) => {
+                    if (options?.fromMessagingMenu) {
+                        this.store.inbox.highlightMessage = this.needactionMessages.at(-1);
+                        actionService.doAction({
+                            context: { active_id: "mail.box_inbox" },
+                            tag: "mail.action_discuss",
+                            type: "ir.actions.client",
+                        });
+                    } else {
+                        throw error;
+                    }
                 }
-            });
+            );
         }
         return true;
     },
