@@ -3,6 +3,7 @@ import { registerTemplate } from "@web/core/templates";
 import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 
 definePosModels();
 
@@ -86,6 +87,20 @@ test("Cashdrawer: the default printer is restored after a refresh", async () => 
 
     expect(store.ticketPrinter.defaultPrinter).toBe(printer);
     expect.verifySteps(["cashbox opened"]);
+});
+
+test("Cashdrawer: an unreachable printer does not block the UI", async () => {
+    const { store, printer } = await setupSinglePrinter();
+    patch(printer._instance, {
+        openCashbox() {
+            expect.step("cashbox requested");
+            return new Promise(() => {});
+        },
+    });
+
+    await store.openCashbox();
+
+    expect.verifySteps(["cashbox requested"]);
 });
 
 test("printWithFallback shows the retry popup when the printer has no instance", async () => {

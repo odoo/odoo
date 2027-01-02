@@ -12,6 +12,11 @@ export class IminPrinterAdapter extends BasePrinter {
         this.isConnected = false;
     }
 
+    // All iMin printers are the terminal's built-in printer (local SDK at 127.0.0.1)
+    getDeviceKey() {
+        return "imin";
+    }
+
     async connect() {
         this.isConnected = await this.iminPrinter.connect();
     }
