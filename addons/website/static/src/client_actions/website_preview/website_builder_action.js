@@ -85,7 +85,6 @@ export class WebsiteBuilderClientAction extends Component {
         this.iframefallback = signal.ref();
         this.newInstalledModule = router.current.module_installed;
 
-        this.websiteContent = signal.ref();
         this.builderSidebarRef = signal.ref();
         this.cleanups = [];
 
@@ -95,7 +94,15 @@ export class WebsiteBuilderClientAction extends Component {
         this.snippetsTemplate = "website.snippets";
 
         this.containerRef = signal.ref();
-        this.state = proxy({ isEditing: false, showSidebar: true, key: 1, is404: false });
+        this.state = proxy({
+            isEditing: false,
+            showSidebar: true,
+            key: 1,
+            is404: false,
+            // The current page first, then the previous ones (see `reloadIframe`).
+            iframes: [],
+        });
+        onPatched(() => this.removeUnusedIframes());
         this.websiteContext = proxy(this.websiteService.context);
 
         const scope = useScope();
@@ -126,11 +133,11 @@ export class WebsiteBuilderClientAction extends Component {
 
         onWillStart(async () => {
             const updateWebsiteId = (websiteId) => {
-                const encodedPath = encodeURIComponent(this.path);
-                this.initialUrl = `/website/force/${encodeURIComponent(
-                    websiteId
-                )}?path=${encodedPath}`;
                 this.websiteService.currentWebsiteId = websiteId;
+                this.state.iframes.push({
+                    id: uniqueId("iframe"),
+                    src: this.getIframeSrc(this.path),
+                });
             };
             const proms = [
                 this.websiteService.fetchWebsites(),
@@ -254,6 +261,34 @@ export class WebsiteBuilderClientAction extends Component {
 
     get testMode() {
         return false;
+    }
+
+    /**
+     * @returns {HTMLIFrameElement|null} the iframe displaying the current page
+     */
+    websiteContent() {
+        return this.iframeContainerRef()?.querySelector(
+            `:scope > iframe[data-iframe-id="${this.state.iframes[0]?.id}"]`
+        );
+    }
+
+    getIframeSrc(path) {
+        const websiteId = encodeURIComponent(this.websiteService.currentWebsiteId);
+        return `/website/force/${websiteId}?path=${encodeURIComponent(path)}`;
+    }
+
+    /**
+     * Removes the previous iframes once replaced and no longer used by the
+     * displayed builder, so that an editor never outlives its document.
+     */
+    removeUnusedIframes() {
+        const builderKey = this.state.isEditing && this.state.key;
+        const iframes = this.state.iframes.filter(
+            ({ usedBy }) => usedBy === undefined || (usedBy && usedBy === builderKey)
+        );
+        if (iframes.length !== this.state.iframes.length) {
+            this.state.iframes = iframes;
+        }
     }
 
     get websiteBuilderProps() {
@@ -416,6 +451,9 @@ export class WebsiteBuilderClientAction extends Component {
     }
 
     onIframeLoad(ev) {
+        if (ev.target !== this.websiteContent()) {
+            return; // A previous iframe, about to be removed.
+        }
         // FIX Chrome-only. If you have the backend in a language A but the
         // website in English only, you can 1) modify a record's (event,
         // product...) name in language A (say "New Name").
@@ -650,30 +688,46 @@ export class WebsiteBuilderClientAction extends Component {
         }
     }
 
+    /**
+     * Loads the page in a new iframe, as the builder may still use the current
+     * document until it is replaced by a new instance.
+     *
+     * @param {Boolean} isEditing
+     * @param {string} [url] the page to load, the current one by default
+     */
     async reloadIframe(isEditing = true, url) {
         this.ui.block();
         this.preparePublicRootReady();
         this.setIframeLoaded();
         this.websiteService.websiteRootInstance = undefined;
+        const currentLocation = this.websiteContent().contentWindow.location;
+        let path = currentLocation.pathname + currentLocation.search + currentLocation.hash;
         if (url) {
-            const baseUrl = new URL(this.websiteContent().contentWindow.location);
-            const urlObj = new URL(url, baseUrl);
-            const pathSegments = urlObj.pathname.split("/").map(encodeURIComponent);
-            const encodedPath = pathSegments.join("/");
-            const newUrl = new URL(encodedPath, baseUrl);
-            if (newUrl.origin !== baseUrl.origin) {
+            const urlObj = new URL(url, currentLocation);
+            if (urlObj.origin !== currentLocation.origin) {
                 console.error("Tried to change the iframe's origin. Reloading instead");
-                this.websiteContent().contentWindow.location.reload();
             } else {
+                path = urlObj.pathname.split("/").map(encodeURIComponent).join("/");
                 if (history.state?.skipRouteChange) {
-                    history.pushState({}, "", newUrl);
+                    history.pushState({}, "", new URL(path, currentLocation));
                 }
-                this.websiteContent().contentWindow.location.href = newUrl;
             }
-        } else {
-            this.websiteContent().contentWindow.location.reload();
         }
+        const previousIframe = this.state.iframes[0];
+        const previousDoc = this.websiteContent().contentDocument;
+        const builderKey = this.state.isEditing && this.state.key;
+        // Like a reload, keep the scroll position.
+        const scrollTop = !url && previousDoc.body ? getScrollingElement(previousDoc).scrollTop : 0;
+        // Tours must wait for the new page.
+        previousDoc.body?.setAttribute("is-ready", "false");
+        // First in the DOM, to be found by `querySelector("iframe")`.
+        this.state.iframes.unshift({ id: uniqueId("iframe"), src: this.getIframeSrc(path) });
         await this.loadIframeAndBundles(isEditing);
+        if (scrollTop) {
+            getScrollingElement(this.websiteContent().contentDocument).scrollTop = scrollTop;
+        }
+        previousIframe.usedBy = builderKey;
+        this.removeUnusedIframes();
         this.ui.unblock();
     }
 

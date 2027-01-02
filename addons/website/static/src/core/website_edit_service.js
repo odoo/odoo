@@ -320,6 +320,9 @@ export const websiteEditService = {
 
         // Transfer the iframe website_edit service to the EditInteractionPlugin
         const handlePluginLoaded = (ev) => {
+            if (ev.editableDocument !== publicInteractions.el?.ownerDocument) {
+                return;
+            }
             ev.currentTarget.dispatchEvent(
                 new CustomEvent("transfer_website_edit_service", {
                     detail: {
@@ -347,9 +350,10 @@ export const websiteEditService = {
                 handlePluginLoaded
             );
         };
-        window.addEventListener("beforeunload", removeParentListeners);
+        // Unlike `beforeunload`, also triggered when the iframe is removed.
+        window.addEventListener("pagehide", removeParentListeners);
         onWillDestroy(() => {
-            window.removeEventListener("beforeunload", removeParentListeners);
+            window.removeEventListener("pagehide", removeParentListeners);
             removeParentListeners();
         });
 
