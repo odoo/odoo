@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import ast
+import json
 
 from odoo.exceptions import ValidationError
 from odoo.tools import is_list_of
@@ -27,7 +28,11 @@ def parse_res_ids(res_ids, env):
         res_ids_type=str(res_ids.__class__.__name__),
     )
     try:
-        res_ids = ast.literal_eval(res_ids)
+        try:
+            # Odoo caps literal_eval input at 100KiB, json.loads has no cap
+            res_ids = json.loads(res_ids)
+        except (TypeError, ValueError):
+            res_ids = ast.literal_eval(res_ids)
     except Exception as e:
         raise ValidationError(error_msg) from e
 
