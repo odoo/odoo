@@ -20,11 +20,9 @@ patch(PaymentScreen.prototype, {
             }
         });
 
-        this.vivaApp = useVivaApp(this.onClickValidate.bind(this));
+        this.vivaApp = useVivaApp();
         this.integrated = () => window.localStorage.getItem("vivawallet_app_answer") === "true";
-        onWillStart(async () => {
-            await this.vivaApp.process();
-        });
+        onWillStart(this.vivaApp.process);
     },
     async onClickValidate(args = {}) {
         const validationOptions = this.pos.getValidationOrderOptions(args);
