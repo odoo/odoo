@@ -170,8 +170,8 @@ export class ColumnPlugin extends Plugin {
         const container = closestElement(anchor, ".o_text_columns");
         const contents = [];
 
-        for (const row of [...container.childNodes]) {
-            for (const column of [...row.childNodes]) {
+        for (const row of container.children) {
+            for (const column of row.children) {
                 if (this.hasValidContent(column)) {
                     contents.push(...column.children);
                 }
