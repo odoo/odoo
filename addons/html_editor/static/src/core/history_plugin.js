@@ -286,6 +286,8 @@ export class HistoryPlugin extends Plugin {
         this.nodeMap = new NodeMap();
         /** @type { WeakMap<Node, { attributes: Map<string, string>, classList: Map<string, boolean>, characterData: Map<string, string> }> } */
         this.lastObservedState = new WeakMap();
+        /** @type { WeakSet<HistoryMutationRemove> } "remove" mutations that had no effect */
+        this.ignoredRemovals = new WeakSet();
         this.setNodeId(this.editable);
         this.dispatchTo("history_cleaned_handlers");
     }
@@ -1350,7 +1352,11 @@ export class HistoryPlugin extends Plugin {
                     break;
                 }
                 case "remove": {
-                    this.applyRemoveMutation(mutation);
+                    if (this.applyRemoveMutation(mutation)) {
+                        this.ignoredRemovals.delete(mutation);
+                    } else {
+                        this.ignoredRemovals.add(mutation);
+                    }
                     break;
                 }
                 case "add": {
@@ -1397,19 +1403,21 @@ export class HistoryPlugin extends Plugin {
 
     /**
      * @param {HistoryMutationRemove} mutation
+     * @returns {boolean} whether the node was removed
      */
     applyRemoveMutation(mutation) {
         const parent = this.nodeMap.getNode(mutation.parentNodeId);
         const toRemove = this.nodeMap.getNode(mutation.nodeId);
         if (!toRemove) {
             console.warn("Mutation could not be applied, node to remove is unknown.", mutation);
-            return;
+            return false;
         }
         if (toRemove.parentElement !== parent) {
             console.warn("Mutation could not be applied, parent node does not match.", mutation);
-            return;
+            return false;
         }
         toRemove.remove();
+        return true;
     }
 
     /**
@@ -1451,6 +1459,9 @@ export class HistoryPlugin extends Plugin {
     }
 
     revertMutations(mutations, { forNewStep = false } = {}) {
+        // A removal that had no effect must not be reverted: this would take the
+        // node from the place where another user has moved it.
+        mutations = mutations.filter((mutation) => !this.ignoredRemovals.has(mutation));
         const revertedMutations = mutations.map((mutation) => {
             switch (mutation.type) {
                 case "characterData":
