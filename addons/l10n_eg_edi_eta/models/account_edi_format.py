@@ -319,6 +319,7 @@ class AccountEdiFormat(models.Model):
             'total_price_subtotal_before_discount' : 0.0,
         }
         weight_uom = self.env['product.template']._get_weight_uom_id_from_ir_config_parameter()
+        is_export = invoice._l10n_eg_eta_is_export()
         for base_line, aggregated_values in base_lines_aggregated_values:
             line = base_line['record']
             tax_details = base_line['tax_details']
@@ -363,7 +364,7 @@ class AccountEdiFormat(models.Model):
             if invoice.currency_id != self.env.ref('base.EGP'):
                 lines[-1]['unitValue']['currencyExchangeRate'] = self._l10n_eg_edi_round(invoice._l10n_eg_edi_exchange_currency_rate())
                 lines[-1]['unitValue']['amountSold'] = line.price_unit
-            if invoice._l10n_eg_eta_is_export():
+            if is_export:
                 quantity = line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id, round=False)
                 weight_quantity = 0.01 if line.product_id.type != 'consu' else line.product_id.weight * quantity
                 lines[-1]['weightUnitType'] = {

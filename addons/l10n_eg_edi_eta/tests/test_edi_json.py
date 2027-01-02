@@ -990,3 +990,49 @@ class TestEdiJson(TestEGEdiCommon):
             self.assertTrue(generated_files)
             json_file = json.loads(generated_files[0])
             self.assertEqual(json_file['request']['documentType'], 'd')
+
+    def test_credit_note_of_legacy_non_export_invoice(self):
+        """ Invoices sent to a foreign partner before the export document types were
+        introduced were submitted as 'i'. Their credit notes must stay non-export
+        ('c', no export checks nor export nodes) to match the original document.
+        """
+        with freeze_time(self.frozen_today), patch(
+            'odoo.addons.l10n_eg_edi_eta.models.account_move.AccountMove.action_post_sign_invoices',
+            new=mocked_action_post_sign_invoices,
+        ), patch(
+            'odoo.addons.l10n_eg_edi_eta.models.account_edi_format.AccountEdiFormat._l10n_eg_edi_post_invoice_web_service',
+            new=mocked_l10n_eg_edi_post_invoice_web_service,
+        ):
+            line_vals = {
+                'product_id': self.product_a.id,
+                'price_unit': 100.0,
+                'quantity': 1.0,
+                'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+                'tax_ids': [Command.set(self.env.ref(f'account.{self.env.company.id}_eg_exempt_sale').ids)],
+            }
+            invoice = self.create_invoice(partner_id=self.partner_b.id, invoice_line_ids=[line_vals])
+            invoice.action_post()
+            # Simulate a document sent with the legacy system: documentType 'i' for a foreign partner.
+            invoice.l10n_eg_eta_json_doc_file = base64.b64encode(json.dumps({
+                'request': {'documentType': 'i', 'signatures': ETA_TEST_SIGNATURES},
+                'response': ETA_TEST_RESPONSE,
+            }).encode())
+            self.assertEqual(invoice.l10n_eg_uuid, ETA_TEST_RESPONSE['l10n_eg_uuid'])
+            self.product_a.weight = 0.0  # weight was not required by the legacy system
+
+            credit_note = self.create_invoice(
+                move_type='out_refund',
+                partner_id=self.partner_b.id,
+                reversed_entry_id=invoice.id,
+                invoice_line_ids=[line_vals],
+            )
+            # without the fix, blocked here by the export checks; with a weight, it would be sent as 'ec' (DR325)
+            credit_note.action_post()
+            credit_note.action_post_sign_invoices()
+
+            generated_files = self._process_documents_web_services(credit_note, {'eg_eta'})
+            self.assertTrue(generated_files)
+            request = json.loads(generated_files[0])['request']
+            self.assertEqual(request['documentType'], 'c')
+            self.assertNotIn('references', request)
+            self.assertFalse([line for line in request['invoiceLines'] if 'weightUnitType' in line])
