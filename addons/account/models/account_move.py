@@ -1041,7 +1041,7 @@ class AccountMove(models.Model):
         for move in self:
             # This will get the trusted bank accounts from the partner
             bank_ids = move.bank_partner_id.bank_ids.filtered(
-                lambda bank: (not bank.company_id or bank.company_id == move.company_id)
+                lambda bank: (not bank.company_id or bank.company_id in move.company_id.parent_ids)
             ).sorted(lambda bank: not bank.allow_out_payment)
             move.partner_bank_id = bank_ids[:1]
 
