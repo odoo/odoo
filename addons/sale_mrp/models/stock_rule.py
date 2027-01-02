@@ -19,7 +19,7 @@ class StockRule(models.Model):
                 active_moves = sol.move_ids.filtered(lambda m: m.state != 'cancel')
                 bom_line_id = active_moves.bom_line_id.filtered(
                     lambda bl: bl.product_id.id == move_values.get('product_id')
-                )[:1].id
+                ).filtered_domain([('company_id', 'in', [False, move_values['company_id']])])[:1].id
                 if bom_line_id:
                     move_values['bom_line_id'] = bom_line_id
         return move_values

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from odoo import fields
 from odoo.fields import Command
 from odoo.tests import common, Form
 from odoo.exceptions import UserError
@@ -339,3 +340,78 @@ class TestMrpMulticompany(common.TransactionCase):
         self.assertFalse(bom_report["docs"][0]["availability_delay"])
         self.assertEqual("unavailable", bom_overview["lines"]["availability_state"])
         self.assertEqual("unavailable", bom_report["docs"][0]["availability_state"])
+
+    def _create_kit(self, bom_company):
+        kit, component = self.env['product.product'].create([
+            {'name': 'Kit', 'is_storable': True},
+            {'name': 'Component', 'is_storable': True},
+        ])
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'company_id': bom_company.id,
+            'bom_line_ids': [Command.create({'product_id': component.id})],
+        })
+        return kit, bom.bom_line_ids
+
+    def test_kit_resupplied_from_other_company(self):
+        """ The moves of the supplying company do not get the line of a bill of materials
+        belonging to the supplied company, but keep the line of a shared one.
+        """
+        self.warehouse_b.resupply_wh_ids = self.warehouse_a
+        mto_route = self.env.ref('stock.route_warehouse0_mto')
+        mto_route.active = True
+        for bom_company in (self.company_b, self.env['res.company']):
+            with self.subTest(bom_company=bom_company.name):
+                kit, bom_line = self._create_kit(bom_company)
+                bom_line.product_id.route_ids = mto_route | self.warehouse_b.resupply_route_ids
+
+                self.env['procurement.group'].run([self.env['procurement.group'].Procurement(
+                    kit, 1, kit.uom_id, self.env.ref('stock.stock_location_customers'), kit.name, kit.name,
+                    self.company_b, {'warehouse_id': self.warehouse_b, 'date_planned': fields.Datetime.now()},
+                )])
+
+                moves = self.env['stock.move'].search([('product_id', '=', bom_line.product_id.id)])
+                supplier_delivery = moves.filtered(lambda m: m.company_id == self.company_a)
+                self.assertEqual(len(supplier_delivery), 1)
+                self.assertEqual(supplier_delivery.bom_line_id, self.env['mrp.bom.line'] if bom_company else bom_line)
+                self.assertEqual([m.bom_line_id for m in moves - supplier_delivery], [bom_line, bom_line])
+
+    def test_kit_pushed_to_other_company(self):
+        """ A push rule of another company does not copy the line of a bill of materials
+        belonging to the sending company, but copies the line of a shared one.
+        """
+        transit_location = self.env.ref('stock.stock_location_inter_company')
+        transit_location.active = True
+        route = self.env['stock.route'].create({
+            'name': 'Receive from inter-company transit',
+            'company_id': self.company_b.id,
+            'rule_ids': [Command.create({
+                'name': 'Inter-company transit -> Stock',
+                'action': 'push',
+                'location_src_id': transit_location.id,
+                'location_dest_id': self.stock_location_b.id,
+                'picking_type_id': self.warehouse_b.in_type_id.id,
+                'company_id': self.company_b.id,
+            })],
+        })
+        for bom_company in (self.company_a, self.env['res.company']):
+            with self.subTest(bom_company=bom_company.name):
+                _kit, bom_line = self._create_kit(bom_company)
+                bom_line.product_id.route_ids = route
+                move = self.env['stock.move'].create({
+                    'name': bom_line.product_id.name,
+                    'product_id': bom_line.product_id.id,
+                    'product_uom_qty': 1,
+                    'location_id': self.stock_location_a.id,
+                    'location_dest_id': transit_location.id,
+                    'company_id': self.company_a.id,
+                    'bom_line_id': bom_line.id,
+                })
+                move._action_confirm()
+                move.write({'quantity': 1, 'picked': True})
+
+                move._action_done()
+
+                self.assertEqual(move.move_dest_ids.company_id, self.company_b)
+                self.assertEqual(move.move_dest_ids.bom_line_id, self.env['mrp.bom.line'] if bom_company else bom_line)

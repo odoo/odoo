@@ -897,6 +897,113 @@ class TestSaleMrpKitBom(TransactionCase):
 
         self.assertEqual(so.order_line.qty_delivered, 1)
 
+    def _create_kit_seller_company(self, shared_bom=False):
+        """ Create a second company with its warehouse and a kit of two components.
+
+        :param shared_bom: leave the bill of materials of the kit without company
+        """
+        company = self.env['res.company'].create({'name': 'Kit Seller'})
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', company.id)], limit=1)
+        kit = self._create_product('Kit', True, 1)
+        components = self._create_product('Component 1', True, 1) | self._create_product('Component 2', True, 1)
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'product_qty': 1,
+            'type': 'phantom',
+            'company_id': False if shared_bom else company.id,
+            'bom_line_ids': [Command.create({'product_id': component.id, 'product_qty': 1}) for component in components],
+        })
+        return warehouse, components, bom
+
+    def _sell_one_kit(self, warehouse, bom):
+        so = self.env['sale.order'].with_company(warehouse.company_id).create({
+            'partner_id': self.env['res.partner'].create({'name': 'Customer'}).id,
+            'warehouse_id': warehouse.id,
+            'order_line': [Command.create({'product_id': bom.product_tmpl_id.product_variant_id.id, 'product_uom_qty': 1})],
+        })
+        so.action_confirm()
+        return so
+
+    def _sell_kit_resupplied_from_other_company(self, shared_bom):
+        """ Sell one kit whose components are resupplied from the warehouse of the
+        main company through the inter-company transit location.
+        """
+        supplier_warehouse = self.env['stock.warehouse'].search(
+            [('company_id', '=', self.env.company.id)], limit=1)
+        warehouse, components, bom = self._create_kit_seller_company(shared_bom)
+        warehouse.resupply_wh_ids = supplier_warehouse
+        mto_route = self.env.ref('stock.route_warehouse0_mto')
+        mto_route.active = True
+        components.route_ids = mto_route | warehouse.resupply_route_ids
+        for component in components:
+            self.env['stock.quant']._update_available_quantity(component, supplier_warehouse.lot_stock_id, 1)
+        so = self._sell_one_kit(warehouse, bom)
+
+        transit = self.env.ref('stock.stock_location_inter_company')
+        moves = so.picking_ids.move_ids
+        supplier_delivery = moves.filtered(lambda m: m.location_dest_id == transit)
+        receipt = moves.filtered(lambda m: m.location_id == transit)
+        delivery = moves - supplier_delivery - receipt
+        self.assertEqual(supplier_delivery.company_id, self.env.company)
+        self.assertEqual((receipt | delivery).company_id, warehouse.company_id)
+        return so, bom, supplier_delivery, receipt, delivery
+
+    def _validate_and_check_qty_delivered(self, so, *steps):
+        for moves in steps:
+            picking = moves.picking_id
+            picking.action_assign()
+            self.assertEqual(picking.move_ids.mapped('quantity'), [1.0, 1.0])
+            picking.button_validate()
+            self.assertEqual(picking.state, 'done')
+        self.assertEqual(so.order_line.qty_delivered, 1)
+
+    def test_kit_resupplied_from_other_company(self):
+        """ The bill of materials of the kit belongs to the selling company: its lines
+        are not set on the moves of the supplying company.
+        """
+        so, bom, supplier_delivery, receipt, delivery = self._sell_kit_resupplied_from_other_company(shared_bom=False)
+
+        self.assertFalse(supplier_delivery.bom_line_id)
+        self.assertEqual(receipt.bom_line_id, bom.bom_line_ids)
+        self.assertEqual(delivery.bom_line_id, bom.bom_line_ids)
+        self._validate_and_check_qty_delivered(so, supplier_delivery, receipt, delivery)
+
+    def test_kit_shared_bom_resupplied_from_other_company(self):
+        """ The lines of a bill of materials without company are set on the moves of
+        both companies.
+        """
+        so, bom, supplier_delivery, receipt, delivery = self._sell_kit_resupplied_from_other_company(shared_bom=True)
+
+        self.assertEqual(supplier_delivery.bom_line_id, bom.bom_line_ids)
+        self.assertEqual(receipt.bom_line_id, bom.bom_line_ids)
+        self.assertEqual(delivery.bom_line_id, bom.bom_line_ids)
+        self._validate_and_check_qty_delivered(so, supplier_delivery, receipt, delivery)
+
+    def test_kit_component_procured_by_other_company(self):
+        """ A component procured by another company for the sale line of a kit does not
+        get the line of the bill of materials set on the first moves of that sale line.
+        """
+        warehouse, components, bom = self._create_kit_seller_company()
+        so = self._sell_one_kit(warehouse, bom)
+        first_moves = so.order_line.move_ids
+        supplier_warehouse = self.env['stock.warehouse'].search(
+            [('company_id', '=', self.env.company.id)], limit=1)
+        component = components[0]
+
+        self.env['procurement.group'].run([self.env['procurement.group'].Procurement(
+            component, 1, component.uom_id, self.env.ref('stock.stock_location_customers'), component.name, so.name,
+            self.env.company, {
+                'sale_line_id': so.order_line.id,
+                'warehouse_id': supplier_warehouse,
+                'company_id': self.env.company,
+            },
+        )])
+
+        self.assertEqual(first_moves.bom_line_id, bom.bom_line_ids)
+        self.assertRecordValues(so.order_line.move_ids - first_moves, [
+            {'company_id': self.env.company.id, 'product_id': component.id, 'bom_line_id': False},
+        ])
+
     def test_SO_kit_delivery_change_to_comp_packaging(self):
         """
         Test that when selling a kit, and changing the packaging on the stock move
