@@ -1,4 +1,4 @@
-import { Component, useProps } from "@odoo/owl";
+import { Component, useOnChange, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
@@ -7,7 +7,6 @@ import { useService } from "@web/core/utils/hooks";
 import { downloadFile } from "@web/core/network/download";
 import { Logger } from "@bus/workers/bus_worker_utils";
 import { initLNA } from "@point_of_sale/app/utils/init_lna";
-import { useLayoutEffect } from "@web/owl2/utils";
 
 export class CashdroAdminButtons extends Component {
     static template = `pos_cashdro.CashdroAdminButtons`;
@@ -18,13 +17,13 @@ export class CashdroAdminButtons extends Component {
         this.notification = useService("notification");
         this.logger = new Logger("pos_cashdro");
 
-        useLayoutEffect(
-            () => {
-                if (this.props.record.data.cashdro_use_lna) {
+        useOnChange(
+            () => [this.props.record.data.cashdro_use_lna],
+            (useLna) => {
+                if (useLna) {
                     initLNA(this.notification);
                 }
-            },
-            () => [this.props.record.data.cashdro_use_lna]
+            }
         );
     }
 

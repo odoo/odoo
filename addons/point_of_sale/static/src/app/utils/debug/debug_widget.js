@@ -1,7 +1,14 @@
-import { useLayoutEffect } from "@web/owl2/utils";
 import { _t } from "@web/core/l10n/translation";
 import { useBus, useService } from "@web/core/utils/hooks";
-import { Component, onMounted, onWillDestroy, proxy, signal, usePlugin } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    onWillDestroy,
+    proxy,
+    signal,
+    useOnChange,
+    usePlugin,
+} from "@odoo/owl";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 import { BarcodeReaderPlugin } from "@point_of_sale/app/plugins/barcode_reader_plugin";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
@@ -45,7 +52,8 @@ export class DebugWidget extends Component {
             }
         });
 
-        useLayoutEffect(
+        useOnChange(
+            () => [this.state.isOpen],
             (isOpen) => {
                 if (!isOpen) {
                     return;
@@ -61,8 +69,7 @@ export class DebugWidget extends Component {
                 }, 500);
 
                 return () => clearInterval(interval);
-            },
-            () => [this.state.isOpen]
+            }
         );
     }
     disableDebugMode() {
