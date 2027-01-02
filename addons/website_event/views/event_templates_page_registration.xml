@@ -221,7 +221,9 @@
                             <div t-foreach="slots_to_preview" t-as="date" class="col d-flex flex-column align-items-start gap-1 pb-2">
                                 <time t-out="date" class="text-nowrap" t-options="{'widget': 'date', 'format': 'full'}"/>
                                 <div class="d-flex flex-wrap gap-2">
-                                    <button t-foreach="slots_to_preview[date]" t-as="slot" t-attf-class="btn btn-sm text-nowrap pe-none
+                                    <button t-foreach="slots_to_preview[date]" t-as="slot" t-att-data-slot-id="slot.id"
+                                        data-bs-toggle="modal" data-bs-target="#modal_slot_registration"
+                                        t-attf-class="btn btn-sm text-nowrap #{'' if event.event_registrations_open else 'pe-none'}
                                         #{'bg-danger text-white' if slot.is_sold_out else 'btn-light'}">
                                         <span t-if="slot.is_sold_out" class="lh-1">Sold Out</span>
                                         <time t-else="" t-out="slot.start_datetime" t-att-datetime="slot.start_datetime" class="lh-1"
@@ -482,7 +484,10 @@
         <div class="modal-dialog">
             <div class="modal-content">
             <div class="modal-header">
-                <div class="o_wevent_registration_title modal-title fs-5" id="staticBackdropLabelTicket">Tickets</div>
+                <div class="o_wevent_registration_title modal-title fs-5" id="staticBackdropLabelTicket">
+                    Tickets
+                    <small t-if="event_slot" t-out="event_slot.display_name" class="d-block text-muted"/>
+                </div>
                 <div t-if="len(event.event_ticket_ids) &gt; 2" class="o_wevent_price_range ms-2"/>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -680,14 +685,10 @@
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <div class="modal-content">
                 <div class="modal-header">
-                    <div class="o_wevent_registration_title modal-title fs-5" id="staticBackdropLabelSlot">Slots</div>
+                    <div class="o_wevent_registration_title modal-title fs-5" id="staticBackdropLabelSlot">Pick a slot</div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="d-flex flex-column flex-sm-row gap-sm-3">
-                        <h5 class="o_wevent_selected_slot_title">Select a Date:</h5>
-                        <span class="o_wevent_selected_slot text-primary fw-bold"/>
-                    </div>
                     <nav class="mt-2">
                         <ul class="pagination d-flex flex-nowrap gap-3 user-select-none">
                             <li class="o_wevent_slot_previous page-item">
@@ -702,14 +703,15 @@
                             </li>
                         </ul>
                     </nav>
-                    <div class="o_wevent_slot_dates row px-2">
-                        <t t-set="slots" t-value="event.event_slot_ids._filter_open_slots().grouped('date')"/>
+                    <!-- One page per week -->
+                    <div t-foreach="event.event_slot_ids._filter_open_slots().grouped(lambda slot: slot.date.isocalendar()[:2])"
+                        t-as="week" class="o_wevent_slot_week row px-2">
+                        <t t-set="slots" t-value="week_value.grouped('date')"/>
                         <div t-foreach="slots" t-as="date" t-attf-class="o_wevent_slot_date col col-sm-6 col-lg-4 px-3 pb-4">
                             <time t-out="date" class="text-nowrap pe-5 me-5" t-options="{'widget': 'date', 'format': 'full'}"/>
                             <div class="d-flex flex-wrap gap-2">
                                 <button type="button" t-foreach="slots[date]" t-as="slot" class="o_wevent_slot_btn btn btn-sm btn-light"
-                                    t-att-data-slot-id="slot.id" t-att-data-event-tz="event.date_tz"
-                                    t-att-data-slot-start="slot.start_datetime" t-att-data-slot-end="slot.end_datetime">
+                                    t-att-data-slot-id="slot.id">
                                     <time t-out="slot.start_datetime" class="lh-1" name="slot_start"
                                         t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'time_only': 'true', 'hide_seconds': 'true'}"/>
                                 </button>

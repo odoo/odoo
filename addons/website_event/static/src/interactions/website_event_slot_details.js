@@ -1,23 +1,23 @@
-import { deserializeDateTime } from "@web/core/l10n/dates";
-import { localization } from "@web/core/l10n/localization";
-import { _t } from "@web/core/l10n/translation";
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
 import { rpc } from "@web/core/network/rpc";
-
-const { DateTime } = luxon;
-
-const MAX_DATES_PER_PAGE = 6;
 
 export class SlotDetails extends Interaction {
     static selector = ".o_wevent_js_slot_details";
     dynamicSelectors = {
         ...this.dynamicSelectors,
         _envBus: () => this.env.bus,
+        _modal: () => this.el.closest(".modal"),
     };
     dynamicContent = {
         _envBus: {
             "t-on-websiteEvent.enableSubmit": () => this.buttonDisabled = false,
+        },
+        _modal: {
+            "t-on-show.bs.modal": (ev) => {
+                const slotId = ev.relatedTarget?.dataset.slotId;
+                this.el.querySelector(`.o_wevent_slot_btn[data-slot-id="${slotId}"]`)?.click();
+            },
         },
         ".a-submit": {
             "t-on-click.prevent.stop": this._onSubmitClick,
@@ -36,18 +36,12 @@ export class SlotDetails extends Interaction {
         ".o_wevent_slot_btn_cancel, .btn-close": {
             "t-on-click": this._onClose,
         },
-        ".o_wevent_selected_slot" : {
-            "t-out": () => this.selectedSlotDatetime,
-        },
-        ".o_wevent_selected_slot_title": {
-            "t-out": () => this.selectedSlotId ? _t("Selected Date:") : _t("Select a Date:"),
-        },
     };
 
     setup() {
         this.currentSlotPage = 0;
+        this.weeks = [...this.el.querySelectorAll(".o_wevent_slot_week")];
         this.form = this.el.querySelector("#slot_registration_form");
-        this.selectedSlotDatetime = "";
         // Init first slot page
         if (this.el.querySelector(".pagination")) {
             this._changePage(0);
@@ -68,8 +62,7 @@ export class SlotDetails extends Interaction {
      */
     _onChangePageClick(ev) {
         const numPage = ev.currentTarget.classList.contains("o_wevent_slot_next") ? this.currentSlotPage + 1 : this.currentSlotPage - 1;
-        const maxNumPage = Math.ceil(this.el.querySelectorAll(".o_wevent_slot_date").length / MAX_DATES_PER_PAGE) - 1;
-        if (numPage < 0 || numPage > maxNumPage) {
+        if (numPage < 0 || numPage >= this.weeks.length) {
             return;
         }
         this._changePage(numPage);
@@ -81,7 +74,6 @@ export class SlotDetails extends Interaction {
      */
     _onClose(ev) {
         this.form.removeAttribute("data-selected-slot-id");
-        this.selectedSlotDatetime = "";
         this._changePage(0);
     }
 
@@ -90,14 +82,8 @@ export class SlotDetails extends Interaction {
      * @param {MouseEvent} ev
      */
     _onSlotSelected(ev) {
-        const dataset = ev.currentTarget.dataset;
-        const timeFormat = localization.timeFormat.replace(":ss", "");
-        this.selectedSlotDatetime = _t("%(date)s, %(start_time)s - %(end_time)s", {
-            date: deserializeDateTime(dataset.slotStart, {tz: dataset.eventTz}).toLocaleString(DateTime.DATE_MED_WITH_WEEKDAY),
-            start_time: deserializeDateTime(dataset.slotStart, {tz: dataset.eventTz}).toFormat(timeFormat),
-            end_time: deserializeDateTime(dataset.slotEnd, {tz: dataset.eventTz}).toFormat(timeFormat)
-        });
         this.form.setAttribute("data-selected-slot-id", parseInt(ev.currentTarget.dataset.slotId));
+        this._changePage(this.weeks.indexOf(ev.currentTarget.closest(".o_wevent_slot_week")));
     }
 
     /**
@@ -126,17 +112,11 @@ export class SlotDetails extends Interaction {
      */
     _changePage(numPage) {
         this.currentSlotPage = numPage;
-        const dates = this.el.querySelectorAll(".o_wevent_slot_date");
-        dates.forEach((date) => date.classList.add("d-none"));
-        const min = MAX_DATES_PER_PAGE * this.currentSlotPage;
-        const max = MAX_DATES_PER_PAGE * (this.currentSlotPage + 1);
-        Array.from(dates).slice(min, max).forEach(
-            date => date.classList.remove("d-none")
-        );
+        this.weeks.forEach((week, index) => week.classList.toggle("d-none", index !== numPage));
         // Handle previous/next buttons display
         const previousBtn = this.el.querySelector(".o_wevent_slot_previous button");
         const nextBtn = this.el.querySelector(".o_wevent_slot_next button");
-        if (dates.length <= MAX_DATES_PER_PAGE) {
+        if (this.weeks.length <= 1) {
             [previousBtn, nextBtn].forEach((button) => button.classList.add("d-none"));
         } else {
             [previousBtn, nextBtn].forEach((button) => {
@@ -144,7 +124,7 @@ export class SlotDetails extends Interaction {
             });
             if (this.currentSlotPage === 0) {
                 previousBtn.classList.add("disabled");
-            } else if(max >= dates.length) {
+            } else if (numPage === this.weeks.length - 1) {
                 nextBtn.classList.add("disabled");
             }
         }
