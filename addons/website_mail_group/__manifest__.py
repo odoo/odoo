@@ -24,6 +24,13 @@
         'website.website_builder_assets': [
             'website_mail_group/static/src/website_builder/**/*',
         ],
+        'web.assets_unit_tests': [
+            'website_mail_group/static/tests/**/*',
+        ],
+        'web.assets_unit_tests_setup': [
+            'mail_group/static/src/interactions/mail_group.js',
+            'website_mail_group/static/src/snippets/s_group/mail_group.js',
+        ],
     },
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',

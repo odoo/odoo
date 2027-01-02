@@ -51,9 +51,10 @@ patch(MailGroup.prototype, {
         const userEmail = response.email;
         this.isMember = response.is_member;
 
-        if (userEmail && userEmail.length) {
+        const emailInputEl = this.el.querySelector(".o_mg_subscribe_email");
+        if (userEmail && userEmail.length && emailInputEl) {
             this.hasMemberEmail = true;
-            this.el.querySelector(".o_mg_email_input_group .o_mg_subscribe_email").value = userEmail;
+            emailInputEl.value = userEmail;
         }
     },
 });
