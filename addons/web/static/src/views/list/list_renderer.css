@@ -346,6 +346,11 @@
                 background-color: var(--o-form-lightsecondary);
                 outline: none;
             }
+            /* Group headers have no cell navigation: highlight the whole row. */
+            .o_group_header:has(:focus-visible) > * {
+                --table-accent-bg: none;
+                background-color: var(--o-form-lightsecondary);
+            }
         }
 
         /* It's important that this appears after the keyboard navigation. */
