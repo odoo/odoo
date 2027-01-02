@@ -565,7 +565,8 @@ class TestDiscussChannelAccess(MailCommon):
                 channel.invalidate_recordset()  # avoid values computed during setup
                 channel.fetch(["name", "message_count"])  # message_count: computed on messages
             elif operation == "write":
-                channel.write({"name": "new name"})
+                # name, description and avatar are further restricted to channel owners/admins
+                channel.write({"discuss_category_id": False})
             elif operation == "unlink":
                 channel.unlink()
         self.env.cr.flush()
