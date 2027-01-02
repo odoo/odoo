@@ -655,6 +655,43 @@ class TestItEdiImport(TestItEdi, TestAccountEdiProxyUser):
             ('account_number', '=', iban),
         ]))
 
+    def test_import_vendor_bill_with_installments(self):
+        """ One payable line per installment with the XML date and amount; after
+            an edit the first one is kept and the last one absorbs the difference. """
+        applied_xml = """
+            <xpath expr="//FatturaElettronicaBody/DatiPagamento/DettaglioPagamento" position="replace">
+                <DettaglioPagamento>
+                    <ModalitaPagamento>MP05</ModalitaPagamento>
+                    <DataScadenzaPagamento>2015-01-17</DataScadenzaPagamento>
+                    <ImportoPagamento>3.05</ImportoPagamento>
+                </DettaglioPagamento>
+                <DettaglioPagamento>
+                    <ModalitaPagamento>MP05</ModalitaPagamento>
+                    <DataScadenzaPagamento>2015-03-18</DataScadenzaPagamento>
+                    <ImportoPagamento>3.05</ImportoPagamento>
+                </DettaglioPagamento>
+            </xpath>
+        """
+        invoice = self._assert_import_invoice('IT01234567890_FPR01.xml', [{
+            'invoice_date_due': fields.Date.from_string('2015-03-18'),
+        }], applied_xml)
+
+        # only the payable lines (not product/tax), ordered by due date
+        pay_lines = invoice.line_ids.filtered(lambda line: line.display_type == 'payment_term')
+
+        # 1. Import: dates and amounts come from the XML
+        self.assertRecordValues(pay_lines, [
+            {'date_maturity': fields.Date.from_string('2015-01-17'), 'credit': 3.05},
+            {'date_maturity': fields.Date.from_string('2015-03-18'), 'credit': 3.05},
+        ])
+
+        # 2. Edit: the first installment is kept, the last one absorbs the difference
+        invoice.invoice_line_ids[0].price_unit += 1
+        self.assertRecordValues(pay_lines, [
+            {'date_maturity': fields.Date.from_string('2015-01-17'), 'credit': 3.05},
+            {'date_maturity': fields.Date.from_string('2015-03-18'), 'credit': 9.15},
+        ])
+
     def test_receive_bill_with_multiple_discounts_in_line(self):
         applied_xml = """
             <xpath expr="//FatturaElettronicaBody/DatiBeniServizi/DettaglioLinee[1]" position="inside">
