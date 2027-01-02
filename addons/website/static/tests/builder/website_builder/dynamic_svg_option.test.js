@@ -50,3 +50,25 @@ test("Change dynamic SVG colors", async () => {
     await contains(".o_colorpicker_section button[data-color='white']").click();
     await expectColors("rgb(255, 255, 255)", "%23FFFFFF");
 });
+
+test("Reset dynamic SVG color restores the theme color", async () => {
+    const imgPath = "/html_editor/shape/website/s_attributes_1.svg";
+    await setupWebsiteBuilder(`<img src="${imgPath}?c1=%23000000">`, {
+        styleContent: `
+            :root {
+                --o-color-1: #111111;
+            }`,
+    });
+
+    const svg = await waitFor(":iframe img");
+    await contains(svg).click();
+    const colorPreviewButton = await waitFor(
+        '[data-label="Illustration Colors"] button.o_we_color_preview',
+        { timeout: 1000 }
+    );
+    await contains(colorPreviewButton).click();
+    await contains(".o_popover button[title='Reset']").click();
+    // Resetting must not send an empty color, which would break the SVG.
+    await waitFor(`:iframe img[src="${imgPath}?c1=%23111111"]`, { timeout: 1000 });
+    expect(svg).toHaveAttribute("src", `${imgPath}?c1=%23111111`);
+});
