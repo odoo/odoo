@@ -179,6 +179,13 @@ class ResPartner(models.Model):
         # Using the Tax ID field also causes issue with standard vat validation, which block setting foreign VAT numbers.
         return self.l10n_my_edi_malaysian_tin or self.vat
 
+    @api.model
+    def _import_retrieve_customer_from_malaysian_tin(self, customer_values):
+        tin = customer_values.get('vat')
+        if not tin:
+            return None
+        return {'criteria': [{'domain': [('l10n_my_edi_malaysian_tin', '=', tin)]}]}
+
     def _l10n_my_get_registration_number(self):
         registration_number = super()._l10n_my_get_registration_number()
         if not registration_number and self.l10n_my_identification_type == 'BRN':

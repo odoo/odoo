@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from dateutil.relativedelta import relativedelta
+
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 
 class ResCompany(models.Model):
@@ -32,12 +34,21 @@ class ResCompany(models.Model):
         # Nothing will happen until the user register, so it can be set by default.
         default="test",
     )
-    # /!\ this was a planned feature that got scrapped due to API limitations. It may come back if their system provides better support for it.
     l10n_my_edi_default_import_journal_id = fields.Many2one(
         comodel_name="account.journal",
         ui_domain="[('type', '=', 'purchase')]",
         string="Default import journal",
         help="The journal on which invoices imported from MyInvois will be booked. Leave empty to use the default purchase journal.",
+    )
+    l10n_my_edi_received_sync_date = fields.Date(
+        string="Sync Received E-Invoices From",
+        help="The next sync lists the e-invoices received on MyInvois from this date. Leave empty to stop the daily sync.",
+    )
+    l10n_my_edi_received_sync_page = fields.Integer(
+        compute='_compute_l10n_my_edi_received_sync_page',
+        store=True,
+        readonly=False,
+        export_string_translation=False,
     )
 
     # --------------------------------
@@ -87,6 +98,17 @@ class ResCompany(models.Model):
             elif company.l10n_my_identification_type == 'ARMY':
                 placeholder = '830805134983'
             company.l10n_my_identification_number_placeholder = placeholder
+
+    @api.depends('l10n_my_edi_received_sync_date')
+    def _compute_l10n_my_edi_received_sync_page(self):
+        self.l10n_my_edi_received_sync_page = 1
+
+    @api.constrains('l10n_my_edi_received_sync_date')
+    def _check_l10n_my_edi_received_sync_date(self):
+        today = fields.Date.context_today(self.with_context(tz='Asia/Kuala_Lumpur'))
+        for company in self:
+            if company.l10n_my_edi_received_sync_date and not today - relativedelta(years=2) <= company.l10n_my_edi_received_sync_date <= today:
+                raise ValidationError(self.env._("E-invoices can only be synced from a date in the last 2 years."))
 
     # ----------------
     # Business methods

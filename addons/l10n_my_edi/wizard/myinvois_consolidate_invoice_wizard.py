@@ -64,6 +64,7 @@ class MyInvoisConsolidateInvoiceWizard(models.TransientModel):
             journal = self.env['account.journal'].browse(journal_id)
             domain = Domain([
                 ("state", "=", "posted"),
+                ('l10n_my_edi_document_ids', 'not any', [('is_received_document', '=', True)]),
                 ('date', '>=', self.date_from),
                 ('date', '<=', self.date_to),
                 '|',

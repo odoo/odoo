@@ -12,6 +12,7 @@ class ResConfigSettings(models.TransientModel):
 
     l10n_my_edi_mode = fields.Selection(related="company_id.l10n_my_edi_mode", readonly=False)
     l10n_my_edi_default_import_journal_id = fields.Many2one(related="company_id.l10n_my_edi_default_import_journal_id", readonly=False)
+    l10n_my_edi_received_sync_date = fields.Date(related="company_id.l10n_my_edi_received_sync_date", readonly=False)
     l10n_my_edi_proxy_user_id = fields.Many2one(related="company_id.l10n_my_edi_proxy_user_id")
     l10n_my_edi_company_vat = fields.Char(related="company_id.vat")
     l10n_my_edi_is_branch = fields.Boolean(related="company_id.l10n_my_edi_is_branch")
