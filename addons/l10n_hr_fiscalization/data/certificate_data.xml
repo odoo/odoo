@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="demo_ca_intermediate" model="certificate.certificate">
+        <field name="name">FINA Demo Intermediate CA</field>
+        <field name="scope">ca</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="content" type="bytes" file="l10n_hr_fiscalization/data/Demo_Intermediate_CA_Certificate.pem"/>
+    </record>
+
+    <record id="demo_ca_root" model="certificate.certificate">
+        <field name="name">FINA Demo Root CA</field>
+        <field name="scope">ca</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="content" type="bytes" file="l10n_hr_fiscalization/data/Demo_Root_CA_Certificate.pem"/>
+    </record>
+</odoo>
