@@ -25,6 +25,8 @@ class BaseLanguageInstall(models.TransientModel):
             self.website_ids.language_ids |= self.lang_ids
         params = self._context.get('params', {})
         if 'url_return' in params:
-            url = params['url_return'].replace('[lang]', self.first_lang_id.code)
-            return self.env['website'].get_client_action(url)
+            website = self.env['website'].browse(params['website_id'])
+            lang = self.first_lang_id if self.first_lang_id in website.language_ids else website.default_lang_id
+            url = params['url_return'].replace('[lang]', lang.code)
+            return self.env['website'].get_client_action(url, website_id=website.id)
         return action
