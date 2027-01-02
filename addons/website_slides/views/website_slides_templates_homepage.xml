@@ -208,22 +208,22 @@
             <div class="d-flex gap-2 align-items-center ms-auto">
                 <t t-call="website.website_search_box_input"
                     _form_classes.f="d-none d-md-flex"
-                    search_type.f="slides"
+                    search_type.f="slide_channel"
                     placeholder.translate="Search courses..."
                     search="original_search or search_term">
                     <!-- No action: remain on same URL -->
-                    <input type="hidden" name="my" t-attf-value="#{1 if search_my else 0}"/>
+                    <input t-if="search_my" type="hidden" name="my" value="1"/>
                     <input t-if="search_slide_category" type="hidden" name="slide_category" t-att-value="search_slide_category" />
                     <input type="hidden" name="prevent_redirect" value="True"/>
                 </t>
                 <!-- Mobile Search button -->
                 <t t-call="website.website_search_box_input"
-                    search_type.f="slides"
+                    search_type.f="slide_channel"
                     placeholder.translate="Search courses..."
                     search="original_search or search_term"
                     _simple_button_layout="True"
                     _simple_button_classes.f="d-md-none btn-light">
-                    <input type="hidden" name="my" t-attf-value="#{1 if search_my else 0}"/>
+                    <input t-if="search_my" type="hidden" name="my" value="1"/>
                     <input t-if="search_slide_category" type="hidden" name="slide_category" t-att-value="search_slide_category" />
                     <input type="hidden" name="prevent_redirect" value="True"/>
                 </t>
