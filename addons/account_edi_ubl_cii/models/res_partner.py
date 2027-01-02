@@ -11,6 +11,7 @@ from odoo.addons.account_edi_ubl_cii.tools.partner_identifiers import (
     DEPRECATED_ELECTRONIC_ADDRESS_SCHEMES_CODELIST,
     ELECTRONIC_ADDRESS_SCHEMES_CODELIST,
     ELECTRONIC_ADDRESS_SCHEME_INVALID_CHARS_RE,
+    is_lu_mat_as_vat_endpoint,
 )
 
 
@@ -213,7 +214,13 @@ class ResPartner(models.Model):
 
     def _validate_identifier_by_scheme(self, scheme, value, validation=False):
         # EXTENDS 'base' - add basic Peppol validation for EAS schemes
-        validation_vals = super()._validate_identifier_by_scheme(scheme, value, validation=validation)
+
+        # TODO: remove when only VAT starts being allowed, temporary check to allow 9938:MAT as an endpoint for Peppol
+        if is_lu_mat_as_vat_endpoint(scheme, value):
+            validation_vals = super()._validate_identifier_by_scheme('0240', value, validation=validation)
+            validation_vals['scheme'] = scheme
+        else:
+            validation_vals = super()._validate_identifier_by_scheme(scheme, value, validation=validation)
         if validation_vals['value'] and scheme in ELECTRONIC_ADDRESS_SCHEMES_CODELIST:
             value = ELECTRONIC_ADDRESS_SCHEME_INVALID_CHARS_RE.sub('', validation_vals['value'])
             validation_vals['value'] = value

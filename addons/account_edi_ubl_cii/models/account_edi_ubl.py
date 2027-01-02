@@ -18,6 +18,7 @@ from odoo.addons.account_edi_ubl_cii.models.account_edi_common import (
 from odoo.addons.account_edi_ubl_cii.tools import CreditNote, DebitNote, Invoice
 from odoo.addons.account_edi_ubl_cii.tools.partner_identifiers import (
     ISO_6523_ICD_CODELIST,
+    is_lu_mat_as_vat_endpoint,
     normalize_vat_for_ubl,
 )
 from odoo.addons.account_edi_ubl_cii.tools.ubl_20_optional_fields import (
@@ -891,6 +892,8 @@ class AccountEdiUBL(models.AbstractModel):
             tax_scheme_id = 'VAT'
 
         if identifier_vals.get('scheme'):
+            if is_lu_mat_as_vat_endpoint(identifier_vals['scheme'], identifier_vals['value']):
+                return  # TODO: remove when 9938:MAT is not allowed anymore
             if identifier_vals['scheme'] == '0245' and commercial_partner.vat:
                 normalized_value = commercial_partner.vat
             else:
