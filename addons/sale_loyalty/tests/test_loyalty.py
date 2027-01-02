@@ -1489,6 +1489,7 @@ class TestLoyalty(TestSaleCouponCommon):
         claimable_rewards = sale_order._get_claimable_rewards()
         self.assertFalse(claimable_rewards.get(self.ewallet))
 
+<<<<<<< 19078e25406455037ee184e49da4f5d8b958321d
     def test_once_per_user_code_freed_on_cancel(self):
         """Cancelling the order that used a once per user code must let the customer use it
         again, starting with the cancelled order itself once it is reset to quotation."""
@@ -1517,6 +1518,26 @@ class TestLoyalty(TestSaleCouponCommon):
         with self.assertRaises(ValidationError):
             self._apply_promo_code(other_order, "WELCOME")
 
+||||||| 258948bce089758e8b5ed7237a4d632a3e217c1a
+=======
+    def test_ewallet_top_up_after_confirmation(self):
+        """Adding an eWallet top-up to a confirmed order credits the customer's eWallet on save."""
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [Command.create({"product_id": self.product_a.id})],
+        })
+        order.action_confirm()
+        order.order_line = [
+            Command.create({
+                "product_id": self.env.ref("loyalty.ewallet_product_50").id,
+                "tax_ids": False,
+            })
+        ]
+        self.assertEqual(self.ewallet.points, 60)
+        history = self.ewallet.history_ids.filtered(lambda h: h.order_id == order.id)
+        self.assertEqual(history.issued, 50)
+
+>>>>>>> da73727956121f78c496e443d41fb345905c8e8f
     @staticmethod
     def _get_reward_amount_tax_included(order):
         return sum(line.price_total for line in order.order_line if line.reward_id)
