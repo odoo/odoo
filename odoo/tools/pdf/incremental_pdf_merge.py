@@ -37,7 +37,7 @@ def get_page_media_box(page) -> RectangleObject:
     """
     try:
         return page.mediabox
-    except (TypeError, AssertionError):
+    except (TypeError, AssertionError, ValueError):
         return RectangleObject((0, 0, 612, 792))
 
 
