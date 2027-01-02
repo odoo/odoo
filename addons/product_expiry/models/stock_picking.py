@@ -48,7 +48,8 @@ class StockPicking(models.Model):
         }
 
     def _get_expired_move_lines(self):
+        auto_picked_lines = self._get_moves_to_auto_pick().move_line_ids
         return self.move_line_ids.filtered(lambda ml:
-            ml.picked and
+            (ml.picked or ml in auto_picked_lines) and
             (ml.lot_id.product_expiry_alert or (ml.removal_date and ml.removal_date <= datetime.datetime.now()))
         )

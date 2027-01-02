@@ -851,8 +851,8 @@ class TestStockLot(TestStockCommon):
             'removal_date': datetime.today() - timedelta(days=1),
             'quantity': 1,
         })
-        receipt.move_ids.picked = True
 
+        # Nothing is picked: the moves will be auto-picked at validation
         res = receipt.button_validate()
 
         self.assertEqual(res['res_model'], 'expiry.picking.confirmation')
