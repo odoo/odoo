@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-from odoo.tests.common import HttpCase, tagged
+from odoo.tests.common import HttpCase, new_test_user, tagged
 from odoo.exceptions import UserError
 
 CALL_API_METHOD = 'odoo.addons.l10n_tw_edi_ecpay_website_sale.controllers.main.call_ecpay_api'
@@ -30,6 +30,28 @@ class TestUi(HttpCase):
         })
         website.company_id.account_fiscal_country_id = website.company_id.country_id = cls.env.ref('base.tw')
         website.company_id.country_id.enforce_cities = False
+
+    def _create_portal_customer(self, **values):
+        user = new_test_user(self.env, login='tw_customer', groups='base.group_portal')
+        user.partner_id.write(values)
+        self.authenticate('tw_customer', 'tw_customer')
+        return user.partner_id
+
+    def _submit_address(self, customer, **values):
+        with patch(CALL_API_METHOD, return_value={'RtnCode': 0, 'CompanyName': False}):
+            return self.url_open('/my/address/submit', data={
+                'partner_id': customer.id,
+                'address_type': 'billing',
+                'name': customer.name,
+                'email': customer.email,
+                'phone': '+886 912 345 678',
+                'street': "Xinyi Road 33",
+                'city': "Taipei",
+                'zip': '10000',
+                'country_id': self.env.ref('base.tw').id,
+                'csrf_token': self.csrf_token(),
+                **values,
+            }).json()
 
     def test_validate_customer_info_error(self):
         with patch(CALL_API_METHOD, new=self._test_validation_mock):
@@ -72,6 +94,47 @@ class TestUi(HttpCase):
             'l10n_tw_edi_carrier_type': "3",
             'l10n_tw_edi_carrier_number': "/1234567",
         }])
+
+    def test_invalid_tax_id_does_not_create_company(self):
+        customer = self._create_portal_customer()
+        for address_type, use_delivery_as_billing, parent_name in (
+            ('billing', 'false', "Unknown TW Company"),
+            ('delivery', 'true', "Unknown TW Company"),
+            ('billing', 'false', ""),
+        ):
+            self._submit_address(
+                customer,
+                address_type=address_type,
+                use_delivery_as_billing=use_delivery_as_billing,
+                parent_name=parent_name,
+                vat='23638776',
+            )
+            self.assertFalse(customer.commercial_partner_id.is_company)
+
+    def test_open_cart_follows_the_paper_copy_choice_of_the_portal(self):
+        customer = self._create_portal_customer(l10n_tw_edi_require_paper_format=True)
+        order, cart = self.env['sale.order'].create([{
+            'partner_id': customer.id,
+            'website_id': self.env.ref('base.default_website').id,
+        }] * 2)
+        order.action_confirm()  # Portal locks some customer data after a first order
+        self._submit_address(customer, l10n_tw_edi_require_paper_format='')
+        self.assertFalse(cart.l10n_tw_edi_is_print)
+
+    def test_company_customer_can_save_addresses_without_changing_the_tax_id(self):
+        company = self.env['res.partner'].create({
+            'name': "TW Company",
+            'is_company': True,
+            'country_id': self.env.ref('base.tw').id,
+            'vat': '23638777',
+        })
+        customer = self._create_portal_customer(parent_id=company.id)
+        self.env['sale.order'].create({'partner_id': customer.id}).action_confirm()
+        for partner_id in (customer.id, ''):  # Edit the main address, then add another one
+            feedback = self._submit_address(
+                customer, partner_id=partner_id, parent_name="TW Company", vat='23638777'
+            )
+            self.assertNotIn('vat', feedback.get('invalid_fields', []))
 
     # -------------------------------------------------------------------------
     # Patched methods

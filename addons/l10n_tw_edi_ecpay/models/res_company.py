@@ -12,6 +12,10 @@ class ResCompany(models.Model):
     l10n_tw_edi_ecpay_hashIV = fields.Char(string="HashIV", groups="base.group_system")
 
     def _is_ecpay_enabled(self):
-        return bool(self.sudo().l10n_tw_edi_ecpay_merchant_id
-                and self.sudo().l10n_tw_edi_ecpay_hashkey
-                and self.sudo().l10n_tw_edi_ecpay_hashIV)
+        company_sudo = self.sudo()
+        return bool(
+            company_sudo.account_fiscal_country_id.code == 'TW'
+            and company_sudo.l10n_tw_edi_ecpay_merchant_id
+            and company_sudo.l10n_tw_edi_ecpay_hashkey
+            and company_sudo.l10n_tw_edi_ecpay_hashIV
+        )

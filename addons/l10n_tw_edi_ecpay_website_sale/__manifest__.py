@@ -12,6 +12,7 @@
     "depends": [
         "website_sale",
         "l10n_tw_edi_ecpay_sale",
+        "phone_validation",
     ],
     "data": [
         "data/data.xml",
@@ -25,6 +26,6 @@
             'l10n_tw_edi_ecpay_website_sale/static/tests/**/*',
         ],
     },
-    "auto_install": True,
+    "auto_install": ["website_sale", "l10n_tw_edi_ecpay_sale"],
     'post_init_hook': '_post_init_hook',
 }

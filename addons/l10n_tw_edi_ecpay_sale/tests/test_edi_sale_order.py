@@ -38,3 +38,22 @@ class L10nTWITestEdiSaleOrder(L10nTWITestEdi):
             'l10n_tw_edi_carrier_number': so.l10n_tw_edi_carrier_number,
             'l10n_tw_edi_carrier_number_2': so.l10n_tw_edi_carrier_number_2,
         }])
+
+    def test_paper_copy_follows_billing_address(self):
+        customer = self.env['res.partner'].create({'name': "Customer"})
+        paper_address = self.env['res.partner'].create({
+            'name': "Paper Address",
+            'parent_id': customer.id,
+            'type': 'invoice',
+            'l10n_tw_edi_require_paper_format': True,
+        })
+        order = self.env['sale.order'].sudo().create({
+            'partner_id': customer.id,
+            'partner_invoice_id': customer.id,
+            'l10n_tw_edi_carrier_type': '1',
+        })
+        order.partner_invoice_id = paper_address
+        self.assertRecordValues(order, [{
+            'l10n_tw_edi_is_print': True,
+            'l10n_tw_edi_carrier_type': False,
+        }])

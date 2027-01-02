@@ -214,8 +214,12 @@ class AccountMove(models.Model):
     @api.depends("l10n_tw_edi_love_code", "l10n_tw_edi_carrier_type", "partner_id")
     def _compute_is_print(self):
         for move in self:
-            if move.l10n_tw_edi_love_code or (move.partner_id.vat and move.l10n_tw_edi_carrier_type in [1, 2]):
-                move.l10n_tw_edi_is_print = False
+            move.l10n_tw_edi_is_print = (
+                move.partner_id.l10n_tw_edi_require_paper_format
+                and not move.l10n_tw_edi_love_code
+                and not move.l10n_tw_edi_carrier_type
+                and move.company_id._is_ecpay_enabled()
+            )
 
     @api.depends("l10n_tw_edi_is_print", "l10n_tw_edi_carrier_type", "partner_id")
     def _compute_love_code(self):
@@ -377,9 +381,10 @@ class AccountMove(models.Model):
         """
         Cleans and reformats a phone number string by handling different input formats.
 
-        The method first replaces a leading plus sign ('+') with a '0' and removes any
-        following space. It then removes all non-digit characters (including spaces,
-        dashes, and parentheses) to return a clean, continuous number string.
+        The method first replaces the Taiwanese country code with a '0'. For other numbers, it
+        replaces a leading plus sign ('+') with a '0' and removes any following space. It then
+        removes all non-digit characters (including spaces, dashes, and parentheses) to return a
+        clean, continuous number string.
 
         :param phone: The phone number as a string.
         :type phone: str
@@ -387,15 +392,18 @@ class AccountMove(models.Model):
         :rtype: str
 
         Example:
+            # Replaces the Taiwanese country code with '0', with or without a space after it
+            _reformat_phone_number('+886912345678')  # returns '0912345678'
+
             # Replaces leading '+' with '0' and removes spaces/dashes
             _reformat_phone_number('+1 555-123-4567')  # returns '05551234567'
 
             # Removes spaces and parentheses
             _reformat_phone_number('(555) 123 4567')  # returns '5551234567'
         """
-        cleaned_number = phone
+        cleaned_number = re.sub(r'^\+886\D*0?', '0', phone)
         # Replace leading '+' with '0'
-        if phone.startswith('+'):
+        if cleaned_number.startswith('+'):
             if ' ' in phone:
                 parts = phone.split(' ', 1)
                 cleaned_number = '0' + parts[1]
@@ -659,7 +667,7 @@ class AccountMove(models.Model):
                 json_data["NotifyMail"] = self.partner_id.email
             elif self.l10n_tw_edi_allowance_notify_way == "phone" and self.partner_id.phone:
                 json_data["AllowanceNotify"] = "S"
-                json_data["NotifyPhone"] = self.partner_id.phone.replace("+", "").replace(" ", "")
+                json_data["NotifyPhone"] = self._reformat_phone_number(self.partner_id.phone)
 
             json_data.update({
                 "InvoiceNo": self.l10n_tw_edi_ecpay_invoice_id,

@@ -59,6 +59,18 @@ class L10nTWITestEdiPosOrder(L10nTWITestEdi, TestPoSCommon):
             self.assertEqual(invoice.l10n_tw_edi_carrier_type, order.l10n_tw_edi_carrier_type)
             self.assertEqual(invoice.l10n_tw_edi_carrier_number, order.l10n_tw_edi_carrier_number)
 
+    def test_ticket_invoiced_without_choice_follows_the_paper_copy_preference(self):
+        self.partner_a.l10n_tw_edi_require_paper_format = True
+        with self.with_pos_session():
+            order = self._create_order({
+                'pos_order_lines_ui_args': [(self.product_a, 1)],
+                'payments': [(self.cash_pm1, 1050.0)],
+                'customer': self.partner_a,
+            })
+            with patch(CALL_API_METHOD, new=self._test_02_mock):
+                order.action_pos_order_invoice()
+            self.assertTrue(order.account_move.l10n_tw_edi_is_print)
+
     @freeze_time("2025-01-06 15:00:00")
     def test_02_invoiced_order_then_invoiced_refund(self):
         with self.with_pos_session():

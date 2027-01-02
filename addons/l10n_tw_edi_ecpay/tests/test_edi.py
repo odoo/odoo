@@ -57,6 +57,30 @@ class L10nTWITestEdi(TestAccountMoveSendCommon, HttpCase):
         )
         cls.basic_invoice_b2b.action_post()
 
+    def test_paper_copy_follows_the_customer_of_the_invoice(self):
+        self.partner_b.l10n_tw_edi_require_paper_format = True
+        invoice = self.init_invoice('out_invoice', partner=self.partner_a, products=self.product_a)
+        for partner in (self.partner_b, self.partner_a):
+            invoice.partner_id = partner
+            self.assertEqual(
+                invoice.l10n_tw_edi_is_print, partner.l10n_tw_edi_require_paper_format
+            )
+
+    def test_new_address_keeps_paper_copy_of_its_parent(self):
+        self.partner_a.l10n_tw_edi_require_paper_format = True
+        address = self.env['res.partner'].create({
+            'name': "Invoice Address",
+            'parent_id': self.partner_a.id,
+            'type': 'invoice',
+        })
+        self.assertTrue(address.l10n_tw_edi_require_paper_format)
+
+    def test_phone_country_code_is_replaced_in_all_formats(self):
+        for phone in ('+886 912 345 678', '+886912345678', '+886-912-345-678', '+886 0912345678'):
+            self.assertEqual(
+                self.env['account.move']._reformat_phone_number(phone), '0912345678', phone,
+            )
+
     def test_01_can_generate_file(self):
         """
         Simply test that with a valid configuration, we can generate the file.
