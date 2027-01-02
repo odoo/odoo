@@ -610,8 +610,7 @@ test("no search text triggers a reload", async () => {
     expect(updateCount).toBe(1);
 });
 
-test("search on enter/icon click is debounced", async () => {
-    let updateCount = 0;
+async function mountSearchBarWithSearchSteps() {
     class TestComponent extends Component {
         static template = xml`<SearchBar/>`;
         static components = { SearchBar };
@@ -619,7 +618,7 @@ test("search on enter/icon click is debounced", async () => {
         setup() {
             useOnChange(
                 () => [this.props.domain],
-                () => updateCount++,
+                () => expect.step("search"),
                 { initialRun: false }
             );
         }
@@ -630,26 +629,38 @@ test("search on enter/icon click is debounced", async () => {
         searchMenuTypes: [],
         searchViewId: false,
     });
+}
+
+test("search on enter is debounced", async () => {
+    await mountSearchBarWithSearchSteps();
 
     await keyDown("Enter");
-    expect(updateCount).toBe(1);
     await keyDown("Enter");
-    expect(updateCount).toBe(1);
-    await click(".o_searchview button");
-    expect(updateCount).toBe(1);
-
-    await advanceTime(500);
-
-    await click(".o_searchview button");
-    expect(updateCount).toBe(2);
-    await queryFirst(".o_searchview_input").focus();
-    await keyDown("Enter");
-    expect(updateCount).toBe(2);
+    expect.verifySteps(["search"]);
 
     await advanceTime(500);
 
     await keyDown("Enter");
-    expect(updateCount).toBe(3);
+    expect.verifySteps(["search"]);
+});
+
+test.tags("desktop");
+test("search icon runs the search, or selects the active suggestion", async () => {
+    await mountSearchBarWithSearchSteps();
+
+    await keyDown("Enter");
+    await click(".o_searchview button");
+    expect.verifySteps(["search"]);
+
+    await advanceTime(500);
+
+    await click(".o_searchview button");
+    expect.verifySteps(["search"]);
+
+    await editSearch("a");
+    await contains(`.o_searchview button`).click();
+    expect(`.o_searchview_input_container .o_facet_values`).toHaveText("a");
+    expect.verifySteps(["search"]);
 });
 
 test("selecting (no result) triggers a search bar rendering", async () => {
@@ -2516,36 +2527,34 @@ test("no rpc for getting display_name for facets if known", async () => {
     expect(getFacetTexts()).toEqual(["Bar = First record"]);
 });
 
-test.tags("desktop");
-test("clicking on search input trigger the search menu", async () => {
+test("open the search menu from the search input or the blank area around it", async () => {
     await mountWithSearch(SearchBar, {
         resModel: "partner",
     });
     await contains(`.o_searchview_input`).click();
     expect(`.o_search_bar_menu`).toHaveCount(1);
-});
-
-test.tags("desktop");
-test("pointerDown on the search input should not hide the search menu", async () => {
-    await mountWithSearch(SearchBar, {
-        resModel: "partner",
-    });
-    await contains(".o_searchview_input").click();
-    expect(`.o_search_bar_menu`).toHaveCount(1);
 
     await pointerDown(".o_searchview_input");
     await animationFrame();
-    expect(`.o_search_bar_menu`).toHaveCount(1);
-});
-
-test("clicking on the searchview icon trigger the search", async () => {
-    await mountWithSearch(SearchBar, {
-        resModel: "partner",
-        searchViewId: false,
+    expect(`.o_search_bar_menu`).toHaveCount(1, {
+        message: "pressing the input keeps the menu open",
     });
-    await editSearch("a");
-    await contains(`.o_searchview button`).click();
-    expect(`.o_searchview_input_container .o_facet_values`).toHaveText("a");
+
+    await pointerDown(".o_searchview");
+    await animationFrame();
+    expect(`.o_search_bar_menu`).toHaveCount(1, {
+        message: "pressing the blank area keeps the menu open",
+    });
+
+    await click(document.body);
+    await animationFrame();
+    expect(`.o_search_bar_menu`).toHaveCount(0);
+
+    await contains(`.o_searchview`).click();
+    expect(`.o_search_bar_menu`).toHaveCount(1, {
+        message: "the blank area acts as the input, too narrow to be tapped next to facets",
+    });
+    expect(`.o_searchview_input`).toBeFocused();
 });
 
 test("facets display with any / not any operator", async function () {

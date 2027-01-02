@@ -12,8 +12,8 @@
                 bottomSheet="false"
             >
                 <div class="d-flex w-100">
-                    <div class="form-control d-print-contents d-flex align-items-center py-1" role="search" aria-autocomplete="list">
-                        <i class="d-print-none oi me-2" data-icon="search" aria-hidden="true"/>
+                    <div class="form-control d-print-contents d-flex align-items-center py-1" role="search" aria-autocomplete="list" t-on-click="this.onSearchBoxClick">
+                        <i class="d-none d-md-inline-block d-print-none oi me-2" data-icon="search" aria-hidden="true"/>
                         <div class="d-flex flex-grow-1 flex-wrap gap-1 mw-100">
                             <t t-call="web.OfflineSearchBar.Facets" facets="this.currentSearch().facets"/>
                             <div t-if="this.canRemoveSearch()" class="o_searchview_facet d-print-none rounded-2 bg-200 px-1 cursor-pointer" data-tooltip="Clear search" t-on-click.stop="this.onRemoveSearch">
@@ -23,7 +23,7 @@
                                 <i class="oi small" data-icon="close"/>
                             </div>
                             <input type="text"
-                                class="o_searchview_input o_input d-print-none flex-grow-1 w-auto border-0"
+                                class="o_searchview_input o_input d-print-none flex-grow-1 w-0 w-md-auto border-0"
                                 accesskey="Q"
                                 placeholder="Search..."
                                 role="searchbox"

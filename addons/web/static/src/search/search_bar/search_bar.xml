@@ -163,8 +163,8 @@
                 popoverWillCloseOnClickAway="this.popoverWillCloseOnClickAway"
             >
                 <div class="o_searchview form-control d-print-contents d-flex align-items-center py-1 bg-view"
-                    role="search" aria-autocomplete="list">
-                    <button class="d-print-none btn border-0 p-0"
+                    role="search" aria-autocomplete="list" t-ref="this.searchViewRef" t-on-click="this.onSearchViewClick">
+                    <button class="d-none d-md-inline-block d-print-none btn border-0 p-0"
                         aria-label="Search..."
                         title="Search..."
                         t-on-click="this.onClickSearchIcon"
@@ -176,12 +176,11 @@
                     <div class="o_searchview_input_container d-flex flex-grow-1 flex-wrap gap-1 align-items-center mw-100" t-ref="this.facetContainerRef">
                         <t t-call="web.SearchBar.Facets"/>
                         <input type="text"
-                            class="o_searchview_input o_input d-print-none flex-grow-1 w-auto border-0"
+                            class="o_searchview_input o_input d-print-none flex-grow-1 w-0 w-md-auto border-0"
                             accesskey="Q"
                             placeholder="Search..."
                             role="searchbox"
                             t-ref="this.inputRef"
-                            t-on-click="this.onSearchClick"
                             t-on-input="this.onSearchInput"
                             t-on-compositionend="this.onCompositionEnd"
                         />

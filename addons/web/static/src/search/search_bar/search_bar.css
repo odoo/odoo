@@ -13,7 +13,8 @@
         animation: animate .25s ease-out;
     }
 
-    &:not(.o_facet_groupby):hover {
+    &:not(.o_facet_groupby):hover,
+    .o_touch_device &:not(.o_facet_groupby) {
         box-shadow: 0 0 0 1px var(--o-border-color, var(--o-bs-border-color));
     }
 
@@ -63,6 +64,20 @@
         .o_facet_overlay {
             background-color: var(--o-main-favorite-color);
             color: var(--o-main-favorite-color-contrast);
+        }
+    }
+}
+
+.o_searchview_input {
+    .o_searchview_facet ~ &::placeholder {
+        color: transparent;
+    }
+
+    /* Stay on the line of the facets, unless there is not enough room for the query.
+       Growing on focus would move the input between the tap and its click. */
+    @media screen and (max-width: 767.98px) {
+        &:not(:placeholder-shown) {
+            min-width: 50%;
         }
     }
 }

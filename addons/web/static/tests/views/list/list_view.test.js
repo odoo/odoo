@@ -21855,8 +21855,11 @@ test(`[Offline] cache web_search_read: enable filter online/offline`, async () =
     await setOffline(true);
 
     expect(".o_offline_search_bar").toHaveCount(1);
-    await contains(".o_offline_search_bar .o_searchview_input").click();
+    await contains(".o_offline_search_bar .form-control").click();
     expect(".o_search_bar_menu_offline .o-dropdown-item").toHaveCount(1);
+    expect(".o_offline_search_bar .o_searchview_input").toBeFocused({
+        message: "the blank area acts as the input, too narrow to be tapped next to facets",
+    });
     await contains(".o_search_bar_menu_offline .o-dropdown-item").click();
     expect(queryAllTexts(`.o_list_char`)).toEqual(["blip", "blip"]);
     await contains(".o_searchview_facet [data-icon='close']").click();
