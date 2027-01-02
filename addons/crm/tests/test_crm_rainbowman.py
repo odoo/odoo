@@ -256,15 +256,19 @@ class TestCrmLeadRainbowmanMessages(TestCrmCommon):
             self.flush_tracking()
             all_leads.invalidate_recordset(['duration_tracking'])
 
-            # Create new lead with no changed stage to get 'straight to the win' message
-
-            lead_first_to_last = self.env['crm.lead'].create({
+            # Create new lead with no changed stage to get 'straight to the win' message.
+            # One with a team inside a team stage, another one without team in a general stage.
+            values = {
                 'name': 'lead',
                 'type': 'opportunity',
-                'stage_id': self.stage_team1_1.id,
                 'user_id': self.user_sales_manager.id,
-            })
+            }
+            lead_first_to_last, lead_first_to_last_no_team = self.env['crm.lead'].create([
+                {**values, 'stage_id': self.stage_team1_1.id},
+                {**values, 'stage_id': self.stage_gen_1, 'team_id': False},
+            ])
             self._update_create_date(lead_first_to_last, jan1_12pm)
+            self._update_create_date(lead_first_to_last_no_team, jan1_12pm)
             self.flush_tracking()
             all_leads.invalidate_recordset(['duration_tracking'])
             msg_first_to_last = self._set_won_get_rainbowman_message(lead_first_to_last, self.user_sales_manager)
@@ -272,6 +276,12 @@ class TestCrmLeadRainbowmanMessages(TestCrmCommon):
                 msg_first_to_last,
                 'No detours, no delays - from New straight to the win! 🚀',
                 'First stage to last stage',
+            )
+            msg_first_to_last_no_team = self._set_won_get_rainbowman_message(lead_first_to_last_no_team, self.user_sales_manager)
+            self.assertEqual(
+                msg_first_to_last_no_team,
+                'No detours, no delays - from Generic stage straight to the win! 🚀',
+                'First stage to last stage without team',
             )
 
             self.assertFalse(
