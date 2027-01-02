@@ -49,6 +49,7 @@
                                 <a class="fs-4 fw-bold" type="object" name="open_action" context="{'is_self_billing': is_self_billing, 'show_fetch_in_einvoices_button': show_fetch_in_einvoices_button, 'show_refresh_out_einvoices_status_button': show_refresh_out_einvoices_status_button}" groups="account.group_account_readonly"><field name="name"/></a>
                                 <span class="fs-4 fw-bold" groups="!account.group_account_readonly"><field name="name"/></span>
                             </t>
+                            <a t-elif="journal_type == 'sale'" class="fs-4 fw-bold" type="object" name="open_action" context="{'search_default_posted': 1, 'is_self_billing': is_self_billing, 'show_fetch_in_einvoices_button': show_fetch_in_einvoices_button, 'show_refresh_out_einvoices_status_button': show_refresh_out_einvoices_status_button}"><field name="name"/></a>
                             <a t-else="" class="fs-4 fw-bold" type="object" name="open_action" context="{'is_self_billing': is_self_billing, 'show_fetch_in_einvoices_button': show_fetch_in_einvoices_button, 'show_refresh_out_einvoices_status_button': show_refresh_out_einvoices_status_button}"><field name="name"/></a>
                             <t t-if="dashboard.show_company" groups="base.group_multi_company" >
                                 <span class="small fw-bold ms-1"> - <field name="company_id"/></span>
