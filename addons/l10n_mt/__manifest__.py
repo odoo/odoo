@@ -17,6 +17,8 @@ Malta basic package that contains the chart of accounts, the taxes, tax reports,
     'data': [
         'data/menuitem_data.xml',
         'data/account_tax_report_data.xml',
+        'views/res_company.xml',
+        'views/report_invoice.xml',
     ],
     'demo': [
         'demo/demo_company.xml',
