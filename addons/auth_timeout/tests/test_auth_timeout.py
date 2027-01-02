@@ -558,3 +558,33 @@ class TestAuthTimeoutHttp(HttpCase):
             },
         ):
             self.start_tour("/odoo", "auth_timeout_tour_lock_timeout_inactivity_2fa", login=self.user.login)
+
+    def test_auth_timeout_tour_totp_mail(self):
+        """The code by email must only be sent when the user requests it, not when the check identity form opens."""
+        session_id = self.authenticate(self.user.login, self.user.login).sid
+        self.set_session_last_check_identity(session_id, time.time())
+        self.set_auth_totp_mail()
+
+        Users = self.env.registry["res.users"]
+        origin_send_totp_mail_code = Users._send_totp_mail_code
+        sent = []
+
+        def _send_totp_mail_code(self):
+            sent.append(self.id)
+            return origin_send_totp_mail_code(self)
+
+        for tour, mfa in (
+            ("auth_timeout_tour_lock_timeout_inactivity_totp_mail", False),
+            ("auth_timeout_tour_lock_timeout_inactivity_totp_mail_2fa", True),
+        ):
+            sent.clear()
+            with (
+                patch.object(Users, "_send_totp_mail_code", _send_totp_mail_code),
+                patch.object(
+                    self.env.registry["res.groups"],
+                    "_get_lock_timeouts",
+                    return_value={"lock_timeout": [], "lock_timeout_inactivity": [(1, mfa)]},
+                ),
+            ):
+                self.start_tour("/odoo", tour, login=self.user.login)
+            self.assertEqual(sent, [self.user.id], "Exactly one code must be sent, on the user request")

@@ -51,6 +51,7 @@ export class CheckIdentityForm extends Component {
         this.state = useState({
             error: false,
             authMethod: null,
+            totpMailSent: false,
         });
         onWillStart(async () => {
             const data = await this.checkIdentity.getInitData();
@@ -71,6 +72,9 @@ export class CheckIdentityForm extends Component {
     setAuthMethods(authMethods) {
         this.authMethods = authMethods;
         this.state.authMethod = this.authMethods[0];
+        // Don't send the code on dialog open to avoid all tabs
+        // locking at once and hitting the rate-limit.
+        this.state.totpMailSent = false;
     }
 
     getAuthMethodFormTemplate(authMethod) {
@@ -97,6 +101,11 @@ export class CheckIdentityForm extends Component {
             const result = await this.checkIdentity.check(formValues);
             if (result?.mfa) {
                 this.setAuthMethods(result.auth_methods);
+                // The user just confirmed their password in this tab
+                // Send the code right away as the login page does.
+                if (this.state.authMethod === "totp_mail") {
+                    await this.sendTotpMailCode();
+                }
             }
         } catch (error) {
             if (error.data) {
@@ -119,15 +128,22 @@ export class CheckIdentityForm extends Component {
     async onChangeAuthMethod(ev) {
         this.state.authMethod = ev.target.dataset.authMethod;
         this.state.error = false;
-        if (this.state.authMethod == "totp_mail") {
-            try {
-                await rpc("/auth-timeout/send-totp-mail-code");
-            } catch (error) {
-                if (error.data) {
-                    this.state.error = error.data.message;
-                } else {
-                    this.state.error = "The code could not be sent by email";
-                }
+        this.state.totpMailSent = false;
+        if (this.state.authMethod === "totp_mail") {
+            await this.sendTotpMailCode();
+        }
+    }
+
+    async sendTotpMailCode() {
+        this.state.error = false;
+        try {
+            await rpc("/auth-timeout/send-totp-mail-code");
+            this.state.totpMailSent = true;
+        } catch (error) {
+            if (error.data) {
+                this.state.error = error.data.message;
+            } else {
+                this.state.error = "The code could not be sent by email";
             }
         }
     }

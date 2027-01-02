@@ -206,3 +206,62 @@ registry.category("web_tour.tours").add("auth_timeout_tour_lock_timeout_inactivi
         assertRPC,
     ],
 });
+
+const checkIdentityTotpMailVerifySteps = [
+    {
+        content: "Fill the code sent by email",
+        trigger: "form#totp_mail input[name=token]",
+        run: "edit 111111",
+    },
+    {
+        content: "Verify",
+        trigger: "form#totp_mail button[type=submit]",
+        run: "click",
+    },
+];
+
+const checkIdentityTotpMailSteps = [
+    {
+        content: "The code by email is not sent when the form is displayed, the user must request it",
+        trigger: "form#totp_mail:not(:has(input[name=token])) button.o_auth_timeout_send_totp_mail",
+        run: "click",
+    },
+    ...checkIdentityTotpMailVerifySteps,
+];
+
+registry.category("web_tour.tours").add("auth_timeout_tour_lock_timeout_inactivity_totp_mail", {
+    url: "/odoo",
+    steps: () => [
+        assertCheckIdentityForm,
+        assertNoRPC,
+        ...checkIdentityTotpMailSteps,
+        assertRPC,
+    ],
+});
+
+registry.category("web_tour.tours").add("auth_timeout_tour_lock_timeout_inactivity_totp_mail_2fa", {
+    url: "/odoo",
+    steps: () => [
+        assertCheckIdentityForm,
+        assertNoRPC,
+        {
+            content: "Switch to password authentication",
+            trigger: 'a[data-auth-method="password"]',
+            run: "click",
+        },
+        {
+            content: "Fill the password",
+            trigger: "form#password input",
+            run: "edit foobarbaz",
+        },
+        {
+            content: "Confirm",
+            trigger: "form#password button",
+            run: "click",
+        },
+        assertNoRPC,
+        // The code is sent right after the password, without having to request it.
+        ...checkIdentityTotpMailVerifySteps,
+        assertRPC,
+    ],
+});
