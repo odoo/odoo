@@ -16,23 +16,23 @@
                             </div>
 
                             <div name="employee-info" class="text-small">
-                                <span><t t-out="config['name']"/> : <t t-out="extra_data['time']"/></span><br/>
-                                <span t-if="extra_data.get('employee_name')">By: <t t-out="extra_data['employee_name']"/></span>
+                                <table class="receipt-cols">
+                                    <tr>
+                                        <td class="text-start"><t t-out="config['name']"/> : <t t-out="extra_data['time']"/></td>
+                                        <td t-if="extra_data.get('employee_name')" class="text-end">By: <t t-out="extra_data['employee_name']"/></td>
+                                    </tr>
+                                </table>
                             </div>
-                            <div name="order-info" class="mt-2 text-huge">
-                                <div name="tracking-number">
-                                    <span t-out="extra_data['prefix']"/>
-                                    <span> </span>
-                                    <span class="text-bold" t-out="order['tracking_number']"/>
-                                </div>
-                                <div t-if="extra_data.get('order_label')" name="order-label" class="text-large" t-out="extra_data['order_label']" />
-                            </div>
+                            <table class="receipt-cols text-normal">
+                                <tr>
+                                    <td name="order-reference" class="text-start" t-out="order['pos_reference']" />
+                                </tr>
+                            </table>
                             <div t-if="extra_data.get('customer')" name="customer-info" class="text-small">
                                 <div t-if="extra_data['customer'].get('address')" t-out="extra_data['customer']['address']" />
                                 <div t-if="extra_data['customer'].get('phone')" t-out="extra_data['customer']['phone']" />
                                 <div t-if="extra_data['customer'].get('email')" t-out="extra_data['customer']['email']" />
                             </div>
-                            <div name="order-reference" t-out="order['pos_reference']" />
                         </div>
                         <hr style="border: none; border-top: 4px dashed black;"/>
                         <div name="body" class="pos-receipt-body pb-5">
@@ -57,47 +57,76 @@
                                     <t t-call="point_of_sale.pos_order_change_receipt_line" />
                                 </div>
                             </t>
-                            <t t-if="extra_data.get('general_customer_note')" t-set="extraNoteClass" t-value="'mb-3'"/>
-                            <t t-else="" t-set="extraNoteClass" t-value="''"/>
-                            <div t-if="extra_data.get('internal_note')" name="new-changes-internal-note" t-attf-class="new-changes w-100 {{extraNoteClass}}">
-                                <div class="pos-receipt-title text-center text-insane w-100 text-bold">
-                                    <strong>INTERNAL NOTE</strong>
-                                </div>
-                                <div class="text-center text-large text-italic" t-out="extra_data['internal_note']" />
-                            </div>
-
-                            <div t-if="extra_data['general_customer_note']" name="new-changes-customer-note" class="new-changes w-100">
-                                <div class="pos-receipt-title text-center text-insane w-100 text-bold">
-                                    <strong>CUSTOMER NOTE</strong>
-                                </div>
-                                <div class="text-center text-large text-italic" t-out="extra_data['general_customer_note']" />
-                            </div>
+                            <t t-if="extra_data.get('internal_note')">
+                                <t t-set="title">INTERNAL NOTE</t>
+                                <t t-set="text" t-value="extra_data['internal_note']"/>
+                                <t t-call="point_of_sale.pos_order_change_receipt_note"/>
+                            </t>
+                            <t t-if="extra_data.get('general_customer_note')">
+                                <t t-set="title">CUSTOMER NOTE</t>
+                                <t t-set="text" t-value="extra_data['general_customer_note']"/>
+                                <t t-call="point_of_sale.pos_order_change_receipt_note"/>
+                            </t>
                         </div>
                     </div>
                 </body>
             </html>
         </template>
 
+        <template id="point_of_sale.pos_order_change_receipt_note">
+            <div class="receipt-note mt-1">
+                <div class="receipt-note-title" t-out="title"/>
+                <div class="text-large text-bold px-2 py-1" t-out="text"/>
+            </div>
+        </template>
+        <template id="point_of_sale.pos_order_change_receipt_line_notes">
+            <t t-if="line.get('note')">
+                <t t-set="title">INTERNAL NOTE</t>
+                <t t-set="text" t-value="line['note']"/>
+                <t t-call="point_of_sale.pos_order_change_receipt_note"/>
+            </t>
+            <t t-if="line.get('customer_note')">
+                <t t-set="title">CUSTOMER NOTE</t>
+                <t t-set="text" t-value="line['customer_note']"/>
+                <t t-call="point_of_sale.pos_order_change_receipt_note"/>
+            </t>
+        </template>
+
         <template id="point_of_sale.pos_order_change_receipt_line">
-            <t t-if="line['combo_parent_uuid']" t-set="extraComboLineClass" t-value="'ps-5'"/>
-            <t t-else="" t-set="extraComboLineClass" t-value="''"/>
-            <div t-attf-class="orderline text-large {{extraComboLineClass}}">
-                <div class="text-huge">
-                    <span class="me-3 font-monospace" t-out="line['quantity']"/>
-                    <span class="product-name text-break" t-out="line['basic_name']"/>
-                </div>
-                <div t-if="line.get('attribute_value_names') and len(line['attribute_value_names'])" class="ps-5">
-                    <t t-foreach="line['attribute_value_names']" t-as="name">
-                        <div class="text-large">- <t t-out="name" /></div>
-                    </t>
-                </div>
-                <div t-if="line.get('pack_lot_lines') and len(line['pack_lot_lines'])" class="ps-5">
-                    <t t-foreach="line['pack_lot_lines']" t-as="name">
-                        <div class="text-normal">• <t t-out="name" /></div>
-                    </t>
-                </div>
-                <div t-if="line.get('note')" class="text-italic" t-out="line['note']"/>
-                <div t-if="line.get('customer_note')" class="text-italic" t-out="line['customer_note']"/>
+            <t t-set="isComboParent" t-value="line.get('combo_line_ids') and len(line['combo_line_ids'])"/>
+            <t t-if="line['combo_parent_uuid']" t-set="lineClass" t-value="'receipt-combo-item ms-2 px-2 pt-1'"/>
+            <t t-else="" t-set="lineClass" t-value="'mt-3'"/>
+            <div t-attf-class="orderline text-large {{ lineClass }}">
+                <t t-if="isComboParent">
+                    <div class="text-bold">
+                        <span name="quantity" t-out="line['quantity']"/> COMBO · <span class="product-name text-break" t-out="line['basic_name']"/>
+                    </div>
+                    <t t-call="point_of_sale.pos_order_change_receipt_line_notes"/>
+                </t>
+                <table t-else="" class="receipt-cols">
+                    <tr>
+                        <td class="receipt-col-fit">
+                            <span name="quantity" class="font-monospace text-bold text-huge" t-out="line['quantity']"/>
+                        </td>
+                        <td>
+                            <div class="text-huge">
+                                <span class="product-name text-break" t-out="line['basic_name']"/>
+                            </div>
+                            <t t-foreach="line.get('attribute_labels') or line.get('attribute_value_names') or []" t-as="name">
+                                <table class="receipt-cols">
+                                    <tr>
+                                        <td name="bullet" class="receipt-col-fit pe-2 text-bold">•</td>
+                                        <td class="text-bold" t-out="name"/>
+                                    </tr>
+                                </table>
+                            </t>
+                            <t t-foreach="line.get('pack_lot_lines') or []" t-as="name">
+                                <div class="text-normal">• <t t-out="name"/></div>
+                            </t>
+                            <t t-call="point_of_sale.pos_order_change_receipt_line_notes"/>
+                        </td>
+                    </tr>
+                </table>
             </div>
         </template>
     </data>

@@ -407,6 +407,27 @@ export class GeneratePrinterData {
         return filterChangeByCategories(categoryIdsSet, orderChange, this.models, opts);
     }
 
+    addComboParents(lines) {
+        const presentUuids = new Set(lines.map((line) => line.uuid));
+        const result = [];
+        for (const line of lines) {
+            const parentUuid = line.combo_parent_uuid;
+            if (parentUuid && !presentUuids.has(parentUuid)) {
+                const parent = this.order.lines.find((l) => l.uuid === parentUuid);
+                if (parent) {
+                    presentUuids.add(parentUuid);
+                    result.push({
+                        ...this.order.dataMaker(parent, parent.qty).data,
+                        note: false,
+                        customer_note: false,
+                    });
+                }
+            }
+            result.push(line);
+        }
+        return result;
+    }
+
     generatePreparationReceipts(orderChange, categoryIdsSet, opts = {}) {
         const changes = this.generatePreparationChanges(orderChange, categoryIdsSet, opts);
         const receiptsData = [];
@@ -433,7 +454,7 @@ export class GeneratePrinterData {
             receiptsData.push(
                 this.preparePreparationGroupedData({
                     title: noteUpdateTitle || _t("NOTE UPDATE"),
-                    data: printNoteUpdateData ? changes.noteUpdate : [],
+                    data: printNoteUpdateData ? this.addComboParents(changes.noteUpdate) : [],
                 })
             );
         }

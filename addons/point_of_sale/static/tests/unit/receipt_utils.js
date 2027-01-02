@@ -295,7 +295,7 @@ export const expectOrderChangeTicket = (ticket, expected) => {
                 expect(normalizeText(orderline.textContent)).toInclude(line.quantity);
             }
             if (line.customer_note) {
-                const note = orderline.querySelector(".text-italic");
+                const note = orderline.querySelector(".receipt-note");
                 expect(Boolean(note)).toBe(true);
                 expect(normalizeText(note.textContent)).toInclude(line.customer_note);
             }

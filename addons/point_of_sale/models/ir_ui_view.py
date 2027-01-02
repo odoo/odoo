@@ -38,6 +38,8 @@ class IrUiView(models.Model):
             'point_of_sale.pos_order_change_receipt',
             'point_of_sale.pos_order_change_receipt_zpl',
             'point_of_sale.pos_order_change_receipt_line',
+            'point_of_sale.pos_order_change_receipt_note',
+            'point_of_sale.pos_order_change_receipt_line_notes',
             'point_of_sale.pos_cash_move_receipt',
             'point_of_sale.pos_tip_receipt',
             'point_of_sale.pos_sale_details_receipt',

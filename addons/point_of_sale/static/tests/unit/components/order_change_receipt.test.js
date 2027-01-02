@@ -95,7 +95,7 @@ test("order change ticket renders general customer note section", async () => {
         changes[changes.length - 1]
     );
 
-    const noteSection = [...ticket.querySelectorAll(".new-changes")].find((el) =>
+    const noteSection = [...ticket.querySelectorAll(".receipt-note")].find((el) =>
         normalizeText(el.textContent).includes("CUSTOMER NOTE")
     );
     expect(Boolean(noteSection)).toBe(true, {

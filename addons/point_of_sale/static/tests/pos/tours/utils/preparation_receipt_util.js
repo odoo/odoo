@@ -83,10 +83,11 @@ export function checkPreparationTicketData(
                 continue;
             }
 
-            const name = line.firstChild.children[1].innerHTML;
-            const qty = line.firstChild.children[0].innerHTML;
-            const domAttrs = Object.values(line.children[1]?.children || []);
-            const attrs = domAttrs.map((c) => c.innerHTML).filter(Boolean);
+            const name = line.querySelector(".product-name").innerHTML;
+            const qty = line.querySelector("[name='quantity']").innerHTML;
+            const attrs = [...line.querySelectorAll("td[name='bullet'] + td")]
+                .map((c) => c.innerHTML)
+                .filter(Boolean);
 
             if (values.qty != qty) {
                 throw new Error(
