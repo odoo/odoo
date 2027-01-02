@@ -7,6 +7,36 @@ from odoo import api, models
 class ReportMrpReport_Bom_Structure(models.AbstractModel):
     _inherit = 'report.mrp.report_bom_structure'
 
+    def _get_report_values(self, docids, data=None):
+        if data and data.get('subcontractor_id'):
+            self = self.with_context(current_subcontractor_id=int(data['subcontractor_id']), bom_id=int(docids[0]))  # noqa: PLW0642
+        return super()._get_report_values(docids, data)
+
+    def _get_report_data(self, bom_id, searchQty=0, searchVariant=False):
+        res = super()._get_report_data(bom_id, searchQty, searchVariant)
+        lines = res['lines']
+        bom, product = lines['bom'], lines['product']
+        subcontractor_id = lines.get('subcontracting', {}).get('partner_id', False)
+        if bom.type == 'subcontract' and len(subcontractors := self._get_priced_subcontractors(product, bom)) > 1:
+            lines['subcontractors'] = [{'id': partner.id, 'name': partner.display_name} for partner in subcontractors]
+        if lines['route_type'] == 'subcontract' and product.purchase_ok and self.env.user.has_group('purchase.group_purchase_user'):
+            lines.update({
+                'vendor_id': subcontractor_id,
+                'bom_uom_id': bom.uom_id.id,
+            })
+        return res
+
+    def _get_priced_subcontractors(self, product, bom):
+        if not product:
+            return self.env['res.partner']
+        return product._get_filtered_sellers(quantity=None, params={'subcontractor_ids': bom.subcontractor_ids}).partner_id
+
+    def _get_subcontractors(self, product, bom):
+        partner = self.env['res.partner'].browse(self.env.context.get('current_subcontractor_id'))
+        if bom.id == self.env.context.get('bom_id') and partner in self._get_priced_subcontractors(product, bom):
+            return partner
+        return super()._get_subcontractors(product, bom)
+
     @api.model
     def _is_buy_route(self, rules, product, bom):
         return super()._is_buy_route(rules, product, bom) and (not bom or bom.type != 'subcontract')
