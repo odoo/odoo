@@ -133,7 +133,7 @@
                     }"
                     context="{'product_id': product_id}"
                     widget="many2one_uom"/>
-                <field name="price" widget="monetary"/>
+                <field name="price" widget="monetary" options="{'field_digits': True}"/>
                 <field name="discount" optional="hide"/>
                 <field name="currency_id" groups="base.group_multi_currency" optional="hide"/>
                 <field name="delay" optional="show"/>
