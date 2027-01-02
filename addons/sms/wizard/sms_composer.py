@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
 from ast import literal_eval
 from uuid import uuid4
 
-from odoo import api, fields, models, _
+from odoo import _, api, fields, models
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.sms.tools.sms_tools import sms_content_to_rendered_html
-from odoo.tools import html2plaintext, plaintext2html
 from odoo.exceptions import UserError
+from odoo.tools import html2plaintext, plaintext2html
 
 
 class SmsComposer(models.TransientModel):
@@ -22,13 +23,17 @@ class SmsComposer(models.TransientModel):
         scheduled_message_id = result.get('mail_scheduled_message_id') or self.env.context.get('default_mail_scheduled_message_id')
         if scheduled_message_id:
             scheduled_message = self.env['mail.scheduled.message'].browse(scheduled_message_id)
+            notification_parameters = json.loads(scheduled_message.notification_parameters or '{}')
             values = {
                 'composition_mode': 'comment',
                 'mail_scheduled_message_id': scheduled_message.id,
+                'number_field_name': notification_parameters.get('number_field', False),
                 'res_id': scheduled_message.res_id,
                 'res_model': scheduled_message.model,
                 'scheduled_date': scheduled_message.scheduled_date,
             }
+            if sms_number := notification_parameters.get('sms_number'):
+                values['recipient_single_number_itf'] = sms_number
         else:
             values = {
                 'res_model': result.get('res_model') or self.env.context.get('active_model'),
@@ -201,7 +206,7 @@ class SmsComposer(models.TransientModel):
     def _compute_body(self):
         for record in self:
             if record.mail_scheduled_message_id:
-                record.body = html2plaintext(record.mail_scheduled_message_id.body)
+                record.body = html2plaintext(record.mail_scheduled_message_id.body, include_references=False)
             elif record.template_id and record.composition_mode == 'comment' and record.res_id:
                 additional_context = record._get_additional_render_context().get('body', {})
                 record.body = record.template_id._render_field('body', [record.res_id], compute_lang=True, add_context=additional_context)[record.res_id]
@@ -283,6 +288,9 @@ class SmsComposer(models.TransientModel):
     def _prepare_schedule_message_post_values(self):
         self.ensure_one()
 
+        # recipient chosen now, see 'mail.scheduled.message._get_sms_post_values()'
+        record = self._get_records()
+        partner = record._phone_get_recipients_info(force_field=self.number_field_name)[record.id]['partner']
         return {
             'attachment_ids': [],
             'author_id': self.env.user.partner_id.id,
@@ -290,11 +298,21 @@ class SmsComposer(models.TransientModel):
             'composition_comment_option': False,
             'is_note': False,
             'model': self.res_model,
-            'notification_parameters': '{}',
-            'partner_ids': [],
+            'notification_parameters': json.dumps(self._prepare_schedule_message_notification_parameters()),
+            'partner_ids': partner.ids,
             'res_id': self.res_id,
             'scheduled_date': self.scheduled_date,
             'send_method': 'sms',
+        }
+
+    def _prepare_schedule_message_notification_parameters(self):
+        """ Number to notify, and number field to edit the scheduled SMS. """
+        self.ensure_one()
+        return {
+            'number_field': self.number_field_name,
+            'sms_number': self._get_records()._phone_format(
+                number=self.recipient_single_number_itf or self.recipient_single_number,
+            ),
         }
 
     def _action_schedule_message(self):
@@ -308,6 +326,9 @@ class SmsComposer(models.TransientModel):
 
         if not self.scheduled_date:
             raise UserError(_("A scheduled date is needed to schedule a message"))
+
+        if not self.recipient_single_valid:
+            raise UserError(_('Invalid recipient number. Please update it.'))
 
         vals = self._prepare_schedule_message_post_values()
 
