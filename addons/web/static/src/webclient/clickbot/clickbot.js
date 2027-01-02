@@ -9,7 +9,6 @@ import { rpcBus } from "@web/core/network/rpc";
 import { ClickbotOverlay } from "@web/webclient/clickbot/clickbot_overlay";
 
 export const SUCCESS_SIGNAL = "clickbot test succeeded";
-export const FAILURE_SIGNAL = "clickbot test failed";
 
 export class ClickbotStopError extends Error {}
 
@@ -252,13 +251,18 @@ class Clickbot {
             }
 
             this._logStatistics();
+<<<<<<< 20cd4338cb9fe35b688f34fa2b147ce66c1dde2d
             const totalErrors =
                 this.state.onlineStats.errorMenuCount +
                 (this.state.offline ? this.state.offlineStats.errorMenuCount : 0);
             if (totalErrors === 0) {
+||||||| 5624d481ccaac18c290cfb87c0f893ec1ccefb76
+            if (this.state.errorMenuCount === 0) {
+=======
+            // on failure, the errors were already logged for each menu in error
+            if (this.state.errorMenuCount === 0) {
+>>>>>>> ea338896706fa0608d29bc9b86ac3cafa5940db2
                 console.log(SUCCESS_SIGNAL);
-            } else {
-                this._originalError(FAILURE_SIGNAL);
             }
         } catch (err) {
             this._logStatistics();
@@ -268,7 +272,6 @@ class Clickbot {
             } else {
                 this.state.error = err.message || String(err);
                 this._originalError(err);
-                this._originalError(FAILURE_SIGNAL);
             }
         } finally {
             this._cleanup();
