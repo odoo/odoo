@@ -452,6 +452,14 @@ def check(session: Session, request_or_env: Request | Environment) -> None:
             if request:
                 env['res.device.log']._update_device(request)
             return
+        # A concurrent request can change the credentials and save the new
+        # token after this request loaded the session.
+        stored = session_store().get(session.sid)
+        if consteq(expected, stored.get('session_token') or ''):
+            session.update(stored)
+            if request:
+                env['res.device.log']._update_device(request)
+            return
     logout(session, keep_db=True)
     e = "session token mismatch; likely because the user credentials changed"
     raise SessionExpiredException(e)
