@@ -267,6 +267,22 @@ class TestAccessRightsRead(TestHrHolidaysAccessRightsCommon):
         self.assertIn('Unlimited', self.employee_leave.with_user(self.user_responsible).display_name)
         self.assertNotIn('Unlimited', self.employee_leave.with_user(self.external_user_employee).sudo().display_name)
 
+    def test_overview_shows_type_to_approver(self):
+        """ The time off overview shows the time type to the employee, an officer and the approver, not to a colleague without Time Off rights. """
+        self.env.flush_all()  # the overview is a SQL view over hr_leave
+        overview = self.env['hr.leave.report.calendar'].search([('leave_id', '=', self.employee_leave.id)])
+        for user, sees_type in [
+            (self.user_employee, True),
+            (self.user_hruser, True),
+            (self.user_responsible, True),
+            (self.external_user_employee, False),
+        ]:
+            with self.subTest(user=user.login):
+                user_overview = overview.with_user(user)
+                self.assertEqual(user_overview.visible_work_entry_type_id, self.work_entry_type if sees_type else self.env['hr.work.entry.type'])
+                self.assertEqual('Unlimited' in user_overview.display_name, sees_type)
+                self.assertEqual('Unlimited' in user_overview.name, sees_type)
+
 
 @tests.tagged('access_rights', 'access_rights_write')
 class TestAccessRightsWrite(TestHrHolidaysAccessRightsCommon):
