@@ -1176,8 +1176,8 @@ class ProductTemplate(models.Model):
 
         res = super().write(vals)
         if clean_inventory:
-            self.env['stock.quant'].sudo()._clean_reservations()
             templates_to_reset._reset_inventory()
+            self.env['stock.quant'].sudo()._clean_reservations()
         return res
 
     def _reset_inventory(self):
