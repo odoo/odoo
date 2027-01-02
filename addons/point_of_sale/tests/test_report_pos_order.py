@@ -179,3 +179,45 @@ class TestReportPoSOrder(TestPoSCommon):
             {'order_id': future_order.id, 'session_id': False, 'config_id': self.config.id},
             {'order_id': cancelled_order.id, 'session_id': session.id, 'config_id': self.config.id},
         ])
+
+    def test_report_pos_order_payment_method(self):
+        """Every line of an order shows the first payment method of the order, also when it is paid in several times."""
+        product1 = self.create_product('Product 1', self.categ_basic, 150)
+        product2 = self.create_product('Product 2', self.categ_basic, 50)
+        self.open_new_session()
+        session = self.pos_session
+
+        def create_order(payments):
+            order = self.env['pos.order'].create({
+                'session_id': session.id,
+                'lines': [(0, 0, {
+                    'name': "OL/0001",
+                    'product_id': product.id,
+                    'price_unit': product.lst_price,
+                    'qty': 1.0,
+                    'price_subtotal': product.lst_price,
+                    'price_subtotal_incl': product.lst_price,
+                }) for product in (product1, product2)],
+                'amount_total': 200.0,
+                'amount_tax': 0.0,
+                'amount_paid': 0.0,
+                'amount_return': 0.0,
+            })
+            for payment_method, amount in payments:
+                self.env['pos.payment'].create({
+                    'pos_order_id': order.id,
+                    'payment_method_id': payment_method.id,
+                    'amount': amount,
+                })
+            return order
+
+        split_order = create_order([(self.bank_pm1, 120.0), (self.cash_pm1, 80.0)])
+        cash_order = create_order([(self.cash_pm1, 200.0)])
+        unpaid_order = create_order([])
+
+        orders = split_order + cash_order + unpaid_order
+        reports = self.env['report.pos.order'].sudo().search([('order_id', 'in', orders.ids)])
+        self.assertEqual(len(reports), 6)
+        expected = [(split_order, self.bank_pm1), (cash_order, self.cash_pm1), (unpaid_order, self.env['pos.payment.method'])]
+        for order, payment_method in expected:
+            self.assertEqual(reports.filtered(lambda r: r.order_id == order).payment_method_id, payment_method)
