@@ -21,7 +21,6 @@ registry.category("web_tour.tours").add("FeedbackScreenTour", {
             Dialog.cancel(), // Offline mode after opening register will trigger the offline popup since the device try to sync
             // ensure that even after refreshing the page while being offline all data is correctly reloaded
             refresh(),
-            Dialog.confirm("Continue with limited functionality"),
             ProductScreen.addOrderline("Letter Tray", "10", "5"),
             ProductScreen.clickPartnerButton(),
             // Offline: no server search, the partner is already loaded locally.
@@ -30,6 +29,8 @@ registry.category("web_tour.tours").add("FeedbackScreenTour", {
             PaymentScreen.clickPaymentMethod("Bank"),
             PaymentScreen.validateButtonIsHighlighted(true),
             PaymentScreen.clickValidate(),
+            // The order can't be synced offline, which shows the connection lost warning.
+            Dialog.confirm("Continue with limited functionality"),
             FeedbackScreen.isShown(),
             FeedbackScreen.checkTicketData({
                 total_amount: "55.00", // letter tray has 10% tax (search SRC)
