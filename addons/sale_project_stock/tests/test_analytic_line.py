@@ -68,3 +68,35 @@ class TestAnalyticLine(TestStockCommon):
         self.assertEqual('costs', picking_out.move_ids.analytic_account_line_ids.category_report)
         self.assertEqual('15_picking_entry_positive', picking_in.move_ids.analytic_account_line_ids.billable_type)
         self.assertEqual('revenues', picking_in.move_ids.analytic_account_line_ids.category_report)
+
+    def test_return_cancels_project_real_cost(self):
+        """
+        Ensures that returning a product delivered for a project cancels the cost of the delivery.
+        """
+        self.picking_type_in.analytic_costs = True
+        self.picking_type_out.write({
+            'analytic_costs': True,
+            'return_picking_type_id': self.picking_type_in,
+        })
+        picking_out = self.PickingObj.create({
+            'picking_type_id': self.picking_type_out.id,
+            'project_id': self.project.id,
+        })
+        self.MoveObj.create({
+            'uom_id': self.uom_unit.id,
+            'picking_id': picking_out.id,
+            'product_id': self.product1.id,
+            'product_uom_qty': 3,
+        })
+        picking_out.action_confirm()
+        picking_out.button_validate()
+        self.assertEqual(self.project.real_cost, 300)
+        self.assertEqual(self.project.real_cost_ratio, 100)
+
+        return_picking = picking_out._create_return()
+        return_picking.action_confirm()
+        return_picking.move_ids.quantity = 3
+        return_picking.button_validate()
+        self.project.invalidate_recordset(['real_cost', 'real_cost_ratio'])
+        self.assertEqual(self.project.real_cost, 0)
+        self.assertEqual(self.project.real_cost_ratio, 0)
