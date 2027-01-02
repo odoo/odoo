@@ -172,10 +172,12 @@ export class TimeOffCalendarModel extends CalendarModel {
      * @override
      */
     fetchUnusualDays(data) {
+        // The days of the range as displayed, whatever the timezone: its bounds keep their local time once in UTC
+        const toServerDay = (date) => serializeDateTime(date.setZone("utc", { keepLocalTime: true }));
         return this.orm.call(
             this.meta.resModel,
             "get_unusual_days",
-            [serializeDateTime(data.range.start), serializeDateTime(data.range.end)],
+            [toServerDay(data.range.start), toServerDay(data.range.end)],
             {
                 context: {
                     ...this.meta.context,

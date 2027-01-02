@@ -492,6 +492,14 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
         }
         self.assertDictEqual(unusual_days, expected)
 
+    def test_get_unusual_days_for_leaves_without_contract(self):
+        """Every day of an employee without any contract is greyed in the Time Off calendar."""
+        test_emp = self.env['hr.employee'].create({'name': 'Test Emp'})
+        unusual_days = self.env['hr.leave'].with_context(employee_id=test_emp.id).get_unusual_days(
+            '2026-01-01 00:00:00', '2026-01-31 23:59:59')
+        self.assertEqual(len(unusual_days), 31)
+        self.assertTrue(all(unusual_days.values()))
+
     def test_multi_day_public_holidays_for_flexible_schedule(self):
         """
         Test that _get_unusual_days return correct value for
