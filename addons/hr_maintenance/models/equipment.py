@@ -88,7 +88,7 @@ class MaintenanceRequest(models.Model):
     owner_user_id = fields.Many2one(compute='_compute_owner', store=True)
     equipment_id = fields.Many2one(domain="['|', ('employee_id', '=', employee_id), ('employee_id', '=', False)]")
 
-    @api.depends('employee_id')
+    @api.depends('employee_id', 'equipment_id.equipment_assign_to')
     def _compute_owner(self):
         for r in self:
             if r.equipment_id.equipment_assign_to == 'employee':
