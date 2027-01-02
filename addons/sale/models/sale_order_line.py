@@ -924,7 +924,8 @@ class SaleOrderLine(models.Model):
             return
         delivered_qties = self._prepare_qty_delivered()
         for line in self:
-            line.qty_delivered_at_date = delivered_qties[line]
+            # Manually delivered quantities have no history, keep the current one.
+            line.qty_delivered_at_date = delivered_qties.get(line, line.qty_delivered)
 
     def _prepare_qty_delivered(self):
         # compute for analytic lines

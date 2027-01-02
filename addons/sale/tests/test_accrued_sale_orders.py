@@ -229,6 +229,18 @@ class TestAccruedSaleOrders(TestSaleCommon):
         types should be proposed by default. """
         self._assert_account_domain(self.sale_order, {'asset_current', 'liability_current'})
 
+    def test_qty_delivered_at_past_date_manual(self):
+        """ A manually set delivered quantity is kept when looking at a past date. """
+        self.sale_order.order_line.qty_delivered = 10
+        self.sale_order._create_invoices().action_post()
+
+        with freeze_time('2022-01-05'):
+            lines = self.sale_order.order_line.with_context(accrual_entry_date='2022-01-03')
+            self.assertRecordValues(lines, [
+                {'qty_delivered_at_date': 10.0, 'qty_invoiced_at_date': 10.0},
+                {'qty_delivered_at_date': 10.0, 'qty_invoiced_at_date': 10.0},
+            ])
+
     def test_accrued_entries_with_discount(self):
         sale_order = self.env['sale.order'].with_context(tracking_disable=True).create({
             'partner_id': self.partner_a.id,
