@@ -3,6 +3,7 @@
 from unittest.mock import patch
 from datetime import timedelta
 from freezegun import freeze_time
+from markupsafe import Markup
 
 from odoo.addons.sms.models.mail_thread import MailThread
 from odoo.addons.sms.tests.common import SMSCommon, SMSCase
@@ -45,6 +46,16 @@ class TestSMSComposerComment(SMSCommon, SMSCase):
                     [{'number': '+3215228817386'}], expected_sms_content, message,
                     mail_message_values={"body": expected_notification_content},
                 )
+
+    def test_message_post_sms_simple_marks(self):
+        """ An SMS sent from an HTML body marks bold and emphasis in plain text: *bold* and /emphasis/.
+        Not an 'sms' message, whose body is the SMS content as is. """
+        with self.with_user('admin'), self.mockSMSGateway():
+            message = self.env.user.partner_id.message_post(
+                body=Markup('<p>Hello <b>there</b>, <em>check</em> <i>this</i></p>'),
+                message_type='comment', sms_numbers=['+3215228817386'],
+            )
+        self.assertSMSNotification([{'number': '+3215228817386'}], 'Hello *there*, /check/ this', message)
 
     def test_message_sms_body_sms_vs_notification(self):
         """Check that the rendering of the sms notification is identical to the sms.

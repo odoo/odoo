@@ -18,11 +18,15 @@ class TestCertificationFlow(common.TestSurveyCommon, HttpCase):
         cls.employee_emp = cls.env['hr.employee'].create({
             'name': 'test employee',
         })
+        cls.certification_description = (
+            '<p>Description of the <strong>certification</strong></p><ul>'
+            '<li>First topic</li><li>Second topic</li></ul>'
+        )
         cls.certification = cls.env['survey.survey'].create({
             'access_mode': 'public',
             'certification': True,
             'certification_validity_months': 3,
-            'description': '<p>Description</p>',
+            'description': cls.certification_description,
             'questions_layout': 'page_per_question',
             'scoring_success_min': 85.0,
             'scoring_type': 'scoring_without_answers',
@@ -61,7 +65,7 @@ class TestCertificationFlow(common.TestSurveyCommon, HttpCase):
         resume_line = ResumeLine.search([('survey_id', '=', self.certification.id)], limit=1, order='id DESC')
         self.assertEqual(resume_line.employee_id, self.employee_emp)
         self.assertEqual(resume_line.name, self.certification.title)
-        self.assertEqual(resume_line.description, Markup('<p>Description</p>'))
+        self.assertEqual(resume_line.description, self.certification_description)
         self.assertEqual(resume_line.line_type_id, self.env.ref('hr_survey.resume_type_certification'))
         self.assertEqual(resume_line.survey_id, self.certification)
         self.assertEqual(resume_line.date_start, fields.Date.today())
@@ -121,7 +125,7 @@ class TestCertificationFlow(common.TestSurveyCommon, HttpCase):
         resume_line = self.env['hr.resume.line'].search([('survey_id', '=', self.certification.id)], limit=1, order='id DESC')
         self.assertEqual(resume_line.employee_id, self.employee_emp)
         self.assertEqual(resume_line.name, self.certification.title)
-        self.assertEqual(resume_line.description, Markup('<p>Description</p>'))
+        self.assertEqual(resume_line.description, self.certification_description)
         self.assertEqual(resume_line.line_type_id, self.env.ref('hr_survey.resume_type_certification'))
         self.assertEqual(resume_line.survey_id, self.certification)
         self.assertEqual(resume_line.date_start, fields.Date.today())

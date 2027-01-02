@@ -43,6 +43,20 @@ class TestTodoQuickCreate(TestProjectCommon):
             results = (todo.name, len(todo.tag_ids), len(todo.user_ids), todo.priority)
             self.assertEqual(results, values)
 
+    @users('armandel')
+    def test_create_todo_name_from_description(self):
+        """ The name of a to-do without one is the text of the first line of its description,
+        without Markdown marks, and with the user's own characters. """
+        descriptions = {
+            '<h2>Call <b>Bob</b></h2><p>About the invoice</p>': 'Call Bob',
+            '<ul><li><s>Old</s> <i>plan</i></li><li>New plan</li></ul>': 'Old plan',
+            '<blockquote><p><a href="https://example.com">Link</a> text</p></blockquote>': 'Link text',
+            '<p>Buy 5*3 apples, ~~maybe~~ #2</p>': 'Buy 5*3 apples, ~~maybe~~ #2',
+        }
+        for description, name in descriptions.items():
+            with self.subTest(description=description):
+                self.assertEqual(self.env['project.task'].create({'description': description}).name, name)
+
     def test_create_task_with_no_name_in_quick_create_view(self):
         todo_form = Form(self.env['project.task'], view="project_todo.project_task_view_todo_quick_create_form")
         todo_form.display_name = False

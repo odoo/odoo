@@ -311,7 +311,9 @@ class SMSCase(MockSMS):
             sanitize_tags['remove_tags'] = [*sanitize_tags['remove_tags'] + ['a']]
             with patch('odoo.tools.mail.SANITIZE_TAGS', sanitize_tags):
                 for message in messages:
-                    self.assertEqual(content, tools.html2plaintext(tools.html_sanitize(message.body)).rstrip('\n'))
+                    self.assertEqual(content, tools.html2plaintext(
+                        tools.html_sanitize(message.body), inline_marks=tools.mail.LEGACY_MARKS,
+                    ).rstrip('\n'))
 
     def assertSMSLogged(self, records, body, message_values=None):
         for record in records:
@@ -323,7 +325,9 @@ class SMSCase(MockSMS):
             if message_values:
                 expected_values.update(**message_values)
             self.assertMessageFields(message, expected_values)
-            self.assertEqual(tools.html2plaintext(message.body).rstrip('\n'), body)
+            self.assertEqual(
+                tools.html2plaintext(message.body, inline_marks=tools.mail.LEGACY_MARKS).rstrip('\n'), body,
+            )
 
 
 class SMSCommon(MailCommon, SMSCase):
