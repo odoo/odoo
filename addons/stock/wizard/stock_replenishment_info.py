@@ -1,7 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from json import dumps
-from dateutil.relativedelta import relativedelta
 
 
 from odoo import api, fields, models, SUPERUSER_ID, _
@@ -72,34 +71,21 @@ class StockReplenishmentInfo(models.TransientModel):
         orderpoint = self.orderpoint_id
         orderpoints_values = orderpoint._get_lead_days_values()
         # sudo() required for inter-company resupply, as half the rules are in the other company
-        return orderpoint.sudo().rule_ids._get_lead_days(orderpoint.product_id, **orderpoints_values)
+        return orderpoint.sudo().rule_ids._get_formatted_lead_days(orderpoint.product_id, **orderpoints_values)
 
     @api.depends('orderpoint_id')
     def _compute_json_lead_days(self):
-        def _format_description(description):
-            formatted_description = []
-            intermediary_date = fields.Date.context_today(self)
-            for line in reversed(description):
-                if isinstance(line[1], str):
-                    formatted_description.append((line[0], line[1], False))
-                else:
-                    intermediary_date = intermediary_date + relativedelta(days=int(line[1]))
-                    formatted_description.append((line[0], format_date(self.env, intermediary_date), True))
-            return formatted_description
-
         self.json_lead_days = False
         for replenishment_report in self:
             if not replenishment_report.product_id or not replenishment_report.orderpoint_id.location_id:
                 continue
             orderpoint = replenishment_report.orderpoint_id
             lead_days, lead_days_description = replenishment_report._get_lead_days_and_description()
-            if lead_days_description:
-                lead_days_description = _format_description(lead_days_description)
             replenishment_report.json_lead_days = dumps({
                 'lead_horizon_date': format_date(self.env, replenishment_report.orderpoint_id.lead_horizon_date),
                 'lead_time': lead_days.get('total_delay', 0),
                 'lead_days_description': lead_days_description,
-                'today': format_date(self.env, fields.Date.context_today(self)),
+                'lead_days_header': self.env._('Replenishment time (%d days)', lead_days.get('total_delay', 0)),
                 'trigger': orderpoint.trigger,
                 'qty_forecast': self.env['ir.qweb.field.float'].value_to_html(orderpoint.qty_forecast, {'decimal_precision': 'Product Unit'}),
                 'qty_to_order': self.env['ir.qweb.field.float'].value_to_html(orderpoint.qty_to_order, {'decimal_precision': 'Product Unit'}),

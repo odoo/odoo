@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates id="template" xml:space="preserve">
+    <div t-name="stock.leadDaysWidget">
+        <h2 t-if="this.leadDaysHeader" t-out="this.leadDaysHeader"/>
+        <table t-if="this.leadDaysDescription" class="table table-borderless table-sm mb-0">
+            <tbody>
+                <tr t-foreach="this.leadDaysDescription" t-key="descr_index" t-as="descr"
+                    t-att-class="descr[2]">
+                    <td t-out="descr[0]"/>
+                    <td class="text-end" t-out="descr[1]"/>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</templates>

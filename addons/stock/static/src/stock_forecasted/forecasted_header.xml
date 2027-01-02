@@ -61,19 +61,4 @@
             </div>
         </div>
     </t>
-
-    <t t-name="stock.LeadDaysPopover">
-        <table class="table table-borderless table-sm mb-0">
-            <tbody>
-                <tr class="table-secondary">
-                    <td class="px-3">Today</td>
-                    <td class="px-3 text-end" t-out="this.props.leadTime.today"/>
-                </tr>
-                <tr t-foreach="this.props.leadTime.formattedDetails" t-key="detail_index" t-as="detail" t-att-class="detail[2]">
-                    <td class="px-3" t-out="detail[0]"/>
-                    <td class="px-3 text-end" t-out="detail[1]"/>
-                </tr>
-            </tbody>
-        </table>
-    </t>
 </templates>
