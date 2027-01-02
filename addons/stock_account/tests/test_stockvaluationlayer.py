@@ -649,6 +649,19 @@ class TestStockValuationAVCO(TestStockValuationCommon):
         self.assertEqual(self.product1.value_svl, -0.01)
         self.assertEqual(self.product1.quantity_svl, 0)
 
+    def test_rounding_svl_negative_stock(self):
+        # 9 units at 0.102 valued 0.20 + 0.71 = 0.91 instead of 0.918
+        self._make_in_move(self.product1, 2, unit_cost=0.102)
+        self._make_in_move(self.product1, 7, unit_cost=0.102)
+
+        out_move = self._make_out_move(self.product1, 7)
+        self.assertEqual(out_move.stock_valuation_layer_ids.value, -0.70)
+
+        # 2 units left valued 0.21 instead of 0.204, the out move going below zero
+        # only takes that rounding error, it does not extrapolate it to 1000 units
+        out_move = self._make_out_move(self.product1, 1000)
+        self.assertEqual(out_move.stock_valuation_layer_ids.value, -102.01)
+
     def test_return_delivery_2(self):
         self.product1.write({"standard_price": 1})
         move1 = self._make_out_move(self.product1, 10, create_picking=True, force_assign=True)

@@ -296,13 +296,16 @@ will update the cost of every lot/serial number in stock."),
         vals['remaining_qty'] = fifo_vals.get('remaining_qty')
         # In case of AVCO, fix rounding issue of standard price when needed.
         if self.product_tmpl_id.cost_method == 'average' and not float_is_zero(self.quantity_svl, precision_rounding=self.uom_id.rounding):
+            # The rounding error is the one of the quantity in stock: an out move taking
+            # more than that quantity must not extrapolate it.
+            rounding_qty = min(abs(quantity), abs(self.quantity_svl))
             rounding_error = currency.round(
-                (cost * self.quantity_svl - self.value_svl) * abs(quantity / self.quantity_svl)
+                (cost * self.quantity_svl - self.value_svl) * (rounding_qty / abs(self.quantity_svl))
             )
 
             # If it is bigger than the (smallest number of the currency * quantity) / 2,
             # then it isn't a rounding error but a stock valuation error, we shouldn't fix it under the hood ...
-            threshold = currency.round(max((abs(quantity) * currency.rounding) / 2, currency.rounding))
+            threshold = currency.round(max((rounding_qty * currency.rounding) / 2, currency.rounding))
             if rounding_error and abs(rounding_error) <= threshold:
                 vals['value'] += rounding_error
                 vals['rounding_adjustment'] = '\nRounding Adjustment: %s%s %s' % (
