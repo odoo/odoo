@@ -454,6 +454,7 @@ class AccountPayment(models.Model):
     @api.depends('reconciled_invoice_ids.payment_state', 'reconciled_bill_ids.payment_state', 'move_id.line_ids.amount_residual')
     def _compute_state(self):
         paid_payments_to_recompute = self.env['account.payment']
+        is_community = self.env['account.move']._get_invoice_in_payment_state() == 'paid'
         for payment in self:
             if not payment.state:
                 payment.state = 'draft'
@@ -465,7 +466,11 @@ class AccountPayment(models.Model):
                     if move.company_currency_id.is_zero(sum(liquidity.mapped('amount_residual'))) or not any(liquidity.account_id.mapped('reconcile')) else
                     'in_process'
                 )
-            if payment.state == 'in_process' and (moves := (payment.reconciled_invoice_ids | payment.reconciled_bill_ids)) and all(invoice.payment_state == 'paid' for invoice in moves):
+            if payment.state == 'in_process' and (moves := (payment.reconciled_invoice_ids | payment.reconciled_bill_ids)) and (
+                all(invoice.payment_state == 'paid' for invoice in moves)
+                # without bank reconciliation, nothing else is expected from a payment entirely used by its invoices
+                or (is_community and move and move.company_currency_id.is_zero(sum(payment._seek_for_lines()[1].mapped('amount_residual'))))
+            ):
                 payment.state = 'paid'
                 paid_payments_to_recompute |= payment
         self.env.add_to_compute(self._fields['is_matched'], paid_payments_to_recompute)

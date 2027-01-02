@@ -690,6 +690,24 @@ class TestAccountPayment(AccountTestInvoicingCommon, MailCommon):
             self.assertEqual(bill.payment_state, 'paid')
             self.assertRecordValues(payment, [{'state': 'paid', 'is_matched': True}])
 
+    def test_payment_stays_paid_when_its_remainder_is_reconciled(self):
+        """ Ensure that using the remainder of a paid payment on another bill does not put it back in process,
+            even if that bill is not fully paid, in community edition """
+        with patch.object(self.env.registry['account.move'], '_get_invoice_in_payment_state', return_value='paid'):
+            bill_1 = self.init_invoice('in_invoice', post=True, amounts=[100], taxes=[])
+            bill_2 = self.init_invoice('in_invoice', post=True, amounts=[50], taxes=[])
+            payment = self.env['account.payment.register'].with_context(
+                active_model='account.move',
+                active_ids=bill_1.ids,
+            ).create({'amount': 110, 'payment_difference_handling': 'open'})._create_payments()
+            self.assertEqual(payment.state, 'paid')
+
+            (payment.move_id + bill_2).line_ids.filtered(
+                lambda line: line.account_type == 'liability_payable' and not line.reconciled
+            ).reconcile()
+            self.assertEqual(bill_2.payment_state, 'partial')
+            self.assertEqual(payment.state, 'paid')
+
     def test_payment_confirmation_with_bank_outstanding_account(self):
         """ Ensures that when the outstanding account of the payment method is set to a bank,
             the validation process of a payment is skipped therefore reaching paid status after confirmation of payment. """
