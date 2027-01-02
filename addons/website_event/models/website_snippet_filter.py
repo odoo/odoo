@@ -50,6 +50,15 @@ class WebsiteSnippetFilter(models.Model):
             samples = merged
         return samples
 
+    def _filter_records_to_values(self, records, **options):
+        values = super()._filter_records_to_values(records, **options)
+        if (self.model_name or options.get('res_model')) == 'event.event':
+            for data in values:
+                event = data['_record']
+                if event.is_multi_slots:
+                    data['_record'] = event.new({'date_begin': event._get_next_slot_date()}, origin=event)
+        return values
+
     @api.model
     def default_get(self, fields):
         defaults = super().default_get(fields)
