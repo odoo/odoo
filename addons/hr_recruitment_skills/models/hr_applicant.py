@@ -196,6 +196,7 @@ class HrApplicant(models.Model):
     def name_search(self, name='', domain=None, operator='ilike', limit=100):
         show_matching_score_in_name = self.env.context.get('show_matching_score_in_name', False)
         if show_matching_score_in_name:
-            records = self.search(domain).sorted(lambda a: a.matching_score, reverse=True)[:limit]
+            search_domain = ([('display_name', operator, name)] if name else []) + (domain or [])
+            records = self.search(search_domain).sorted(lambda a: a.matching_score, reverse=True)[:limit]
             return [(r.id, r.display_name) for r in records]
         return super().name_search(name=name, domain=domain if domain else None, operator=operator, limit=limit)
