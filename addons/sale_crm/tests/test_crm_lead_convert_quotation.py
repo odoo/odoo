@@ -26,11 +26,18 @@ class TestLeadConvertToTicket(crm_common.TestCrmCommon):
         new_partner = self.env['res.partner'].search([('email_normalized', '=', 'amy.wong@test.example.com')])
         self.assertEqual(new_partner, self.env['res.partner'])
 
+        # order creation context (e.g. quotation template) must survive the wizard
+        self.patch(self.registry['sale.order'], '_get_order_creation_context',
+                   lambda order: {'default_test_key': order.env.context.get('default_test_key')})
+        wizard_action = lead.with_context(default_test_key=42).action_sale_quotations_new()
+        self.assertEqual(wizard_action['context'], {'dialog_size': 'medium', 'default_test_key': 42})
+
         # invoke wizard and apply it
-        convert = self.env['crm.quotation.partner'].with_context({
-            'active_model': 'crm.lead',
-            'active_id': lead.id
-        }).create({})
+        convert = self.env['crm.quotation.partner'].with_context(
+            wizard_action['context'],
+            active_model='crm.lead',
+            active_id=lead.id,
+        ).create({})
 
         self.assertEqual(convert.action, 'create')
         self.assertEqual(convert.partner_id, self.env['res.partner'])
@@ -44,6 +51,7 @@ class TestLeadConvertToTicket(crm_common.TestCrmCommon):
         # test wizard action (does not create anything, just returns action)
         self.assertEqual(action['res_model'], 'sale.order')
         self.assertEqual(action['context']['default_partner_id'], new_partner.id)
+        self.assertEqual(action['context']['default_test_key'], 42)
 
     @users('user_sales_salesman')
     def test_lead_convert_to_quotation_exist(self):
