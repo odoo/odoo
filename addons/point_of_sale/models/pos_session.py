@@ -1432,16 +1432,21 @@ class PosSession(models.Model):
                 'name': 'Rounding line',
                 'move_id': self.move_id.id,
             }
+            is_loss = False
             # The per-order conversions can add up to the opposite sign of `amount`.
             if amount * amount_converted < 0:
+                # The amount can be cancel on the PoS currency, but the per-order
+                # conversions can leave a residue in the company currency
                 amount_converted = self._amount_converter(amount, self.stop_at, True)
-            if float_compare(0.0, amount, precision_rounding=self.currency_id.rounding) > 0:    # loss
+            if float_is_zero(amount, precision_rounding=self.currency_id.rounding):
+                is_loss = self.company_id.currency_id.compare_amounts(amount_converted, 0.0) < 0
+            else:
+                is_loss = float_compare(amount, 0.0, precision_rounding=self.currency_id.rounding) < 0
+            if is_loss:
                 partial_args['account_id'] = self.config_id.rounding_method.loss_account_id.id
                 return self._debit_amounts(partial_args, -amount, -amount_converted)
-
-            if float_compare(0.0, amount, precision_rounding=self.currency_id.rounding) < 0:   # profit
-                partial_args['account_id'] = self.config_id.rounding_method.profit_account_id.id
-                return self._credit_amounts(partial_args, amount, amount_converted)
+            partial_args['account_id'] = self.config_id.rounding_method.profit_account_id.id
+            return self._credit_amounts(partial_args, amount, amount_converted)
 
     def _get_split_receivable_vals(self, payment, amount, amount_converted):
         accounting_partner = self.env["res.partner"]._find_accounting_partner(payment.partner_id)
