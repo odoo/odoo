@@ -40,7 +40,9 @@
             <field name="domain">[
                 ('project_id', '!=', False),
                 ('project_id.privacy_visibility', 'in', ['invited_users', 'portal']),
-                ('project_id.collaborator_ids.partner_id', 'in', [user.partner_id.id]),
+                '|',
+                    ('project_id.collaborator_ids.partner_id', 'parent_of', user.partner_id.id),
+                    ('project_id.collaborator_ids.partner_id', 'child_of', user.partner_id.id),
             ]</field>
             <field name="active">0</field>
         </record>

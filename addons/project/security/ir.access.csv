@@ -8,7 +8,9 @@ project_public_members_rule,Project: employees: public project or team member,pr
 project_project_rule_portal,Project: portal users: portal and collaborator,project.project,base.group_portal,r,"[
             '&',
                 ('privacy_visibility', 'in', ['invited_users', 'portal']),
-                ('collaborator_ids.partner_id', 'in', [user.partner_id.id]),
+                '|',
+                    ('collaborator_ids.partner_id', 'parent_of', [user.partner_id.id]),
+                    ('collaborator_ids.partner_id', 'child_of', [user.partner_id.id]),
         ]"
 project_comp_rule,Project: multi-company,project.project,,crud,"[('company_id', 'in', company_ids + [False])]"
 access_project_project_stage,project.project_stage,project.project.stage,base.group_user,r,
@@ -45,13 +47,15 @@ task_visibility_rule,Project/Task: employees: follow required for follower-only 
                     # to subscribe check access to the record, follower is not enough at creation
                     ('user_ids', 'in', user.id)
         ]"
-project_task_rule_portal,Project/Task: portal users: can see a task if they are a project collaborator OR a task follower,project.task,base.group_portal,r,"[
+project_task_rule_portal,Project/Task: portal users: can see a task if they are a project collaborator's OR a task follower's related contact,project.task,base.group_portal,r,"[
             ('project_id.privacy_visibility', 'in', ['invited_users', 'portal']),
             ('has_template_ancestor', '=', False),
             ('active', '=', True),
-            '|',
-                ('message_partner_ids', 'child_of', [user.partner_id.commercial_partner_id.id]),
-                ('project_id.collaborator_ids.partner_id', 'in', [user.partner_id.id]),
+            '|', '|', '|',
+                ('message_partner_ids', 'parent_of', [user.partner_id.id]),
+                ('message_partner_ids', 'child_of', [user.partner_id.id]),
+                ('project_id.collaborator_ids.partner_id', 'parent_of', [user.partner_id.id]),
+                ('project_id.collaborator_ids.partner_id', 'child_of', [user.partner_id.id]),
         ]"
 task_comp_rule,Project/Task: multi-company,project.task,,crud,"[('company_id', 'in', company_ids + [False])]"
 report_project_task_manager_rule,Tasks Analysis: project visibility Manager,report.project.task.user,project.group_project_manager,r,
@@ -108,7 +112,9 @@ milestone_visibility_rule,Project/Milestone: employees: team members only for pr
         ]"
 project_milestone_rule_portal_project_sharing,Project/milestone portal users: portal user can read with project sharing feature,project.milestone,base.group_portal,r,"[
             ('project_id.privacy_visibility', 'in', ['invited_users', 'portal']),
-            ('project_id.collaborator_ids.partner_id', 'in', [user.partner_id.id]),
+            '|',
+                ('project_id.collaborator_ids.partner_id', 'parent_of', [user.partner_id.id]),
+                ('project_id.collaborator_ids.partner_id', 'child_of', [user.partner_id.id]),
         ]"
 milestone_visibility_rule_1,Project/Milestone: employees: team members only for private projects,project.milestone,project.group_project_user,crud,"[
         '|',
@@ -123,7 +129,9 @@ access_project_collaborator_manager,project.collaborator.manager,project.collabo
 access_project_collaborator_user,project.collaborator.user,project.collaborator,project.group_project_user,r,
 project_collaborator_rule_portal,Project/Collaborator: portal users: can only see his own collobaroration in shared projects,project.collaborator,base.group_portal,r,"[
             ('project_id.privacy_visibility', 'in', ['invited_users', 'portal']),
-            ('partner_id', '=', user.partner_id.id),
+            '|',
+                ('partner_id', 'parent_of', user.partner_id.id),
+                ('partner_id', 'child_of', user.partner_id.id),
         ]"
 access_project_share_manager,project.share.wizard.manager,project.share.wizard,project.group_project_manager,cru,
 access_project_task_share_manager,project.task.share.wizard.manager,task.share.wizard,base.group_partner_manager,cru,

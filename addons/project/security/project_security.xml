@@ -51,10 +51,21 @@
             ('project_id.privacy_visibility', 'in', ['invited_users', 'portal']),
             ('has_template_ancestor', '=', False),
             ('active', '=', True),
-            ('project_id.collaborator_ids', 'any', [
-                ('partner_id', '=', user.partner_id.id),
-                ('access_mode', 'in', ['edit', 'advanced_edit'])
-            ]),
+            # collaborators on the user's partner or its ancestors take precedence (the most
+            # permissive one wins); descendants only apply when there are none of those
+            '|',
+                ('project_id.collaborator_ids', 'any', [
+                    ('partner_id', 'parent_of', user.partner_id.id),
+                    ('access_mode', 'in', ['edit', 'advanced_edit']),
+                ]),
+                '&amp;',
+                    ('project_id.collaborator_ids', 'not any', [
+                        ('partner_id', 'parent_of', user.partner_id.id),
+                    ]),
+                    ('project_id.collaborator_ids', 'any', [
+                        ('partner_id', 'child_of', user.partner_id.id),
+                        ('access_mode', 'in', ['edit', 'advanced_edit']),
+                    ]),
         ]</field>
         <field name="active">0</field>
     </record>
