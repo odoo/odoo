@@ -101,10 +101,12 @@ patch(PosStore.prototype, {
         // re-renders, loyalty updates) for the whole settle. Not in uiState:
         // that is persisted, so a reload mid-settle would restore a stuck flag.
         order._isSettlingSO = true;
+        let totalBeforeSettle = 0;
         try {
             if (sale_order.pricelist_id) {
                 this.getOrder().setPricelist(sale_order.pricelist_id);
             }
+            totalBeforeSettle = order.priceIncl;
             let useLoadedLots = false;
             let userWasAskedAboutLoadedLots = false;
             let previousProductLine = null;
@@ -269,8 +271,10 @@ patch(PosStore.prototype, {
         } finally {
             order._isSettlingSO = false;
         }
-        // Add a down payment for transactions when automatic invoice is disabled
-        const paidDiff = this.getOrder().amount_total - sale_order.amount_unpaid;
+        // Add a down payment for transactions when automatic invoice is disabled.
+        // `amount_total` is only set when the order is synced, and the order can
+        // contain other lines: compare what settling the sale order added to it.
+        const paidDiff = order.priceIncl - totalBeforeSettle - sale_order.amount_unpaid;
         const currency = sale_order.currency_id || this.currency;
         if (currency.isPositive(sale_order.amount_paid) && !currency.isZero(paidDiff)) {
             if (!(await this.loadDownPaymentProduct())) {

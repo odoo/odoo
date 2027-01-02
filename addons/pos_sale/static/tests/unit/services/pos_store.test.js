@@ -1,7 +1,7 @@
 import { test, expect, describe } from "@odoo/hoot";
 import { setupPosEnv, getFilledOrder } from "@point_of_sale/../tests/unit/utils";
 import { click, waitFor, waitUntil } from "@odoo/hoot-dom";
-import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { MockServer, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { Orderline } from "@point_of_sale/app/components/orderline/orderline";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
@@ -104,6 +104,45 @@ describe("onClickSaleOrder", () => {
         expect(currentOrder.lines[3].qty).toBe(3);
         expect(currentOrder.lines[3].price_unit).toBe(50);
         expect(currentOrder.lines[3].prices.total_excluded).toBe(150);
+    });
+
+    test("settle → deducts the amount already paid online", async () => {
+        const store = await setupPosEnv();
+        const order = store.addNewOrder();
+        await mountWithCleanup(ProductScreen, { props: { orderUuid: order.uuid } });
+        MockServer.env["sale.order"].write([1], { amount_paid: 200, amount_unpaid: 450 });
+
+        const promiseResult = store.onClickSaleOrder(1);
+        const button = ".modal-body button:contains('Settle the order')";
+        await waitFor(button);
+        await click(button);
+        await promiseResult;
+        await waitUntil(() => order.lines.length === 3);
+
+        expect(store.getOrder().id).toBe(order.id);
+        expect(order.lines[2].product_id.id).toBe(store.config.down_payment_product_id.id);
+        expect(order.lines[2].prices.total_included).toBe(-200);
+        expect(order.priceIncl).toBe(450);
+    });
+
+    test("settle → deducts only the amount paid online when the order has other lines", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await mountWithCleanup(ProductScreen, { props: { orderUuid: order.uuid } });
+        const otherLinesTotal = order.priceIncl;
+        MockServer.env["sale.order"].write([1], { amount_paid: 200, amount_unpaid: 450 });
+
+        const promiseResult = store.onClickSaleOrder(1);
+        const button = ".modal-body button:contains('Settle the order')";
+        await waitFor(button);
+        await click(button);
+        await promiseResult;
+        await waitUntil(() => order.lines.length === 5);
+
+        expect(store.getOrder().id).toBe(order.id);
+        expect(order.lines[4].product_id.id).toBe(store.config.down_payment_product_id.id);
+        expect(order.lines[4].prices.total_included).toBe(-200);
+        expect(order.priceIncl).toBeCloseTo(otherLinesTotal + 450, { margin: 0.001 });
     });
 
     test("settle from a refund order → settles in a new order", async () => {
