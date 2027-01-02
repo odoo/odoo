@@ -622,7 +622,7 @@ class AccountMove(models.Model):
     def _get_l10n_fr_pdp_errors(self, lazy=False):
         """Return the list of validation errors for this move in the context of PDP reporting."""
         self.ensure_one()
-        if self.state != 'posted' or self.l10n_fr_pdp_flow_10_report_type == 'payment':  # all the checks concerns transactions properties
+        if self.state != 'posted' or self.l10n_fr_pdp_flow_10_report_type != 'transaction':  # all the checks concerns transactions properties
             return []
 
         def check():
