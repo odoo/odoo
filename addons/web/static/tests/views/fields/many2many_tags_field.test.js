@@ -1224,6 +1224,30 @@ test("Many2ManyTagsField: Save&New in many2many_tags with default_ keys in conte
 });
 
 test.tags("desktop");
+test("Many2ManyTagsField: no Save&New with no_save_and_new in context", async () => {
+    PartnerType._views = {
+        form: '<form><field name="name"/></form>',
+    };
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="timmy" widget="many2many_tags" context="{'no_save_and_new': True}"/>
+            </form>`,
+        resId: 1,
+    });
+
+    await contains(".o_field_widget input").edit("hello", { confirm: false });
+    await runAllTimers();
+    await clickFieldDropdownItem("timmy", "Create and edit...");
+
+    expect(".modal .o_form_button_save").toHaveCount(1);
+    expect(".modal .o_form_button_save_new").toHaveCount(0);
+});
+
+test.tags("desktop");
 test("Many2ManyTagsField: conditional create/delete actions on desktop", async () => {
     Turtle._records[0].partner_ids = [2];
     for (let id = 101; id <= 110; id++) {
