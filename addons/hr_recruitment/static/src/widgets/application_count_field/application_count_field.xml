@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="hr_recruitment.ApplicationCountField">
+        <a t-if="this.props.record.data[this.props.name]" href="#" t-out="this.label"
+            t-on-click.prevent.stop="() => this.openApplications()"/>
+    </t>
+</templates>
