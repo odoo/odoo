@@ -16,14 +16,15 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
     """The goal of this method class is to test the address management on
     express checkout.
     """
+
     _test_user_groups = (
-        'base.group_user',
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
-        'website.group_website_designer',  # website config (salesperson_id)
+        "base.group_user",
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",  # FIXME: use sales_team.group_sale_salesman
+        "website.group_website_designer",  # website config (salesperson_id)
     )
 
-    _test_user_name = 'Test Sales & Product Manager'
+    _test_user_name = "Test Sales & Product Manager"
 
     @classmethod
     def setUpClass(cls):
@@ -549,3 +550,38 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
                 partial_delivery_address=self.express_checkout_anonymized_shipping_values
             )
             self.assertEqual(result["adjusted_minor_amount"], expected_amount * 100)
+
+    def test_express_checkout_provider_is_found_when_cart_exceeds_its_maximum_amount(self):
+        """Test that the provider is still found if the cart changes once the form is displayed."""
+        provider = (
+            self
+            .env["payment.provider"]
+            .sudo()
+            .create({
+                "name": "Express Provider",
+                "code": "none",
+                "is_published": True,
+                "allow_express_checkout": True,
+                "maximum_amount": 1,
+            })
+        )
+        self.assertEqual(self.cart._get_express_checkout_provider(), provider)
+
+    def test_express_checkout_provider_ignores_providers_of_other_websites(self):
+        """Test that the provider of the express checkout form is not restricted to another
+        website.
+        """
+        provider_values = {"code": "none", "is_published": True, "allow_express_checkout": True}
+        provider = (
+            self
+            .env["payment.provider"]
+            .sudo()
+            .create({"name": "Express Provider", **provider_values})
+        )
+        self.env["payment.provider"].sudo().create({
+            "name": "Other Website Express Provider",
+            "website_id": self.env["website"].sudo().create({"name": "Other Website"}).id,
+            "sequence": provider.sequence - 1,
+            **provider_values,
+        })
+        self.assertEqual(self.cart._get_express_checkout_provider(), provider)
