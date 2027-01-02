@@ -112,7 +112,7 @@ class SaleOrderLine(models.Model):
                         if line.coupon_id:
                             line.order_id._update_loyalty_history(line.coupon_id, line.points_cost)
         if "product_id" in vals or "product_uom_qty" in vals:
-            self.order_id._update_gift_cards_and_ewallets()
+            self.order_id.sudo()._update_gift_cards_and_ewallets()
         return res
 
     def unlink(self):
