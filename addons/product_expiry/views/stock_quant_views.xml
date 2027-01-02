@@ -57,10 +57,10 @@
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='negative']" position="after">
                 <separator/>
-                <filter string="Expired Lots" name="expired_lots"
-                        domain="[('expiration_date', '&lt;', 'today')]"/>
-                <filter string="Alert Lots" name="alert_lots"
-                    domain="[('lot_id.alert_date', '&lt;=', 'today')]"/>
+                <filter string="Expired Stock" name="expired_stock"
+                        domain="[('expiration_date', '&lt;', 'now')]"/>
+                <filter string="Expiring Stock" name="alert_stock"
+                        domain="[('lot_id.alert_date', '&lt;=', 'now'), ('expiration_date', '&gt;', 'now')]"/>
             </xpath>
         </field>
     </record>
