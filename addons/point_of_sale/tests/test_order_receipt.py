@@ -444,26 +444,46 @@ class TestPosReceipt(PosReceiptCommon):
         order = self.create_pos_order(
             [[self.example_simple_product.product_variant_id]], state='draft',
         )
-        self.assertIn('<epos-print', order._order_receipt_generate_for_format('epos', '80'))
+        self.assertIn('<epos-print', order._order_receipt_generate_for_format('epos', 576, 22))
         self.assertTrue(
-            base64.b64decode(order._order_receipt_generate_for_format('image', '80')),
+            base64.b64decode(order._order_receipt_generate_for_format('image', 576, 22)),
             "An IoT box expects the receipt as a base64 image",
         )
 
     def test_receipt_paper_style(self):
         """
-        The receipt is rendered for the paper size of the printer it is sent to.
+        The receipt is rendered for the paper size and the DPI of the printer it is sent to.
         """
         order = self.create_pos_order(
             [[self.example_simple_product.product_variant_id]], state='draft',
         )
-        self.assertIn('width: 360px', order._order_receipt_paper_style_css('58'))
-        self.assertIn('width: 512px', order._order_receipt_paper_style_css('80'))
-        self.assertIn('width: 240px', order._order_receipt_paper_style_css('tm_l100_40'))
-        self.assertIn(
-            'width: 512px', order._order_receipt_paper_style_css(False),
-            "An unknown paper size falls back on the size the receipt is designed for",
-        )
+        printers = self._create_receipt_printer(name='58mm', paper_size='58')
+        printers += self._create_receipt_printer(name='80mm', printer_dpi='180')
+        printers += self._create_receipt_printer(name='80mm bis', printer_dpi='180')
+        printers += self._create_receipt_printer(name='40mm', paper_size='40')
+        printers += self._create_receipt_printer(name='Impact', paper_size='76')
+        self.main_pos_config.receipt_printer_ids = [Command.set(printers.ids)]
+
+        rendered = {}
+
+        def generate_image(order, basic_receipt=False, width=500, height=0, printer_style=False):
+            self.assertNotIn(width, rendered, "Printers with the same paper size and DPI share their receipt")
+            rendered[width] = str(printer_style)
+            return False
+
+        with patch.object(self.env.registry['pos.order'], 'order_receipt_generate_image', generate_image):
+            order.get_receipt_print_data()
+
+        font_sizes = {512: 22, 384: 22, 280: 14, 200: 12}
+        self.assertEqual(rendered.keys(), font_sizes.keys())
+        for width, font_size in font_sizes.items():
+            self.assertIn(f'width: {width}px !important; font-size: {font_size}px', rendered[width])
+
+        # Changing the paper size resets the DPI
+        printer = printers[1]
+        for paper_size, printer_dpi in (('58', '203'), ('76', '80')):
+            printer.paper_size = paper_size
+            self.assertEqual(printer.printer_dpi, printer_dpi, f"Wrong DPI after switching to {paper_size}mm")
 
     def test_receipt_line_name_uses_full_product_name(self):
         """

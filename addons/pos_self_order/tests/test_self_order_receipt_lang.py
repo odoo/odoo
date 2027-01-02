@@ -59,6 +59,7 @@ class TestSelfOrderReceiptLang(SelfOrderCommonTest):
     def _request_change_receipt(self, order, access_token):
         """Call the change receipt endpoint, rendering each HTML body as the "image" bytes."""
         def fake_run_image_engine(report, engine_name, bodies, width, height, image_format='jpg'):
+            self.image_width = width
             return [str(body).encode() for body in bodies]
 
         with patch.object(self.env.registry['ir.actions.report'], '_run_image_engine', fake_run_image_engine):
@@ -69,6 +70,7 @@ class TestSelfOrderReceiptLang(SelfOrderCommonTest):
 
     def test_change_receipt_rendered_in_default_user_lang(self):
         order, receipt_printer, label_printer = self._setup_change_receipt_order()
+        receipt_printer.printer_dpi = '160'
 
         for lang, expected, unexpected in (
             ('fr_FR', 'Coca-Cola FR', None),
@@ -86,6 +88,8 @@ class TestSelfOrderReceiptLang(SelfOrderCommonTest):
                 images = data['receipts'][str(receipt_printer.id)]
                 self.assertEqual(len(images), 1)
                 html = base64.b64decode(images[0]).decode()
+                self.assertEqual(self.image_width, 448, "The receipt fits 80mm paper at 160 dpi")
+                self.assertIn('#pos-receipt { width: 448px', html)
                 self.assertIn(expected, html)
                 if unexpected:
                     self.assertNotIn(unexpected, html)
