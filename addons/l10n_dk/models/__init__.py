@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from . import account_account
+from . import account_edi_common
 from . import account_edi_proxy_user
 from . import account_edi_xml_oioubl_21
 from . import account_journal
