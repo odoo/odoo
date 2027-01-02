@@ -44,7 +44,7 @@ class PurchaseOrder(models.Model):
         multi_so = self.filtered(
             lambda po: po.state in ('purchase', 'done')
             and po.picking_type_id.code == 'dropship'
-            and len(po.order_line.sale_line_id.order_id) > 1
+            and len(po.order_line.sale_order_id) > 1
             and not po.picking_ids.filtered(lambda p: p.state not in ('done', 'cancel'))
             and any(p.type == 'consu' for p in po.order_line.product_id)
         )

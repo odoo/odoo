@@ -6,7 +6,8 @@ from freezegun import freeze_time
 
 from odoo import Command
 
-from odoo.tests import common, tagged, Form
+from odoo.exceptions import AccessError
+from odoo.tests import common, new_test_user, tagged, Form
 from odoo.tools import mute_logger
 
 
@@ -720,3 +721,92 @@ class TestDropshipPostInstall(common.TransactionCase):
 
         for so in [so1, so2]:
             self.assertEqual(so.delivery_status, 'full')
+
+    def _create_purchase_users(self):
+        """ Return a user with purchase rights only, and one who can also read their own sales orders. """
+        return (
+            new_test_user(self.env, login='purchase_user', groups='purchase.group_purchase_user')
+            | new_test_user(self.env, login='purchase_own_sales_user', groups='purchase.group_purchase_user,sales_team.group_sale_salesman')
+        )
+
+    def _confirm_sale_order(self, **line_vals):
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.customer.id,
+            'user_id': self.env.ref('base.user_admin').id,
+            'order_line': [Command.create({'product_id': self.dropship_product.id, **line_vals})],
+        })
+        sale_order.action_confirm()
+        return sale_order
+
+    def _clear_cache(self):
+        # access rights are not checked on values that are already in cache
+        self.env.flush_all()
+        self.env.invalidate_all()
+
+    def _assert_cannot_read_sale_line(self, user, sale_lines):
+        for sale_line in sale_lines:
+            self._clear_cache()
+            with self.assertRaises(AccessError):
+                sale_line.with_user(user).read(['product_id'])
+
+    def test_purchase_user_confirms_dropship_po(self):
+        routes = self.env.ref('stock_dropshipping.route_drop_shipping') | self.env['stock.route'].create({
+            'name': 'Sales Route',
+            'sale_selectable': True,
+        })
+        for user in self._create_purchase_users():
+            with self.subTest(user=user.login):
+                sale_order = self._confirm_sale_order(route_ids=[Command.set(routes.ids)])
+                purchase_order = sale_order._get_purchase_orders()
+                self._clear_cache()
+                purchase_order.with_user(user).button_confirm()
+
+                self._assert_cannot_read_sale_line(user, sale_order.order_line)
+                self.assertEqual(purchase_order.state, 'purchase')
+                self.assertRecordValues(purchase_order.picking_ids, [{
+                    'is_dropship': True,
+                    'sale_id': sale_order.id,
+                }])
+                self.assertEqual(purchase_order.picking_ids.move_ids.sale_line_id, sale_order.order_line)
+                self.assertEqual(purchase_order.picking_ids.move_ids.route_ids, routes)
+
+    def test_purchase_user_confirms_dropship_service_po(self):
+        service = self.env['product.product'].create({
+            'name': 'Subcontracted Service',
+            'type': 'service',
+            'service_to_purchase': True,
+            'seller_ids': [Command.create({'partner_id': self.supplier.id})],
+        })
+        for user in self._create_purchase_users():
+            with self.subTest(user=user.login):
+                sale_order = self._confirm_sale_order(product_id=service.id)
+                purchase_order = sale_order._get_purchase_orders()
+                self.assertEqual(purchase_order.picking_type_id.code, 'dropship')
+                self._clear_cache()
+                purchase_order.with_user(user).button_confirm()
+
+                self._assert_cannot_read_sale_line(user, sale_order.order_line)
+                self.assertEqual(purchase_order.state, 'purchase')
+                self.assertFalse(purchase_order.picking_ids)
+
+    def test_purchase_user_confirms_merged_dropship_po(self):
+        other_product = self.env['product.product'].create({
+            'name': 'Dropshipped Product B',
+            'seller_ids': [Command.create({'partner_id': self.supplier.id})],
+            'route_ids': [Command.link(self.env.ref('stock_dropshipping.route_drop_shipping').id)],
+        })
+        for user in self._create_purchase_users():
+            with self.subTest(user=user.login):
+                sale_orders = self._confirm_sale_order() | self._confirm_sale_order(product_id=other_product.id)
+                purchase_orders = sale_orders._get_purchase_orders()
+                purchase_orders.action_merge()
+                purchase_order = purchase_orders.filtered(lambda po: po.state != 'cancel')
+                self.assertEqual(purchase_order.order_line.sale_order_id, sale_orders)
+                self._clear_cache()
+                purchase_order.with_user(user).button_confirm()
+
+                self._assert_cannot_read_sale_line(user, sale_orders.order_line)
+                self.assertEqual(len(purchase_order.picking_ids), 2)
+                for sale_order in sale_orders:
+                    picking = purchase_order.picking_ids.filtered(lambda p: p.sale_id == sale_order)
+                    self.assertEqual(picking.move_ids.sale_line_id, sale_order.order_line)
