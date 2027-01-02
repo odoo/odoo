@@ -103,3 +103,49 @@ class TestArFxNote(TestArCommon):
         self.assertFalse(split_invoice.l10n_ar_fx_note_pending)
         with self.assertRaisesRegex(UserError, "None of the selected invoices have an exchange difference pending"):
             (loss_invoice | split_invoice).action_l10n_ar_generate_fx_note()
+
+    def test_fx_note_reversal_follows_posted_total(self):
+        invoice = self._create_invoice_ar(invoice_date='2026-10-02', currency_id=self.usd, journal_id=self.journal, post=True)
+        # Three exchange gains and one loss, 151.25 in total
+        for payment_date in ('2026-10-13', '2026-10-13', '2026-10-13', '2026-10-21'):
+            self._register_payment(invoice, payment_date=payment_date, amount=30.25)
+        note = self.env['account.move'].browse(invoice.action_l10n_ar_generate_fx_note()['res_id'])
+        exchange_moves = invoice.line_ids.exchange_move_ids
+        for price_unit, reversed_amount, residual in ((100, 121, 0), (300, 151.25, 211.75), (110, 133.1, 0)):
+            note.invoice_line_ids.price_unit = price_unit
+            note.action_post()
+            receivables = exchange_moves.reversal_move_ids.line_ids.filtered(lambda line: line.account_type == 'asset_receivable')
+            self.assertAlmostEqual(sum(receivables.mapped('balance')), -reversed_amount)
+            self.assertAlmostEqual(note.amount_residual, residual)
+            self.assertFalse(invoice.l10n_ar_fx_note_pending)
+            note.button_draft()
+            self.assertFalse(exchange_moves.reversal_move_ids)
+        self.assertEqual(len(invoice.message_ids.filtered(lambda message: 'generated for' in (message.body or ''))), 1)
+        note.button_cancel()
+        self.assertTrue(invoice.l10n_ar_fx_note_pending)
+
+    def test_fx_note_taxes(self):
+        perception = self.tax_national.copy({'name': 'Perc 3%', 'amount': 3, 'tax_group_id': self.tax_perc_iibb.tax_group_id.id})
+        fixed_tax = self.tax_other.copy({'name': 'Fixed 10', 'amount': 10})
+        fixed_exempt = self.tax_iva_exento.copy({'name': 'Exempt fixed', 'amount_type': 'fixed', 'amount': 0})
+        included_21 = self.tax_21.copy({'name': 'VAT 21% incl.', 'price_include_override': 'tax_included'})
+        included_10_5 = self.tax_10_5.copy({'name': 'VAT 10.5% incl.', 'price_include_override': 'tax_included'})
+        for invoice_lines, payment_date, note_lines in (
+            ([(100, self.tax_21 | perception | fixed_tax)], '2026-10-13', [(200, 248)]),
+            ([(100, self.tax_21 | perception)], '2026-10-21', [(100, 124)]),
+            ([(100, self.tax_21 | self.tax_internal)], '2026-10-13', [(200, 248)]),
+            ([(100, fixed_exempt | perception)], '2026-10-13', [(200, 206)]),
+            ([(121, included_21), (110.5, included_10_5)], '2026-10-13', [(200, 242), (200, 221)]),
+        ):
+            with self.subTest(taxes=[taxes.mapped('name') for _price, taxes in invoice_lines]):
+                invoice = self._create_invoice_ar(
+                    invoice_date='2026-10-02', currency_id=self.usd, journal_id=self.journal, post=True,
+                    invoice_line_ids=[self._prepare_invoice_line(price_unit=price, tax_ids=taxes) for price, taxes in invoice_lines])
+                self._register_payment(invoice, payment_date=payment_date)
+                note = self.env['account.move'].browse(invoice.action_l10n_ar_generate_fx_note()['res_id'])
+                self.assertRecordValues(note.invoice_line_ids, [
+                    {'tax_ids': (taxes - fixed_tax).ids, 'price_subtotal': untaxed, 'price_total': total}
+                    for (_price, taxes), (untaxed, total) in zip(invoice_lines, note_lines)
+                ])
+                note.action_post()
+                self.assertEqual(note.amount_residual, 0)

@@ -263,13 +263,19 @@ class AccountMove(models.Model):
         # We make validations here and not with a constraint because we want validation before sending electronic
         # data on l10n_ar_edi
         ar_invoices._check_argentinean_invoice_taxes()
+        reposted = ar_invoices.filtered('posted_before')
         posted = super()._post(soft=soft)
 
         posted_ar_invoices = posted & ar_invoices
         posted_ar_invoices._set_afip_responsibility()
         posted_ar_invoices._set_afip_service_dates()
-        posted_ar_invoices._l10n_ar_reverse_fx_note_exchange_moves()
+        posted_ar_invoices._l10n_ar_reverse_fx_note_exchange_moves(reposted)
         return posted
+
+    def button_draft(self):
+        res = super().button_draft()
+        self.search([('reversed_entry_id.l10n_ar_fx_note_id', 'in', self.ids), ('state', '=', 'posted')])._unlink_or_reverse()
+        return res
 
     def _reverse_moves(self, default_values_list=None, cancel=False):
         if not default_values_list:
@@ -300,22 +306,24 @@ class AccountMove(models.Model):
         for invoice, (net, exchange_moves) in net_per_invoice.items():
             note = AccountMove.create(invoice._l10n_ar_prepare_fx_note_vals(net))
             difference = abs(net) - note.amount_total
-            if not note.currency_id.is_zero(difference):
+            all_taxes_kept = note.invoice_line_ids.tax_ids == invoice.invoice_line_ids.tax_ids
+            if all_taxes_kept and not note.currency_id.is_zero(difference):
                 line = note.invoice_line_ids.sorted('price_unit')[-1]
-                line.price_unit += difference * line.price_subtotal / line.price_total
+                line.price_unit += difference * line.price_unit / line.price_total
             exchange_moves.l10n_ar_fx_note_id = note
             notes |= note
         return notes._get_records_action(name=self.env._("FX Notes"), context={})
 
     def _l10n_ar_prepare_fx_note_vals(self, net):
-        """Return the create values of the FX Note of this invoice, one line per VAT tax."""
+        """Return the create values of the FX Note of this invoice, one line per tax combination."""
         self.ensure_one()
         currency = self.company_currency_id
-        base_per_vat = defaultdict(float)
+        base_per_taxes = defaultdict(float)
         for line in self.invoice_line_ids.filtered(lambda line: line.display_type == 'product'):
-            base_per_vat[line.tax_ids.filtered(lambda tax: tax.tax_group_id.l10n_ar_vat_afip_code)] -= line.balance
-        vat_lines = self.line_ids.filtered(lambda line: line.tax_line_id.tax_group_id.l10n_ar_vat_afip_code)
-        ratio = abs(net) / (sum(base_per_vat.values()) - sum(vat_lines.mapped('balance')))
+            # A fixed amount cannot be prorated, so its share stays as exchange difference
+            taxes = line.tax_ids.filtered(lambda tax: tax.tax_group_id.l10n_ar_vat_afip_code or tax.amount_type != 'fixed')
+            base_per_taxes[taxes] -= line.balance
+        ratio = abs(net) / self.amount_total_signed
         account = self.env['account.move.line']._get_exchange_account(self.company_id, -net)
         return {
             'move_type': 'out_invoice' if net > 0 else 'out_refund',
@@ -329,24 +337,41 @@ class AccountMove(models.Model):
                 Command.create({
                     'name': self.env._("FX difference - %(invoice)s", invoice=self.name),
                     'account_id': account.id,
-                    'price_unit': base * ratio,
+                    'price_unit': taxes._adapt_price_unit_to_another_taxes(
+                        base * ratio, self.env['product.product'], self.env['account.tax'], taxes,
+                        document_tax_mode=self.company_id.account_price_include,
+                    ),
                     'tax_ids': [Command.set(taxes.ids)],
                 })
-                for taxes, base in base_per_vat.items()
+                for taxes, base in base_per_taxes.items() if base
             ],
         }
 
-    def _l10n_ar_reverse_fx_note_exchange_moves(self):
-        """Reverse the exchange moves of each posted FX Note and reconcile the reversals with it."""
-        exchange_moves = self.search([('l10n_ar_fx_note_id', 'in', self.ids)])
-        for note in exchange_moves.l10n_ar_fx_note_id:
-            note_exchange_moves = exchange_moves.filtered(lambda move: move.l10n_ar_fx_note_id == note)
-            reversals = note_exchange_moves.reversal_move_ids.filtered(lambda move: move.state == 'posted')
-            to_reverse = note_exchange_moves - reversals.reversed_entry_id
-            if to_reverse:
-                new_reversals = to_reverse._reverse_moves([{'date': note.date, 'ref': note.name} for _move in to_reverse])
-                new_reversals._post(soft=False)
-                reversals |= new_reversals
+    def _l10n_ar_reverse_fx_note_exchange_moves(self, reposted):
+        """Reverse the exchange moves of each posted FX Note up to its total and reconcile the reversals with it."""
+        exchange_moves = self.search([
+            ('l10n_ar_fx_note_id', 'in', self.ids),
+            ('reversal_move_ids', 'not any', [('state', '=', 'posted')]),
+        ])
+        for note, to_reverse in exchange_moves.grouped('l10n_ar_fx_note_id').items():
+            reversals = to_reverse._reverse_moves([{'date': note.date, 'ref': note.name} for _move in to_reverse])
+            receivables = reversals.line_ids.filtered(lambda line: line.account_type == 'asset_receivable')
+            net = sum(receivables.mapped('balance'))
+            unconfirmed = note.company_currency_id.round(net + note.amount_total_signed)
+            if net * unconfirmed > 0:
+                # The part of the exchange difference that the note does not confirm is put back
+                exchange_account = self.env['account.move.line']._get_exchange_account(note.company_id, unconfirmed)
+                reversals[0].line_ids = [
+                    Command.create({
+                        'name': self.env._("Exchange difference not included in the FX Note"),
+                        'account_id': account.id,
+                        'partner_id': note.commercial_partner_id.id,
+                        'balance': balance,
+                    })
+                    for account, balance in ((receivables[0].account_id, -unconfirmed), (exchange_account, unconfirmed))
+                ]
+            reversals._post(soft=False)
+            if note not in reposted:
                 invoice = note.debit_origin_id or note.reversed_entry_id
                 invoice.message_post(body=self.env._(
                     "FX Note %(note)s generated for exchange difference %(entries)s.",
