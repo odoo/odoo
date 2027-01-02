@@ -501,6 +501,11 @@ class configmanager:
                          "--gevent-workers", dest="gevent_workers", my_default=1,
                          help="Specify the number of gevent workers in prefork mode. (requires SO_REUSEPORT)",
                          type="int"))
+        group.add_option(PosixOnlyOption(
+                         "--shared-memory", dest="shared_memory", my_default="templates:64",
+                         help="With workers, the size in MB of the memory shared by the workers for the caches "
+                         "that can be shared, e.g. 'templates:64,stable:32' (0 or empty to disable).",
+                         type="string"))
         group.add_option("--limit-memory-soft", dest="limit_memory_soft", my_default=2048 * 1024 * 1024,
                          help="Maximum allowed virtual memory per worker (in bytes), when reached the worker be "
                          "reset after the current request (default 2048MiB).",
