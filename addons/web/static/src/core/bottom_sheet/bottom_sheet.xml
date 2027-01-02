@@ -48,7 +48,7 @@
                     <!-- Body content -->
                     <div
                         class="o_bottom_sheet_body offcanvas-body scrollbar-width-none"
-                        role="menu"
+                        t-att-role="this.props.role or 'menu'"
                         t-att-class="this.props.class"
                         t-ref="this.ref"
                         >
