@@ -32,6 +32,7 @@ import {
     CROSS_TAB_CLIENT_MESSAGE,
     CROSS_TAB_HOST_MESSAGE,
     CROSS_TAB_INIT_TIMEOUT,
+    MIC_MUTED_CHECK_DELAY,
     Rtc,
 } from "@mail/discuss/call/common/rtc_service";
 import { ChannelMember } from "@mail/discuss/core/common/channel_member_model";
@@ -3406,4 +3407,173 @@ test("meeting chat shows pinned messages button when pinned message is not loade
     await contains(".o-mail-Meeting .o-mail-Message", { text: "Pinned message", count: 0 });
     await click(".o-mail-ActionPanel-header button[title='Pinned Messages']");
     await contains(".o-discuss-PinnedMessagesPanel .o-mail-Message:has(:text('Pinned message'))");
+});
+
+test("no muted by system warning when the microphone records sound", async () => {
+    let gain;
+    let volume;
+    patchWithCleanup(browser.navigator.mediaDevices, {
+        getUserMedia() {
+            const audioContext = new AudioContext({ sinkId: { type: "none" } });
+            after(() => audioContext.close());
+            const oscillator = audioContext.createOscillator();
+            gain = audioContext.createGain();
+            gain.gain.value = 0;
+            const destination = audioContext.createMediaStreamDestination();
+            oscillator.connect(gain).connect(destination);
+            oscillator.start();
+            const [track] = destination.stream.getAudioTracks();
+            Object.defineProperty(track, "muted", { value: true });
+            return destination.stream;
+        },
+    });
+    patchWithCleanup(Rtc.prototype, {
+        onMicVolume(micVolume) {
+            super.onMicVolume(micVolume);
+            volume = micVolume;
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    getService("mail.store").settings.usePushToTalk = true;
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await waitFor("button[aria-label='Mute']");
+    await advanceTime(MIC_MUTED_CHECK_DELAY); // debounce of the audio monitor
+    await waitUntil(() => volume === 0);
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    await waitFor(".o_popover:contains('Microphone muted by system')");
+    expect("button[aria-label='Mute']:disabled").toHaveCount(1);
+    gain.gain.value = 0.5;
+    await waitForNone(".o_popover:contains('Microphone muted by system')");
+    expect("button[aria-label='Mute']:enabled").toHaveCount(1);
+    // really muted while speaking: the last sound does not count
+    const rtc = getService("discuss.rtc");
+    rtc.micAudioTrack.dispatchEvent(new Event("mute"));
+    gain.gain.value = 0;
+    await waitUntil(() => volume === 0);
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    await waitFor(".o_popover:contains('Microphone muted by system')");
+});
+
+test("no muted by system warning when listening in a quiet room", async () => {
+    let gain;
+    let volume;
+    patchWithCleanup(browser.navigator.mediaDevices, {
+        getUserMedia() {
+            const audioContext = new AudioContext({ sinkId: { type: "none" } });
+            after(() => audioContext.close());
+            const oscillator = audioContext.createOscillator();
+            gain = audioContext.createGain();
+            gain.gain.value = 0.00005; // about -90 dBFS
+            const destination = audioContext.createMediaStreamDestination();
+            oscillator.connect(gain).connect(destination);
+            oscillator.start();
+            const [track] = destination.stream.getAudioTracks();
+            Object.defineProperty(track, "muted", { value: true });
+            return destination.stream;
+        },
+    });
+    patchWithCleanup(Rtc.prototype, {
+        onMicVolume(micVolume) {
+            super.onMicVolume(micVolume);
+            volume = micVolume;
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await waitFor("button[aria-label='Mute']");
+    await advanceTime(MIC_MUTED_CHECK_DELAY); // debounce of the audio monitor
+    await waitUntil(() => volume > 0);
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    volume = undefined;
+    await waitUntil(() => volume > 0);
+    // silent at the end of the check, but not during all of it
+    gain.gain.value = 0;
+    await waitUntil(() => volume === 0);
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    await animationFrame();
+    expect(".o_popover:contains('Microphone muted by system')").toHaveCount(0);
+    expect("button[aria-label='Mute']:enabled").toHaveCount(1);
+    getService("discuss.rtc").micAudioTrack.dispatchEvent(new Event("mute"));
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    await waitFor(".o_popover:contains('Microphone muted by system')");
+});
+
+test("muted by system warning waits for the volume of the microphone", async () => {
+    let volume;
+    const monitorReady = Promise.withResolvers();
+    patchWithCleanup(browser.navigator.mediaDevices, {
+        async getUserMedia() {
+            const stream = await super.getUserMedia(...arguments);
+            Object.defineProperty(stream.getAudioTracks()[0], "muted", { value: true });
+            return stream;
+        },
+    });
+    patchWithCleanup(AudioContext.prototype, {
+        async resume() {
+            await monitorReady.promise;
+            return super.resume();
+        },
+    });
+    patchWithCleanup(Rtc.prototype, {
+        onMicVolume(micVolume) {
+            super.onMicVolume(micVolume);
+            volume = micVolume;
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await waitFor("button[aria-label='Mute']");
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    await animationFrame();
+    expect(volume).toBe(undefined);
+    expect(".o_popover:contains('Microphone muted by system')").toHaveCount(0);
+    monitorReady.resolve();
+    await waitUntil(() => volume === 0);
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    await advanceTime(MIC_MUTED_CHECK_DELAY);
+    await waitFor(".o_popover:contains('Microphone muted by system')");
+});
+
+test("leaving a call while its audio monitor loads stops the monitor", async () => {
+    let monitoredTrack;
+    const monitorRequested = Promise.withResolvers();
+    const monitorReady = Promise.withResolvers();
+    patchWithCleanup(MediaStreamTrack.prototype, {
+        clone() {
+            monitoredTrack = super.clone();
+            return monitoredTrack;
+        },
+    });
+    patchWithCleanup(AudioContext.prototype, {
+        async resume() {
+            monitorRequested.resolve();
+            await monitorReady.promise;
+            return super.resume();
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await monitorRequested.promise;
+    await click(".o-discuss-CallActionList button[aria-label='Disconnect']");
+    await contains(".o-discuss-Call", { count: 0 });
+    expect(monitoredTrack.readyState).toBe("live");
+    monitorReady.resolve();
+    await waitUntil(() => monitoredTrack.readyState === "ended");
 });
