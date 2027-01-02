@@ -8,7 +8,7 @@ import { expandToolbar } from "../_helpers/toolbar";
 import { unformat } from "../_helpers/format";
 import { expectElementCount } from "../_helpers/ui_expectations";
 import { FONT_SIZE_CLASSES } from "@html_editor/utils/formatting";
-import { insertText } from "../_helpers/user_actions";
+import { bold, insertText, splitBlock } from "../_helpers/user_actions";
 
 test("should do nothing if no format is set", async () => {
     await testEditor({
@@ -1235,6 +1235,22 @@ test("remove format on a collapsed cursor removes format from next typed char", 
     await press(["control", "Space"]);
     await insertText(editor, "x");
     expect(getContent(el)).toBe(`<p><strong>ab</strong>x[]<strong>cd</strong></p>`);
+});
+
+test("remove format after a split removes format from next typed char", async () => {
+    const { editor, el } = await setupEditor(`<p>ab<strong><em>x[]</em></strong>cd</p>`);
+    splitBlock(editor);
+    await press(["control", "Space"]);
+    await insertText(editor, "y");
+    expect(getContent(el)).toBe(`<p>ab<strong><em>x</em></strong></p><p>y[]cd</p>`);
+});
+
+test("unbold after a split removes bold from next typed char", async () => {
+    const { editor, el } = await setupEditor(`<p>ab<strong>x[]</strong>cd</p>`);
+    splitBlock(editor);
+    bold(editor);
+    await insertText(editor, "y");
+    expect(getContent(el)).toBe(`<p>ab<strong>x</strong></p><p>y[]cd</p>`);
 });
 
 test("remove format discards a pending format intent", async () => {

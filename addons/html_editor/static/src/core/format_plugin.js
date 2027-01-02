@@ -683,7 +683,10 @@ export class FormatPlugin extends Plugin {
                     currentNode,
                     parentNode
                 );
-                removeFormat(newLastAncestorInlineFormat, formatSpec, cursor);
+                // Even if the element is empty, its content is the node to format.
+                removeFormat(newLastAncestorInlineFormat, formatSpec, cursor, {
+                    keepContent: true,
+                });
                 if (newLastAncestorInlineFormat.isConnected) {
                     inlineAncestor = newLastAncestorInlineFormat;
                     currentNode = newLastAncestorInlineFormat;
@@ -1029,7 +1032,7 @@ function getOrCreateSpan(node, ancestor, cursor) {
     span.append(wrapTarget);
     return span;
 }
-export function removeFormat(node, formatSpec, cursor) {
+export function removeFormat(node, formatSpec, cursor, { keepContent = false } = {}) {
     const document = node.ownerDocument;
     node = closestElement(node);
     if (formatSpec.hasStyle(node)) {
@@ -1057,6 +1060,7 @@ export function removeFormat(node, formatSpec, cursor) {
             cursor?.remapNode(node, newNode);
             node.parentNode.replaceChild(newNode, node);
         } else if (
+            !keepContent &&
             node.getAttributeNames().length === 1 &&
             node.hasAttribute("data-oe-zws-empty-inline")
         ) {
