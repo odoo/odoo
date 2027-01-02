@@ -152,7 +152,12 @@ body.editor_has_snippets .o_field_mass_mailing_html div.d-flex:has(iframe) {
                 }
             }
         }
+        .o_kanban_record {
+            // keep the card's buttons clear of the absolutely positioned card menu
+            padding-right: calc(var(--Card-padding-h) + 0.75rem);
+        }
         .o_dropdown_kanban {
+            padding-left: 0 !important;
             @include media-breakpoint-up(lg) {
                 top: 50% !important;
                 transform: translateY(-50%) !important;
