@@ -10,6 +10,7 @@ from collections import defaultdict
 from random import randint
 import stdnum
 from stdnum import luhn
+from stdnum.cr import cpj as cr_cpj
 from stdnum.exceptions import InvalidChecksum, InvalidFormat
 from stdnum.eu import vat as eu_vat
 from stdnum.util import clean
@@ -2028,15 +2029,13 @@ class ResPartner(models.Model):
             return check == int(num[8])
         return False
 
-    _check_vat_cr_re = re.compile(r'^(?:[1-9]\d{8}|\d{10}|[1-9]\d{10,11})$')
+    _check_vat_cr_re = re.compile(r'^\d{4}[0-9A-Z]{6}$')
 
     def check_vat_cr(self, vat):
-        # CÉDULA FÍSICA: 9 digits
-        # CÉDULA JURÍDICA: 10 digits
-        # CÉDULA DIMEX: 11 or 12 digits
-        # CÉDULA NITE: 10 digits
-
-        return self._check_vat_cr_re.match(vat) or False
+        # The cedula juridica only: the other Costa Rican identifications are additional identifiers. Its class, the
+        # first 4 digits, is checked by python-stdnum. The Registro Nacional makes the last 6 characters alphanumeric
+        # once it runs out of numbers (e.g. 3-101-A00001, Decreto 44648-MJP art. 137), unknown to python-stdnum.
+        return bool(self._check_vat_cr_re.match(vat)) and cr_cpj.is_valid(vat[:4] + '000000')
 
     def check_vat_de(self, vat):
         is_valid_vat = stdnum.util.get_cc_module("de", "vat").is_valid
