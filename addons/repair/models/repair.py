@@ -271,7 +271,7 @@ class RepairOrder(models.Model):
                     and all(invoice.state == "posted" for invoice in repair.invoice_ids)
                     and not repair.sale_order_id
                     and (
-                        any(not move.invoice_line_ids for move in repair.move_ids)
+                        any(not move._get_repair_invoice_lines() for move in repair.move_ids)
                         or any(not repair_service_line.invoice_line_ids for repair_service_line in repair.repair_service_line_ids
                         )
                     )

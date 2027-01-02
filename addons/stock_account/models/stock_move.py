@@ -318,18 +318,35 @@ class StockMove(models.Model):
             'stock_move_id': self.id,
             'move_id': account_move.id,
         }
-        invoice_lines = self.sudo().invoice_line_ids
-        existing_balance = sum(invoice_lines.filtered(lambda l: l.account_id == credit_acc).mapped('balance'))
+        invoice_lines = self.sudo().invoice_line_ids.filtered(lambda l: l.move_id.is_entry())
+        lines_by_entry = invoice_lines.grouped('move_id').values()
+        if all(len(lines.account_id) <= 2 and credit_acc in lines.account_id for lines in lines_by_entry):
+            existing_balance = sum(invoice_lines.filtered(lambda l: l.account_id == credit_acc).mapped('balance'))
+        elif all(len(lines.account_id) <= 2 and debit_acc in lines.account_id for lines in lines_by_entry):
+            existing_balance = -sum(invoice_lines.filtered(lambda l: l.account_id == debit_acc).mapped('balance'))
+        else:
+            # Both accounts changed, the booked sides cannot be told apart
+            balance_by_account = defaultdict(float)
+            for line in invoice_lines:
+                balance_by_account[line.account_id] -= line.balance
+            balance_by_account[credit_acc] -= value
+            balance_by_account[debit_acc] += value
+            return [
+                {**common_vals, 'account_id': account.id, 'balance': balance}
+                for account, balance in balance_by_account.items()
+                if not self.company_currency_id.is_zero(balance)
+            ]
+        original_lines = invoice_lines.filtered(lambda l: l.move_id == account_move)
         correction_line_vals = []
         for account, balance in ((credit_acc, -value - existing_balance), (debit_acc, value + existing_balance)):
             if self.company_currency_id.is_zero(balance):
                 continue
-            existing_lines = invoice_lines.filtered(lambda l: l.account_id == account)
+            existing_lines = original_lines.filtered(lambda l: l.account_id == account)
             if len(existing_lines) > 1 and credit_acc == debit_acc:
                 # Edge case that would result in updating the same line, resulting with multiple lines with the same balance.
                 existing_lines = existing_lines.filtered(lambda l: l.balance < 0 if balance < 0 else l.balance > 0)
 
-            if not locked and existing_lines:
+            if not locked and existing_lines and original_lines.account_id == credit_acc | debit_acc:
                 existing_line = existing_lines[-1]
                 existing_line.with_context(check_move_validity=False).write({
                     **common_vals,
