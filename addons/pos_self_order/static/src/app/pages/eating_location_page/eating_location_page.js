@@ -28,6 +28,7 @@ export class EatingLocationPage extends Component {
         // the previously computed tip amount or percentage.
         if (order.preset_id !== preset) {
             this.selfOrder.resetTip();
+            order.uiState.forceNextSync = true;
         }
         order.setPreset(preset);
         this.router.navigate(history.state?.redirectPage || "product_list");

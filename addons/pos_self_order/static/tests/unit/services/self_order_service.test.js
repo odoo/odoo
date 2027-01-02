@@ -1,8 +1,14 @@
 import { afterEach, beforeEach, describe, expect, mockDate, test } from "@odoo/hoot";
-import { MockServer, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import {
+    MockServer,
+    mountWithCleanup,
+    onRpc,
+    patchWithCleanup,
+} from "@web/../tests/web_test_helpers";
 import { location } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
 import { patch } from "@web/core/utils/patch";
+import { EatingLocationPage } from "@pos_self_order/app/pages/eating_location_page/eating_location_page";
 import { definePosSelfModels } from "../data/generate_model_definitions";
 import {
     addComboProduct,
@@ -508,6 +514,39 @@ describe("getUserDataFromServer", () => {
         const order2 = store.models["pos.order"].find((o) => o.access_token === "second-token");
         expect(store.selectedOrderUuid).toBe(order1.uuid);
         expect(order2).not.toBeEmpty();
+    });
+
+    test("keeps the preset chosen locally, and sends it", async () => {
+        const store = await setupSelfPosEnv();
+        const order = await getFilledSelfOrder(store);
+        order.setPreset(store.models["pos.preset"].get(21));
+        await store.sendDraftOrderToServer();
+        store.selectedOrderUuid = order.uuid;
+        onRpc("/pos-self-order/get-user-data/", () =>
+            MockServer.env["pos.order"].read_pos_data([order.id], {}, store.config.id)
+        );
+
+        const comp = await mountWithCleanup(EatingLocationPage, {});
+        comp.selectPreset(store.models["pos.preset"].get(24));
+        await store.getUserDataFromServer([order.access_token]);
+        expect(order.preset_id.id).toBe(24);
+
+        await store.sendDraftOrderToServer();
+        expect(MockServer.env["pos.order"].browse(order.id)[0].preset_id).toBe(24);
+    });
+
+    test("takes the preset of the server when none was chosen locally", async () => {
+        const store = await setupSelfPosEnv();
+        const order = await getFilledSelfOrder(store);
+        order.setPreset(store.models["pos.preset"].get(21));
+        await store.sendDraftOrderToServer();
+        MockServer.env["pos.order"].write([order.id], { preset_id: 24 });
+        onRpc("/pos-self-order/get-user-data/", () =>
+            MockServer.env["pos.order"].read_pos_data([order.id], {}, store.config.id)
+        );
+
+        await store.getUserDataFromServer([order.access_token]);
+        expect(order.preset_id.id).toBe(24);
     });
 });
 
