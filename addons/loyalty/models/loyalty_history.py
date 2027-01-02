@@ -135,16 +135,10 @@ class LoyaltyHistory(models.Model):
         return {card: points_per_card.get(card, 0.0) for card in loyalty_cards}
 
     @api.model
-    def _get_points_data(self, cards=None):
-        """Return issued/used sums per card from history rows that still count
-        towards a card's balance.
-
-        :param loyalty.card cards: cards to sum the rows of, all of them when not given
-        :return: card, issued sum and used sum, per card
-        :rtype: list
-        """
+    def _get_points_domain(self):
+        """Return the domain of history rows that still count towards a card's balance."""
         today = fields.Date.today()
-        domain = Domain.AND([
+        return Domain.AND([
             Domain.OR([
                 Domain("expiration_date", "=", False),
                 Domain("expiration_date", ">=", today),
@@ -155,6 +149,17 @@ class LoyaltyHistory(models.Model):
                 Domain("linked_loyalty_history_id.expiration_date", ">=", today),
             ]),
         ])
+
+    @api.model
+    def _get_points_data(self, cards=None):
+        """Return issued/used sums per card from history rows that still count
+        towards a card's balance.
+
+        :param loyalty.card cards: cards to sum the rows of, all of them when not given
+        :return: card, issued sum and used sum, per card
+        :rtype: list
+        """
+        domain = self._get_points_domain()
         if cards:
             domain = Domain.AND([Domain("card_id", "in", cards.ids), domain])
         return self._read_group(

@@ -5,7 +5,7 @@ from uuid import uuid4
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
-from odoo.tools import float_compare, float_is_zero, format_amount
+from odoo.tools import SQL, float_is_zero, format_amount
 
 
 class LoyaltyCard(models.Model):
@@ -140,18 +140,21 @@ class LoyaltyCard(models.Model):
         if operator not in (">", "="):
             return NotImplemented
         value = float(value)
-        history_lines_data = self.env["loyalty.history"]._get_points_data()
+        # Filter in SQL: loading the balance of every card in Python does not scale.
+        History = self.env["loyalty.history"]
+        query = History._search(History._get_points_domain())
+        balance = SQL(
+            "COALESCE(SUM(%s), 0) - COALESCE(SUM(%s), 0)",
+            query.table.issued,
+            query.table.used,
+        )
+        query.groupby = query.table.card_id
         if operator == ">":
-            matching_ids = [
-                card.id for card, issued, used in history_lines_data if issued - used > value
-            ]
+            query.having = SQL("%s > %s", balance, value)
         else:
-            matching_ids = [
-                card.id
-                for card, issued, used in history_lines_data
-                if float_compare(issued - used, value, precision_digits=2) == 0
-            ]
-        return Domain("id", "in", matching_ids)
+            # same as float_compare(balance, value, precision_digits=2) == 0
+            query.having = SQL("ROUND((%s - %s)::numeric, 2) = 0", balance, value)
+        return Domain("id", "in", query.subselect(query.table.card_id))
 
     def _get_default_template(self):
         self.ensure_one()
