@@ -105,6 +105,14 @@ class TestHrEmployee(TestHrCommon):
         self.assertEqual((action['res_model'], action['view_mode']), ('hr.employee.public', 'kanban'))
         self.assertEqual(self.env['hr.employee.public'].with_user(user).search(action['domain']).ids, employees.ids)
 
+    def test_employee_views_without_hr_rights(self):
+        """ A user reading the employees without HR rights (settings administrator) can't read their
+            versions: the employee views redirect them to the public employees. """
+        settings_admin = new_test_user(
+            self.env, login='hr_form_settings_admin', groups='base.group_user,base.group_system')
+        with self.assertRaises(RedirectWarning):
+            self.env['hr.employee'].with_user(settings_admin).get_views([(False, 'form')])
+
     def test_employee_linked_partner(self):
         user_partner = self.user_without_image.partner_id
         work_contact = self.employee_without_image.work_contact_id
