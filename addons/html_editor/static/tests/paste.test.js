@@ -66,6 +66,33 @@ describe("Html Paste cleaning - whitelist", () => {
         });
     });
 
+    test("should paste emoji images (e.g. from Discord) as text", async () => {
+        await testEditor({
+            contentBefore: "<p>123[]</p>",
+            stepFunction: async (editor) => {
+                pasteHtml(
+                    editor,
+                    `<div class="markup">a <span class="emojiContainer"><img src="https://discord.com/assets/5134d215343b97ef.svg" alt="😅" draggable="false" class="emoji" data-type="emoji" data-name=":sweat_smile:"></span></div>`
+                );
+            },
+            contentAfter: "<p>123a 😅[]</p>",
+        });
+    });
+
+    test("should keep images that are not emojis", async () => {
+        await testEditor({
+            contentBefore: "<p>123[]</p>",
+            stepFunction: async (editor) => {
+                pasteHtml(
+                    editor,
+                    'a<img alt=":custom:" src="https://cdn.discordapp.com/emojis/1.webp"><img alt="1" src="http://www.imgurl.com/img.jpg"><img alt="🎉" src="http://www.imgurl.com/party.jpg">d'
+                );
+            },
+            contentAfter:
+                '<p>123a<img src="https://cdn.discordapp.com/emojis/1.webp"><img src="http://www.imgurl.com/img.jpg"><img src="http://www.imgurl.com/party.jpg">d[]</p>',
+        });
+    });
+
     test("should keep tables Tags tag and add classes", async () => {
         await testEditor({
             contentBefore: "<p>123[]</p>",
