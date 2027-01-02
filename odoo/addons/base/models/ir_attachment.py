@@ -554,6 +554,12 @@ class IrAttachment(models.Model):
         return values
 
     @api.model
+    def _check_url_length(self, values):
+        max_url_size = self._fields['url'].size
+        if values.get('url') and max_url_size and len(values['url']) > max_url_size:
+            raise ValidationError(_("The URL cannot exceed %s characters.", max_url_size))
+
+    @api.model
     def _check_contents(self, values):
         raw = values.pop('db_datas', None)
         raw = values.get('raw', raw) or b''
@@ -954,6 +960,8 @@ class IrAttachment(models.Model):
         # remove computed field depending of raw
         for field in ('file_size', 'checksum', 'store_fname'):
             vals.pop(field, False)
+        if 'url' in vals:
+            self._check_url_length(vals)
         if 'mimetype' in vals or 'raw' in vals:
             vals = self._check_contents(vals)
         binary_fields_changed = not BINARY_FIELD_VALUE_FIELDS.isdisjoint(vals)
@@ -1020,6 +1028,7 @@ class IrAttachment(models.Model):
         raw_map = {}
 
         for values in vals_list:
+            self._check_url_length(values)
             values = self._check_contents(values)
             if raw := values.pop('raw', None):
                 values.update(self._get_datas_related_values(raw, values['mimetype']))
