@@ -250,6 +250,7 @@ export class WebsiteBuilder extends Component {
             };
         };
         builderProps.config.translatedElements = this.translatedElements;
+        builderProps.config.allowFilePreview = false;
         builderProps.config.allowedRootAttrs = this.allowedRootAttrs;
         builderProps.getThemeTab = () => this.websiteService.isDesigner && ThemeTab;
         const installSnippetModule = builderProps.installSnippetModule;

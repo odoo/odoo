@@ -50,6 +50,7 @@ export class WebsiteLinkPlugin extends Plugin {
                 isMultiValueAttr: true,
             },
         ],
+        immutable_link_selectors: [".o_file_box a"],
     };
 }
 

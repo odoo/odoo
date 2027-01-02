@@ -260,7 +260,9 @@ describe("file command", () => {
             expect(getContent(fileNameEl)).toBe("file.txt[]");
         });
 
-        test("Should open the file viewer on file icon click", async () => {
+        test("Should open the file viewer on file icon click, unless the file is missing", async () => {
+            let status = 200;
+            onRpc("/web/content/1", () => new Response(null, { status }));
             const { editor } = await setupEditor("<p>[]<br></p>");
             patchUpload(editor);
 
@@ -271,6 +273,10 @@ describe("file command", () => {
             // Click the file icon to open the file viewer
             await click(fileImage);
             await expectElementCount(".o-FileViewer", 1);
+
+            status = 404;
+            await click(fileImage);
+            await waitFor(".modal-title:contains('Missing File')");
         });
     });
 
