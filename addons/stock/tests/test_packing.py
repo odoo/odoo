@@ -1787,6 +1787,42 @@ class TestPacking(TestPackingCommon):
         self.assertTrue(pack_no_type.name)
         self.assertFalse(pack_no_type.name.startswith('TBOX'))
 
+    def test_package_history(self):
+        in_package = self.env['stock.package'].create({})
+        in_package_2 = self.env['stock.package'].create({})
+        in_container = self.env['stock.package'].create({})
+
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': self.picking_type_in.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'state': 'draft',
+        })
+        move_line = self.env['stock.move.line'].create({
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'product_id': self.productA.id,
+            'product_uom_id': self.productA.uom_id.id,
+            'quantity': 5.0,
+            'picking_id': picking.id,
+            'result_package_id': in_package.id,
+        })
+        move_line.action_put_in_pack(package_id=in_container.id)
+        picking.action_confirm()
+        picking.move_ids.picked = True
+        picking._action_done()
+
+        self.assertTrue(len(picking.package_history_ids) > 0)
+
+        picking.action_toggle_is_locked()
+        # Unlink package history that is no longer applicable
+        move_line.write({'result_package_id': False})
+        self.assertTrue(len(picking.package_history_ids) == 0)
+
+        # Create package history for newly involved packages
+        move_line.write({'result_package_id': in_package_2})
+        self.assertTrue(len(picking.package_history_ids) == 1)
+
 
 @odoo.tests.tagged('post_install', '-at_install')
 class TestPackagePropagation(TestPackingCommon):

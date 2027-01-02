@@ -534,6 +534,35 @@ class StockMoveLine(models.Model):
 
         res = super(StockMoveLine, self).write(vals)
 
+        if 'result_package_id' in vals and not self.env.context.get('ignore_dest_packages'):
+            # Delete existing package histories on Done moves
+            mls.package_history_id.sudo().unlink()
+
+            history_vals = []
+            for package, move_lines in mls.grouped('result_package_id').items():
+                if package:
+                    history_vals.append({
+                        'location_id': move_lines.location_id.id,
+                        'location_dest_id': move_lines.location_dest_id.id,
+                        'move_line_ids': [Command.set(move_lines.ids)],
+                        'picking_ids': [Command.set(move_lines.picking_id.ids)],
+                        'package_id': package.id,
+                        'package_name': package.complete_name,
+                        'parent_orig_id': False,  # Nested packages are unsupported when changing move history
+                        'parent_orig_name': False,
+                        'parent_dest_id': False,
+                        'parent_dest_name': False,
+                        'outermost_dest_id': package.id,
+                    })
+            if history_vals:
+                self.env['stock.package.history'].create(history_vals)
+
+            # Cleanup orphaned parent packages
+            for picking in mls.picking_id:
+                for history in picking.package_history_ids.filtered(lambda x: not x.move_line_ids):
+                    if history.package_id not in picking.package_history_ids.parent_dest_id:
+                        history.sudo().unlink()
+
         for ml in mls:
             available_qty, dummy = ml._synchronize_quant(-ml.quantity_product_uom, ml.location_id)
             ml._synchronize_quant(ml.quantity_product_uom, ml.location_dest_id, package=ml.result_package_id)
