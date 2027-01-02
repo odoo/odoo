@@ -130,6 +130,14 @@ const messagingMenuPatch = {
             this.expandedChannelSectionIds().filter((id) => id !== section.id)
         );
     },
+    /** @override */
+    getListDomain() {
+        const domain = super.getListDomain();
+        if (domain.searchTerm && this.state().activeTab.recordType === "discuss.channel") {
+            domain.searchResults = this.channels();
+        }
+        return domain;
+    },
     /** @param {import("models").DiscussChannel} channel */
     async onClickChannel(channel) {
         if (this.isAllTab) {
