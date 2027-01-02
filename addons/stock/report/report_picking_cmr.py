@@ -54,8 +54,8 @@ class ReportCmr(models.AbstractModel):
             """
             product_name = product.with_context(lang=primary_lang, display_default_code=False).display_name
             product_translated_name = product.with_context(lang=consignee_id.lang, display_default_code=False).display_name
-            product_no_variant_att_value = no_variant_att.with_context(lang=primary_lang).name
-            product_translated_no_variant_att_value = no_variant_att.with_context(lang=consignee_id.lang).name
+            product_no_variant_att_value = ', '.join(no_variant_att.with_context(lang=primary_lang).mapped('name'))
+            product_translated_no_variant_att_value = ', '.join(no_variant_att.with_context(lang=consignee_id.lang).mapped('name'))
             return (
                 qty,
                 unit.with_context(lang=primary_lang).name if unit else False,
