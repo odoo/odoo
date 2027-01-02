@@ -11,7 +11,7 @@ declare module "plugins" {
     import { MediaWebsitePlugin } from "@html_builder/core/media_website_plugin";
     import { OperationPlugin } from "@html_builder/core/operation_plugin";
     import { get_overlay_buttons, OverlayButtonsPlugin } from "@html_builder/core/overlay_buttons/overlay_buttons_plugin";
-    import { is_node_empty_predicates, is_unremovable_selectors, on_removed_handlers, on_will_remove_handlers, RemovePlugin } from "@html_builder/core/remove_plugin";
+    import { is_element_removable_predicates, is_node_empty_predicates, is_unremovable_selectors, on_removed_handlers, on_will_remove_handlers, RemovePlugin } from "@html_builder/core/remove_plugin";
     import { on_saved_handlers, on_will_save_handlers, dirty_trackers, on_ready_to_save_document_handlers, SavePlugin } from "@html_builder/core/save_plugin";
     import { submit_button_selectors } from "@html_builder/core/save_snippet_plugin";
     import { after_setup_editor_overrides, on_will_setup_editor_handlers, savable_selectors, SetupEditorPlugin } from "@html_builder/core/setup_editor_plugin";
@@ -127,6 +127,7 @@ declare module "plugins" {
         should_keep_overlay_options_predicates: should_keep_overlay_options_predicates;
         is_element_in_invisible_panel_predicates: is_element_in_invisible_panel_predicates;
         should_ignore_background_color_for_shapes_predicates: should_ignore_background_color_for_shapes_predicates;
+        is_element_removable_predicates: is_element_removable_predicates;
         is_node_empty_predicates: is_node_empty_predicates;
         is_valid_for_sibling_dropzone_predicates: is_valid_for_sibling_dropzone_predicates;
         ignore_ctrl_a_predicates: ignore_ctrl_a_predicates;

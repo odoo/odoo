@@ -3,12 +3,11 @@ import { jsToPyLocale } from "@web/core/l10n/utils";
 import { registry } from "@web/core/registry";
 import { services } from "@web/core/services";
 import { user } from "@web/core/user";
+import { unslugHtmlDataObject } from "@website/utils/misc";
 
 export class WebsitePagePlugin extends Plugin {
     setup() {
         const htmlEl = document.documentElement;
-        // TODO this is duplicated in website_service.js at least... to share
-        const match = htmlEl.dataset.mainObject?.match(/(.+)\((-?\d+),(.*)\)/);
 
         this.context = {
             ...user.context,
@@ -16,10 +15,7 @@ export class WebsitePagePlugin extends Plugin {
             lang: jsToPyLocale(htmlEl.getAttribute("lang")) || "en_US",
             user_lang: user.context.lang,
         };
-        this.mainObject = {
-            model: match && match[1],
-            id: match && match[2] | 0,
-        };
+        this.mainObject = unslugHtmlDataObject(htmlEl.dataset.mainObject) || {};
     }
 }
 
