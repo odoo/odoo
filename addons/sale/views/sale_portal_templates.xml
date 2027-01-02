@@ -1268,6 +1268,13 @@
 
             <!-- Customer Addresses -->
             <section id="customer_info" class="p-3 p-lg-4 mt-4 rounded-3 border">
+                <t t-set="customer_vat">
+                    <div t-if="sale_order.partner_id.vat">
+                        <t t-set="vat_label" t-value="sale_order.company_id.account_fiscal_country_id.vat_label"/>
+                        <t t-if="vat_label" t-out="vat_label"/>
+                        <t t-else="">Tax ID</t>: <span t-field="sale_order.partner_id.vat"/>
+                    </div>
+                </t>
                 <div t-if="sale_order.partner_shipping_id == sale_order.partner_invoice_id">
                     <!-- Single column when addresses are the same -->
                     <div class="mb-2" id="address_combined">
@@ -1282,6 +1289,7 @@
                     </div>
                     <div t-field="sale_order.partner_invoice_id"
                         t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}" />
+                    <t t-out="customer_vat"/>
                 </div>
                 <div t-else="" class="row">
                     <!-- Double column when addresses are different -->
@@ -1296,8 +1304,11 @@
                                 </a>
                             </small>
                         </div>
-                        <div t-field="sale_order.partner_invoice_id"
-                            t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}" />
+                        <div
+                            t-field="sale_order.partner_invoice_id"
+                            t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}"
+                        />
+                        <t t-out="customer_vat"/>
                     </div>
                     <div class="col-12 col-lg-6">
                         <div class="mb-2" id="address_delivery">
