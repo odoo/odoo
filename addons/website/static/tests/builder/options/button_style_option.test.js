@@ -87,8 +87,7 @@ test("should preview button styles in dropdown", async () => {
     );
 
     await contains(":iframe p > a.test-target").click();
-    // primary count=2 because it's shown both in dropdown list and trigger
-    expect(".o_hb_button_style_preview.btn-primary").toHaveCount(2);
+    expect(".o_hb_button_style_preview.btn-primary").toHaveCount(1);
     expect(".o_hb_button_style_preview.btn-secondary").toHaveCount(1);
     expect(".o_hb_button_style_preview.btn-custom").toHaveCount(1);
 
@@ -154,7 +153,8 @@ test("button border width is not previewed", async () => {
         confirm: "enter",
     });
     // If border width is > 0, previewed width is fixed to 2 px
-    expect(".o_hb_options_container .o_hb_select_toggle .o_hb_button_style_preview").toHaveStyle({
+    await contains("[data-label='Type'] .o_hb_select_toggle").click();
+    expect(".o_popover .o_hb_button_style_preview.btn-custom").toHaveStyle({
         "border-width": "2px",
     });
 
@@ -162,7 +162,8 @@ test("button border width is not previewed", async () => {
         confirm: "enter",
     });
     // If border width is 0, previewed width is 0
-    expect(".o_hb_options_container .o_hb_select_toggle .o_hb_button_style_preview").toHaveStyle({
+    await contains("[data-label='Type'] .o_hb_select_toggle").click();
+    expect(".o_popover .o_hb_button_style_preview.btn-custom").toHaveStyle({
         "border-width": "0px",
     });
 });

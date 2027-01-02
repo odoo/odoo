@@ -5,14 +5,7 @@
     <BuilderRow label.translate="Type">
         <BuilderSelect action="'buttonStyleAction'" actionParam="'type'">
             <t t-set-slot="fixedButton">
-                <div class="d-flex me-2">
-                    <div class="btn my-2 w-100"
-                        t-attf-class="o_preview_alpha_background o_hb_button_style_preview btn-{{this.state.currentButtonType}} pe-none {{this.state.hasAlpha[this.state.currentButtonType] ? 'o_hb_has_alpha' : ''}}"
-                        t-att-style="this.state.buttonStyles[this.state.currentButtonType]"
-                    >
-                        <span class="text-truncate" t-out="this.state.currentButtonTypeData.label"/>
-                    </div>
-                </div>
+                <t t-out="this.state.currentButtonTypeData.label"/>
             </t>
             <t t-foreach="this.buttonTypesData.slice(1)" t-as="opt" t-key="opt.type">
                 <BuilderSelectItem actionValue="opt.type" preview="opt.type !== 'custom'">
