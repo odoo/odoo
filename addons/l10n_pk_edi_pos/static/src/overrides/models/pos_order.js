@@ -17,6 +17,10 @@ patch(PosOrder.prototype, {
         return FBR_STATES[this.l10n_pk_edi_pos_state] || "";
     },
 
+    isFbrUnsuccessful() {
+        return this.config.l10n_pk_edi_pos_enabled && this.l10n_pk_edi_pos_state === "unsuccessful";
+    },
+
     getOrderlines() {
         const lines = super.getOrderlines(...arguments);
         if (!this.config.l10n_pk_edi_pos_enabled) {
