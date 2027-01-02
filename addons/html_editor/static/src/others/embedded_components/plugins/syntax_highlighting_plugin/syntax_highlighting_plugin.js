@@ -14,6 +14,7 @@ import { closestElement } from "@html_editor/utils/dom_traversal";
 
 const CODE_BLOCK_CLASS = "o_syntax_highlighting";
 const CODE_BLOCK_SELECTOR = `div.${CODE_BLOCK_CLASS}`;
+const READONLY_CODE_BLOCK_EMBEDDING = "readonlySyntaxHighlighting";
 
 export class SyntaxHighlightingPlugin extends Plugin {
     static id = "syntaxHighlighting";
@@ -57,6 +58,7 @@ export class SyntaxHighlightingPlugin extends Plugin {
         }),
 
         /** Processors */
+        before_sanitize_processors: this.unmarkReadonlyCodeBlocks.bind(this),
         clipboard_content_processors: (clonedContent) => this.cleanForSave(clonedContent),
 
         /** Predicates */
@@ -114,7 +116,7 @@ export class SyntaxHighlightingPlugin extends Plugin {
             // Save only the `<pre>` element, with information to rebuild the
             // embedded component, so the saved DOM is independent of this plugin.
             const pre = codeBlock.querySelector("pre");
-            pre.dataset.embedded = "readonlySyntaxHighlighting"; // Make it work in readonly.
+            pre.dataset.embedded = READONLY_CODE_BLOCK_EMBEDDING; // Make it work in readonly.
             const embeddedProps = getEmbeddedProps(codeBlock);
             const value = embeddedProps.value;
             pre.dataset.languageId = embeddedProps.languageId;
@@ -124,6 +126,29 @@ export class SyntaxHighlightingPlugin extends Plugin {
             pre.textContent = value;
             newlinesToLineBreaks(pre);
         }
+    }
+
+    /**
+     * Code blocks are saved as a `<pre>` marked with the readonly embedding
+     * (@see cleanForSave), which the editor does not register. Unmark them so
+     * they are not removed on sanitize, and `addCodeBlocks` restores them.
+     *
+     * @param {Node} elem
+     * @returns {Node}
+     */
+    unmarkReadonlyCodeBlocks(elem) {
+        if (
+            elem?.nodeType !== Node.ELEMENT_NODE &&
+            elem?.nodeType !== Node.DOCUMENT_FRAGMENT_NODE
+        ) {
+            return elem;
+        }
+        for (const pre of elem.querySelectorAll(
+            `pre[data-embedded="${READONLY_CODE_BLOCK_EMBEDDING}"]`
+        )) {
+            delete pre.dataset.embedded;
+        }
+        return elem;
     }
 
     /**

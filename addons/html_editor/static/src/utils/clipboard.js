@@ -55,8 +55,45 @@ export function fillHtmlTransferData(
 export function fillClipboardWithSelection(ev) {
     ev.preventDefault();
     const selection = ev.target.ownerDocument.defaultView.getSelection();
-    const clonedContents = selection.getRangeAt(0).cloneContents();
+    const range = selection.getRangeAt(0);
+    const clonedContents = range.cloneContents();
+    requireEmbeddedComponentsPlugin(clonedContents);
     fillHtmlTransferData(ev, "clipboardData", clonedContents, {
+        setEditorTransferData: !isInRenderedPartOfEmbeddedComponent(range.commonAncestorContainer),
         textContent: selection.toString(),
     });
+}
+
+/**
+ * Whether the node is in what an embedded component rendered, outside of its
+ * editable parts. Like a copy from a non editable node in the editor, such
+ * content should not be pasted as editor content, as it would keep the
+ * component's structure and classes (e.g. code highlighting, toolbars).
+ *
+ * @param {Node} node
+ * @returns {boolean}
+ */
+function isInRenderedPartOfEmbeddedComponent(node) {
+    const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+    return !!element
+        ?.closest("[data-embedded], [data-embedded-editable]")
+        ?.hasAttribute("data-embedded");
+}
+
+/**
+ * Mark the embedded components as requiring the embedded components plugin,
+ * as the editor does on copy, so that editors without it (e.g. the composer)
+ * drop them on paste instead of keeping what they rendered. Code blocks are
+ * excluded, so they are pasted there as a plain `<pre>`.
+ *
+ * @param {DocumentFragment} content
+ */
+function requireEmbeddedComponentsPlugin(content) {
+    for (const host of content.querySelectorAll(
+        "[data-embedded]:not([data-embedded='readonlySyntaxHighlighting'])"
+    )) {
+        const plugins = host.dataset.requirePlugins?.split(",") || [];
+        plugins.push("embeddedComponents");
+        host.dataset.requirePlugins = plugins.join(",");
+    }
 }
