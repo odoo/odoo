@@ -7,7 +7,6 @@ from json import loads
 from odoo import Command, fields
 from odoo.tests import Form
 from odoo.addons.mrp.tests.common import TestMrpCommon
-from odoo.exceptions import UserError
 
 
 class TestProcurement(TestMrpCommon):
@@ -101,8 +100,8 @@ class TestProcurement(TestMrpCommon):
         self.assertEqual(self.product_6.qty_available, 24, 'Wrong quantity available of finished product.')
 
     def test_procurement_2(self):
-        """Check that a manufacturing order create the right procurements when the route are set on
-        a parent category of a product"""
+        """Check that a manufacturing order can be confirmed when the MTO route is set on a parent
+        category of its components and nothing can replenish them: the components fall back to MTS."""
         all_categ_id = self.env['product.category'].create({
             'name': 'All',
         })
@@ -124,14 +123,19 @@ class TestProcurement(TestMrpCommon):
         mto_route.product_categ_selectable = True
         all_categ_id.write({'route_ids': [(6, 0, [mto_route.id])]})
 
-        # create MO, but check it raises error as components are in make to order and not everyone has
-        with self.assertRaises(UserError):
-            production_form = Form(self.env['mrp.production'])
-            production_form.product_id = self.product_4
-            production_form.product_uom_id = self.product_4.uom_id
-            production_form.product_qty = 1
-            production_product_4 = production_form.save()
-            production_product_4.action_confirm()
+        production_form = Form(self.env['mrp.production'])
+        production_form.product_id = self.product_4
+        production_form.product_uom_id = self.product_4.uom_id
+        production_form.product_qty = 1
+        production_product_4 = production_form.save()
+        production_product_4.action_confirm()
+
+        # no rule can replenish the components: they are taken from stock instead of raising an error
+        self.assertEqual(production_product_4.state, 'confirmed')
+        self.assertRecordValues(production_product_4.move_raw_ids, [
+            {'product_id': self.product_2.id, 'procure_method': 'make_to_stock'},
+            {'product_id': self.product_1.id, 'procure_method': 'make_to_stock'},
+        ])
 
     def test_procurement_3(self):
         warehouse = self.warehouse_1
