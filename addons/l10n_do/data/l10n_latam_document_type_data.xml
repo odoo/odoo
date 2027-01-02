@@ -66,5 +66,49 @@
             <field name="active" eval="True"/>
             <field name="doc_code_prefix">E43</field>
         </record>
+
+        <record model="l10n_latam.document.type" id="ecf_44">
+            <field name="sequence">10</field>
+            <field name="code">44</field>
+            <field name="name">Electronic Receipt for Special Regimes</field>
+            <field name="name@es_419">Regímenes Especiales Electrónico</field>
+            <field name="country_id" ref="base.do"/>
+            <field name="internal_type">invoice</field>
+            <field name="active" eval="True"/>
+            <field name="doc_code_prefix">E44</field>
+        </record>
+
+        <record model="l10n_latam.document.type" id="ecf_45">
+            <field name="sequence">10</field>
+            <field name="code">45</field>
+            <field name="name">Government Electronic Receipt</field>
+            <field name="name@es_419">Gubernamental Electrónico</field>
+            <field name="country_id" ref="base.do"/>
+            <field name="internal_type">invoice</field>
+            <field name="active" eval="True"/>
+            <field name="doc_code_prefix">E45</field>
+        </record>
+
+        <record model="l10n_latam.document.type" id="ecf_46">
+            <field name="sequence">10</field>
+            <field name="code">46</field>
+            <field name="name">Electronic Receipt for Exports</field>
+            <field name="name@es_419">Comprobante de Exportaciones Electrónico</field>
+            <field name="country_id" ref="base.do"/>
+            <field name="internal_type">invoice</field>
+            <field name="active" eval="True"/>
+            <field name="doc_code_prefix">E46</field>
+        </record>
+
+        <record model="l10n_latam.document.type" id="ecf_47">
+            <field name="sequence">10</field>
+            <field name="code">47</field>
+            <field name="name">Electronic Receipt for Foreign Payments</field>
+            <field name="name@es_419">Comprobante para Pagos al Exterior Electrónico</field>
+            <field name="country_id" ref="base.do"/>
+            <field name="internal_type">invoice</field>
+            <field name="active" eval="True"/>
+            <field name="doc_code_prefix">E47</field>
+        </record>
     </data>
 </odoo>
