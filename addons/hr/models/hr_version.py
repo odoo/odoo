@@ -428,7 +428,14 @@ class HrVersion(models.Model):
                     all_versions_to_sync |= next(iter(contract_versions.values()))
 
                 if all_versions_to_sync:
-                    all_versions_to_sync.with_context(sync_contract_dates=True, skip_employee_tracking=True).write(dates_vals)
+                    # Do not rewrite a date that is already the same on every version, it would still
+                    # trigger the recomputation of the fields depending on it
+                    changed_dates_vals = {
+                        f_name: f_value for f_name, f_value in dates_vals.items()
+                        if any(version[f_name] != f_value for version in all_versions_to_sync)
+                    }
+                    if changed_dates_vals:
+                        all_versions_to_sync.with_context(sync_contract_dates=True, skip_employee_tracking=True).write(changed_dates_vals)
 
             else:
                 versions.with_context(sync_contract_dates=True, skip_employee_tracking=True).write(dates_vals)
