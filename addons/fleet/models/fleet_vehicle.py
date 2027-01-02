@@ -65,8 +65,8 @@ class FleetVehicle(models.Model):
     trailer_hook = fields.Boolean(default=False, string='Trailer Hitch', tracking=True,
         help="A trailer hitch is a device attached to a vehicle's chassis for towing purposes, \
             such as pulling trailers, boats, or other vehicles.")
-    driver_id = fields.Many2one('res.partner', 'Driver', tracking=True, help='Driver address of the vehicle', copy=False)
-    future_driver_id = fields.Many2one('res.partner', 'Future Driver', tracking=True, help='Next Driver Address of the vehicle', copy=False, check_company=True)
+    driver_id = fields.Many2one('res.partner', 'Driver', tracking=True, copy=False)
+    future_driver_id = fields.Many2one('res.partner', 'Future Driver', tracking=True, copy=False, check_company=True)
     model_id = fields.Many2one('fleet.vehicle.model', 'Model',
         tracking=True, index=True)
     brand_id = fields.Many2one('fleet.vehicle.model.brand', 'Brand', compute='_compute_brand_id', store=True, readonly=False, index='btree_not_null')

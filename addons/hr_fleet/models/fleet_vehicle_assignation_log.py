@@ -40,6 +40,16 @@ class FleetVehicleAssignationLog(models.Model):
         for doc in self:
             doc.attachment_number = attachment.get(doc.id, 0)
 
+    def action_open_employee(self):
+        self.ensure_one()
+        return {
+            'name': self.env._('Related Employee'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'hr.employee',
+            'view_mode': 'form',
+            'res_id': self.driver_employee_id.id,
+        }
+
     def action_get_attachment_view(self):
         self.ensure_one()
         res = self.env['ir.actions.act_window']._for_xml_id('base.action_attachment')
