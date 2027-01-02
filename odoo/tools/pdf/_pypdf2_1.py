@@ -17,6 +17,7 @@ __all__ = [
 PageObject.add_transformation = lambda self, ctm: self.addTransformation(ctm)
 generic.PdfObject.get_object = lambda self: self.getObject()
 generic.RectangleObject.lower_left = property(lambda self: self.lowerLeft)
+generic.StreamObject.flate_encode = lambda self: self.flateEncode()
 
 
 # by default PdfFileReader will overwrite warnings.showwarning which is what
