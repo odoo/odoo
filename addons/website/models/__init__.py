@@ -10,7 +10,6 @@ from . import ir_attachment
 from . import ir_binary
 from . import ir_http
 from . import ir_model
-from . import ir_model_data
 from . import ir_module_module
 from . import ir_qweb
 from . import ir_qweb_fields
@@ -31,6 +30,7 @@ from . import res_users
 from . import res_config_settings
 from . import res_lang
 from . import theme_models
+from . import theme_utils
 from . import website_configurator_feature
 from . import website_form
 from . import website_snippet_filter

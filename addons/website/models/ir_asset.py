@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.fields import Domain
 
 
@@ -24,8 +24,10 @@ class IrAsset(models.Model):
         return f'{route_prefix}/{unique}/{filename}'
 
     def _get_related_assets(self, domain, *, website_id=None, **params):
+        website = self.env['website'].browse(website_id)
         if website_id:
-            domain = Domain(domain) & self.env['website'].browse(website_id).website_domain()
+            domain = Domain(domain) & website.website_domain()
+        domain = Domain(domain) & website._theme_domain()
         assets = super()._get_related_assets(domain, **params)
         return assets.filter_duplicate(website_id)
 
@@ -38,7 +40,7 @@ class IrAsset(models.Model):
 
         IrModule = self.env['ir.module.module'].sudo()
         # discard all theme modules except website.theme_id
-        themes = IrModule.search(IrModule.get_themes_domain()) - self.env["website"].browse(website_id).theme_id
+        themes = IrModule.search(self.env['theme.utils']._get_themes_domain()) - self.env["website"].browse(website_id).theme_id
         to_remove = set(themes.mapped('name'))
 
         return [name for name in addons_list if name not in to_remove]
@@ -104,3 +106,14 @@ class IrAsset(models.Model):
             super(IrAsset, website_specific_asset).write(vals)
 
         return True
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_website_copies(self):
+        # The websites' copies of a theme's asset go with it, as nothing would
+        # remove them once the theme no longer ships that asset
+        if theme_assets := self.filtered(lambda asset: asset.theme_id and not asset.website_id):
+            self.search([
+                ('key', 'in', theme_assets.mapped('key')),
+                ('website_id', '!=', False),
+                ('active', 'in', [True, False]),
+            ]).unlink()
