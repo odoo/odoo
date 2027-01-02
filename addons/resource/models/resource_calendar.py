@@ -453,6 +453,17 @@ class ResourceCalendar(models.Model):
 
                     max_hours_per_week = calendar.hours_per_week
                     max_hours_per_day = calendar.hours_per_day
+                    # Public holidays take their share of the weekly hours first,
+                    # so they are deducted instead of landing on unallocated days.
+                    public_holiday_dates = {
+                        start.date() + timedelta(days=i)
+                        for start, stop, _leave in calendar._leave_intervals_batch(
+                            start_dt, end_dt, resource,
+                            domain=[('time_type', '=', 'leave'), ('resource_id', '=', False)],
+                            tz=tz,
+                        )[resource.id]
+                        for i in range((stop.date() - start.date()).days + 1)
+                    }
 
                     intervals = []
                     current_start_day = start_date
@@ -472,8 +483,13 @@ class ResourceCalendar(models.Model):
                         remaining_hours = max(0, max_hours_per_week - prior_hours)
                         remaining_hours = min(remaining_hours, (end_dt - start_dt).total_seconds() / 3600)
 
+                        week_days = []
                         current_day = week_start
                         while current_day <= week_end:
+                            week_days.append(current_day)
+                            current_day += timedelta(days=1)
+                        week_days.sort(key=lambda day: day.date() not in public_holiday_dates)
+                        for current_day in week_days:
                             if remaining_hours > 0:
                                 day_start = tz.localize(datetime.combine(current_day, time.min))
                                 day_end = tz.localize(datetime.combine(current_day, time.max))
@@ -489,8 +505,6 @@ class ResourceCalendar(models.Model):
                                 })
 
                                 intervals.append((start_time, end_time, dummy_attendance))
-
-                            current_day += timedelta(days=1)
 
                         current_start_day += timedelta(days=7)
 
