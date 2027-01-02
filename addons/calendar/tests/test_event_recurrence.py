@@ -594,6 +594,51 @@ class TestUpdateRecurrentEvents(TestRecurrentEvents):
         self.assertTrue(event.recurrence_id.tue)
         self.assertTrue(event.recurrence_id.fri)
 
+    def test_update_future_timezone(self):
+        for event_tz, start, extra_day in [
+            ('Australia/Melbourne', datetime(2026, 9, 13, 23, 0), 'sun'),  # Monday 09:00, Sunday in UTC
+            ('America/Mexico_City', datetime(2026, 9, 15, 4, 0), 'tue'),  # Monday 22:00, Tuesday in UTC
+        ]:
+            with self.subTest(event_tz=event_tz):
+                events = self.env['calendar.event'].create({
+                    'name': 'Recurrent Event',
+                    'start': start,
+                    'stop': start + relativedelta(hours=1),
+                    'recurrency': True,
+                    'rrule_type': 'weekly',
+                    'mon': True,
+                    'count': 4,
+                    'event_tz': event_tz,
+                }).recurrence_id.calendar_event_ids.sorted('start')
+                events[1].write({'recurrence_update': 'future_events'})
+                new_recurrence = events[1].recurrence_id
+                self.assertFalse(new_recurrence[extra_day])
+                self.assertEventDates(new_recurrence.calendar_event_ids, [(e.start, e.stop) for e in events[1:]])
+
+    def test_shift_all_timezone(self):
+        Event = self.env['calendar.event'].with_context(tz='UTC')
+        event = Event.create({
+            'name': 'Recurrent Event',
+            # Sunday 23:00 in UTC, Monday 09:00 in Melbourne
+            'start': datetime(2026, 9, 13, 23, 0),
+            'stop': datetime(2026, 9, 14, 0, 0),
+            'recurrency': True,
+            'rrule_type': 'weekly',
+            'mon': True,
+            'count': 3,
+            # Event created by a user in Melbourne, updated by a user in UTC
+            'event_tz': 'Australia/Melbourne',
+        })
+        self.assertFalse(event.recurrence_id.sun)
+        self.assertTrue(event.recurrence_id.mon)
+        event.write({
+            'recurrence_update': 'all_events',
+            'start': event.start + relativedelta(minutes=30),
+            'stop': event.stop + relativedelta(minutes=30),
+        })
+        self.assertFalse(event.recurrence_id.sun)
+        self.assertTrue(event.recurrence_id.mon)
+
     def test_update_name_future(self):
         # update regular event (not the base event)
         old_events = self.events[1:]
