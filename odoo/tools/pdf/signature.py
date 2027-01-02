@@ -958,11 +958,17 @@ class PdfSigner:
         ]
 
         signed_attrs = build_signed_attributes(digest, cert)
-        signature = private_key.sign(
-            signed_attrs.dump(),
-            padding.PKCS1v15(),
-            hashes.SHA256()
-        )
+        match private_key:
+            case rsa.RSAPrivateKey():
+                signature = private_key.sign(
+                    signed_attrs.dump(),
+                    padding.PKCS1v15(),
+                    hashes.SHA256()
+                )
+            case ec.EllipticCurvePrivateKey():
+                signature = private_key.sign(signed_attrs.dump(), ec.ECDSA(hashes.SHA256()))
+            case _:
+                raise ValueError("Unsupported signing key type: %s, expected an RSA or ECDSA key" % type(private_key).__name__)
 
         return build_cms_signature(signed_attrs, signature, cert, chain)
 
