@@ -10,7 +10,7 @@
     /* to ensure enough space for the drag&drop feature of the editor. */
     --o-movenode-horizontal-padding: 25px;
 
-    .modal-dialog:has(.o_mail_composer_form_view) {
+    .modal-dialog:has(.o_mail_full_composer) {
         --modal-width: 75vw;
     }
     .modal-content:has(.o_mail_composer_form_view) {
@@ -27,7 +27,6 @@
         }
         .o_mail_composer_message {
             .note-editable {
-                min-height: 60vh !important;
                 padding-left: 0;
                 padding-right: 0;
                 
@@ -38,5 +37,8 @@
                 }
             }
         }
+    }
+    .o_mail_full_composer .o_mail_composer_message .note-editable {
+        min-height: 60vh !important;
     }
 }
