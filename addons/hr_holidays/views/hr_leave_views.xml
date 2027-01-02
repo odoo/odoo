@@ -495,8 +495,16 @@
                                         </div>
                                     </div>
                                     <div invisible="not allocation_display_warning">
-                                          <field class="text-danger fw-bold" name="allocation_display_warning" nolabel="1"/>
+                                          <field class="text-danger fw-bold" name="allocation_display_warning" nolabel="1" style="white-space: pre-wrap;"/>
                                     </div>
+                                    <field class="text-muted" name="pool_split_preview" nolabel="1" invisible="not pool_split_preview"/>
+                                </div>
+                                <div class="o_wrap_label o_hr_leave_label d-flex gap-2" invisible="not requested_work_entry_type_id">
+                                    <i class="oi oi-lg align-self-center" data-icon="label" title="Requested As" name="requested_work_entry_type_id"/>
+                                    <label for="requested_work_entry_type_id"/>
+                                </div>
+                                <div invisible="not requested_work_entry_type_id">
+                                    <field name="requested_work_entry_type_id" options="{'no_open': True}"/>
                                 </div>
                                 <div class="o_wrap_label o_hr_leave_label d-flex gap-2">
                                     <i class="oi oi-lg oi-filled align-self-center" data-icon="edit" title="Description" name="name"/>
