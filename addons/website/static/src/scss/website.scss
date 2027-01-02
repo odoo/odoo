@@ -300,14 +300,20 @@ body {
                         }
                     }
                 }
+                // Prevent the slides from covering the rounded corners.
+                .s_carousel_wrapper, .s_carousel_intro_wrapper, .s_quotes_carousel_wrapper {
+                    overflow: hidden;
+                }
                 > main, > footer {
                     @include border-radius($-border-radius);
 
-                    .oe_structure > :first-child {
+                    // Skip the blocks inside a popup or tabs, they do not touch
+                    // the corners of the page.
+                    .oe_structure:not(.oe_structure *, .modal-content) > :first-child {
                         @include border-top-radius($-inner-border-radius);
                     }
                 }
-                > main .oe_structure > :last-child,
+                > main .oe_structure:not(.oe_structure *, .modal-content) > :last-child,
                 .o_footer_copyright {
                     @include border-bottom-radius($-inner-border-radius);
                 }
