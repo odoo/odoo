@@ -28,3 +28,4 @@ Thiago Mulero thiago.mulero@forgeflow.com https://github.com/ThiagoMForgeFlow
 Laura Cazorla laura.cazorla@forgeflow.com https://github.com/LauraCForgeFlow
 Alex Paris alex.paris@forgeflow.com https://github.com/AlexPForgeFlow
 Laura Valls laura.valls@forgeflow.com https://github.com/LauraVForgeFlow
+Marc Gimeno marc.gimeno@forgeflow.com https://github.com/MarcGForgeFlow
