@@ -73,6 +73,44 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
             )[0].text
         )
 
+    def test_gmc_xml_fiscal_position(self):
+        """Check that the fiscal position used matches the feed's pricelist."""
+        AccountFiscalPosition = self.env['account.fiscal.position'].sudo()
+        AccountFiscalPosition.search([('auto_apply', '=', True)]).auto_apply = False
+        self.website.show_line_subtotals_tax_selection = "tax_included"
+        self.gmc_feed.pricelist_id = self.eur_pricelist
+        fpos_eu, fpos_export = AccountFiscalPosition.create([
+            {
+                "name": "EU FPOS",
+                "auto_apply": True,
+                "country_group_id": self.env.ref('base.europe').id,
+            },
+            {
+                "name": "Non-EU FPOS",
+                "auto_apply": True,
+            },
+        ])
+        tax_21, tax_0 = self.env["account.tax"].sudo().create([
+            {
+                "name": f"Test Tax {amount}",
+                "fiscal_position_ids": fpos.ids,
+                "amount": amount,
+                "amount_type": "percent",
+                "price_include_override": "tax_included",
+            }
+            for fpos, amount in [(fpos_eu, 21), (fpos_export, 0)]
+        ])
+        self.products.taxes_id = tax_0.original_tax_ids = tax_21
+        self.update_items()
+        feed = self.gmc_feed.with_user(self.gmc_feed.website_id.user_id)
+        with MockRequest(feed.env, website=feed.website_id, country_code='US'):
+            gmc_xml = etree.XML(self.gmc_feed._render_gmc_feed().encode())
+            red_sofa_price_xml = gmc_xml.xpath(
+                '//item[g:id="SOFA-R"]/g:price',
+                namespaces={'g': 'http://base.google.com/ns/1.0'},
+            )
+        self.assertEqual(red_sofa_price_xml[0].text, self.items[self.red_sofa]['price'])
+
     def test_gmc_items_required_fields(self):
         self.update_items()
 
