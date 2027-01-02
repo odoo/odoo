@@ -1,5 +1,7 @@
+import { usePlugin } from "@odoo/owl";
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
+import { WebsiteSlidesPlugin } from "@website_slides/js/slides_course_plugin";
 
 export class WebsiteSlidesProgressBar extends Interaction {
     static selector = ".o_wslides_slides_list";
@@ -38,10 +40,10 @@ export class WebsiteSlidesProgressBar extends Interaction {
     };
 
     setup() {
-        this.slidesService = this.services.website_slides;
-        this.slide = this.slidesService.data.slide;
-        this.channel = this.slidesService.data.channel;
-        this.slidesService.registerAfterTogglingCompletion((slide) => {
+        this.websiteSlides = usePlugin(WebsiteSlidesPlugin);
+        this.slide = this.websiteSlides.data.slide;
+        this.channel = this.websiteSlides.data.channel;
+        this.websiteSlides.registerAfterTogglingCompletion((slide) => {
             this.onSlideCompleted(slide);
         });
         this.progressbarCompletion = parseInt(
@@ -88,7 +90,7 @@ export class WebsiteSlidesProgressBar extends Interaction {
 
     /**
      * We clicked on the "done" button.
-     * It will toggle the slide completion in the slides service.
+     * It will toggle the slide completion in the slides plugin.
      */
     onCompleteClick(ev) {
         const data = ev.currentTarget.closest(".o_wslides_sidebar_done_button").dataset;
@@ -101,13 +103,13 @@ export class WebsiteSlidesProgressBar extends Interaction {
         };
         this.channel.isMember = !!data.isMember;
         if (data.id === this.slide.id) {
-            this.slidesService.setSlide(slide);
+            this.websiteSlides.setSlide(slide);
         }
-        this.slidesService.toggleCompletion(slide, !slide.completed);
+        this.websiteSlides.toggleCompletion(slide, !slide.completed);
     }
 
     /**
-     * Updates the UI after toggleCompletion call in services
+     * Updates the UI after toggleCompletion call in the slides plugin
      *
      * @param {Object} slide: slide to set as completed
      */

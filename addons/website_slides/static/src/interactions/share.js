@@ -1,8 +1,10 @@
+import { usePlugin } from "@odoo/owl";
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
 import { exprToBoolean } from "@web/core/utils/strings";
 
 import { SlideShareDialog } from "../js/public/components/slide_share_dialog/slide_share_dialog";
+import { WebsiteSlidesPlugin } from "@website_slides/js/slides_course_plugin";
 
 export class Share extends Interaction {
     static selector = ".o_wslides_share";
@@ -12,8 +14,8 @@ export class Share extends Interaction {
 
     setup() {
         if (this.isFullscreen()) {
-            this.slidesService = this.services.website_slides;
-            this.slide = this.slidesService.data.slide;
+            this.websiteSlides = usePlugin(WebsiteSlidesPlugin);
+            this.slide = this.websiteSlides.data.slide;
         }
     }
 

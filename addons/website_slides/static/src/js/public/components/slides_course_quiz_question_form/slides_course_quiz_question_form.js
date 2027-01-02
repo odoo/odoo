@@ -1,5 +1,6 @@
-import { Component, proxy, signal, t, useListener, useProps } from "@odoo/owl";
-import { useAutofocus, useService } from "@web/core/utils/hooks";
+import { Component, proxy, signal, t, useListener, usePlugin, useProps } from "@odoo/owl";
+import { WebsiteSlidesPlugin } from "@website_slides/js/slides_course_plugin";
+import { useAutofocus } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 
@@ -17,9 +18,9 @@ export class WebsiteSlidesCourseQuizQuestionForm extends Component {
     sequenceRef = signal.ref();
 
     setup() {
-        this.slidesService = useService("website_slides");
-        this.slide = this.slidesService.data.slide;
-        this.bus = this.slidesService.bus;
+        this.websiteSlides = usePlugin(WebsiteSlidesPlugin);
+        this.slide = this.websiteSlides.data.slide;
+        this.bus = this.websiteSlides.bus;
         this.state = proxy({
             answerLines: [],
             error: null,

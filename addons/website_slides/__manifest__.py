@@ -86,7 +86,7 @@ Featuring
         ],
         'web.assets_frontend': [
             'website_slides/static/src/interactions/**/*',
-            'website_slides/static/src/js/slides_course_service.js',
+            'website_slides/static/src/js/slides_course_plugin.js',
             'website_slides/static/src/js/utils.js',
             'website_slides/static/src/scss/website_slides.scss',
             'website_slides/static/src/scss/website_slides_profile.css',
@@ -146,7 +146,7 @@ Featuring
         'web.assets_unit_tests_setup': [
             'website_slides/static/src/interactions/**/*',
             'website_slides/static/src/js/public/**/*',
-            'website_slides/static/src/js/slides_course_service.js',
+            'website_slides/static/src/js/slides_course_plugin.js',
             'website_slides/static/src/js/utils.js',
         ],
         'website.website_builder_assets': [

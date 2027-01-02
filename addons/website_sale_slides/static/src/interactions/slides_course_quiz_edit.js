@@ -3,11 +3,11 @@ import { WebsiteSlidesQuizEdit } from "@website_slides/interactions/slides_cours
 
 // TODO: I think it's totally useless, check if we need it in normal view interaction
 patch(WebsiteSlidesQuizEdit.prototype, {
-    initServiceData() {
-        super.initServiceData();
+    initSlidesData() {
+        super.initSlidesData();
         const data = this.el.dataset;
         if (data.channelId) {
-            this.slidesService.setChannel({
+            this.websiteSlides.setChannel({
                 productId: Number(data.productId),
                 currencyName: data.currencyName,
                 currencySymbol: data.currencySymbol,

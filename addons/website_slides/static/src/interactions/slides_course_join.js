@@ -1,9 +1,11 @@
+import { usePlugin } from "@odoo/owl";
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { redirect } from "@web/core/utils/urls";
 import { SlidesCourseJoinPopup } from "@website_slides/js/public/components/course_join_popup/course_join_popup";
 import { session } from "@web/session";
+import { WebsiteSlidesPlugin } from "@website_slides/js/slides_course_plugin";
 
 export class WebsiteSlidesCourseJoinLink extends Interaction {
     static selector = ".o_wslides_js_course_join_link";
@@ -14,10 +16,10 @@ export class WebsiteSlidesCourseJoinLink extends Interaction {
     };
 
     setup() {
-        this.slidesService = this.services.website_slides;
+        this.websiteSlides = usePlugin(WebsiteSlidesPlugin);
         this.popover = this.services.popover;
         const data = this.el.dataset;
-        this.slidesService.setChannel({
+        this.websiteSlides.setChannel({
             id: Number(data.channelId),
             enroll: data.channelEnroll,
             inviteHash: data.inviteHash,
@@ -26,7 +28,7 @@ export class WebsiteSlidesCourseJoinLink extends Interaction {
             isMemberOrInvited: !!data.isMemberOrInvited,
         });
         this.joinAfterQuiz = data.joinAfterQuiz;
-        this.channel = this.slidesService.data.channel;
+        this.channel = this.websiteSlides.data.channel;
     }
 
     /**
@@ -42,7 +44,7 @@ export class WebsiteSlidesCourseJoinLink extends Interaction {
 
         if (this.channel.enroll !== "invite") {
             if (session.is_public && this.joinAfterQuiz) {
-                await this.waitFor(this.slidesService.beforeJoin());
+                await this.waitFor(this.websiteSlides.beforeJoin());
                 this.redirectToLogin();
             } else if (!this.channel.isMember) {
                 return this.joinChannel(this.channel.id);
@@ -72,7 +74,7 @@ export class WebsiteSlidesCourseJoinLink extends Interaction {
      * @param {integer} channelId
      */
     async joinChannel(channelId) {
-        const data = await this.waitFor(this.slidesService.joinChannel(channelId));
+        const data = await this.waitFor(this.websiteSlides.joinChannel(channelId));
         if (data.error) {
             if (data.error === "public_user") {
                 this.popover.add(this.el, SlidesCourseJoinPopup, {

@@ -1172,6 +1172,7 @@ SERVICES_MAPPING = {
     "view": ['ViewPlugin', '@web/views/view_plugin'],
     "website_menus": ['WebsiteMenusPlugin', '@website/core/website_menus_plugin'],
     "website_page": ['WebsitePagePlugin', '@website/core/website_page_plugin'],
+    "website_slides": ['WebsiteSlidesPlugin', '@website_slides/js/slides_course_plugin'],
     "worker_service": ['WorkerPlugin', '@bus/services/worker_plugin'],
 }
 

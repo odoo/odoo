@@ -4,7 +4,8 @@ import { registry } from "@web/core/registry";
 import { insertHtmlContent } from "@website_slides/js/utils";
 import { WebsiteSlidesCourseQuizQuestionForm } from "@website_slides/js/public/components/slides_course_quiz_question_form/slides_course_quiz_question_form";
 import { _t } from "@web/core/l10n/translation";
-import { markup } from "@odoo/owl";
+import { markup, usePlugin } from "@odoo/owl";
+import { WebsiteSlidesPlugin } from "@website_slides/js/slides_course_plugin";
 
 export class WebsiteSlidesQuizEdit extends Interaction {
     static selector = ".o_wslides_js_lesson_quiz";
@@ -33,10 +34,10 @@ export class WebsiteSlidesQuizEdit extends Interaction {
         this.orm = this.services.orm;
         this.sortable = this.services.sortable;
 
-        this.slidesService = this.services.website_slides;
-        this.bus = this.slidesService.bus;
-        this.quiz = this.slidesService.data.quiz;
-        this.initServiceData();
+        this.websiteSlides = usePlugin(WebsiteSlidesPlugin);
+        this.bus = this.websiteSlides.bus;
+        this.quiz = this.websiteSlides.data.quiz;
+        this.initSlidesData();
 
         this.showAddButton = true;
         // TODO: Don't show edit options after submitting a quiz
@@ -163,10 +164,10 @@ export class WebsiteSlidesQuizEdit extends Interaction {
         return questions;
     }
 
-    initServiceData() {
+    initSlidesData() {
         const questions = this.extractQuestionsAndAnswers();
         const data = this.el.dataset;
-        this.slidesService.setSlide({
+        this.websiteSlides.setSlide({
             id: Number(data.id),
             name: data.name,
             category: data.slideCategory,
@@ -177,7 +178,7 @@ export class WebsiteSlidesQuizEdit extends Interaction {
             nextSlideUrl: data.nextSlideUrl,
             hasQuestion: questions.length > 0,
         });
-        this.slidesService.setQuiz({
+        this.websiteSlides.setQuiz({
             attemptsCount: Number(data.quizAttemptsCount),
             karmaMax: Number(data.quizKarmaMax),
             karmaGain: Number(data.quizKarmaGain),
@@ -188,7 +189,7 @@ export class WebsiteSlidesQuizEdit extends Interaction {
             questionCount: questions.length,
         });
         if (data.channelId) {
-            this.slidesService.setChannel({
+            this.websiteSlides.setChannel({
                 id: Number(data.channelId),
                 enroll: data.channelEnroll,
                 requestedAccess: !!data.channelRequestedAccess,
@@ -221,7 +222,7 @@ export class WebsiteSlidesQuizEdit extends Interaction {
                     window.location.reload();
                     // TODO
                     // this could be more efficient if there was a way to get the channel information from the server without reloading the page
-                    // in such a case we could fetch the channel data, call slidesService.fetchQuiz + renderValidationInfo and not need to reload the page
+                    // in such a case we could fetch the channel data, call websiteSlides.fetchQuiz + renderValidationInfo and not need to reload the page
                     // for this to work we would need to create the validationEl (see renderValidationInfo) which would not be part of the dom
                     // and insert it in this.el
                 }
