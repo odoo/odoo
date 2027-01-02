@@ -38,10 +38,18 @@
 }
 
 .builder_select_page {
+    // Some background shapes switch to their preview through a
+    // `max-width: 130px` media query inside their SVG. When the scrollbar
+    // takes no room (overlay scrollbars), widen the side padding rather than
+    // the previews (2 columns wide) so that they stay under it.
+    $-bg-shape-btn-max-width: 130px + 2 * $o-we-border-width;
+    $-content-max-width: 2 * $-bg-shape-btn-max-width + $o-we-item-spacing / 2;
+
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: $o-we-item-spacing / 2;
-    padding: $o-we-item-spacing;
+    padding: $o-we-item-spacing
+        calc(max(#{$o-we-item-spacing}, (100% - #{$-content-max-width}) / 2));
     background-color: $o-we-bg-lighter;
 
     button {
