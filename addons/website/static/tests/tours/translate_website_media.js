@@ -58,7 +58,7 @@ registerWebsitePreviewTour(
             run: "click",
         },
         // Open the media dialog on Images
-        changeOption("Image", "translateMediaSrc"),
+        changeOption("Image", "replaceMedia"),
         {
             content: "Select another image",
             trigger: "[aria-label='test.png']",
@@ -80,7 +80,7 @@ registerWebsitePreviewTour(
             run: "click",
         },
         // Open the media dialog on Documents
-        changeOption("Block", "translateMediaSrc"),
+        changeOption("Block", "replaceMedia"),
         {
             content: "Select another file",
             trigger: ".o_select_media_dialog .o_button_area[aria-label='file_translated.txt']",

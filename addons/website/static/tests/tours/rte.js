@@ -117,8 +117,8 @@ registerWebsitePreviewTour(
                 this.anchor.querySelector("p").innerHTML =
                     '<p>Write one or <font style="background-color: yellow;">two paragraphs <b>describing</b></font> your product or\
             <font style="color: rgb(255, 0, 0);">services</font>. To be successful your content needs to be\
-            useful to your <a href="/999">readers</a>.</p> <input value="test translate default value" placeholder="test translate placeholder"/>\
-            <p>&lt;b&gt;&lt;/b&gt; is an HTML&nbsp;tag &amp; is empty</p>';
+            useful to your <a href="/999">readers</a>.</p> <p class="s_website_form_field"><input type="text" value="test translate default value" placeholder="test translate placeholder"/></p>\
+            <p class="p-with-special-char">&lt;b&gt;&lt;/b&gt; is an HTML&nbsp;tag &amp; is empty</p>';
                 this.anchor.querySelector(".oe_img_bg").title = "test translate image title";
                 const editor = editorsWeakMap.get(this.anchor.ownerDocument);
                 editor.shared.history.commit();
@@ -192,7 +192,7 @@ registerWebsitePreviewTour(
         },
         {
             content: "translate text with special char",
-            trigger: ":iframe #wrap input + p span:first",
+            trigger: ":iframe #wrap p.p-with-special-char span:first",
             async run(actionHelper) {
                 await actionHelper.click();
                 this.anchor.textContent = "<{translated}>" + this.anchor.textContent;
@@ -213,12 +213,12 @@ registerWebsitePreviewTour(
         },
         {
             content: "translate placeholder",
-            trigger: `.o_hb_options_container [data-action-id='translateAttribute'][data-action-param='placeholder'] input`,
+            trigger: `.o_hb_options_container [data-attribute-action='placeholder'] input`,
             run: "edit test Parseltongue placeholder",
         },
         {
             content: "translate default value",
-            trigger: `.o_hb_options_container [data-action-id='translateAttribute'][data-action-param='value'] input`,
+            trigger: `.o_hb_options_container [data-action-id='propertyAndAttributeValue'] input`,
             run: "edit test Parseltongue default value",
         },
         {
@@ -232,7 +232,7 @@ registerWebsitePreviewTour(
         },
         {
             content: "check: content with special char is translated",
-            trigger: ":iframe #wrap input + p:contains(<{translated}><b></b> is an HTML tag & )",
+            trigger: ":iframe #wrap p.p-with-special-char:contains(<{translated}><b></b> is an HTML tag & )",
         },
         {
             content: "check: placeholder translation",

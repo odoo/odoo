@@ -5,7 +5,6 @@ import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { uniqueId } from "@web/core/utils/functions";
-import { closestElement } from "@html_editor/utils/dom_traversal";
 
 /**
  * Action to translate the entire webpage using AI.
@@ -84,7 +83,9 @@ export class TranslateToAction extends BuilderAction {
     generateTranslationChunks(containerEl, limit = 2000) {
         const seenShas = new Set();
         const elements = Array.from(
-            containerEl.querySelectorAll("[data-oe-translation-state='to_translate']:not(.o_dirty)")
+            containerEl.querySelectorAll(
+                "[data-oe-translation-state='to_translate']:not(.o_dirty, .oe_translated)"
+            )
         ).filter((el) => {
             if (el.closest(".o_not_editable")) {
                 return false;
@@ -125,29 +126,33 @@ export class TranslateToAction extends BuilderAction {
             currentChunkLength += itemSize;
         };
 
+        const supportedAttrs = new Set([
+            // accessibility
+            "alt",
+            "title",
+            "aria-label",
+            "data-video-description",
+            // forms
+            "placeholder",
+            "value",
+            "textContent",
+            // not the src of image
+        ]);
         for (const el of elements) {
-            // Special case: translate default values of textarea/input elements.
-            // They may also have `o_translatable_text` (e.g. when using placeholders).
-            if (el.classList.contains("o_translatable_text")) {
-                const text = el.textContent;
-                enqueueTranslation(el, uniqueId("ta_"), text, "textContent");
-            }
-            if (el.classList.contains("o_translatable_attribute")) {
-                for (const attr of ["alt", "title", "placeholder", "aria-label", "value"]) {
-                    if (el.hasAttribute(attr)) {
-                        const attrValue = el.getAttribute(attr);
-                        enqueueTranslation(el, uniqueId("ta_"), attrValue, attr);
-                    }
+            if (el.classList.contains("o_savable_attribute")) {
+                for (const attr of el.dataset.savableAttributes
+                    .split(" ")
+                    .filter((attr) => supportedAttrs.has(attr))) {
+                    const value = this.dependencies.translation.readTranslatedAttribute(el, attr);
+                    enqueueTranslation(el, uniqueId("ta_"), value, attr);
                 }
-            } else {
+            }
+            if (el.classList.contains("o_savable")) {
                 const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
                 while (walker.nextNode()) {
                     const node = walker.currentNode;
                     const text = node.textContent;
-                    // o_translatable_text is handled above
-                    if (!closestElement(node, "textarea.o_translatable_text")) {
-                        enqueueTranslation(node, uniqueId("t_"), text);
-                    }
+                    enqueueTranslation(node, uniqueId("t_"), text);
                 }
             }
         }
@@ -262,15 +267,10 @@ export class TranslateToAction extends BuilderAction {
                     }
                 } else if (id.startsWith("ta_")) {
                     const { el, attribute } = node;
-                    const translateAction =
-                        this.dependencies.builderActions.getAction("translateAttribute");
-                    const translateSpec = { editingElement: el, params: { mainParam: attribute } };
                     if (
-                        this.dependencies.translation.hasTranslatedAttribute(el, attribute) &&
-                        text != translateAction.getValue(translateSpec)
+                        text != this.dependencies.translation.readTranslatedAttribute(el, attribute)
                     ) {
-                        el.dataset.oeTranslationState = "translated";
-                        translateAction.apply({ ...translateSpec, value: text });
+                        this.dependencies.translation.writeTranslatedAttribute(el, attribute, text);
                     }
                 }
             }

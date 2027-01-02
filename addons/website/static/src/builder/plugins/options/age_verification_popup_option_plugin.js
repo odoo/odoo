@@ -2,10 +2,12 @@ import { BuilderAction } from "@html_builder/core/builder_action";
 import { Plugin } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { PopupOption } from "./popup_option_plugin";
+import { InputPlaceholderOption } from "../form/form_field_option";
 
 export class AgeVerificationOption extends PopupOption {
     static id = "age_verification_option";
     static template = "website.AgeVerificationOption";
+    static components = { ...PopupOption.components, InputPlaceholderOption };
 }
 
 class AgeVerificationOptionPlugin extends Plugin {

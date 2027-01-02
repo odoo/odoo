@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="website.translatable_input_hidden_option">
+    <BuilderRow label.translate="Value">
+        <BuilderTextInput action="'propertyAndAttributeValue'"/>
+    </BuilderRow>
+</t>
+
+<t t-inherit="website.TranslationBuilderOptions" t-inherit-mode="extension">
+    <xpath expr="//t[@id='translation_options']" position="after">
+        <translatable_input_hidden_option template="website.translatable_input_hidden_option" selector=".o_translatable_input_hidden" translateAttr="value"/>
+    </xpath>
+</t>
+
+</templates>

@@ -48,6 +48,8 @@
             <BuilderNumberInput step="1" action="'setSliderStep'"/>
         </BuilderRow>
     </t>
+    <InputPlaceholderOption/>
+    <AriaLabelOption applyTo="'#s_donation_amount_input'"/>
     <BuilderRow label.translate="Default Amount">
         <BuilderNumberInput step="1" default="25" dataAttributeAction="'defaultAmount'"/>
     </BuilderRow>
@@ -56,6 +58,13 @@
 <t t-inherit="website.BuilderOptions" t-inherit-mode="extension">
     <xpath expr="//t[@id='snippet_specific_options']" position="after">
         <donation_option selector=".s_donation"/>
+    </xpath>
+</t>
+
+<t t-inherit="website.TranslationBuilderOptions" t-inherit-mode="extension">
+    <xpath expr="//t[@id='translation_options']" position="after">
+        <aria_label_option applyTo="#s_donation_amount_input" selector=".s_donation" translateAttrTarget="#s_donation_amount_input" translateAttr="aria-label"/>
+        <input_placeholder_option selector=".s_donation" translateAttrTarget="#s_donation_amount_input" translateAttr="placeholder"/>
     </xpath>
 </t>
 

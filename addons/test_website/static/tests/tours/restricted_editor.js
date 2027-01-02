@@ -141,8 +141,7 @@ registry.category("web_tour.tours").add("test_restricted_editor_test_admin", {
         },
         {
             content: "Check that html fields are not content editable when translating",
-            trigger:
-                ":iframe [data-oe-expression='record.website_description']:not([contenteditable='true'])",
+            trigger: ":iframe .o-test-t-field-website_description:not([contenteditable='true'])",
         },
         {
             content: "Translate name",
@@ -151,7 +150,7 @@ registry.category("web_tour.tours").add("test_restricted_editor_test_admin", {
         },
         {
             content: "Translate some banner text",
-            trigger: ":iframe [data-oe-expression='record.website_description'] strong",
+            trigger: ":iframe .o-test-t-field-website_description strong",
             run: "editor potentiel.",
         },
         {

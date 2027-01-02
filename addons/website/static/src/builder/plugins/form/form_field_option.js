@@ -15,6 +15,7 @@ import {
     isFieldCustom,
 } from "./utils";
 import { session } from "@web/session";
+import { registry } from "@web/core/registry";
 
 const { DateTime } = luxon;
 
@@ -24,10 +25,29 @@ export const formFieldOptionProps = {
     redrawSequence: t.number().optional(),
 };
 
+export class InputPlaceholderOption extends BaseOptionComponent {
+    static id = "input_placeholder_option";
+    static template = "website.s_website_form_placeholder_option";
+    props = useProps({ level: t.number().optional() });
+}
+
+export class InputDefaultValueOption extends BaseOptionComponent {
+    static id = "input_default_value_option";
+    static template = "website.s_website_form_default_value_option";
+    setup() {
+        super.setup();
+        this.format = {
+            date: (value) => (value ? formatDate(DateTime.fromSeconds(parseInt(value))) : ""),
+            datetime: (value) =>
+                value ? formatDateTime(DateTime.fromSeconds(parseInt(value))) : "",
+        };
+    }
+}
+
 export class FormFieldOption extends BaseOptionComponent {
     static template = "website.s_website_form_field_option";
     static dependencies = ["websiteFormOption"];
-    static components = { FormActionFieldsOption };
+    static components = { FormActionFieldsOption, InputPlaceholderOption, InputDefaultValueOption };
 
     props = useProps(formFieldOptionProps);
 
@@ -69,11 +89,6 @@ export class FormFieldOption extends BaseOptionComponent {
                 modelName,
             };
         });
-        this.format = {
-            date: (value) => (value ? formatDate(DateTime.fromSeconds(parseInt(value))) : ""),
-            datetime: (value) =>
-                value ? formatDateTime(DateTime.fromSeconds(parseInt(value))) : "",
-        };
 
         this.domStateDependency = useDomState((el) => {
             const dependencyEl = getDependencyEl(el);
@@ -394,3 +409,6 @@ export class FormFieldOption extends BaseOptionComponent {
         ];
     }
 }
+
+registry.category("website-options").add(InputPlaceholderOption.id, InputPlaceholderOption);
+registry.category("website-options").add(InputDefaultValueOption.id, InputDefaultValueOption);

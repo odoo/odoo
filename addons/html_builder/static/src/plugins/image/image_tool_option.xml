@@ -18,20 +18,25 @@
         <t t-if="!this.state.isDynamicSVG">
             <ImageShapeOption />
         </t>
-        <BuilderRow label.translate="Description" t-if="!this.state.isImageBinaryField"
-            tooltip.translate="'Alt tag' specifies an alternate text for an image, if the image cannot be displayed (slow connection, missing image, screen reader ...).">
-            <BuilderTextInput
-                action="'alt'"
-                placeholder.translate="Alt tag"
-                />
-        </BuilderRow>
-        <BuilderRow label.translate="Tooltip" t-if="!this.state.isImageBinaryField"
-            tooltip.translate="'Title tag' is shown as a tooltip when you hover the picture.">
-            <BuilderTextInput
-                attributeAction="'title'"
-                placeholder.translate="Title tag" />
-        </BuilderRow>
+        <t t-if="!this.state.isImageBinaryField">
+            <t t-call="html_builder.image_alt_tag_option"/>
+            <t t-call="html_builder.image_title_tag_option"/>
+        </t>
     </t>
+</t>
+
+<t t-name="html_builder.image_alt_tag_option">
+    <BuilderRow label.translate="Description"
+        tooltip.translate="'Alt tag' specifies an alternate text for an image, if the image cannot be displayed (slow connection, missing image, screen reader ...).">
+        <BuilderTextInput action="'alt'" placeholder.translate="Alt tag"/>
+    </BuilderRow>
+</t>
+
+<t t-name="html_builder.image_title_tag_option">
+    <BuilderRow label.translate="Tooltip"
+        tooltip.translate="'Title tag' is shown as a tooltip when you hover the picture.">
+        <BuilderTextInput attributeAction="'title'" placeholder.translate="Title tag"/>
+    </BuilderRow>
 </t>
 
 </templates>

@@ -5,7 +5,6 @@ import { withSequence } from "@html_editor/utils/resource";
 import { _t } from "@web/core/l10n/translation";
 
 /**
- * @typedef {(() => void | true)[]} after_setup_editor_overrides
  * @typedef {(() => void)[]} on_will_setup_editor_handlers
  *
  * @typedef {CSSSelector[]} savable_selectors
@@ -42,9 +41,6 @@ export class SetupEditorPlugin extends Plugin {
             savableEl.classList.add("o_savable");
         }
         this.handleDraggableLink(savableEls);
-        if (this.delegateTo("after_setup_editor_overrides")) {
-            return;
-        }
 
         // Add automatic editor message on the editables where we can drag and
         // drop elements.

@@ -20,9 +20,7 @@
         <BuilderRow label.translate="Minimum Age" t-if="this.isActiveItem('birth_year_verification') || this.isActiveItem('birth_date_verification')" level="1">
             <BuilderNumberInput dataAttributeAction="'minAge'" default="18" unit.translate="years" saveUnit="''" min="1"/>
         </BuilderRow>
-        <BuilderRow label.translate="Placeholder" t-if="this.isActiveItem('birth_year_verification') || this.isActiveItem('birth_date_verification')" level="1">
-            <BuilderTextInput attributeAction="'placeholder'" applyTo="'input[name^=&quot;age_verification_birth_&quot;]'"/>
-        </BuilderRow>
+        <InputPlaceholderOption t-if="this.isActiveItem('birth_year_verification') || this.isActiveItem('birth_date_verification')" level="1"/>
         <BuilderRow label.translate="Background blur">
             <BuilderCheckbox dataAttributeAction="'blurBackground'" dataAttributeActionValue="'true'"/>
         </BuilderRow>
