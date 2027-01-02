@@ -217,6 +217,35 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
             amount = float(allowance_node.findtext('./{*}Amount'))
             self.assertLessEqual(abs(base_amount * percentage / 100.0 - amount), 0.02, f"R040 failed on line {line_node.findtext('./{*}ID')}")
 
+    def test_invoice_discount_rounding_cent_not_given_to_other_tax(self):
+        """ With 'round_globally', the cent missing to the 5.5% lines must be given to one of them. Giving it to the 20% line
+        rounded the farthest from its raw amount would report a TaxableAmount of 79.90 for the 20% tax, while its tax amount
+        is computed on 79.89, and a TaxableAmount of 6.41 for the 5.5% tax, while its base amount is 6.42.
+        """
+        self.env.company.tax_calculation_rounding_method = 'round_globally'
+        tax_20 = self.percent_tax(20.0)
+        tax_5_5 = self.percent_tax(5.5)
+        lines_data = [
+            # 20%: 31.2377 + 48.654 = 79.8917 rounded to 79.89 like the subtotals 31.24 + 48.65: no cent to give.
+            (6.0, 6.65, 21.71, tax_20),
+            (2.0, 28.62, 15.0, tax_20),
+            # 5.5%: 3.933 + 2.4825 = 6.4155 rounded to 6.42 but the subtotals 3.93 + 2.48 = 6.41: one cent to give to a 5.5%
+            # line, not to the 20% line of 48.654.
+            (1.0, 4.37, 10.0, tax_5_5),
+            (1.0, 3.31, 25.0, tax_5_5),
+        ]
+        invoice = self._create_invoice(
+            partner_id=self.partner_be,
+            invoice_line_ids=[
+                self._prepare_invoice_line(product_id=self.product_a, quantity=quantity, price_unit=price_unit, discount=discount, tax_ids=tax)
+                for quantity, price_unit, discount, tax in lines_data
+            ],
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_discount_rounding_cent_not_given_to_other_tax')
+
     def test_invoice_price_amount_rounding_precision_with_price_included_taxes(self):
         tax_21 = self.percent_tax(21.0, price_include_override='tax_included')
         product = self._create_product(lst_price=1039.99, taxes_id=tax_21)

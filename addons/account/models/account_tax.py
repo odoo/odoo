@@ -4853,68 +4853,80 @@ class AccountTax(models.Model):
         suffix_currency = base_lines[0]['currency_id'] if in_foreign_currency else company.currency_id
         suffix = '_currency' if in_foreign_currency else ''
 
-        def distribute_delta_on_rounding_residuals(field, delta_amount):
-            # Give each cent to the line whose rounding moved it the farthest from its raw amount in the opposite direction.
-            # That way, each rounded amount stays within one cent of its raw amount and the rounding of 'gross_total_excluded'
-            # and 'discount_amount' can't accumulate in opposite directions on the same line (PEPPOL-EN16931-R040).
+        def distribute_delta_on_rounding_residuals(base_lines, delta_amount):
+            # Give each cent to the discount of the line whose net amount has been rounded the farthest from its raw amount in
+            # the opposite direction, the biggest one first. A line takes one cent at most to keep its discount consistent with
+            # its percentage (PEPPOL-EN16931-R040). What can't be given remains as a difference with the total of the document
+            # (e.g. the PayableRoundingAmount of UBL).
             nb_of_errors = round(abs(delta_amount) / suffix_currency.rounding)
             if not nb_of_errors:
                 return
             sign = -1 if delta_amount < 0.0 else 1
             sorted_base_lines = sorted(
                 base_lines,
-                key=lambda base_line: float_round(
-                    sign * (base_line['tax_details'][f'raw_{field}{suffix}'] - base_line['tax_details'][f'{field}{suffix}']),
-                    precision_digits=6,
+                key=lambda base_line: (
+                    float_round(
+                        sign * (
+                            base_line['tax_details'][f'gross_total_excluded{suffix}']
+                            - base_line['tax_details'][f'discount_amount{suffix}']
+                            - base_line['tax_details'][f'raw_total_excluded{suffix}']
+                        ),
+                        precision_digits=6,
+                    ),
+                    abs(base_line['tax_details'][f'raw_total_excluded{suffix}']),
                 ),
                 reverse=True,
             )
-            for i in range(nb_of_errors):
-                sorted_base_lines[i % len(sorted_base_lines)]['tax_details'][f'{field}{suffix}'] += sign * suffix_currency.rounding
+            for base_line in sorted_base_lines[:nb_of_errors]:
+                base_line['tax_details'][f'discount_amount{suffix}'] += sign * suffix_currency.rounding
 
         # Raw rounding.
-        current_gross_total_excluded = 0.0
-        current_discount_amount = 0.0
-        current_raw_discount_amount = 0.0
         for base_line in base_lines:
             tax_details = base_line['tax_details']
             gross_total_excluded = tax_details[f'gross_total_excluded{suffix}'] = float_round(
                 value=tax_details[f'raw_gross_total_excluded{suffix}'],
                 precision_rounding=suffix_currency.rounding,
             )
-            current_gross_total_excluded += gross_total_excluded
 
+            # The discount is deduced from the rounded net amount of the line instead of being rounded on its own:
+            # 3.45 discounted by 10% gives round(3.105) = 3.11, so a discount of 0.34 and not round(0.345) = 0.35.
             raw_discount_amount = tax_details[f'raw_discount_amount{suffix}']
-            discount_amount = tax_details[f'discount_amount{suffix}'] = float_round(
-                value=raw_discount_amount,
+            tax_details[f'discount_amount{suffix}'] = float_round(
+                value=gross_total_excluded - tax_details[f'total_excluded{suffix}'] if raw_discount_amount else 0.0,
                 precision_rounding=suffix_currency.rounding,
             )
-            current_discount_amount += discount_amount
-            current_raw_discount_amount += raw_discount_amount
 
-        # Collect the 'total_excluded'.
+        # Collect the 'total_excluded' per taxes, as the base amounts of the taxes are rounded.
         def grouping_function(base_line, tax_data):
-            return True
+            taxes = frozenset(line_tax_data['tax'] for line_tax_data in base_line['tax_details']['taxes_data'])
+            return taxes, base_line['is_refund'], base_line['computation_key']
 
         base_lines_aggregated_values = self._aggregate_base_lines_tax_details(base_lines, grouping_function)
         values_per_grouping_key = self._aggregate_base_lines_aggregated_values(base_lines_aggregated_values)
-        expected_total_excluded = sum(
-            values[f'total_excluded{suffix}']
-            for values in values_per_grouping_key.values()
-        )
+        for (taxes, _is_refund, _computation_key), values in values_per_grouping_key.items():
+            taxes_base_lines = [base_line for base_line, _taxes_data in values['base_line_x_taxes_data']]
+            if taxes and all(
+                tax_data['price_include']
+                for _base_line, taxes_data in values['base_line_x_taxes_data']
+                for tax_data in taxes_data
+            ):
+                # The total included is rounded as a whole, then the tax amounts are deducted from it.
+                expected_total_excluded = suffix_currency.round(sum(
+                    base_line['tax_details'][f'raw_total_included{suffix}']
+                    for base_line in taxes_base_lines
+                )) - values[f'tax_amount{suffix}']
+            else:
+                expected_total_excluded = suffix_currency.round(values[f'raw_total_excluded{suffix}'])
 
-        # Fix rounding issues for 'gross_total_excluded'.
-        # Note: 'expected_gross_total_excluded' contains also the 'delta_total_excluded' to put all the difference due to the
-        # global taxes rounding on it instead of putting it on 'discount_amount' since the discount won't always be there.
-        expected_gross_total_excluded = expected_total_excluded + float_round(
-            value=current_raw_discount_amount,
-            precision_rounding=suffix_currency.rounding,
-        )
-        distribute_delta_on_rounding_residuals('gross_total_excluded', expected_gross_total_excluded - current_gross_total_excluded)
-
-        # Fix rounding issues for 'discount_amount'.
-        expected_discount_amount = expected_gross_total_excluded - expected_total_excluded
-        distribute_delta_on_rounding_residuals('discount_amount', expected_discount_amount - current_discount_amount)
+            # Fix rounding issues for 'discount_amount'.
+            current_total_excluded = sum(
+                base_line['tax_details'][f'gross_total_excluded{suffix}'] - base_line['tax_details'][f'discount_amount{suffix}']
+                for base_line in taxes_base_lines
+            )
+            distribute_delta_on_rounding_residuals(
+                [base_line for base_line in taxes_base_lines if base_line['tax_details'][f'raw_discount_amount{suffix}']],
+                current_total_excluded - expected_total_excluded,
+            )
 
     @api.model
     def _round_raw_tax_amounts(
