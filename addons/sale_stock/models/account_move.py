@@ -161,7 +161,10 @@ class AccountMoveLine(models.Model):
         return super()._get_stock_moves() | self._get_sale_stock_move()
 
     def _get_sale_stock_move(self):
-        return self.sale_line_ids.move_ids
+        # All the moves of the chain are linked to the sale line, sudo as the ones of another company have to be
+        # read to be left out
+        moves = self.sudo().sale_line_ids.move_ids.filtered(lambda m: not m._is_excluded_from_sale_cogs())
+        return moves.sudo(self.env.su)
 
     def _sale_can_be_reinvoice(self):
         self.ensure_one()

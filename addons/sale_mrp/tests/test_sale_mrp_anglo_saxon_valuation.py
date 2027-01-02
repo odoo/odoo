@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.fields import Command
-from odoo.tests import Form, tagged
+from odoo.tests import Form, new_test_user, tagged
 
 from odoo.addons.sale_stock.tests.common import TestSaleStockCommon
 from odoo.addons.stock_account.tests.test_anglo_saxon_valuation_reconciliation_common import ValuationReconciliationTestCommon
@@ -814,3 +814,56 @@ class TestSaleMRPAngloSaxonValuation(TestSaleStockCommon, ValuationReconciliatio
         self.assertRecordValues(component.with_context(inventory_at_date['context']), [
             {'standard_price': 10, 'total_value': -20},
         ])
+
+    def test_kit_cogs_resupplied_from_other_company(self):
+        """ The COGS of a kit is the value of its delivered components, whether or not the user
+        posting the invoice has access to the company resupplying them.
+        """
+        company = self.env.company
+        other_company_data = self.setup_other_company()
+        other_company = other_company_data['company']
+        self.stock_account_product_categ.with_company(other_company).write({
+            'property_valuation': 'real_time',
+            'property_cost_method': 'fifo',
+        })
+        components = self.compo01 | self.compo02
+        components.standard_price = 10
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': self.kit.product_tmpl_id.id,
+            'company_id': False,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': component.id, 'product_qty': 1}) for component in components],
+        })
+        other_warehouse = other_company_data['default_warehouse']
+        for component in components:
+            self.env['stock.quant']._update_available_quantity(component, other_warehouse.lot_stock_id, 1)
+        self.warehouse.resupply_wh_ids = other_warehouse
+        route_mto = self.env.ref('stock.route_warehouse0_mto')
+        route_mto.active = True
+        components.route_ids = self.warehouse.resupply_route_ids | route_mto
+
+        sale_order = self._so_deliver(self.kit, price=100, partner=self.partner_a, picking=False)
+        moves = sale_order.order_line.move_ids
+        shipment = moves.filtered(lambda m: m.company_id == other_company).picking_id
+        delivery = moves.filtered(lambda m: m.location_dest_id.usage == 'customer').picking_id
+        receipt = moves.picking_id - shipment - delivery
+        for picking in (shipment, receipt, delivery):
+            picking.move_ids.picked = True
+            picking.with_company(picking.company_id).button_validate()
+        self.assertEqual(delivery.move_ids.mapped('value'), [10, 10])
+        components.standard_price = 50
+        invoice = sale_order._create_invoices()
+
+        for companies in (company, company | other_company):
+            with self.subTest(companies=companies.mapped('name')):
+                user = new_test_user(
+                    self.env, login=f'billing_{len(companies)}', groups='account.group_account_invoice',
+                    company_id=company.id, company_ids=[Command.set(companies.ids)],
+                )
+                self.env.invalidate_all()
+                invoice.with_user(user).with_context(allowed_company_ids=companies.ids).action_post()
+                self.assertRecordValues(invoice.line_ids.filtered(lambda l: l.display_type == 'cogs').sorted('debit'), [
+                    {'account_id': self.company_data['default_account_stock_valuation'].id, 'debit': 0, 'credit': 20},
+                    {'account_id': self.company_data['default_account_expense'].id, 'debit': 20, 'credit': 0},
+                ])
+                invoice.button_draft()
