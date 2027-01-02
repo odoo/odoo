@@ -293,3 +293,22 @@ class TestItEdiReverseCharge(TestItEdi):
             rc_tax = line.tax_ids[0]
             self.assertEqual(rc_tax.amount, 22.0)
             self.assertTrue('+vj12' in rc_tax.invoice_repartition_line_ids[0].tag_ids.mapped("name"))
+
+    def test_receive_invoice_reverse_charge_internal(self):
+        """ Same document as the bill above, with the company as seller and the first line as intra-EU (N3.2):
+            reverse charge natures get the Sale 0% tax with that nature
+        """
+        applied_xml = """
+            <xpath expr="//CedentePrestatore//IdCodice" position="replace"><IdCodice>01234560157</IdCodice></xpath>
+            <xpath expr="//CedentePrestatore//CodiceFiscale" position="replace"><CodiceFiscale>01234560157</CodiceFiscale></xpath>
+            <xpath expr="//CessionarioCommittente//IdCodice" position="replace"><IdCodice>00465840031</IdCodice></xpath>
+            <xpath expr="//CessionarioCommittente//CodiceFiscale" position="replace"><CodiceFiscale>93026890017</CodiceFiscale></xpath>
+            <xpath expr="//DettaglioLinee[1]/Natura" position="replace"><Natura>N3.2</Natura></xpath>
+        """
+        ChartTemplate = self.env['account.chart.template'].with_company(self.company)
+        # Not self.sale_tax_n63: it has a negative repartition line, so the sale tax search skips it
+        tax_n63 = ChartTemplate.ref('0rc_n63')
+        tax_n63.active = True  # archived by default in the chart
+        tax_n32 = ChartTemplate.ref('00eu')
+        invoice = self._assert_import_invoice('IT01234567891_FPR01.xml', [{'move_type': 'out_invoice'}], applied_xml, move_type='out_invoice')
+        self.assertRecordValues(invoice.invoice_line_ids, [{'tax_ids': tax_n32.ids}] + [{'tax_ids': tax_n63.ids}] * 3)
