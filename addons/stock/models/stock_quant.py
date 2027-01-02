@@ -203,9 +203,11 @@ class StockQuant(models.Model):
                 quant.is_outdated = True
 
     def _search_is_outdated(self, operator, value):
+        if operator not in ['=', '!='] or not isinstance(value, bool):
+            raise UserError(_('Operation not supported'))
         quant_ids = self.search([('inventory_quantity_set', '=', True)])
         quant_ids = quant_ids.filtered(lambda quant: float_compare(quant.inventory_quantity - quant.inventory_diff_quantity, quant.quantity, precision_rounding=quant.product_uom_id.rounding)).ids
-        return [('id', 'in', quant_ids)]
+        return [('id', 'in' if (operator == '=') == value else 'not in', quant_ids)]
 
     @api.depends('quantity')
     def _compute_inventory_quantity_auto_apply(self):
