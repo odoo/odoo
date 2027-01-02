@@ -109,9 +109,10 @@ class ProductPublicCategory(models.Model):
 
     @api.depends_context("company", "website_id")
     def _compute_has_published_products(self):
+        category_domain = Domain("id", "child_of", self.ids)
+        published_category_ids = self._get_published_category_ids_query(category_domain)
         has_published_products = self.search(
-            # See also :meth:`_search_has_published_products`
-            [("has_published_products", "=", True), ("id", "in", self.ids)],
+            Domain("id", "in", self.ids) & Domain("id", "any", published_category_ids),
             order="id",
         )
         has_published_products.has_published_products = True
@@ -131,20 +132,23 @@ class ProductPublicCategory(models.Model):
         if not (operator == "in" and True in value):
             return NotImplemented
 
+        return Domain("id", "any", self._get_published_category_ids_query())
+
+    @api.model
+    def _get_published_category_ids_query(self, category_domain=Domain.TRUE):
         published_products_domain = (
             Domain([("active", "=", True), ("is_published", "=", True)])
             & self.env["website"].sale_product_domain()
         )
         # Bypass access rules in the subquery to avoid adding `has_published_products = True` twice.
         subquery = self._search(
-            Domain("product_tmpl_ids", "any", published_products_domain), bypass_access=True
+            category_domain & Domain("product_tmpl_ids", "any", published_products_domain),
+            bypass_access=True,
         )
-        parents_and_self_have_published_products = SQL(
+        return SQL(
             "SELECT unnest(string_to_array(left(c.parent_path, -1), '/'))::integer FROM %s c",
             subquery.subselect(SQL.identifier(subquery.table, "parent_path")),
         )
-
-        return Domain("id", "any", parents_and_self_have_published_products)
 
     # === BUSINESS METHODS === #
 
