@@ -6,7 +6,7 @@
     'icon': '/account/static/description/l10n.png',
     'countries': ['ro'],
     'category': 'Accounting/Localizations/Account Charts',
-    'version': '1.2',
+    'version': '1.3',
     'depends': [
         'account',
         'base_vat',
