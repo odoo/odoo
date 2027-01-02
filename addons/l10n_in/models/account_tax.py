@@ -28,10 +28,6 @@ class AccountTax(models.Model):
         string="Indian Tax Type",
     )
 
-    # withholding related fields
-    l10n_in_tds_feature_enabled = fields.Boolean(related='company_id.l10n_in_tds_feature')
-    l10n_in_tcs_feature_enabled = fields.Boolean(related='company_id.l10n_in_tcs_feature')
-
     @api.depends('country_code', 'invoice_repartition_line_ids.tag_ids')
     def _compute_l10n_in_gst_tax_type(self):
         self.l10n_in_gst_tax_type = False
@@ -57,6 +53,7 @@ class AccountTax(models.Model):
     # -------------------------------------------------------------------------
 
     def _prepare_base_line_for_taxes_computation(self, record, **kwargs):
+        """ Add the HSN code to the base line, used by the HSN summary. """
         # EXTENDS 'account'
         results = super()._prepare_base_line_for_taxes_computation(record, **kwargs)
         results['l10n_in_hsn_code'] = self._get_base_line_field_value_from_record(record, 'l10n_in_hsn_code', kwargs, False)

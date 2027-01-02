@@ -31,39 +31,26 @@ class TestInvoiceLabel(L10nInTestInvoicingCommon):
             post=False,
         )
 
-        # Regular with taxable and exempt items
-        regular_mix_invoice = self._init_inv(
-            partner=self.partner_b,
-            taxes=self.igst_sale_18,
-            line_vals={'price_unit': 1000, 'quantity': 1},
-            post=False,
-        )
-        regular_mix_invoice.write({
-            'invoice_line_ids': [Command.create({
-                'product_id': self.product_b.id,
-                'account_id': regular_mix_invoice.invoice_line_ids[0].account_id.id,
-                'price_unit': 500,
-                'quantity': 1,
-                'tax_ids': [(6, 0, [self.exempt.id])],
-            })],
-        })
+        def create_mixed_invoice(partner):
+            invoice = self._init_inv(
+                partner=partner,
+                taxes=self.igst_sale_18,
+                line_vals={'price_unit': 1000, 'quantity': 1},
+                post=False,
+            )
+            invoice.write({
+                'invoice_line_ids': [Command.create({
+                    'product_id': self.product_b.id,
+                    'account_id': invoice.invoice_line_ids[0].account_id.id,
+                    'price_unit': 500,
+                    'quantity': 1,
+                    'tax_ids': [Command.set(self.exempt.ids)],
+                })],
+            })
+            return invoice
 
-        # unregistered with taxable and exempt items
-        unregistered_invoice = self._init_inv(
-            partner=self.unregistered_partner,
-            taxes=self.igst_sale_18,
-            line_vals={'price_unit': 220000, 'quantity': 1},
-            post=False,
-        )
-        unregistered_invoice.write({
-            'invoice_line_ids': [Command.create({
-                'product_id': self.product_b.id,
-                'account_id': unregistered_invoice.invoice_line_ids[0].account_id.id,
-                'price_unit': 500,
-                'quantity': 1,
-                'tax_ids': [(6, 0, [self.exempt.id])],
-            })],
-        })
+        regular_mix_invoice = create_mixed_invoice(self.partner_b)
+        unregistered_invoice = create_mixed_invoice(self.unregistered_partner)
 
         # Sale Documents
         sale_moves = (
@@ -83,7 +70,6 @@ class TestInvoiceLabel(L10nInTestInvoicingCommon):
                 'Invoice',
                 'Invoice-cum-Bill of Supply',
                 'Credit Note',
-
             ],
         )
 

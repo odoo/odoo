@@ -15,7 +15,7 @@ class TestSaleFiscal(L10nInTestInvoicingCommon):
         # Remove fiscal position 'property_account_position_id' so it does not show up on orders
         cls.partner_b.property_account_position_id = None
 
-    def _assert_order_fiscal_position(self, fpos_ref, partner, post=True):
+    def _assert_order_fiscal_position(self, fpos, partner, post=True):
         test_order = self.env['sale.order'].sudo().create({
             'partner_id': partner,
             'company_id': self.env.company.id,
@@ -28,10 +28,7 @@ class TestSaleFiscal(L10nInTestInvoicingCommon):
         })
         if post:
             test_order.action_confirm()
-        self.assertEqual(
-            test_order.fiscal_position_id,
-            self.env['account.chart.template'].with_company(self.env.company).ref(fpos_ref)
-        )
+        self.assertEqual(test_order.fiscal_position_id, fpos)
         return test_order
 
     def test_l10n_in_sale_fiscal_position(self):
@@ -40,27 +37,26 @@ class TestSaleFiscal(L10nInTestInvoicingCommon):
         '''
 
         self.env = self.env['base'].with_company(self.default_company).env
-        template = self.env['account.chart.template']
         company_state = self.env.company.state_id
 
         # Sub-test: Intra-State
         with self.subTest(scenario="Intra-State"):
             self._assert_order_fiscal_position(
-                fpos_ref='fiscal_position_in_intra_state',
+                fpos=self.fp_in_intra_state,
                 partner=self.partner_a.id,
             )
 
         # Sub-test: Inter-State
         with self.subTest(scenario="Inter-State"):
             self._assert_order_fiscal_position(
-                fpos_ref='fiscal_position_in_inter_state',
+                fpos=self.fp_in_inter_state,
                 partner=self.partner_b.id,
             )
 
         # Sub-test: Export (Outside India)
         with self.subTest(scenario="Export"):
             self._assert_order_fiscal_position(
-                fpos_ref='fiscal_position_in_export',
+                fpos=self.fp_in_export,
                 partner=self.partner_foreign.id,
             )
 
@@ -81,7 +77,7 @@ class TestSaleFiscal(L10nInTestInvoicingCommon):
 
             self.assertEqual(
                 sale_order.fiscal_position_id,
-                template.ref('fiscal_position_in_sez')
+                self.fp_in_sez
             )
 
         # Sub-test: Manual Partner Fiscal Check
@@ -89,10 +85,10 @@ class TestSaleFiscal(L10nInTestInvoicingCommon):
             # Here fpos should Inter-State. But due to `property_account_position_id` it will be Export/SEZ
             self.partner_a.write({
                 'state_id': company_state.id,  # Company State
-                'property_account_position_id': template.ref('fiscal_position_in_export').id
+                'property_account_position_id': self.fp_in_export.id
             })
             self._assert_order_fiscal_position(
-                fpos_ref='fiscal_position_in_export',
+                fpos=self.fp_in_export,
                 partner=self.partner_a.id,
             )
 
@@ -102,7 +98,7 @@ class TestSaleFiscal(L10nInTestInvoicingCommon):
 
         # Create a sale order with an intra-state fiscal position
         sale_order = self._assert_order_fiscal_position(
-            fpos_ref='fiscal_position_in_intra_state',
+            fpos=self.fp_in_intra_state,
             partner=self.partner_a.id,
             post=False,
         )
@@ -111,7 +107,7 @@ class TestSaleFiscal(L10nInTestInvoicingCommon):
         sale_order.write({'partner_invoice_id': self.partner_b.id})
         self.assertEqual(
             sale_order.fiscal_position_id,
-            self.env['account.chart.template'].ref('fiscal_position_in_inter_state')
+            self.fp_in_inter_state
         )
 
         # Confirm SO and create invoice
@@ -130,6 +126,6 @@ class TestSaleFiscal(L10nInTestInvoicingCommon):
         self.env = self.env['base'].with_company(self.default_company).env
 
         self._assert_order_fiscal_position(
-            fpos_ref='fiscal_position_in_export',
+            fpos=self.fp_in_export,
             partner=self.partner_foreign_no_state.id,
         )

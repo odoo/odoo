@@ -22,23 +22,23 @@ class TestL10nInCompany(L10nInTestInvoicingCommon):
                 'vat': '24FANCY1234AAZA',
             })],
         })
-        self.in_branch = self.company_data['company'].child_ids
+        in_branch = self.company_data['company'].child_ids
 
         # Check: branch has no journal initially
         branch_sale_journal = self.env['account.journal'].search([
-            ('company_id', '=', self.in_branch.id),
+            ('company_id', '=', in_branch.id),
             ('type', '=', 'sale'),
         ], limit=1)
         self.assertFalse(branch_sale_journal)
 
         # Load the chart template for the branch (creates branch journals)
-        self._use_chart_template(self.in_branch)
+        self._use_chart_template(in_branch)
 
         # After branch journal, Ensure branch and parent
         # companies select their respective journals.
-        branch_invoice = self._create_invoice(company_id=self.in_branch.id)
+        branch_invoice = self._create_invoice(company_id=in_branch.id)
         parent_company_invoice = self._create_invoice(company_id=self.default_company.id)
-        self.assertEqual(self.in_branch.id, branch_invoice.journal_id.company_id.id)
+        self.assertEqual(in_branch.id, branch_invoice.journal_id.company_id.id)
         self.assertEqual(self.default_company.id, parent_company_invoice.journal_id.company_id.id)
 
     def test_l10n_in_audit_trail(self):
