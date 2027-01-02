@@ -27,7 +27,8 @@
                                 <div class="content-group">
                                     <div class="mt16">
                                         <div>
-                                            <field name="chart_template" readonly="has_accounting_entries" required="chart_template" class="w-100" placeholder="Package"/>
+                                            <field name="available_chart_templates" invisible="1"/> <!-- Needed for the dynamic_selection widget -->
+                                            <field name="chart_template" readonly="has_accounting_entries and not can_change_chart_template" required="chart_template" class="w-100" placeholder="Package" widget="dynamic_selection" options="{'available_field': 'available_chart_templates'}"/>
                                         </div>
                                         <div class="mt16">
                                             <button name="reload_template" type="object" string="Reload" class="btn-secondary ps-2 w-100" icon="refresh"
