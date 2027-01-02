@@ -36,20 +36,25 @@ class HrApplicant(models.Model):
     def action_print_survey(self):
         """ If response is available then print this response otherwise print survey form (print template of the survey) """
         self.ensure_one()
-        sorted_interviews = self.response_ids\
-            .filtered(lambda i: i.survey_id == self.survey_id)\
-            .sorted(lambda i: i.create_date, reverse=True)
+        sorted_interviews = self.response_ids.sorted(lambda i: i.create_date, reverse=True)
         if not sorted_interviews:
             action = self.survey_id.action_print_survey()
             action['target'] = 'new'
             return action
 
+        if len(sorted_interviews.survey_id) > 1:
+            return {
+                'type': 'ir.actions.act_window',
+                'name': self.env._("Interviews"),
+                'res_model': 'survey.user_input',
+                'view_mode': 'list,form',
+                'domain': [('applicant_id', '=', self.id)],
+                'context': {'create': False},
+            }
+
+        survey = sorted_interviews.survey_id
         answered_interviews = sorted_interviews.filtered(lambda i: i.state == 'done')
-        if answered_interviews:
-            action = self.survey_id.action_print_survey(answer=answered_interviews[0])
-            action['target'] = 'new'
-            return action
-        action = self.survey_id.action_print_survey(answer=sorted_interviews[0])
+        action = survey.action_print_survey(answer=(answered_interviews or sorted_interviews)[0])
         action['target'] = 'new'
         return action
 
@@ -57,19 +62,15 @@ class HrApplicant(models.Model):
         template = self.env.ref('hr_recruitment_survey.mail_template_applicant_interview_invite', raise_if_not_found=False)
 
         applicant_partner_ids = self.env['res.partner']
-        applicant_survey_ids = self.env['survey.survey']
 
         # If an applicant does not already have an associated partner, search for it, or create it.
         self.sudo()._find_or_create_partner()
         for applicant in self:
-            applicant.survey_id.check_validity()
             applicant_partner_ids += applicant.partner_id
-            applicant_survey_ids += applicant.survey_id
 
         local_context = dict(
             default_applicant_ids=self.ids,
             default_survey_id=False,
-            default_survey_ids=applicant_survey_ids.ids,
             default_partner_ids=applicant_partner_ids.ids,
             default_use_template=bool(template),
             default_template_id=template and template.id or False,

@@ -7,6 +7,14 @@
       <field name="model">hr.recruitment.survey.invite</field>
       <field name="inherit_id" ref="survey.survey_invite_view_form"/>
       <field name="arch" type="xml">
+        <xpath expr="//label[@for='survey_start_url']" position="before">
+            <field name="applicant_ids" invisible="1"/>
+            <field name="survey_ids" invisible="1"/>
+            <field name="survey_template_id"
+                options="{'no_create': True}"
+                placeholder="Job position's default"
+                required="not has_many_applicants"/>
+        </xpath>
         <xpath expr="//label[@for='survey_start_url']" position="attributes">
             <attribute name="invisible">hide_url</attribute>
         </xpath>

@@ -2,7 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.addons.mail.tests.common import mail_new_test_user
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import common, Form, tagged
 from odoo.tools import mute_logger
 
@@ -184,6 +184,55 @@ class TestRecruitmentSurvey(common.TransactionCase):
 
         responses = Answer.search([('applicant_id', 'in', applicants.ids)])
         self.assertEqual(len(responses), 2, "Incorrect number of survey responses generated.")
+
+    @mute_logger('odoo.addons.base.models.ir_access')
+    def test_send_other_survey_than_job_default(self):
+        self.survey_developer.write({'access_mode': 'public', 'users_login_required': False})
+        with Form.from_action(self.env, self.job_applicant_sysadmin.action_send_survey()) as invite_form:
+            # The job position's interview form is proposed by default
+            self.assertEqual(invite_form.survey_template_id, self.survey_sysadmin)
+            invite_form.survey_template_id = self.survey_developer
+            self.assertEqual(invite_form.subject, f"Interview Invitation: {self.survey_developer.display_name}")
+        invite_form.record.action_invite()
+
+        self.assertEqual(self.job_applicant_sysadmin.response_ids.survey_id, self.survey_developer)
+        self.assertEqual(self.job_applicant_sysadmin.job_id.survey_id, self.survey_sysadmin, "The job's default form is unchanged")
+
+    @mute_logger('odoo.addons.base.models.ir_access')
+    def test_bulk_send_chosen_survey(self):
+        applicants = self.job_applicant_sysadmin | self.job_applicant_developer
+        self.survey_sysadmin.write({'access_mode': 'public', 'users_login_required': False})
+
+        with Form.from_action(self.env, applicants.action_send_survey()) as invite_form:
+            # Applicants have different default forms: each one gets its job's form unless one is chosen
+            self.assertFalse(invite_form.survey_template_id)
+            invite_form.survey_template_id = self.survey_sysadmin
+        invite_form.record.action_invite()
+
+        for applicant in applicants:
+            self.assertEqual(applicant.response_ids.survey_id, self.survey_sysadmin)
+
+    def test_send_survey_applicant_without_job_survey(self):
+        self.job_developer.survey_id = False
+        self.survey_sysadmin.write({'access_mode': 'public', 'users_login_required': False})
+        applicants = self.job_applicant_sysadmin | self.job_applicant_developer
+
+        invite_wizard = Form.from_action(self.env, applicants.action_send_survey()).save()
+        with self.assertRaises(UserError):
+            invite_wizard.action_invite()
+
+        invite_wizard.survey_template_id = self.survey_sysadmin
+        invite_wizard.action_invite()
+        self.assertEqual(self.job_applicant_developer.response_ids.survey_id, self.survey_sysadmin)
+
+    def test_print_survey_several_forms(self):
+        self.job_applicant_sysadmin.response_ids = self.env['survey.user_input'].create([
+            {'survey_id': self.survey_sysadmin.id},
+            {'survey_id': self.survey_developer.id},
+        ])
+        action = self.job_applicant_sysadmin.action_print_survey()
+        self.assertEqual(action['res_model'], 'survey.user_input')
+        self.assertEqual(action['domain'], [('applicant_id', '=', self.job_applicant_sysadmin.id)])
 
     def _prepare_invite(self, survey, applicant):
         survey.write({'access_mode': 'public', 'users_login_required': False})
