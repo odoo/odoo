@@ -729,6 +729,14 @@ class TestUi(TestPointOfSaleHttpCommon):
         order_tips.sort()
         self.assertEqual(order_tips, [0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 0.8, 1.0, 1.5, 2.0, 10.0])
 
+        # The tip is part of the order amounts and of its payment, the session can be closed
+        for order in orders:
+            self.assertEqual(order.amount_paid, order.amount_total)
+            self.assertEqual(sum(order.lines.mapped('price_subtotal_incl')), order.amount_total)
+        session = self.main_pos_config.current_session_id
+        session.close_session_from_ui()
+        self.assertEqual(session.state, 'closed')
+
     def test_ticket_screen_search_suggestions(self):
         """The search field suggestions must stay above the order list, on mobile too."""
         self.main_pos_config.with_user(self.pos_user).open_ui()

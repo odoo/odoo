@@ -31,6 +31,18 @@ describe("pos_store.js", () => {
         expect(order.lines.length).toBe(3); // 2 original lines + 1 tip line
     });
 
+    test("setTip on a paid order only adds the tip line", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        order.state = "paid";
+        store.addLineToCurrentOrder = () => expect.step("addLineToCurrentOrder");
+
+        await store.setTip(50);
+        expect(order.state).toBe("paid");
+        expect(order.lines.length).toBe(3);
+        expect.verifySteps([]);
+    });
+
     test("a popstate after clickSaveOrder does not reopen the saved order", async () => {
         const store = await setupPosEnv();
         const order = await getFilledOrder(store);

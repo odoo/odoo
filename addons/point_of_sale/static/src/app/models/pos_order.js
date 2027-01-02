@@ -122,8 +122,14 @@ export class PosOrder extends PosOrderAccounting {
     }
 
     get isUnsyncedPaid() {
-        // An order synced as draft then paid offline has a server id but unsynced payments
-        return this.finalized && (!this.isSynced || this.payment_ids.some((p) => !p.isSynced));
+        // An order synced as draft then paid offline has a server id but unsynced payments,
+        // an order tipped offline after its payment has an unsynced tip line
+        return (
+            this.finalized &&
+            (!this.isSynced ||
+                this.payment_ids.some((p) => !p.isSynced) ||
+                this.lines.some((l) => !l.isSynced))
+        );
     }
 
     get originalSplittedOrder() {

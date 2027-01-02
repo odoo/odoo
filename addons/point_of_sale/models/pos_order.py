@@ -229,6 +229,8 @@ class PosOrder(models.Model):
         if order.get('payment_ids'):
             self._update_lines(order, existing_order, ['lines', 'payment_ids'])
             self._process_payment_lines(order, existing_order, existing_order.session_id, False)
+        if order.get('is_tipped'):
+            existing_order.write({'is_tipped': True, 'tip_amount': order.get('tip_amount')})
         existing_order._generate_order_invoice()
 
     def _clean_payment_lines(self):
@@ -610,12 +612,20 @@ class PosOrder(models.Model):
         for order in self:
             if vals.get('payment_ids'):
                 order._compute_prices()
-                totally_paid_or_more = order.currency_id.compare_amounts(order.amount_paid, order.amount_total)
+                totally_paid_or_more = order.currency_id.compare_amounts(order.amount_paid, order._get_rounded_amount(order.amount_total))
                 if totally_paid_or_more < 0 and order.state in ['paid', 'done']:
                     raise UserError(_('The paid amount is different from the total amount of the order.'))
                 if totally_paid_or_more > 0 and order.state == 'paid':
                     list_line.append(_("Warning, the paid amount is higher than the total amount. (Difference: %s)", formatLang(self.env, order.amount_paid - order.amount_total, currency_obj=order.currency_id)))
-                if order.nb_print > 0 and any(command[0] in [0, 1] and command[2].get('payment_status') and command[2]['payment_status'] != 'cancelled' for command in vals.get('payment_ids')):
+                # The payments of a printed order are locked, except to set its tip after the payment
+                to_tip = order.config_id.set_tip_after_payment and not order.is_tipped
+                payment_changed = any(
+                    command[0] in (Command.CREATE, Command.UPDATE)
+                    and command[2].get('payment_status')
+                    and command[2]['payment_status'] != 'cancelled'
+                    for command in vals['payment_ids']
+                )
+                if order.nb_print > 0 and payment_changed and not to_tip:
                     raise UserError(_('You cannot change the payment of a printed order.'))
 
         if len(list_line) > 0:
@@ -987,7 +997,9 @@ class PosOrder(models.Model):
                 # In theory, this situation is unintended
                 # In practice it can happen when "Tip later" option is used
                 # This will update the order if edited after payent from UI.
-                if existing_order.state == "paid" and not existing_order.nb_print and not existing_order.account_move:
+                # A tip set after the payment must be saved even when the receipt is already printed
+                to_tip = order.get('is_tipped') and not existing_order.is_tipped
+                if existing_order.state == "paid" and (not existing_order.nb_print or to_tip) and not existing_order.account_move:
                     self.process_saved_payments(order, existing_order)
                 order_ids.append(existing_order.id)
                 _logger.info("PoS synchronisation #%d order %s sync ignored for existing PoS order %s (state: %s)", sync_token, order_log_name, existing_order, existing_order.state)

@@ -1062,9 +1062,10 @@ export class TicketScreen extends Component {
     }
 
     async settleTips() {
-        const promises = [];
         for (const order of this.getFilteredOrderList()) {
-            const amount = this.pos.parseValidFloat(order.uiState.TipScreen.inputTipAmount);
+            const amount = order.isToInvoice()
+                ? 0
+                : this.pos.parseValidFloat(order.uiState.TipScreen.inputTipAmount);
 
             if (!order.isSynced) {
                 logPosMessage(
@@ -1075,42 +1076,17 @@ export class TicketScreen extends Component {
                 continue;
             }
 
-            order.state = "draft";
+            const totalDue = order.totalDue;
             this.pos.selectedOrderUuid = order.uuid;
             await this.pos.setTip(amount);
-            order.state = "paid";
             order.uiState.screen_data.value = { name: "", props: {} };
-
-            const serializedTipLine = order.getSelectedOrderline().serializeForORM();
-            order.getSelectedOrderline().delete();
-            delete serializedTipLine["record_dependencies"];
-            delete serializedTipLine["relations_uuid_mapping"];
-
-            promises.push(
-                new Promise((resolve) => {
-                    const fn = async () => {
-                        const tipLine = await this.pos.data.create("pos.order.line", [
-                            serializedTipLine,
-                        ]);
-                        const state = await this.pos.data.ormWrite("pos.order", [order.id], {
-                            is_tipped: true,
-                            tip_amount: tipLine[0].price_unit,
-                        });
-
-                        if (state) {
-                            order.update({
-                                is_tipped: true,
-                                tip_amount: tipLine[0].price_unit,
-                            });
-                        }
-                        resolve();
-                    };
-                    fn();
-                })
-            );
+            await order.adjustableTipLine?.adjustAmount(order.totalDue - totalDue);
+            order.is_tipped = true;
+            order.tip_amount = amount;
+            this.pos.addPendingOrder([order.id]);
         }
 
-        await Promise.all(promises);
+        await this.pos.syncAllOrders();
     }
 
     getCurrentTimePreset(order) {

@@ -978,7 +978,10 @@ export class PosStore extends WithLazyGetterTrap {
         // Adding the not synced paid orders to the pending orders
         const paidUnsyncedOrders = this.models["pos.order"].filter((order) => order.isUnsyncedPaid);
         // Orders known by the server aren't dirty after a reload, they would be skipped by the sync
-        paidUnsyncedOrders.forEach((order) => order.markDirty());
+        paidUnsyncedOrders.forEach((order) => {
+            order.markDirty();
+            order.payment_ids.forEach((payment) => payment.markDirty());
+        });
         const paidUnsyncedOrderIds = paidUnsyncedOrders.map((order) => order.id);
 
         if (paidUnsyncedOrderIds.length > 0) {
@@ -1119,6 +1122,9 @@ export class PosStore extends WithLazyGetterTrap {
     async setTipOnOrder(order, tip, type = "fixed", value = false) {
         const tipProduct = this.config.tip_product_id;
         let line = order.lines.find((line) => line.product_id.id === tipProduct.id);
+        // A paid order takes its tip as a draft, without what a new line recomputes (e.g. rewards)
+        const state = order.state;
+        order.state = "draft";
 
         // Delete tip
         if (line && !tip) {
@@ -1140,11 +1146,12 @@ export class PosStore extends WithLazyGetterTrap {
                 product_tmpl_id: tipProduct.product_tmpl_id,
             };
             line =
-                order === this.getOrder()
+                order === this.getOrder() && state === "draft"
                     ? await this.addLineToCurrentOrder(vals, {})
                     : await this.addLineToOrder(vals, order, {}, false);
             order.setTip(tip, type, value);
         }
+        order.state = state;
         return line;
     }
 
