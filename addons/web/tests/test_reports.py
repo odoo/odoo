@@ -141,6 +141,43 @@ class TestReports(odoo.tests.HttpCase):
             "the font loaded, but its ligatures were not applied",
         )
 
+    def test_report_uses_shipped_font(self):
+        """Normal text must use the Roboto Regular shipped by Odoo, not an
+        installed Roboto (e.g. Roboto Medium from fonts-roboto)."""
+        self.env['ir.ui.view'].create({
+            'type': 'qweb',
+            'name': 'base.test_report_font',
+            'key': 'base.test_report_font',
+            'arch': '''
+                <t t-call="web.basic_layout">
+                    <p style="font-family: Roboto">Some normal text</p>
+                </t>
+            ''',
+        })
+        report = self.env['ir.actions.report'].create({
+            'name': 'test report font',
+            'report_name': 'base.test_report_font',
+            'model': 'res.partner',
+        })
+        admin = self.env.ref('base.user_admin')
+        report = report.with_user(admin)
+        with MockRequest(report.env) as mock_request:
+            mock_request.session = self.authenticate(admin.login, admin.login)
+            pdf, _report_type = report.with_context(force_report_rendering=True)._render_qweb_pdf(
+                report.id, [admin.partner_id.id],
+            )
+
+        page = PdfReader(io.BytesIO(pdf)).pages[0]
+        fonts = page['/Resources'].get_object().get('/Font') or {}
+        base_fonts = sorted(str(font.get_object().get('/BaseFont')) for font in fonts.values())
+        roboto_fonts = [base_font for base_font in base_fonts if 'Roboto' in base_font]
+        self.assertTrue(roboto_fonts, f"Roboto is missing from the report, which embeds only {base_fonts}")
+        self.assertTrue(
+            all(base_font.endswith('Roboto-Regular') for base_font in roboto_fonts),
+            f"normal text must use Roboto Regular, the report embeds {roboto_fonts}: "
+            "an installed Roboto font was used instead of the one shipped by Odoo",
+        )
+
     @mute_logger('odoo.addons.base_report_wkhtmltox.models.ir_actions_report')
     @no_retry
     def test_report_error_cleanup(self):
