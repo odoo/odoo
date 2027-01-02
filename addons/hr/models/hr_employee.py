@@ -1270,11 +1270,10 @@ We can redirect you to the public employee list."""
             if cond.operator in ('any', 'not any'):
                 raise AccessError(self.env._('You do not have access to this document.'))
             if cond.operator in ('any!', 'not any!'):
-                if isinstance(cond.value, Query):
-                    query = cond.value.subselect(SQL.identifier(cond.value.table, 'employee_id'))
-                else:
-                    query = self.env['hr.version'].sudo()._search(Domain('id', 'any!', cond.value), active_test=False)
-                return Domain('id', cond.operator, query)
+                query = cond.value
+                if not isinstance(query, Query):
+                    query = self.env['hr.version']._search(query, active_test=False, bypass_access=True)
+                return Domain('id', cond.operator, query.subselect(SQL.identifier(query.table, 'employee_id')))
             return Domain('id', cond.operator, cond.value)
         domain = domain.map_conditions(adapt_condition)
         try:
