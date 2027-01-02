@@ -50,7 +50,7 @@ class TestSaleService(TestCommonSaleTimesheet):
             'employee_id': self.employee_manager.id,
         })
         self.assertEqual(self.sale_order.invoice_status, 'to invoice', 'Sale Service: there should be sale_ordermething to invoice after registering timesheets')
-        self.sale_order._create_invoices()
+        invoice = self.sale_order._create_invoices()
 
         self.assertTrue(sale_order_line.product_uom_qty == sale_order_line.qty_delivered == sale_order_line.qty_invoiced, 'Sale Service: line should be invoiced completely')
         self.assertEqual(self.sale_order.invoice_status, 'invoiced', 'Sale Service: SO should be invoiced')
@@ -79,7 +79,9 @@ class TestSaleService(TestCommonSaleTimesheet):
         self.assertEqual(self.sale_order.tasks_count, 2, "Adding a new service line on a confirmer SO should create a new task.")
 
         # delete timesheets before deleting the task, so as to trigger the error
-        # about linked sales order lines and not the one about linked timesheets
+        # about linked sales order lines and not the one about linked timesheets.
+        # The invoice must be cancelled first, as invoiced timesheets cannot be deleted.
+        invoice.button_cancel()
         task.timesheet_ids.unlink()
         # unlink automatically task from the SOL when deleting the task
         task.unlink()

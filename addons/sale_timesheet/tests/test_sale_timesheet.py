@@ -21,6 +21,44 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
         quantities changes,  ...
     """
 
+    def _create_timesheet_linked_to_draft_invoice(self):
+        sale_order = self.env['sale.order'].create({'partner_id': self.partner_a.id})
+        so_line = self.env['sale.order.line'].create({
+            'order_id': sale_order.id,
+            'product_id': self.product_delivery_timesheet2.id,
+            'product_uom_qty': 10,
+        })
+        sale_order.action_confirm()
+        timesheet = self.env['account.analytic.line'].create({
+            'name': 'Test timesheet',
+            'project_id': so_line.task_id.project_id.id,
+            'task_id': so_line.task_id.id,
+            'unit_amount': 2,
+            'employee_id': self.employee_user.id,
+        })
+        invoice = sale_order._create_invoices()
+        self.assertEqual(timesheet.timesheet_invoice_id, invoice)
+        return so_line, timesheet, invoice
+
+    def test_unlink_timesheet_linked_to_draft_invoice(self):
+        so_line, timesheet, invoice = self._create_timesheet_linked_to_draft_invoice()
+        self.assertEqual(invoice.state, 'draft')
+
+        with self.assertRaises(UserError):
+            timesheet.unlink()
+
+        self.assertTrue(timesheet.exists())
+        self.assertEqual(so_line.qty_delivered, 2)
+
+    def test_unlink_timesheet_after_cancelling_draft_invoice(self):
+        so_line, timesheet, invoice = self._create_timesheet_linked_to_draft_invoice()
+        invoice.button_cancel()
+
+        timesheet.unlink()
+
+        self.assertFalse(timesheet.exists())
+        self.assertEqual(so_line.qty_delivered, 0)
+
     def test_compute_commercial_partner(self):
         """Ensure user without project access can compute commercial partner without AccessError.
             Steps:

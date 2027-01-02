@@ -172,11 +172,11 @@ class AccountAnalyticLine(models.Model):
 
     def _get_timesheets_to_merge(self):
         res = super()._get_timesheets_to_merge()
-        return res.filtered(lambda l: not l.timesheet_invoice_id or l.timesheet_invoice_id.state != 'posted')
+        return res.filtered(lambda l: not l.timesheet_invoice_id or l.timesheet_invoice_id.state == 'cancel')
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_invoiced(self):
-        if any(line.timesheet_invoice_id and line.timesheet_invoice_id.state == 'posted' for line in self):
+        if any(line.timesheet_invoice_id and line.timesheet_invoice_id.state != 'cancel' for line in self):
             raise UserError(_('You cannot remove a timesheet that has already been invoiced.'))
 
     def _get_employee_mapping_entry(self):
