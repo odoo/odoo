@@ -318,49 +318,11 @@ patch(SaleOrderLineListRenderer.prototype, {
     },
 
     /**
-     * Toggles optional state on a section:
-     * - Product lines → qty = 0 when set optional, reset to 1 when unset.
-     * - Subsections → force hide composition/prices to false.
+     * Toggle the optional state of a section. The resulting changes on its lines are applied by
+     * the list, see `SaleOrderFormStaticList.adjustOptionalSection`.
      */
     async toggleIsOptional(record) {
-        const setOptional = !record.data.is_optional;
-
-        const commands = [
-            x2ManyCommands.update(record.resId || record._virtualId, {
-                is_optional: setOptional,
-            }),
-        ];
-
-        const proms = [];
-        for (const sectionRecord of getSectionRecords(this.props.list, record)) {
-            let changes = {};
-
-            if (!sectionRecord.data.display_type) {
-                if (setOptional) {
-                    changes = { product_uom_qty: 0, price_total: 0, price_subtotal: 0 };
-                } else {
-                    proms.push(
-                        sectionRecord._update({
-                            product_uom_qty: sectionRecord.data.product_uom_qty || 1,
-                        })
-                    );
-                }
-            } else if (this.isSubSection(sectionRecord)) {
-                changes = setOptional && {
-                    collapse_composition: false,
-                    collapse_prices: false,
-                };
-            }
-
-            if (Object.keys(changes).length) {
-                commands.push(
-                    x2ManyCommands.update(sectionRecord.resId || sectionRecord._virtualId, changes)
-                );
-            }
-        }
-
-        await this.props.list.applyCommands(commands, { sort: true });
-        await Promise.all(proms);
+        await record.update({ is_optional: !record.data.is_optional });
     },
 
     /**
