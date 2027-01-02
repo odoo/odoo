@@ -14,6 +14,7 @@ class AccountAnalyticDistributionModel(models.Model):
     _order = 'sequence, id desc'
     _check_company_auto = True
     _check_company_domain = models.check_company_domain_parent_of
+    _clear_cache_name = 'default'
 
     analytic_distribution = fields.Json(required=True)
     sequence = fields.Integer(default=10)
@@ -85,6 +86,8 @@ class AccountAnalyticDistributionModel(models.Model):
 
     @api.model
     def _get_applicable_models(self, vals):
+        if not self._has_models():
+            return self.browse()
         vals = self._get_default_search_domain_vals() | vals
         domain = []
         for fname, value in vals.items():
@@ -96,3 +99,7 @@ class AccountAnalyticDistributionModel(models.Model):
             return [(fname, 'in', [*value, False])]
         else:
             return [(fname, 'in', [value, False])]
+
+    @api.ormcache()
+    def _has_models(self):
+        return bool(self.sudo().search_count([], limit=1))
