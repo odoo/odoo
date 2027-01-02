@@ -380,10 +380,11 @@ class ProductProduct(models.Model):
         return last_in
 
     def _with_valuation_context(self):
-        valued_locations = self.env['stock.location'].with_context(active_test=False).search(
-            [('is_valued_internal', '=', True)]
+        return self.with_context(
+            location=self.env.companies.valued_location_ids.ids,
+            owners=[False, self.env.company.partner_id.id],
+            strict=True,
         )
-        return self.with_context(location=valued_locations.ids, owners=[False, self.env.company.partner_id.id], strict=True)
 
     def _get_remaining_moves(self):
         moves_qty_by_product = {}
