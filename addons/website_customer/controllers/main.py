@@ -4,7 +4,7 @@
 import werkzeug.urls
 
 from odoo import http
-from odoo.addons.base.models.ir_qweb import keep_query
+from odoo.addons.portal.controllers.portal import check_page_in_range
 from odoo.addons.website.models.ir_http import sitemap_qs2dom
 from odoo.addons.website_google_map.controllers.main import GoogleMap
 from odoo.tools.translate import _, LazyTranslate
@@ -145,10 +145,8 @@ class WebsiteCustomer(GoogleMap):
             scope=7, url_args=post
         )
 
-        if page > max(pager['page_count'], 1):
-            if query := keep_query('*'):
-                url += f'?{query}'
-            return request.redirect(url)
+        if page:
+            check_page_in_range(page, partners_count, self._references_per_page)
 
         partners = Partner.sudo().search(domain, offset=pager['offset'], limit=self._references_per_page)
         google_maps_api_key = request.website.google_maps_api_key

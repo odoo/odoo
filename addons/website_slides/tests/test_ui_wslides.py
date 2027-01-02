@@ -145,6 +145,19 @@ class TestUi(TestUICommon):
             location = self.parse_http_location(response.headers.get("Location"))
             self.assertEqual(location.path, "/web/login")
 
+    def test_page_out_of_range(self):
+        channel_slug = self.env['ir.http']._slug(self.channel)
+        for url in ('/slides', f'/slides/{channel_slug}'):
+            self.assertEqual(self.url_open(url).status_code, 200)
+            for page in (2, 0, -1):
+                with self.subTest(url=url, page=page):
+                    self.assertEqual(self.url_open(f'{url}/page/{page}').status_code, 404)
+
+            # a search keeps the current page: show the first page instead
+            response = self.url_open(f'{url}/page/2?search=garden', allow_redirects=False)
+            self.assertEqual(response.status_code, 303)
+            self.assertURLEqual(response.headers['Location'], f'{url}?search=garden')
+
     def test_review_link_redirection(self):
         message = self.env["mail.message"].create(
             {

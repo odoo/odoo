@@ -114,3 +114,15 @@ class TestForumController(TestForumCommon, HttpCase):
         message = forum_answer.message_ids.filtered(lambda message: message.message_type == 'comment')
         self.assertEqual(message.author_id, self.user_portal.partner_id)
         self.assertEqual(message.notification_ids.res_partner_id, self.user_employee.partner_id | self.user_employee_2.partner_id)
+
+    def test_questions_page_out_of_range(self):
+        forum_slug = self.env['ir.http']._slug(self.forum)
+        self.assertEqual(self.url_open(f'/forum/{forum_slug}').status_code, 200)
+        for page in (2, 0, -1):
+            with self.subTest(page=page):
+                self.assertEqual(self.url_open(f'/forum/{forum_slug}/page/{page}').status_code, 404)
+
+        # a filter link keeps the current page: show the first page instead
+        response = self.url_open(f'/forum/{forum_slug}/page/2?filters=unanswered', allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertURLEqual(response.headers['Location'], f'/forum/{forum_slug}?filters=unanswered')

@@ -209,3 +209,17 @@ class TestWebsiteBlogUi(odoo.tests.HttpCase, TestWebsiteBlogCommon):
         res = self.url_open(f'/blog/{blog.id}/feed')
         self.assertIn('Past Post', res.text)
         self.assertNotIn('Future Post', res.text)
+
+    def test_blog_page_out_of_range(self):
+        blog = self.env['blog.blog'].create({'name': 'Paged Blog'})
+        self.env['blog.post'].create({
+            'name': 'Only Post',
+            'blog_id': blog.id,
+            'is_published': True,
+            'post_date': datetime.now() - timedelta(days=1),
+        })
+
+        self.assertEqual(self.url_open(f'/blog/{blog.id}').status_code, 200)
+        for page in (2, 0, -1):
+            with self.subTest(page=page):
+                self.assertEqual(self.url_open(f'/blog/{blog.id}/page/{page}').status_code, 404)
