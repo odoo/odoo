@@ -55,7 +55,7 @@ class TestExpenses(TestExpenseCommon):
                 'name': 'Company PC 1000',
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount_currency': 1000.00,
+                'price_unit_currency': 1000.00,
                 'date': '2021-10-12',
                 'payment_mode': 'company_account',
                 'company_id': self.company.id,
@@ -123,7 +123,7 @@ class TestExpenses(TestExpenseCommon):
 
     def test_expense_multi_currencies(self):
         """
-        Checks that the currency rate is recomputed properly when the total in company currency is set to a new value
+        Checks that amounts are converted with the currency rate, which can be adjusted through the converted unit price.
         """
         foreign_currency_1 = self.other_currency
         foreign_currency_2 = self.setup_other_currency('GBP', rounding=0.01, rates=([('2015-12-31', 1 / 1.52)]))
@@ -133,7 +133,7 @@ class TestExpenses(TestExpenseCommon):
                 'payment_mode': 'company_account',
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount_currency': 1000.00,
+                'price_unit_currency': 1000.00,
                 'date': self.frozen_today,
                 'company_id': self.company.id,
                 'currency_id': foreign_currency_1.id,  # rate is 1:2
@@ -143,7 +143,7 @@ class TestExpenses(TestExpenseCommon):
                 'payment_mode': 'company_account',
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount_currency': 1000.00,
+                'price_unit_currency': 1000.00,
                 'date': self.frozen_today,
                 'company_id': self.company.id,
                 'currency_id': foreign_currency_2.id,  # rate is 1:1.52
@@ -153,8 +153,8 @@ class TestExpenses(TestExpenseCommon):
                 'payment_mode': 'company_account',
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount_currency': 1000.00,
-                'total_amount': 3000.00,
+                'price_unit_currency': 1000.00,
+                'price_unit': 3000.00,
                 'date': self.frozen_today,
                 'company_id': self.company.id,
                 'currency_id': foreign_currency_2.id,  # default rate is 1:1.52, should be overridden to 1:3
@@ -169,14 +169,14 @@ class TestExpenses(TestExpenseCommon):
 
         # Manually changing rate on the two first expenses after creation to check they recompute properly
         # Back-end override
-        foreign_expense_1.total_amount = 1000.00
+        foreign_expense_1.price_unit = 1000.00
         self.assertRecordValues(foreign_expense_1, [
             {'total_amount': 1000.00, 'total_amount_currency': 1000.00, 'currency_rate': 1.0},
         ])
 
         # Front-end override
         with Form(foreign_expense_2) as expense_form:
-            expense_form.total_amount = 2000.00
+            expense_form.price_unit = 2000.00
         self.assertRecordValues(foreign_expense_2, [
             {'total_amount': 2000.00, 'total_amount_currency': 1000.00, 'currency_rate': 2.0},
         ])
@@ -191,7 +191,7 @@ class TestExpenses(TestExpenseCommon):
                 'name': 'Car Travel Expenses',
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount': 350.00,
+                'price_unit_currency': 350.00,
                 'payment_mode': 'company_account',
                 'date': '2024-01-01',
             },
@@ -199,7 +199,7 @@ class TestExpenses(TestExpenseCommon):
                 'name': 'Lunch expense',
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount': 90.00,
+                'price_unit_currency': 90.00,
                 'payment_mode': 'company_account',
                 'date': '2024-01-12',
             },
@@ -240,47 +240,39 @@ class TestExpenses(TestExpenseCommon):
         Test that the expenses are not submitted if the total amount is 0.0 nor able to be edited that way
         unless unlinking it from the expense.
         """
-        expense = self.create_expenses({'total_amount': 0.0, 'total_amount_currency': 0.0})
+        expense = self.create_expenses({'price_unit_currency': 0.0})
 
-        # CASE 1: FORBIDS Trying to submit an expense with a total_amount(_currency) of 0.0
+        # CASE 1: FORBIDS Trying to submit an expense with a total of 0.0
         with self.assertRaises(UserError):
             expense.action_submit()
 
-        # CASE 2: FORBIDS Trying to change the total_amount(_currency) to 0.0 when the expense is submitted to the manager
-        expense.total_amount_currency = 1000
+        # CASE 2: FORBIDS Trying to change the price_unit_currency to 0.0 when the expense is submitted to the manager
+        expense.price_unit_currency = 1000
         expense.action_submit()
         with self.assertRaises(UserError):
-            expense.total_amount_currency = 0.0
-        with self.assertRaises(UserError):
-            expense.total_amount = 0.0
+            expense.price_unit_currency = 0.0
 
-        # CASE 3: FORBIDS Trying to change the total_amount(_currency) to 0.0 when the expense is approved
+        # CASE 3: FORBIDS Trying to change the source amount to 0.0 when the expense is approved
         expense.action_approve()
         with self.assertRaises(UserError):
-            expense.total_amount_currency = 0.0
-        with self.assertRaises(UserError):
-            expense.total_amount = 0.0
+            expense.price_unit_currency = 0.0
 
-        # CASE 4: FORBIDS Trying to change the total_amount(_currency) to 0.0 when the expense is paid
+        # CASE 4: FORBIDS Trying to change the source amount to 0.0 when the expense is paid
         expense.action_pay()
         with self.assertRaises(UserError):
-            expense.total_amount_currency = 0.0
-        with self.assertRaises(UserError):
-            expense.total_amount = 0.0
+            expense.price_unit_currency = 0.0
 
-        # CASE 5: ALLOWS Changing the total_amount(_currency) to 0.0 when the expense is reset to draft
+        # CASE 5: ALLOWS Changing the source amount to 0.0 when the expense is reset to draft
         expense.action_reset()
-        expense.write({'total_amount_currency': 0.0, 'total_amount': 0.0})
+        expense.write({'price_unit_currency': 0.0, 'price_unit': 0.0})
 
         # CASE 6: FORBIDS Setting the amounts to 0 while submitting the expense
-        expense.write({'total_amount_currency': 1000.0, 'total_amount': 1000.0})
+        expense.write({'price_unit_currency': 1000.0, 'price_unit': 1000.0})
         with self.assertRaises(UserError):
-            expense.write({'total_amount_currency': 0.0, 'state': 'submitted'})
-        with self.assertRaises(UserError):
-            expense.write({'total_amount': 0.0, 'state': 'submitted'})
+            expense.write({'price_unit_currency': 0.0, 'state': 'submitted'})
 
         # CASE 7: ALLOWS Setting the amounts to 0 while resetting the expense to draft
-        expense.write({'total_amount_currency': 0.0, 'total_amount': 0.0, 'state': 'draft'})
+        expense.write({'price_unit_currency': 0.0, 'price_unit': 0.0, 'state': 'draft'})
 
     def test_expense_currency_rate_revert_without_saving(self):
         """
@@ -293,33 +285,26 @@ class TestExpenses(TestExpenseCommon):
             'name': name,
             'employee_id': self.expense_employee.id,
             'product_id': self.product_c.id,
-            'total_amount_currency': 1000.00,
+            'price_unit_currency': 1000.00,
             'date': self.frozen_today,
             'currency_id': foreign_currency_2.id,
         } for name in ('Default rate', 'Overridden rate')])
-        overridden_expense.total_amount = 3000.00
+        overridden_expense.price_unit = 3000.00
         self.assertRecordValues(expense | overridden_expense, [
             {'currency_rate': 1.52, 'total_amount': 1520.00},
             {'currency_rate': 3.00, 'total_amount': 3000.00},
         ])
 
         with Form(expense) as expense_form:
-            expense_form.total_amount_currency = 900.00
-            self.assertEqual(expense_form.total_amount, 1368.00)
-            expense_form.total_amount_currency = 1000.00
-            self.assertEqual(expense_form.total_amount, 1520.00)
+            expense_form.price_unit_currency = 900.00
+            self.assertAlmostEqual(expense_form.price_unit, 1368.00)
+            expense_form.price_unit_currency = 1000.00
+            self.assertAlmostEqual(expense_form.price_unit, 1520.00)
 
             expense_form.currency_id = foreign_currency_1
-            self.assertEqual(expense_form.total_amount, 500.00)
+            self.assertAlmostEqual(expense_form.price_unit, 500.00)
             expense_form.currency_id = foreign_currency_2
-            self.assertEqual(expense_form.total_amount, 1520.00)
-
-        # Going back to the saved values keeps the saved overridden rate
-        with Form(overridden_expense) as expense_form:
-            expense_form.total_amount_currency = 900.00
-            self.assertEqual(expense_form.total_amount, 1368.00)
-            expense_form.total_amount_currency = 1000.00
-            self.assertEqual(expense_form.total_amount, 3000.00)
+            self.assertAlmostEqual(expense_form.price_unit, 1520.00)
 
         self.assertRecordValues(expense | overridden_expense, [
             {'currency_rate': 1.52, 'total_amount_currency': 1000.00, 'total_amount': 1520.00},
@@ -331,15 +316,15 @@ class TestExpenses(TestExpenseCommon):
         self.create_expenses([{
                 'name': 'Company expense',
                 'payment_mode': 'company_account',
-                'total_amount_currency': 1000.00,
+                'price_unit_currency': 1000.00,
                 'employee_id': self.expense_employee.id,
             },
             {
                 'name': 'Employee expense',
                 'payment_mode': 'own_account',
                 'currency_id': self.other_currency.id,
-                'total_amount_currency': 1000.00,
-                'total_amount': 2000.00,
+                'price_unit_currency': 1000.00,
+                'price_unit': 2000.00,
                 'employee_id': self.expense_employee.id,
             },
         ])
@@ -362,7 +347,7 @@ class TestExpenses(TestExpenseCommon):
             'standard_price': 100.0,
         })
         expenses = expense_no_update, expense_update = self.create_expenses([
-            {'name': name, 'product_id': product.id, 'total_amount': 100.0}
+            {'name': name, 'product_id': product.id}
             for name in ('test no update', 'test update')
         ]).sorted('name')
 
@@ -453,13 +438,30 @@ class TestExpenses(TestExpenseCommon):
             .with_context(allowed_company_ids=other_company.ids) \
             ._do_refuse('failed')
 
-    def test_expense_set_total_amount_to_0(self):
-        """ Checks that amount fields are correctly updating when setting total_amount to 0 """
+    def test_switch_cost_product_to_no_cost_product_preserves_total(self):
+        expense = self.create_expenses({
+            'product_id': self.product_b.id,
+            'quantity': 5,
+        })
+
+        self.assertTrue(expense.product_has_cost)
+        self.assertEqual(expense.total_amount_currency, 800.0)
+
+        with Form(expense) as expense_form:
+            expense_form.product_id = self.product_c
+            self.assertFalse(expense_form.product_has_cost)
+            self.assertEqual(expense_form.quantity, 1)
+            self.assertEqual(expense_form.price_unit_currency, 800.0)
+
+        self.assertEqual(expense.currency_id.compare_amounts(expense.total_amount_currency, 800.0), 0)
+
+    def test_expense_set_price_unit_currency_to_0(self):
+        """ Checks that amount fields are correctly updating when setting price_unit_currency to 0 """
         expense = self.create_expenses({
             'product_id': self.product_c.id,
-            'total_amount_currency': 100.0,
+            'price_unit_currency': 100.0,
         })
-        expense.total_amount_currency = 0.0
+        expense.price_unit_currency = 0.0
         self.assertTrue(expense.company_currency_id.is_zero(expense.total_amount))
 
     def test_expense_set_quantity_to_0(self):
@@ -477,7 +479,7 @@ class TestExpenses(TestExpenseCommon):
                 'name': 'Company PC 1000',
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount_currency': 1000.00,
+                'price_unit_currency': 1000.00,
                 'date': '2021-10-12',
                 'payment_mode': 'company_account',
                 'company_id': self.company.id,

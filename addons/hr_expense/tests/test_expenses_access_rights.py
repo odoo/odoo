@@ -53,8 +53,8 @@ class TestExpensesAccessRights(TestExpenseCommon, HttpCase):
     def test_expense_employee_resets_own_refused_expense(self):
         """ An employee resets their own refused expense to fix and resubmit it, not an approved one nor someone else's """
         expense_refused, expense_approved = self.create_expenses([
-            {'name': "Refused", 'total_amount_currency': 100.0},
-            {'name': "Approved", 'total_amount_currency': 200.0},
+            {'name': "Refused", 'price_unit_currency': 100.0},
+            {'name': "Approved", 'price_unit_currency': 200.0},
         ])
         (expense_refused + expense_approved).action_submit()
         expense_refused._do_refuse("Wrong receipt")
@@ -128,7 +128,6 @@ class TestExpensesAccessRights(TestExpenseCommon, HttpCase):
             'employee_id': expense_employee.id,
             # Expense without foreign currency but analytic account.
             'product_id': self.product_a.id,
-            'price_unit': 1000.0,
         })
         self.start_tour("/odoo", 'hr_expense_access_rights_test_tour', login="test-expense")
         self.assertRecordValues(expense, [{'state': 'submitted'}])
@@ -139,7 +138,6 @@ class TestExpensesAccessRights(TestExpenseCommon, HttpCase):
             'employee_id': self.expense_employee.id,
             'product_id': self.product_a.id,
             'quantity': 1,
-            'price_unit': 1,
         })
         expense.with_user(self.expense_user_employee).action_submit()
         with self.assertRaises(UserError):
@@ -161,7 +159,6 @@ class TestExpensesAccessRights(TestExpenseCommon, HttpCase):
             'employee_id': another_employee.id,
             'product_id': self.product_a.id,
             'quantity': 1,
-            'price_unit': 1,
         })
         expense.with_user(another_standard_user).action_submit()
         with self.assertRaises(AccessError):

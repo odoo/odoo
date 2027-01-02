@@ -62,7 +62,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
                 'name': 'Company PC 1000 + 15%',  # Taxes are included
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount_currency': 1000.00,
+                'price_unit_currency': 1000.00,
                 'date': '2021-10-12',
                 'payment_mode': 'company_account',
                 'company_id': self.company_data['company'].id,
@@ -239,6 +239,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
                 'expense_id': expense.id,
                 'product_id': expense.product_id.id,
                 'tax_ids': expense.tax_ids.ids,
+                'price_unit_currency': expense.total_amount_currency / 2,
                 'total_amount_currency': expense.total_amount_currency / 2,
                 'tax_amount_currency': 65.22,
                 'employee_id': expense.employee_id.id,
@@ -254,7 +255,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
 
             # Check removing tax_ids and analytic_distribution
             with form.expense_split_line_ids.edit(0) as line:
-                line.total_amount_currency = 200.00
+                line.price_unit_currency = 200.00
                 line.tax_ids.clear()
                 line.analytic_distribution = {}
                 self.assertEqual(line.total_amount_currency, 200.00)
@@ -263,7 +264,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
 
             # This line should have the same tax_ids and analytic_distribution as original expense
             with form.expense_split_line_ids.new() as line:
-                line.total_amount_currency = 300.00
+                line.price_unit_currency = 300.00
                 self.assertEqual(line.total_amount_currency, 300.00)
                 self.assertEqual(line.tax_amount_currency, 39.13)
                 self.assertDictEqual(line.analytic_distribution, expense.analytic_distribution)
@@ -272,7 +273,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
 
             # Check adding tax_ids and setting analytic_distribution
             with form.expense_split_line_ids.new() as line:
-                line.total_amount_currency = 500.00
+                line.price_unit_currency = 500.00
                 line.tax_ids.add(self.tax_purchase_b)
                 line.analytic_distribution = {self.analytic_account_2.id: 100}
                 self.assertEqual(line.total_amount_currency, 500.00)
@@ -326,7 +327,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
 
     def test_expense_multi_currencies(self):
         """
-        Checks that the currency rate is recomputed properly when the total in company currency is set to a new value
+        Checks that amounts are converted with the currency rate, which can be adjusted through the converted unit price.
         """
         foreign_currency_1 = self.other_currency
         foreign_currency_2 = self.setup_other_currency('GBP', rounding=0.01, rates=([('2015-12-31', 1 / 1.52)]))
@@ -338,7 +339,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
                 'payment_mode': 'company_account',
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount_currency': 1000.00,
+                'price_unit_currency': 1000.00,
                 'date': self.frozen_today,
                 'company_id': self.company_data['company'].id,
                 'currency_id': foreign_currency_1.id,  # rate is 1:2
@@ -349,7 +350,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
                 'payment_mode': 'company_account',
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount_currency': 1000.00,
+                'price_unit_currency': 1000.00,
                 'date': self.frozen_today,
                 'company_id': self.company_data['company'].id,
                 'currency_id': foreign_currency_2.id,  # rate is 1:1.52
@@ -360,8 +361,8 @@ class TestAccountExpenses(TestAccountExpenseCommon):
                 'payment_mode': 'company_account',
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount_currency': 1000.00,
-                'total_amount': 3000.00,
+                'price_unit_currency': 1000.00,
+                'price_unit': 3000.00,
                 'date': self.frozen_today,
                 'company_id': self.company_data['company'].id,
                 'currency_id': foreign_currency_2.id,  # default rate is 1:1.52, should be overridden to 1:3
@@ -377,14 +378,14 @@ class TestAccountExpenses(TestAccountExpenseCommon):
 
         # Manually changing rate on the two first expenses after creation to check they recompute properly
         # Back-end override
-        foreign_expense_1.total_amount = 1000.00
+        foreign_expense_1.price_unit = 1000.00
         self.assertRecordValues(foreign_expense_1, [
             {'total_amount': 1000.00, 'total_amount_currency': 1000.00, 'currency_rate': 1.0},
         ])
 
         # Front-end override
         with Form(foreign_expense_2) as expense_form:
-            expense_form.total_amount = 2000.00
+            expense_form.price_unit = 2000.00
         self.assertRecordValues(foreign_expense_2, [
             {'total_amount': 2000.00, 'total_amount_currency': 1000.00, 'currency_rate': 2.0},
         ])
@@ -413,7 +414,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
                 'name': 'Car Travel Expenses',
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount': 350.00,
+                'price_unit_currency': 350.00,
                 'payment_mode': 'company_account',
                 'date': '2024-01-01',
             },
@@ -421,7 +422,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
                 'name': 'Lunch expense',
                 'employee_id': self.expense_employee.id,
                 'product_id': self.product_c.id,
-                'total_amount': 90.00,
+                'price_unit_currency': 90.00,
                 'payment_mode': 'company_account',
                 'date': '2024-01-12',
             },
@@ -641,7 +642,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
         """ Test that some payment fields cannot be modified once linked with an expense """
         expense = self.create_expenses({
             'payment_mode': 'company_account',
-            'total_amount_currency': 1000.00,
+            'price_unit_currency': 1000.00,
         })
         expense.action_submit()
         expense.action_approve()
@@ -657,49 +658,41 @@ class TestAccountExpenses(TestAccountExpenseCommon):
         Test that the expenses are not submitted if the total amount is 0.0 nor able to be edited that way
         unless unlinking it from the expense.
         """
-        expense = self.create_expenses({'total_amount': 0.0, 'total_amount_currency': 0.0})
+        expense = self.create_expenses({'price_unit_currency': 0.0})
 
-        # CASE 1: FORBIDS Trying to submit an expense with a total_amount(_currency) of 0.0
+        # CASE 1: FORBIDS Trying to submit an expense with a total of 0.0
         with self.assertRaises(UserError):
             expense.action_submit()
 
-        # CASE 2: FORBIDS Trying to change the total_amount(_currency) to 0.0 when the expense is submitted to the manager
-        expense.total_amount_currency = 1000
+        # CASE 2: FORBIDS Trying to change the price_unit_currency to 0.0 when the expense is submitted to the manager
+        expense.price_unit_currency = 1000
         expense.action_submit()
         with self.assertRaises(UserError):
-            expense.total_amount_currency = 0.0
-        with self.assertRaises(UserError):
-            expense.total_amount = 0.0
+            expense.price_unit_currency = 0.0
 
-        # CASE 3: FORBIDS Trying to change the total_amount(_currency) to 0.0 when the expense is approved
+        # CASE 3: FORBIDS Trying to change the source amount to 0.0 when the expense is approved
         expense.action_approve()
         with self.assertRaises(UserError):
-            expense.total_amount_currency = 0.0
-        with self.assertRaises(UserError):
-            expense.total_amount = 0.0
+            expense.price_unit_currency = 0.0
 
-        # CASE 4: FORBIDS Trying to change the total_amount(_currency) to 0.0 when the expense is posted and the account move created
+        # CASE 4: FORBIDS Trying to change the source amount to 0.0 when the expense is posted and the account move created
         self.post_expenses(expense)
         with self.assertRaises(UserError):
-            expense.total_amount_currency = 0.0
-        with self.assertRaises(UserError):
-            expense.total_amount = 0.0
+            expense.price_unit_currency = 0.0
 
-        # CASE 5: ALLOWS Changing the total_amount(_currency) to 0.0 when the expense is reset to draft
+        # CASE 5: ALLOWS Changing the source amount to 0.0 when the expense is reset to draft
         expense.account_move_id.button_draft()
         expense.account_move_id.unlink()
         expense.action_reset()
-        expense.write({'total_amount_currency': 0.0, 'total_amount': 0.0})
+        expense.write({'price_unit_currency': 0.0, 'price_unit': 0.0})
 
         # CASE 6: FORBIDS Setting the amounts to 0 while submitting the expense
-        expense.write({'total_amount_currency': 1000.0, 'total_amount': 1000.0})
+        expense.write({'price_unit_currency': 1000.0, 'price_unit': 1000.0})
         with self.assertRaises(UserError):
-            expense.write({'total_amount_currency': 0.0, 'state': 'submitted'})
-        with self.assertRaises(UserError):
-            expense.write({'total_amount': 0.0, 'state': 'submitted'})
+            expense.write({'price_unit_currency': 0.0, 'state': 'submitted'})
 
         # CASE 7: ALLOWS Setting the amounts to 0 while resetting the expense to draft
-        expense.write({'total_amount_currency': 0.0, 'total_amount': 0.0, 'state': 'draft'})
+        expense.write({'price_unit_currency': 0.0, 'price_unit': 0.0, 'state': 'draft'})
 
     def test_dashboard_waiting_reimbursement_posted_expense(self):
         """ Check that an employee-paid expense stays in the "Waiting Reimbursement"
@@ -708,7 +701,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
         expense = self.create_expenses({
             'name': 'Employee expense',
             'payment_mode': 'own_account',
-            'total_amount_currency': 1000.00,
+            'price_unit_currency': 1000.00,
             'employee_id': self.expense_employee.id,
         })
         expense.action_submit()
@@ -919,7 +912,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
             'name': 'Hotel',
             'payment_mode': 'company_account',
             'payment_method_line_id': sepa_ct_line.id,
-            'total_amount_currency': 100.00,
+            'price_unit_currency': 100.00,
             'currency_id': self.env.ref('base.EUR').id,
             'vendor_id': self.partner_a.id,
         })
@@ -954,7 +947,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
         expense = self.create_expenses({
             'name': 'Expense for John Smith',
             'employee_id': self.expense_employee.id,
-            'total_amount_currency': 100.0,
+            'price_unit_currency': 100.0,
             'product_id': self.product_c.id,
             'payment_mode': 'company_account',
             'company_id': self.company_data['company'].id,
@@ -986,7 +979,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
             'payment_mode': 'company_account',
             'account_id': self.company_data['default_account_expense'].id,
             'product_id': self.product_c.id,
-            'total_amount_currency': 1000.00,
+            'price_unit_currency': 1000.00,
             'currency_id': self.company_data['currency'].id,
             'company_id': branch_company.id,
         })
@@ -1004,7 +997,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
             'payment_mode': 'own_account',
             'account_id': self.company_data['default_account_expense'].id,
             'product_id': self.product_c.id,
-            'total_amount_currency': 2000.00,
+            'price_unit_currency': 2000.00,
             'currency_id': self.company_data['currency'].id,
             'company_id': branch_company.id,
         })
@@ -1062,7 +1055,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
         expense = self.create_expenses({
             'name': 'Expense with a bill sent separately',
             'payment_mode': 'company_account',
-            'total_amount_currency': 100.0,
+            'price_unit_currency': 100.0,
             'has_existing_bill': True,
         })
         self.assertEqual(expense.account_id, expense.company_id.payable_account_id, "Without vendor, the expense account should be the default payable account")
@@ -1112,7 +1105,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
         expense = self.create_expenses({
             'name': 'Expense with a bill sent separately',
             'payment_mode': 'company_account',
-            'total_amount_currency': 100.0,
+            'price_unit_currency': 100.0,
             'has_existing_bill': True,
         })
         default_payable_account = expense.company_id.payable_account_id
@@ -1178,7 +1171,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
             'name': 'Expense with a bill sent separately',
             'employee_id': employee.id,
             'payment_mode': 'own_account',
-            'total_amount_currency': 100.0,
+            'price_unit_currency': 100.0,
             'has_existing_bill': True,
             'vendor_id': vendor.id,
         })
@@ -1230,7 +1223,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
             'employee_id': other_company_employee.id,
             'company_id': other_company.id,
             'payment_mode': 'own_account',
-            'total_amount_currency': 100.0,
+            'price_unit_currency': 100.0,
             'has_existing_bill': True,
             'vendor_id': vendor.id,
         })
@@ -1305,7 +1298,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
         expense = self.create_expenses({
             'name': 'Expense matched to bill',
             'payment_mode': 'own_account',
-            'total_amount_currency': 100.0,
+            'price_unit_currency': 100.0,
             'has_existing_bill': True,
             'vendor_id': partner.id,
         })
@@ -1380,7 +1373,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
         expense_to_reset, expense_to_refuse = [self.create_expenses({
             'name': name,
             'payment_mode': 'own_account',
-            'total_amount_currency': amount,
+            'price_unit_currency': amount,
             'has_existing_bill': True,
             'vendor_id': vendor.id,
         }) for name, amount in (('Expense to reset', 100.0), ('Expense to refuse', 200.0))]
@@ -1431,7 +1424,7 @@ class TestAccountExpenses(TestAccountExpenseCommon):
         department = self.env['hr.department'].sudo().create({'name': 'R&D Department'})
         custom_manager = self.expense_user_manager_2
 
-        expense = self.create_expenses({'total_amount_currency': 100.0})
+        expense = self.create_expenses({'price_unit_currency': 100.0})
         expense.write({
             'department_id': department.id,
             'manager_id': custom_manager.id,
@@ -1454,8 +1447,8 @@ class TestAccountExpenses(TestAccountExpenseCommon):
         wizard = self.env['hr.expense.split.wizard'].with_context(active_ids=expense.ids, active_model='hr.expense').create({
             'expense_id': expense.id,
             'expense_split_line_ids': [
-                Command.create(dict(line_vals, name='Split 1', total_amount_currency=40.0)),
-                Command.create(dict(line_vals, name='Split 2', total_amount_currency=60.0)),
+                Command.create(dict(line_vals, name='Split 1', price_unit_currency=40.0)),
+                Command.create(dict(line_vals, name='Split 2', price_unit_currency=60.0)),
             ]
         })
 

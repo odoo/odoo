@@ -47,7 +47,7 @@ class TestAccountExpensesAccessRights(TestAccountExpenseCommon):
                     'name': "Without approver",
                     'employee_id': employee.id,
                     'product_id': self.product_c.id,
-                    'total_amount_currency': 100.0,
+                    'price_unit_currency': 100.0,
                 })
                 expense.with_user(user).action_submit()
                 # The approver is the user despite the sudo: the chatter author comes from the same `env.user`
