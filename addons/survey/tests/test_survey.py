@@ -716,7 +716,7 @@ class TestSurveyInternals(common.TestSurveyCommon, MailCase):
         answer = survey._create_answer(user=self.survey_user)
         self.assertFalse(answer.predefined_question_ids)
 
-        _q1, q2 = self.env['survey.question'].create([{
+        q1, q2 = self.env['survey.question'].create([{
             'survey_id': survey.id,
             'title': title,
             'question_type': 'text_box',
@@ -725,6 +725,14 @@ class TestSurveyInternals(common.TestSurveyCommon, MailCase):
         answer.state = 'in_progress'
 
         self.assertTrue(survey._can_go_back(answer, q2))
+
+        # The first page (with a description, so displayed) is preceded by questions
+        page = self.env['survey.question'].create({
+            'survey_id': survey.id, 'title': 'Page', 'sequence': 3, 'is_page': True, 'question_type': False,
+            'description': '<p>Description</p>',
+        })
+        self.assertFalse(survey._can_go_back(answer, q1))
+        self.assertTrue(survey._can_go_back(answer, page))
 
     def test_get_correct_answers(self):
         questions = self._create_one_question_per_type_with_scoring()
@@ -830,6 +838,73 @@ class TestSurveyInternals(common.TestSurveyCommon, MailCase):
         returned_questions_and_pages = my_survey._get_pages_and_questions_to_show()
 
         self.assertEqual(question_and_page_ids - invalid_records, returned_questions_and_pages)
+
+    @users('survey_manager')
+    def test_get_survey_last_triggering_answers(self):
+        test_survey = self.env['survey.survey'].create({
+            'title': 'Test Conditional',
+            'questions_layout': 'page_per_question',
+        })
+        q1, q2, q3, q4 = [
+            self._add_question(
+                None, f'Q{i}', 'simple_choice', survey_id=test_survey.id, sequence=i,
+                labels=[{'value': 'A1'}, {'value': 'A2'}],
+            ) for i in range(1, 5)
+        ]
+        user_input = self._add_answer(test_survey, self.survey_user.partner_id)
+
+        def last_triggering(page_or_question):
+            trigger_q, trigger_a, _ = user_input._get_conditional_values()
+            return test_survey._get_survey_last_triggering_answers(user_input, page_or_question, trigger_q, trigger_a)
+
+        # 1. Multiple triggers: Q3 and Q4 are conditional on different answers of Q2.
+        q3.triggering_answer_ids = q2.suggested_answer_ids[0]
+        q4.triggering_answer_ids = q2.suggested_answer_ids[1]
+        self.assertEqual(last_triggering(q2), q2.suggested_answer_ids.ids)
+
+        # 2. Unconditional question follows: Q4 has no triggers.
+        q4.triggering_answer_ids = [Command.clear()]
+        self.assertEqual(last_triggering(q2), [], "Q4 is always visible, so Q2 is never the last page.")
+
+        # 3. Triggered by a previous page: Q3 is conditional on Q1, and the user already selected the triggering answer.
+        q4.triggering_answer_ids = q2.suggested_answer_ids[0]
+        q3.triggering_answer_ids = q1.suggested_answer_ids[0]
+        q1_line = self._add_answer_line(q1, user_input, q1.suggested_answer_ids[0].id)
+        self.assertEqual(last_triggering(q2), [], "Q3 is already triggered by Q1, so Q2 is never the last page.")
+        q1_line.unlink()
+
+        # 4. Ignore current page answers: The user selected the triggering answer on Q2, but they can still change it.
+        q3.triggering_answer_ids = q2.suggested_answer_ids[0]
+        q2_line = self._add_answer_line(q2, user_input, q2.suggested_answer_ids[0].id)
+        self.assertEqual(last_triggering(q2), q2.suggested_answer_ids[0].ids, "Answers recorded on the current page are deliberately ignored.")
+        q2_line.unlink()
+
+        # 5. Same sequence: Q3 shares Q2's sequence but comes after it (higher id).
+        q3.sequence = q2.sequence
+        q4.triggering_answer_ids = q2.suggested_answer_ids[1]
+        self.assertEqual(last_triggering(q2), q2.suggested_answer_ids.ids, "Q3 follows Q2 despite sharing its sequence.")
+
+        # 6. Ignore following pages answers: Q2 is conditional on Q1, so its recorded answer triggering Q3 can still be cleared.
+        q2.triggering_answer_ids = q1.suggested_answer_ids[0]
+        q2_line = self._add_answer_line(q2, user_input, q2.suggested_answer_ids[0].id)
+        self.assertEqual(last_triggering(q1), q1.suggested_answer_ids[0].ids, "Answers recorded on following pages are not final.")
+        q2_line.unlink()
+
+        # 7. Section with a description: only displayed along with Q4, its single question.
+        self.env['survey.question'].create({
+            'title': 'Section', 'survey_id': test_survey.id, 'sequence': 3, 'is_page': True, 'question_type': False,
+            'description': '<p>Description</p>',
+        })
+        self.assertEqual(last_triggering(q2), q2.suggested_answer_ids.ids, "The section is not always displayed.")
+        self.assertTrue(test_survey._is_last_page_or_question(user_input, q2))
+
+        # 8. General edge cases
+        user_input.survey_first_submitted = True
+        self.assertEqual(last_triggering(q2), [], "Feature does not apply to the skipped questions flow.")
+        user_input.survey_first_submitted = False
+        self.assertEqual(last_triggering(q4), [], "No following questions exist.")
+        test_survey.questions_layout = 'one_page'
+        self.assertEqual(last_triggering(q2), [], "Feature does not apply to 'one_page' layout.")
 
     def test_survey_session_leaderboard(self):
         """Check leaderboard rendering with small (max) scores values."""
