@@ -204,9 +204,12 @@ actual arch.
 
     invalid_locators = fields.Json(compute='_compute_invalid_locators')
 
-    @api.depends('arch_db', 'arch_fs', 'arch_updated')
-    @api.depends_context('read_arch_from_file', 'lang', 'edit_translations', 'check_translations')
-    def _compute_arch(self):
+    def _get_file_arch(self):
+        """ Return the arch of the view from its source file, after replacing
+        external IDs and applying translations. Return False if the view has no
+        source file, if the file is not found, or if the view is not found in
+        the file.
+        """
         def resolve_external_ids(arch_fs, view_xml_id):
             def replacer(m):
                 xmlid = m.group('xmlid')
@@ -215,34 +218,37 @@ actual arch.
                 return m.group('prefix') + str(self.env['ir.model.data']._xmlid_to_res_id(xmlid))
             return re.sub(r'(?P<prefix>[^%])%\((?P<xmlid>.*?)\)[ds]', replacer, arch_fs)
 
+        self.ensure_one()
+        xml_id = self.xml_id or self.key
+        if not self.arch_fs or not xml_id:
+            return False
+        try:
+            # reading the file will raise an OSError if it is unreadable
+            arch_fs = get_view_arch_from_file(file_path(self.arch_fs, check_exists=False), xml_id)
+        except OSError:
+            _logger.warning("View %s: Full path [%s] cannot be found.", xml_id, self.arch_fs)
+            return False
+        if not arch_fs:
+            return False
+
         lang = self.env.lang or 'en_US'
         env_en = self.with_context(edit_translations=None, lang='en_US', check_translations=True).env
         env_lang = self.with_context(lang=lang, check_translations=True).env
         field_arch_db = self._fields['arch_db']
+        # replace %(xml_id)s, %(xml_id)d, %%(xml_id)s, %%(xml_id)d by the res_id
+        arch_fs = resolve_external_ids(arch_fs, xml_id).replace('%%', '%')
+        translation_dictionary = field_arch_db.get_translation_dictionary(
+            self.with_env(env_en).arch_db, {lang: self.with_env(env_lang).arch_db}
+        )
+        return field_arch_db.translate(lambda term: translation_dictionary[term][lang], arch_fs)
+
+    @api.depends('arch_db', 'arch_fs', 'arch_updated')
+    @api.depends_context('read_arch_from_file', 'lang', 'edit_translations', 'check_translations')
+    def _compute_arch(self):
         for view in self:
-            arch_fs = None
             read_file = self.env.context.get('read_arch_from_file') or \
                 ('xml' in config['dev_mode'] and not view.arch_updated)
-            if read_file and view.arch_fs and (view.xml_id or view.key):
-                xml_id = view.xml_id or view.key
-                try:
-                    # reading the file will raise an OSError if it is unreadable
-                    arch_fs = get_view_arch_from_file(file_path(view.arch_fs, check_exists=False), xml_id)
-                except OSError:
-                    _logger.warning("View %s: Full path [%s] cannot be found.", xml_id, view.arch_fs)
-                    arch_fs = False
-
-                # replace %(xml_id)s, %(xml_id)d, %%(xml_id)s, %%(xml_id)d by the res_id
-                if arch_fs:
-                    arch_fs = resolve_external_ids(arch_fs, xml_id).replace('%%', '%')
-                    translation_dictionary = field_arch_db.get_translation_dictionary(
-                        view.with_env(env_en).arch_db, {lang: view.with_env(env_lang).arch_db}
-                    )
-                    arch_fs = field_arch_db.translate(
-                        lambda term: translation_dictionary[term][lang],
-                        arch_fs
-                    )
-            view.arch = arch_fs or view.arch_db
+            view.arch = (read_file and view._get_file_arch()) or view.arch_db
 
     def _inverse_arch(self):
         for view in self:
@@ -286,7 +292,7 @@ actual arch.
                 arch = view.arch_prev
                 write_dict = {'arch_db': arch}
             elif mode == 'hard' and view.arch_fs:
-                arch = view.with_context(read_arch_from_file=True, lang=None).arch
+                arch = view.with_context(lang=None)._get_file_arch()
                 write_dict = {'arch_db': arch, 'arch_prev': False, 'arch_updated': False}
             if arch:
                 # Don't save current arch in previous since we reset, this arch is probably broken
@@ -2681,6 +2687,8 @@ class ResetViewArchWizard(models.TransientModel):
         string='Reset Mode', default='soft', required=True)
     compare_view_id = fields.Many2one('ir.ui.view', string='Compare To View')
     arch_to_compare = fields.Text('Arch To Compare To', compute='_compute_arch_diff')
+    # path of the source file when the file arch of the view cannot be read
+    file_arch_error = fields.Char('File Arch Error', compute='_compute_arch_diff')
 
     @api.model
     def default_get(self, fields):
@@ -2712,6 +2720,7 @@ class ResetViewArchWizard(models.TransientModel):
         for view in self:
             diff_to = False
             diff_to_name = False
+            view.file_arch_error = False
             if view.reset_mode == 'soft':
                 diff_to = view.view_id.arch_prev
                 diff_to_name = _("Previous Arch")
@@ -2719,8 +2728,10 @@ class ResetViewArchWizard(models.TransientModel):
                 diff_to = view.compare_view_id.with_context(lang=None).arch
                 diff_to_name = get_table_name(view.compare_view_id)
             elif view.reset_mode == 'hard' and view.view_id.arch_fs:
-                diff_to = view.view_id.with_context(read_arch_from_file=True, lang=None).arch
+                diff_to = view.view_id.with_context(lang=None)._get_file_arch()
                 diff_to_name = _("File Arch")
+                if not diff_to:
+                    view.file_arch_error = view.view_id.arch_fs
 
             view.arch_to_compare = diff_to
 
