@@ -101,8 +101,13 @@ export class SplitBillScreen extends Component {
     }
 
     get totOrderQty() {
+        // Count what the screen lets you select: every line except the global
+        // discount line, which is hidden here and recomputed on each split order.
+        // Lines excluded from the global discount (gift cards, tips) are still
+        // shown and selectable, so they must be counted.
+        const discountProductId = this.pos.config.discount_product_id?.id;
         return this.currentOrder.lines.reduce(
-            (sum, line) => sum + (line.isGlobalDiscountApplicable() ? line.qty : 0),
+            (sum, line) => sum + (line.product_id.id !== discountProductId ? line.qty : 0),
             0
         );
     }

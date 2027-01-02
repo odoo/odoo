@@ -19,6 +19,20 @@ test("_getSplitOrderName", async () => {
     expect(result).toBe("T1B");
 });
 
+test("totOrderQty counts lines excluded from the global discount", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const screen = await mountWithCleanup(SplitBillScreen, {
+        props: { orderUuid: order.uuid },
+    });
+    const totalQty = order.lines.reduce((sum, line) => sum + line.qty, 0);
+    expect(screen.totOrderQty).toBe(totalQty);
+
+    // e.g. a gift card or a tip: still shown and selectable on the split screen
+    order.lines[0].isGlobalDiscountApplicable = () => false;
+    expect(screen.totOrderQty).toBe(totalQty);
+});
+
 describe("onClickLine", () => {
     test("increments quantity and price tracker on regular line", async () => {
         const store = await setupPosEnv();
