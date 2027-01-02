@@ -899,6 +899,12 @@ class MailMail(models.Model):
                 if res:  # mail has been sent at least once, no major exception occurred
                     message_id = res
                     mail.write({'state': 'sent', 'failure_type': False, 'failure_reason': False})
+                    if empty_notifs := notifs.filtered(lambda n: not n.res_partner_id and not n.mail_email_address):
+                        if emails := success_emails or email_list[0]['email_cc']:
+                            empty_notifs.sudo().write({'mail_email_address': emails[0]})
+                        elif pids := set(success_pids) - set(mail.mail_message_id.notification_ids.res_partner_id.ids):
+                            for notif, pid in zip(empty_notifs, pids):
+                                notif.sudo().res_partner_id = pid
                     if res != mail.message_id:
                         # Message-Id is stored on mail.message, whose write access is based
                         # on related document: do not depend on it, mail is already sent

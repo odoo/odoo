@@ -634,6 +634,28 @@ class TestMailMail(MailCommon):
                 self.assertEqual(notification.notification_status, 'sent')
 
     @mute_logger('odoo.addons.mail.models.mail_mail')
+    def test_mail_mail_retry_no_recipients_notification(self):
+        """Test that sending a failed email after adding a recipient updates its
+        recipient-less notification without violating the check constraint."""
+        mail = self.env['mail.mail'].create({'body_html': '<p>Test</p>', 'is_notification': True, 'state': 'exception'})
+        notification = self.env['mail.notification'].create({
+            'failure_type': 'mail_email_missing',
+            'mail_mail_id': mail.id,
+            'mail_message_id': mail.mail_message_id.id,
+            'notification_status': 'exception',
+            'notification_type': 'email',
+        })
+        mail.email_to = 'recipient@example.com'
+        mail.action_retry()
+        with self.mock_mail_gateway():
+            mail.send(raise_exception=False)
+        notification.flush_recordset()
+        self.assertEqual(mail.state, 'sent')
+        self.assertEqual(notification.mail_email_address, 'recipient@example.com')
+        self.assertEqual(notification.notification_status, 'sent')
+        self.assertFalse(notification.failure_type)
+
+    @mute_logger('odoo.addons.mail.models.mail_mail')
     def test_mail_mail_send_exceptions_recipients_partners(self):
         """ Test various use case with exceptions and errors and see how they are
         managed and stored at mail and notification level. """
