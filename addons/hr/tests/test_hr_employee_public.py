@@ -4,6 +4,7 @@ from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.exceptions import AccessError
 from odoo.tests import tagged
 
+from odoo.addons.hr.models.hr_employee import _ALLOW_READ_HR_EMPLOYEE
 from odoo.addons.hr.tests.common import TestHrCommon
 
 
@@ -36,6 +37,15 @@ class TestHrEmployee(TestHrCommon):
         res = self.env['resource.resource'].with_user(self.res_users_without_hr_right)
         res = res.search([('employee_id.department_id', '=', dep.id)])
         self.assertIn(emp.resource_id, res, "Resource should be found")
+
+    def test_hr_mixin_access_cache(self):
+        """ The read access given by hr.mixin is only cached for its context key. """
+        employee = self.env['hr.employee'].create({'name': 'Joe'}).with_user(self.res_users_without_hr_right)
+        self.env.invalidate_all()
+
+        mixin_employee = employee.with_context(_allow_read_hr_employee=_ALLOW_READ_HR_EMPLOYEE)
+        self.assertTrue(mixin_employee.has_access('read'))
+        self.assertFalse(employee.has_access('read'))
 
     def test_read_group_private_fields(self):
         dep = self.env['hr.department'].create({'name': 'test'})
