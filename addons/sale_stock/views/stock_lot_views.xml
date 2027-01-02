@@ -7,7 +7,14 @@
         <field name="arch" type="xml">
             <xpath expr="//div[hasclass('oe_button_box')]/button" position="before">
                 <button class="oe_stat_button" name="action_view_so"
+<<<<<<< 2974990a3543deb150a0932015aa5f7b412b049b
                         type="object" icon="edit_square" help="Sale Orders"
+||||||| ef4e1816c459f24a62be8c806c44b28c482c0fca
+                        type="object" icon="fa-pencil-square-o" help="Sale Orders"
+=======
+                        groups="sales_team.group_sale_salesman"
+                        type="object" icon="fa-pencil-square-o" help="Sale Orders"
+>>>>>>> c857c34c21a5a444d127ac54c1b2c4d2287feb5e
                         invisible="sale_order_count == 0 or not display_complete">
                     <div class="o_field_widget o_stat_info">
                         <span class="o_stat_value">
