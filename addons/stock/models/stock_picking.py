@@ -2192,7 +2192,7 @@ class StockPicking(models.Model):
                 'location_id': package_quant.location_id.id,
                 'location_dest_id': self.location_dest_id.id,
                 'picking_id': self.id,
-                'company_id': self.id,
+                'company_id': self.company_id.id,
                 'package_id': package_quant.package_id.id,
                 'result_package_id': package_quant.package_id.id,
                 'lot_id': package_quant.lot_id.id,
