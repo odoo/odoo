@@ -430,7 +430,7 @@ export class FormCompiler extends ViewCompiler {
                             slotContent.setAttribute("class", groupClassExpr);
                         }
                     }
-                } else {
+                } else if (slotContent.tagName !== "t") {
                     appendAttf(slotContent, "class", `${groupClassExpr} || ""`);
                 }
                 append(mainSlot, slotContent);

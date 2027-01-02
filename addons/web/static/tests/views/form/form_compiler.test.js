@@ -64,7 +64,7 @@ test("properly compile inner groups", () => {
         <form>
             <group>
                 <group><field field_id="display_name" name="display_name"/></group>
-                <group><field field_id="charfield" name="charfield"/></group>
+                <group><field field_id="charfield" name="charfield"/><t>Some text</t></group>
             </group>
         </form>
     `;
@@ -83,6 +83,9 @@ test("properly compile inner groups", () => {
                         <InnerGroup class="scope &amp;&amp; scope.className">
                             <t t-set-slot="item_0" type="'item'" sequence="0" t-slot-scope="scope" props="{id:'charfield',fieldName:'charfield',record:__comp__.props.record,string:__comp__.props.record.fields.charfield.string,fieldInfo:__comp__.props.archInfo.fieldNodes['charfield']}" Component="__comp__.constructor.components.FormLabel" subType="'item_component'" isVisible="true" itemSpan="2">
                                 <Field id="'charfield'" name="'charfield'" record="__comp__.props.record" fieldInfo="__comp__.props.archInfo.fieldNodes['charfield']" readonly="__comp__.props.readonly" class="scope &amp;&amp; scope.className"/>
+                            </t>
+                            <t t-set-slot="item_1" type="'item'" sequence="1" t-slot-scope="scope" isVisible="true" itemSpan="1">
+                                <t>Some text</t>
                             </t>
                         </InnerGroup>
                     </t>
