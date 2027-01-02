@@ -1,5 +1,6 @@
 import json
 import requests
+from urllib.parse import urlencode
 
 from odoo import _
 
@@ -25,6 +26,22 @@ class ETAClient:
             '/connect/token',
             'POST',
             body=body,
+            headers=headers,
+        )
+
+    def search_documents(self, params, headers):
+        return self._request(
+            self.api_domain,
+            f'/api/v1.0/documents/search?{urlencode(params)}',
+            'GET',
+            headers=headers,
+        )
+
+    def get_document_raw(self, uuid, headers):
+        return self._request(
+            self.api_domain,
+            f'/api/v1.0/documents/{uuid}/raw',
+            'GET',
             headers=headers,
         )
 

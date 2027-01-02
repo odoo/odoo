@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_l10n_eg_edi_fetch_bills" model="ir.cron">
+        <field name="name">Egypt E-Invoicing: Fetch vendor bills from the ETA</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="model_id" ref="account.model_account_journal"/>
+        <field name="code">model._cron_l10n_eg_edi_fetch_bills()</field>
+        <field name="state">code</field>
+    </record>
+</odoo>
