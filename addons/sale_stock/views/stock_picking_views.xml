@@ -49,7 +49,8 @@
                 />
             </field>
             <xpath expr="//field[@name='move_type']" position="before">
-                <field name="sale_id"/>
+                <!-- The SO is set through the Source Document (order_reference widget) -->
+                <field name="sale_id" invisible="1"/>
             </xpath>
             <xpath expr="//button[@name='action_return']" position="attributes">
                 <attribute name="invisible">not show_return or not (state == 'done' or sale_id)</attribute>

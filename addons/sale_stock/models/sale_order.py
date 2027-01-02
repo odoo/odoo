@@ -311,8 +311,11 @@ class SaleOrder(models.Model):
         else:
             picking_id = pickings[0]
         action['context'] = dict(
-            default_partner_id=self.partner_id.id,
-            default_picking_type_id=picking_id.picking_type_id.id,
+            default_partner_id=self.partner_shipping_id.id or self.partner_id.id,
+            default_picking_type_id=(picking_id.picking_type_id or self.warehouse_id.out_type_id).id,
+            # "New" transfer from the order: linked to it, filled with its lines on save
+            default_origin=self.name,
+            default_order_reference=f'sale.order,{self.id}',
         )
         return action
 

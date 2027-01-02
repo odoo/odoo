@@ -310,7 +310,13 @@ class PurchaseOrder(models.Model):
         self.ensure_one()
         result = self.env["ir.actions.actions"]._for_xml_id('stock.action_picking_tree_all')
         # override the context to get rid of the default filtering on operation type
-        result['context'] = {'default_partner_id': self.partner_id.id, 'default_picking_type_id': self.picking_type_id.id}
+        result['context'] = {
+            'default_partner_id': self.partner_id.id,
+            'default_picking_type_id': self.picking_type_id.id,
+            # "New" transfer from the order: linked to it, filled with its lines on save
+            'default_origin': self.name,
+            'default_order_reference': f'purchase.order,{self.id}',
+        }
         # choose the view_mode accordingly
         if not pickings or len(pickings) > 1:
             result['domain'] = [('id', 'in', pickings.ids)]

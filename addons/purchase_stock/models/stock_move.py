@@ -10,6 +10,11 @@ from odoo.tools.sql import SQL
 class StockMove(models.Model):
     _inherit = 'stock.move'
 
+    def _get_order_chain_key(self):
+        if self.purchase_line_id:
+            return self.purchase_line_id, ('from', 'supplier')
+        return super()._get_order_chain_key()
+
     purchase_line_id = fields.Many2one(
         'purchase.order.line', 'Purchase Order Line',
         ondelete='set null', index='btree_not_null', readonly=True)
@@ -40,6 +45,60 @@ class StockMove(models.Model):
         for move in self:
             if move.purchase_line_id:
                 move.packaging_uom_id = move.purchase_line_id.uom_id
+
+    def _reassign_purchase_lines(self, purchase_order):
+        """ Link the moves to the lines of `purchase_order`, matching them by
+        product and packaging (see `_match_order_lines`). Moves that do not
+        match any line get a new (0 ordered) line, whose received quantity is
+        computed from the move.
+        """
+        if not self:
+            return
+        current_order = self.purchase_line_id.order_id
+        # Already linked to this order (e.g. lines copied by the onchange, or
+        # the same order selected again): keep the current links. Moves of
+        # several orders (merged transfer) are left as they are.
+        if len(current_order) > 1 or current_order == purchase_order:
+            return
+        if not purchase_order:
+            self.purchase_line_id = False
+            return
+        lines = purchase_order.order_line.filtered(lambda l: not l.display_type and l.product_id in self.product_id)
+        # The moves of a transfer are all at the same step (same locations / type)
+        step_key = self[:1]._get_order_step_key()
+
+        def get_remaining_qty(line):
+            return line._get_remaining_qty_for_step(step_key, excluded_moves=self)
+
+        matching = self._match_order_lines(lines, lambda l: l.uom_id, get_remaining_qty)
+        for move in self:
+            move.purchase_line_id = matching.get(move, False)
+        (self - self.env["stock.move"].concat(matching))._create_purchase_lines(purchase_order)
+
+    def _create_purchase_lines(self, purchase_order):
+        """ Create a purchase line (0 ordered) for each move of `self`. """
+        vals_list = []
+        sequence = max(purchase_order.order_line.mapped('sequence'), default=0)
+        moves = self.filtered(lambda m: m.product_id.type == 'consu' and m.state != 'cancel')
+        for move in moves:
+            product = move.product_id
+            sequence += 1
+            vals = {
+                'order_id': purchase_order.id,
+                'product_id': product.id,
+                'product_qty': 0,
+                'uom_id': move._get_matching_packaging().id,
+                'sequence': sequence,
+            }
+            if same_product_line := purchase_order.order_line.filtered(lambda pol: pol.product_id == product)[:1]:
+                vals['price_unit'] = same_product_line.price_unit
+            vals_list.append(vals)
+        # bypass_move_update: the goods are already in a transfer, the new line
+        # must not create / update receipt moves
+        lines = self.env['purchase.order.line'].with_context(bypass_move_update=True).create(vals_list)
+        for move, line in zip(moves, lines):
+            move.purchase_line_id = line
+        return lines
 
     def _compute_partner_id(self):
         # dropshipped moves should have their partner_ids directly set

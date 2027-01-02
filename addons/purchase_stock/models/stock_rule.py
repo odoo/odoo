@@ -363,7 +363,10 @@ class StockRule(models.Model):
 
     def _push_prepare_move_copy_values(self, move_to_copy):
         res = super()._push_prepare_move_copy_values(move_to_copy)
-        res['purchase_line_id'] = None
+        # Next steps of a multi-steps receipt (quality control, storage) stay
+        # linked to the PO line, as the pick / pack / ship moves of a SO line.
+        # Only the moves from the vendor count as received / procured.
+        res['purchase_line_id'] = move_to_copy.purchase_line_id.id
         if self.location_dest_id.usage == "supplier":
             res['purchase_line_id'], res['partner_id'] = move_to_copy._get_purchase_line_and_partner_from_chain()
         return res

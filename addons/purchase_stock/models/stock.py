@@ -39,6 +39,95 @@ class StockPicking(models.Model):
             return NotImplemented
         return [('purchase_id.date_order', operator, value)]
 
+    @api.model
+    def _get_order_reference_models(self):
+        return super()._get_order_reference_models() + ['purchase.order']
+
+    @api.model
+    def _get_order_reference_domain(self, model, picking_type_code=False, partner_id=False, company_id=False):
+        domain = super()._get_order_reference_domain(model, picking_type_code, partner_id, company_id)
+        if model == 'purchase.order':
+            domain &= Domain('state', '=', 'purchase')
+        return domain
+
+    @api.model
+    def _get_order_reference_date_field(self, model):
+        if model == 'purchase.order':
+            return 'date_order'
+        return super()._get_order_reference_date_field(model)
+
+    def _get_order_reference(self):
+        return self.purchase_id[:1] or super()._get_order_reference()
+
+    def _link_order_reference(self, order):
+        super()._link_order_reference(order)
+        if order and order._name == 'purchase.order':
+            self._set_purchase_order(order)
+        elif self.purchase_id:
+            self._set_purchase_order(False)
+
+    def _set_purchase_order(self, purchase_order):
+        """ Link the picking to `purchase_order`: references and matching of the
+        moves with the purchase lines (see `stock.move._reassign_purchase_lines`).
+        """
+        self.ensure_one()
+        references = purchase_order.reference_ids if purchase_order else self.env['stock.reference']
+        if purchase_order and not references:
+            references = purchase_order.reference_ids = self.env['stock.reference'].sudo().create(
+                purchase_order._prepare_reference_vals())
+        # Same as sale_stock `_set_sale_id`: keep the references coming from the
+        # next moves of the chain (e.g. the SO of a MTO PO)
+        chain_references = self.move_ids.move_dest_ids.reference_ids
+        self._remove_reference(self.reference_ids.filtered('purchase_ids') - references - chain_references)
+        if purchase_order and not self.partner_id:
+            self.partner_id = self._get_order_reference_partner(purchase_order)
+        if purchase_order and not self.move_ids:
+            # Empty transfer: fill it with what remains to be received on the order lines
+            self._copy_purchase_order_lines(purchase_order)
+        if purchase_order:
+            self._add_reference(references)
+        self.move_ids._reassign_purchase_lines(purchase_order)
+
+    def _get_order_reference_partner(self, order):
+        if order._name != 'purchase.order':
+            return super()._get_order_reference_partner(order)
+        return order.partner_id
+
+    def _get_order_reference_copy_vals(self, order):
+        if order._name != 'purchase.order':
+            return super()._get_order_reference_copy_vals(order)
+        return self._prepare_purchase_order_copy_vals(order)
+
+    def _prepare_purchase_order_copy_vals(self, purchase_order):
+        """ Values of a move per goods line of `purchase_order`, for the
+        quantity not covered yet at the step of the picking (0 if the line is
+        already fully covered: e.g. a new return of a fully returned order).
+        Also sets the picking contact if empty. """
+        self.ensure_one()
+        if not self.partner_id:
+            self.partner_id = purchase_order.partner_id
+        step_key = self._get_order_step_key()
+        vals_list = []
+        for line in purchase_order.order_line.filtered(lambda l: not l.display_type and l.product_id.type == 'consu'):
+            # Lines already fully covered are copied too, with a 0 quantity
+            remaining = max(line._get_remaining_qty_for_step(step_key), 0)
+            vals = line._prepare_stock_move_vals(
+                self, line._get_stock_move_price_unit(),
+                line.product_id.uom_id._compute_quantity(remaining, line.uom_id), line.uom_id)
+            vals.pop('picking_id', None)
+            vals.update({
+                'location_id': self.location_id.id,
+                'location_dest_id': self.location_dest_id.id,
+                'picking_type_id': self.picking_type_id.id,
+            })
+            vals_list.append(vals)
+        return vals_list
+
+    def _copy_purchase_order_lines(self, purchase_order):
+        """ Create a move per goods line of `purchase_order` in the (empty) picking. """
+        vals_list = self._prepare_purchase_order_copy_vals(purchase_order)
+        return self.env['stock.move'].create([dict(vals, picking_id=self.id) for vals in vals_list])
+
     def _get_related_account_moves(self):
         return self.move_ids.purchase_line_id.invoice_lines.move_id or super()._get_related_account_moves()
 

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="stock.OrderReferenceField">
+        <div class="o_field_order_reference d-flex align-items-center w-100">
+            <t t-if="this.props.readonly">
+                <a t-if="this.reference" href="#" class="o_form_uri" t-on-click.prevent="() => this.openOrder()" t-out="this.text"/>
+                <span t-else="" t-out="this.text"/>
+            </t>
+            <t t-else="">
+                <AutoComplete
+                    id="this.props.id"
+                    value="this.text"
+                    sources="this.sources"
+                    placeholder="this.props.placeholder || ''"
+                    class="'flex-grow-1'"
+                    onInput.bind="this.onInput"
+                    onChange.bind="this.onChange"
+                >
+                    <t t-set-slot="option" t-slot-scope="optionScope">
+                        <div class="d-flex align-items-baseline gap-2">
+                            <span t-out="optionScope.label"/>
+                            <span t-if="optionScope.data.partner" class="text-muted small text-truncate" t-out="optionScope.data.partner"/>
+                            <span t-if="optionScope.data.date" class="text-muted small ms-auto" t-out="optionScope.data.date"/>
+                        </div>
+                    </t>
+                </AutoComplete>
+                <button t-if="this.reference" type="button" class="btn btn-link text-action px-1 py-0"
+                        t-att-title="this.reference.displayName" t-on-click="() => this.openOrder()">
+                    <i class="oi oi-fw oi-arrow-right"/>
+                </button>
+            </t>
+        </div>
+    </t>
+
+</templates>
