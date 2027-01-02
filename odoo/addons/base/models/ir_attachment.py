@@ -41,6 +41,7 @@ from odoo.tools.misc import limited_field_access_token
 
 _logger = logging.getLogger(__name__)
 SECURITY_FIELDS = ('res_model', 'res_id', 'create_uid', 'public', 'res_field')
+SKIP_ATTACHMENT_INDEX = object()
 
 
 def condition_values(model, field_name, domain):
@@ -314,10 +315,12 @@ class IrAttachment(models.Model):
 
     def _get_datas_related_values(self, data, mimetype):
         checksum = self._compute_checksum(data)
-        try:
-            index_content = self._index(data, mimetype, checksum=checksum)
-        except TypeError:
-            index_content = self._index(data, mimetype)
+        index_content = False
+        if self.env.context.get('attachments_skip_index') != (SKIP_ATTACHMENT_INDEX, checksum):
+            try:
+                index_content = self._index(data, mimetype, checksum=checksum)
+            except TypeError:
+                index_content = self._index(data, mimetype)
         values = {
             'file_size': len(data),
             'checksum': checksum,
