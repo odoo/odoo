@@ -4,7 +4,8 @@ import { Domain } from "@web/core/domain";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
-import { rpc } from "@web/core/network/rpc";
+import { normalize } from "@web/core/l10n/utils";
+import { ConnectionLostError, rpc } from "@web/core/network/rpc";
 import { Pager } from "@web/core/pager/pager";
 import { MEDIAS_BREAKPOINTS, SIZES } from "@web/core/ui/ui_utils";
 import { useService } from "@web/core/utils/hooks";
@@ -22,6 +23,8 @@ export class KioskManualSelection extends Component {
         departments: t.array(),
         onSelectEmployee: t.function(),
         onClickBack: t.function(),
+        // the employees kept by the kiosk, to select them while offline
+        getOfflineEmployees: t.function().optional(),
     });
 
     setup() {
@@ -38,6 +41,7 @@ export class KioskManualSelection extends Component {
             searchInput: "",
             searchDomain: [],
             departmentDomain: [],
+            departmentId: false,
         });
         this.departmentName = _t("All departments");
         onWillStart(async () => {
@@ -89,14 +93,40 @@ export class KioskManualSelection extends Component {
 
     async _fetchEmployeeData() {
         const domain = Domain.and([this.state.departmentDomain, this.state.searchDomain]).toList();
-        const results = await rpc("/hr_attendance/employees_infos", {
-            token: this.props.token,
-            limit: this.state.limit,
-            offset: this.state.offset,
-            domain: domain,
-        });
+        let results;
+        try {
+            results = await rpc("/hr_attendance/employees_infos", {
+                token: this.props.token,
+                limit: this.state.limit,
+                offset: this.state.offset,
+                domain: domain,
+            });
+        } catch (error) {
+            if (!(error instanceof ConnectionLostError) || !this.props.getOfflineEmployees) {
+                throw error;
+            }
+            results = await this._searchOfflineEmployees();
+        }
         this.state.employeesData.records = results.records;
         this.state.employeesData.count = results.length;
+    }
+
+    /**
+     * The employees kept by the kiosk matching the department and the search, without their
+     * avatar nor their status.
+     */
+    async _searchOfflineEmployees() {
+        const { employees } = await this.props.getOfflineEmployees();
+        const search = normalize(this.state.searchInput);
+        const matching = employees.filter(
+            (employee) =>
+                (!this.state.departmentId || employee.department_id === this.state.departmentId) &&
+                (!search || normalize(employee.display_name).includes(search))
+        );
+        return {
+            records: matching.slice(this.state.offset, this.state.offset + this.state.limit),
+            length: matching.length,
+        };
     }
 
     async onDepartmentClick(departmentId = false) {
@@ -110,6 +140,7 @@ export class KioskManualSelection extends Component {
                 this.departmentName = _t("All departments");
             }
         }
+        this.state.departmentId = departmentId;
         if (departmentId) {
             this.state.departmentDomain = [["department_id", "=", departmentId]];
         } else {
@@ -121,6 +152,7 @@ export class KioskManualSelection extends Component {
 
     async onSearchInput(ev) {
         const searchInput = ev.target.value;
+        this.state.searchInput = searchInput;
         if (searchInput.length) {
             this.state.searchDomain = [["name", "ilike", searchInput]];
         } else {

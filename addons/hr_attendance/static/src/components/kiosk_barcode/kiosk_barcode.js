@@ -1,6 +1,7 @@
 import { proxy, t, useProps } from "@odoo/owl";
 import { BarcodeScanner } from "@barcodes/components/barcode_scanner";
 import { scanBarcode } from "@web/core/barcode/barcode_dialog";
+import { loadJS } from "@web/core/assets";
 import { AttendanceVideoStream } from "@hr_attendance/components/attendance_video_stream/attendance_video_stream";
 
 export class KioskBarcodeScanner extends BarcodeScanner {
@@ -24,6 +25,14 @@ export class KioskBarcodeScanner extends BarcodeScanner {
         this.state = proxy({
             streamAvailable: null,
         });
+        if (
+            this.isBarcodeScannerSupported &&
+            this.kioskProps.barcodeSource !== "scanner" &&
+            !("BarcodeDetector" in window)
+        ) {
+            // the fallback of the camera scanner, loaded now to scan badges while offline too
+            loadJS("/web/static/lib/zxing-library/zxing-library.js").catch(() => {});
+        }
     }
 
     get facingMode() {
