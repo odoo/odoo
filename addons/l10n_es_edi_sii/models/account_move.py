@@ -411,7 +411,10 @@ class AccountMove(models.Model):
             }
 
             com_partner = move.commercial_partner_id
-            is_simplified = move.l10n_es_invoice_type in ('F2', 'R5')
+            is_simplified = (
+                move.l10n_es_invoice_type in ('F2', 'R5')
+                or (move.l10n_es_invoice_type == 'F4' and move.is_sale_document())
+            )
 
             if move.is_sale_document():
                 invoice_node = info['FacturaExpedida'] = {}
