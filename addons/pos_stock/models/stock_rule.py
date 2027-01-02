@@ -11,6 +11,9 @@ class StockRule(models.Model):
         if use_new_cursor:
             self.env['ir.cron']._commit_progress(1)
 
+    def _get_custom_move_fields(self):
+        return super()._get_custom_move_fields() + ['pos_order_line_id']
+
     @api.model
     def _get_scheduler_tasks_to_do(self):
         return super()._get_scheduler_tasks_to_do() + 1

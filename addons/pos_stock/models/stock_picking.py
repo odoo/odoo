@@ -75,8 +75,11 @@ class StockPicking(models.Model):
                     for negative_line in negative_lines:
                         refunded_line = negative_line.refunded_orderline_id
                         moves = pickings_to_cancel.move_ids.filtered(
-                            lambda m: m.product_id == refunded_line.product_id
-                            and m.never_product_template_attribute_value_ids.ids == refunded_line.attribute_value_ids.ids
+                            lambda m: m.product_id == refunded_line.product_id and (
+                                m.pos_order_line_id == refunded_line
+                                or not m.pos_order_line_id
+                                and m.never_product_template_attribute_value_ids.ids == refunded_line.attribute_value_ids.ids
+                            )
                         )
                         cancel_qty = abs(negative_line.qty)
                         for move in moves:
