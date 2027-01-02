@@ -6,6 +6,7 @@ const { DateTime, Info } = luxon;
 const NUMERAL_MAPS = [
     "٠١٢٣٤٥٦٧٨٩", // Arabic
     "۰۱۲۳۴۵۶۷۸۹",
+    "০১২৩৪৫৬৭৮৯", // Bengali
     "०१२३४५६७८९", // Devanagari (Hindi)
     "๑๒๓๔๕๖๗๘๙๐", // Thai
     "零一二三四五六七八九", // Chinese/Japanese/Korean
