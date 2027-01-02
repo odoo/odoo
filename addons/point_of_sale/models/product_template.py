@@ -187,8 +187,9 @@ class ProductTemplate(models.Model):
     def _load_pos_data_search_read(self, data, config):
         limit_count = config.get_limited_product_count()
         pos_limited_loading = self.env.context.get('pos_limited_loading', True)
-        if limit_count and pos_limited_loading:
-            query = self._search(self._load_pos_data_domain(data, config), bypass_access=True)
+        domain = self._load_pos_data_domain(data, config)
+        if limit_count and pos_limited_loading and self.sudo().search_count(domain, limit=limit_count + 1) > limit_count:
+            query = self._search(domain, bypass_access=True)
             sql = SQL(
                 """
                     WITH pm AS (
@@ -215,7 +216,6 @@ class ProductTemplate(models.Model):
             product_tmpl_ids = [r[0] for r in self.env.execute_query(sql)]
             products = self._load_product_with_domain([('id', 'in', product_tmpl_ids)])
         else:
-            domain = self._load_pos_data_domain(data, config)
             products = self._load_product_with_domain(domain)
 
         product_combo = products.filtered(lambda p: p['type'] == 'combo')
