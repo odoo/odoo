@@ -65,6 +65,21 @@ export function compareProductsByFavoriteAndSequence(a, b) {
     return localeCompare(a.name, b.name);
 }
 
+/**
+ * Sequence of an item moved right after `previousSequence`, followed by the new
+ * sequences of the next items that have to shift to keep their order.
+ */
+export function computeNewSequences(previousSequence, nextSequences) {
+    const sequences = [previousSequence + 1];
+    for (const nextSequence of nextSequences) {
+        if (nextSequence > sequences.at(-1)) {
+            break;
+        }
+        sequences.push(sequences.at(-1) + 1);
+    }
+    return sequences;
+}
+
 export function getOnNotified(bus, channel) {
     bus.addChannel(channel);
     return (notif, callback) => bus.subscribe(`${channel}-${notif}`, callback);
