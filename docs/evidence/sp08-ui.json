@@ -1,0 +1,111 @@
+{
+  "passed": true,
+  "custom_modules": [
+    "mg_chartering",
+    "mg_general_cargo",
+    "mg_laytime_claims",
+    "mg_logistics_approval",
+    "mg_logistics_core",
+    "mg_maritime_audit",
+    "mg_maritime_core",
+    "mg_maritime_dashboard",
+    "mg_maritime_documents",
+    "mg_maritime_governance",
+    "mg_maritime_security",
+    "mg_maritime_suite",
+    "mg_port_agency",
+    "mg_shipment",
+    "mg_vessel",
+    "mg_vessel_management",
+    "mg_voyage",
+    "mg_voyage_control",
+    "mg_voyage_estimation"
+  ],
+  "custom_source_sha256_before": "faec1186c58a6744ccb225889f6876cbbdea036ff011e3cbb13afe17d1f2a361",
+  "scenarios": [
+    {
+      "key": "desktop-en",
+      "language": "en_US",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "passed": true,
+      "native_calculation_and_result_drilldown": true,
+      "independent_approval": true,
+      "sealed_result_preserved": true,
+      "demurrage_amount": 200,
+      "despatch_amount": 0,
+      "input_hash": "74e4b3b39cd1145b2c25f2990231578bd389f9a365566db1f9c7b799bbd0862d",
+      "output_hash": "b6e32dd97fceeda1f8487a4f55f6071b87079dcc48bfe9c903944da022acb643"
+    },
+    {
+      "key": "mobile-en",
+      "language": "en_US",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "passed": true,
+      "native_calculation_and_result_drilldown": true,
+      "independent_approval": true,
+      "sealed_result_preserved": true,
+      "demurrage_amount": 200,
+      "despatch_amount": 0,
+      "input_hash": "cd5240b551f527e01aafd29aaddb37c740292d6a3a3826415629b1c1f4627fce",
+      "output_hash": "14beb81397ccbca54782ef9f257db4805014a9b70a3ef5e3c2488638cfca36d0"
+    },
+    {
+      "key": "desktop-ar",
+      "language": "ar_001",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "passed": true,
+      "native_calculation_and_result_drilldown": true,
+      "independent_approval": true,
+      "sealed_result_preserved": true,
+      "demurrage_amount": 200,
+      "despatch_amount": 0,
+      "input_hash": "e3dfe713980378331aa2452d05c221df5b2f091543ec94d967e9fce698a99b9e",
+      "output_hash": "fffd28dd6832ada95746f91805f01509d6f0f6373e15f57fba1cde353a652700"
+    },
+    {
+      "key": "mobile-ar",
+      "language": "ar_001",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "passed": true,
+      "native_calculation_and_result_drilldown": true,
+      "independent_approval": true,
+      "sealed_result_preserved": true,
+      "demurrage_amount": 200,
+      "despatch_amount": 0,
+      "input_hash": "3335f55434504dd56edd1a07a27ff79aca5ba93bd6ed56548568b55ad336d626",
+      "output_hash": "350208fe9b64c1ca68a4d21f73521d2d877f84b06c0de29212a05cb9f7b91133"
+    }
+  ],
+  "page_errors": [],
+  "scope": "Actual native laytime source forms, calculation, immutable result drilldown and independent review, EN/AR desktop/mobile. Source drafts and fixed contractual/filed port facts API-prepared. No financial recognition or complete claim lifecycle/Enterprise/UAT claim.",
+  "custom_source_sha256": "faec1186c58a6744ccb225889f6876cbbdea036ff011e3cbb13afe17d1f2a361",
+  "cleanup": {
+    "synthetic_entities_archived": true,
+    "private_credentials_removed": true,
+    "native_counts_before_browser": {
+      "account.move": 0,
+      "account.move.line": 0,
+      "account.payment": 0,
+      "stock.move": 0
+    },
+    "native_counts_after_browser": {
+      "account.move": 0,
+      "account.move.line": 0,
+      "account.payment": 0,
+      "stock.move": 0
+    },
+    "no_financial_or_stock_transactions": true
+  }
+}

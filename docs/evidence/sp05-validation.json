@@ -1,0 +1,75 @@
+{
+  "install": {
+    "failed": 0,
+    "errors": 0,
+    "methods": 281,
+    "log": "/workspace/odoo1/.runtime/sp05-install.log"
+  },
+  "upgrade": {
+    "failed": 0,
+    "errors": 0,
+    "methods": 281,
+    "log": "/workspace/odoo1/.runtime/sp05-upgrade.log"
+  },
+  "database": "mg_mms_sp05_release_test_20261210",
+  "mode": "all",
+  "plan": {
+    "maritime_modules": [
+      "mg_logistics_core",
+      "mg_logistics_approval",
+      "mg_vessel",
+      "mg_shipment",
+      "mg_voyage",
+      "mg_maritime_core",
+      "mg_maritime_governance",
+      "mg_maritime_dashboard",
+      "mg_maritime_security",
+      "mg_maritime_audit",
+      "mg_vessel_management",
+      "mg_chartering",
+      "mg_voyage_estimation",
+      "mg_voyage_control",
+      "mg_maritime_suite"
+    ],
+    "custom_modules": [
+      "mg_logistics_core",
+      "mg_logistics_approval",
+      "mg_vessel",
+      "mg_shipment",
+      "mg_voyage",
+      "mg_maritime_core",
+      "mg_maritime_governance",
+      "mg_maritime_dashboard",
+      "mg_maritime_security",
+      "mg_maritime_audit",
+      "mg_vessel_management",
+      "mg_chartering",
+      "mg_voyage_estimation",
+      "mg_voyage_control",
+      "mg_maritime_suite"
+    ],
+    "test_modules": [
+      "mg_vessel",
+      "mg_shipment",
+      "mg_voyage",
+      "mg_maritime_core",
+      "mg_maritime_governance",
+      "mg_maritime_dashboard",
+      "mg_maritime_security",
+      "mg_maritime_audit",
+      "mg_vessel_management",
+      "mg_chartering",
+      "mg_voyage_estimation",
+      "mg_voyage_control",
+      "mg_maritime_suite"
+    ],
+    "install": "mg_maritime_suite",
+    "upgrade": "mg_logistics_core,mg_logistics_approval,mg_vessel,mg_shipment,mg_voyage,mg_maritime_core,mg_maritime_governance,mg_maritime_dashboard,mg_maritime_security,mg_maritime_audit,mg_vessel_management,mg_chartering,mg_voyage_estimation,mg_voyage_control,mg_maritime_suite",
+    "tags": "/mg_vessel,/mg_shipment,/mg_voyage,/mg_maritime_core,/mg_maritime_governance,/mg_maritime_dashboard,/mg_maritime_security,/mg_maritime_audit,/mg_vessel_management,/mg_chartering,/mg_voyage_estimation,/mg_voyage_control,/mg_maritime_suite",
+    "legacy_regression_included": false,
+    "custom_source_sha256_before": "3e6dc54ad553cf074f8264a1b450f50ac95fbcf6ee95d583c596a1c9df1eda1b"
+  },
+  "completed_at_utc": "2026-12-10T23:56:17.661854+00:00",
+  "edition": "Actual Community19 validation; Enterprise/Odoo.sh and owner UAT remain separate gates",
+  "custom_source_sha256": "3e6dc54ad553cf074f8264a1b450f50ac95fbcf6ee95d583c596a1c9df1eda1b"
+}

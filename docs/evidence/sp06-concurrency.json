@@ -1,0 +1,79 @@
+{
+  "passed": true,
+  "database": "mg_mms_sp06_dev_test",
+  "status": "completed",
+  "started_at_utc": "2026-12-13T04:17:26.227311+00:00",
+  "scope": "Distinct physical PostgreSQL backends enforcing planned hold capacity, stale destination edits after source rebinding, filed loading totals and one correction lineage",
+  "edition": "Actual Community19 common code; Enterprise/Odoo.sh and production/UAT acceptance remain separate.",
+  "custom_modules": [
+    "mg_chartering",
+    "mg_general_cargo",
+    "mg_logistics_approval",
+    "mg_logistics_core",
+    "mg_maritime_audit",
+    "mg_maritime_core",
+    "mg_maritime_dashboard",
+    "mg_maritime_governance",
+    "mg_maritime_security",
+    "mg_maritime_suite",
+    "mg_shipment",
+    "mg_vessel",
+    "mg_vessel_management",
+    "mg_voyage",
+    "mg_voyage_control",
+    "mg_voyage_estimation"
+  ],
+  "custom_source_sha256_before": "97c59c4afde92f648649c931687451c48ba16daf6d21a87c742363005e09ad22",
+  "fixture_company_id": 57,
+  "voyage_id": 288,
+  "allocation_capacity": {
+    "backend_pids": [
+      770,
+      776
+    ],
+    "concurrent_parent_lock_enforced": true,
+    "fresh_overcapacity_retry_rejected": true,
+    "accepted_6_plus_1_tonnes_preserved_with_10_tonne_hold": true
+  },
+  "source_rebinding": {
+    "backend_pids": [
+      770,
+      776
+    ],
+    "stale_snapshot_established_before_rebind": true,
+    "stale_destination_edit_error": "SerializationFailure",
+    "stale_destination_edit_rejected": true,
+    "destination_revision_advanced": true,
+    "fresh_source_shrink_below_allocation_rejected": true,
+    "accepted_destination_and_six_tonne_allocation_preserved": true
+  },
+  "loading": {
+    "backend_pids": [
+      770,
+      776
+    ],
+    "simultaneous_loading_filing_blocked": true,
+    "fresh_loaded_8_over_planned_6_retry_rejected": true,
+    "one_filed_loading_and_one_unfiled_draft": true
+  },
+  "correction": {
+    "backend_pids": [
+      770,
+      776
+    ],
+    "correction_id": 184,
+    "concurrent_correction_creation_blocked": true,
+    "fresh_competing_correction_rejected": true,
+    "only_one_correction_head": true,
+    "draft_correction_keeps_old_quantity_effective": true,
+    "filed_correction_replaces_quantity_once": true,
+    "original_filed_snapshot_and_voyage_authority_preserved": true
+  },
+  "cleanup": {
+    "synthetic_company_users_vessel_shipment_policy_archived": true,
+    "operational_cargo_voyage_and_approval_evidence_retained": true,
+    "no_company_stock_or_financial_transactions_created": true
+  },
+  "custom_source_sha256": "97c59c4afde92f648649c931687451c48ba16daf6d21a87c742363005e09ad22",
+  "completed_at_utc": "2026-12-13T04:17:43.715467+00:00"
+}

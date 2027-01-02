@@ -1,0 +1,82 @@
+<odoo>
+<record id="claim_list" model="ir.ui.view">
+<field name="name">mg.maritime.claim.list</field><field name="model">mg.maritime.claim</field>
+<field name="arch" type="xml"><list>
+<field name="name"/><field name="voyage_id"/><field name="claim_kind"/><field name="partner_id"/>
+<field name="direction"/><field name="currency_id"/><field name="amount"/><field name="agreed_amount"/>
+<field name="time_bar_at"/><field name="stage" widget="badge"/>
+</list></field></record>
+<record id="claim_form" model="ir.ui.view">
+<field name="name">mg.maritime.claim.form</field><field name="model">mg.maritime.claim</field>
+<field name="arch" type="xml"><form class="o_mg_cargo_control">
+<header>
+<button name="action_submit" type="object" string="Request Preparation Approval" invisible="stage != 'estimated' or state not in ['draft','rejected']"/>
+<button name="action_approve" type="object" string="Approve Preparation" invisible="state != 'pending'" groups="mg_laytime_claims.group_laytime_manager"/>
+<button name="action_reject" type="object" string="Reject Preparation" invisible="state != 'pending'" groups="mg_laytime_claims.group_laytime_manager"/>
+<button name="action_prepare" type="object" string="Prepare Claim" invisible="stage != 'estimated' or state != 'approved'" groups="mg_laytime_claims.group_laytime_manager"/>
+<button name="action_send_claim" type="object" string="Record External Submission" invisible="stage != 'prepared'" groups="mg_laytime_claims.group_laytime_manager"/>
+<button name="action_record_dispute" type="object" string="Record Dispute" invisible="stage not in ['submitted','disputed']"/>
+<button name="action_reopen_preparation" type="object" string="Reopen Preparation" invisible="invoice_id or stage == 'estimated'" groups="mg_laytime_claims.group_laytime_manager"/>
+<button name="action_propose_agreement" type="object" string="Propose Agreement" invisible="stage not in ['submitted','disputed','agreed'] or invoice_id" groups="mg_laytime_claims.group_laytime_manager"/>
+<button name="action_recognize" type="object" string="Review Posted Accounting" invisible="stage != 'agreed'" groups="mg_laytime_claims.group_claim_finance"/>
+<button name="action_settle" type="object" string="Record Accounting Settlement" invisible="stage != 'recognized'" groups="mg_laytime_claims.group_claim_finance"/>
+<button name="action_close_claim" type="object" string="Close Claim" invisible="stage != 'settled'" groups="mg_laytime_claims.group_claim_finance"/>
+<button name="action_close_waiver" type="object" string="Close Approved Waiver" invisible="stage != 'agreed' or agreed_amount != 0 or invoice_id" groups="mg_laytime_claims.group_claim_finance"/>
+<button name="action_reopen_accounting" type="object" string="Reopen Accounting Review" invisible="stage not in ['recognized','settled','closed'] or not invoice_id" groups="mg_laytime_claims.group_claim_finance"/>
+<button name="action_cancel" type="object" string="Cancel Draft Claim" invisible="stage != 'estimated' or state not in ['draft','pending','rejected']" groups="mg_laytime_claims.group_laytime_manager"/>
+<button name="action_reset_approval" type="object" string="Reset Preparation Review" invisible="stage != 'estimated' or sealed or state not in ['pending','rejected','cancelled']" groups="mg_laytime_claims.group_laytime_manager"/>
+<field name="stage" widget="statusbar"/>
+</header>
+<sheet>
+<div class="oe_button_box" name="button_box"><button type="object" name="action_evidence_documents" string="Supporting Documents" class="oe_stat_button" icon="fa-file-pdf-o" groups="mg_maritime_documents.group_document_user"/></div>
+<div class="o_mg_cargo_heading"><span class="o_mg_cargo_eyebrow">MAJESTIC GLOBAL · COMMERCIAL CLAIMS</span><h1><field name="name" readonly="1" required="0"/></h1></div>
+<field name="sealed" invisible="1"/><field name="invoice_id" invisible="1"/>
+<group><group>
+<field name="voyage_id" readonly="id"/><field name="laytime_case_id" readonly="id"/>
+<field name="claim_kind" readonly="id"/><field name="direction" readonly="id"/>
+<field name="company_id" readonly="1" required="0"/><field name="partner_id" readonly="id"/>
+<field name="currency_id" readonly="id"/><field name="amount" readonly="id"/>
+</group><group>
+<field name="state" readonly="1"/><field name="agreed_amount"/><field name="agreement_id"/>
+<field name="time_bar_at" readonly="sealed"/><field name="time_bar_reference" readonly="sealed"/>
+<field name="time_bar_responsible_id" readonly="sealed"/><field name="time_bar_alert_days" readonly="sealed"/>
+<field name="time_bar_notified_at"/><field name="time_bar_overdue"/>
+</group></group>
+<notebook>
+<page string="Contract and Facts">
+<field name="contract_reference" readonly="sealed"/><field name="basis" readonly="sealed"/>
+<field name="action_reference"/>
+<group><field name="approval_department_id" readonly="sealed"/><field name="approval_risk_level" readonly="sealed"/><field name="approval_budget_reference" readonly="sealed"/></group>
+</page>
+<page string="Independent Agreements">
+<field name="agreement_proposal"/>
+<field name="agreement_ids" readonly="1"><list create="0" delete="0"><field name="name"/><field name="version"/><field name="settlement_amount"/><field name="amount"/><field name="state"/></list></field>
+</page>
+<page string="Native Accounting" groups="mg_laytime_claims.group_claim_finance">
+<group><field name="invoice_candidate_id"/><field name="invoice_id"/><field name="review_id"/><field name="current_residual"/><field name="financial_current"/><field name="bank_execution_certified"/></group>
+</page>
+<page string="Immutable History">
+<field name="event_ids" readonly="1"><list create="0" delete="0"><field name="recorded_at"/><field name="actor_id"/><field name="stage"/><field name="note"/></list></field>
+<field name="captured_vessel_ids" widget="many2many_tags"/><field name="approval_request_id"/><field name="approval_snapshot" widget="json"/>
+</page>
+</notebook>
+<div class="alert alert-info" role="status">Submission and agreement do not post accounting. Accounting settlement means native reconciliation; it does not certify bank execution.</div>
+</sheet><chatter/></form></field></record>
+<record id="agreement_list" model="ir.ui.view"><field name="name">mg.maritime.claim.agreement.list</field><field name="model">mg.maritime.claim.agreement</field><field name="arch" type="xml"><list><field name="name"/><field name="claim_id"/><field name="version"/><field name="settlement_amount"/><field name="amount"/><field name="state"/></list></field></record>
+<record id="agreement_form" model="ir.ui.view"><field name="name">mg.maritime.claim.agreement.form</field><field name="model">mg.maritime.claim.agreement</field><field name="arch" type="xml"><form>
+<header>
+<button name="action_submit" type="object" string="Submit Agreement" invisible="sealed or state not in ['draft','rejected']"/>
+<button name="action_approve" type="object" string="Approve Agreement" invisible="state != 'pending'" groups="mg_laytime_claims.group_laytime_manager"/>
+<button name="action_reject" type="object" string="Reject" invisible="state != 'pending'" groups="mg_laytime_claims.group_laytime_manager"/>
+<button name="action_accept_agreement" type="object" string="Apply Approved Agreement" invisible="state != 'approved'" groups="mg_laytime_claims.group_laytime_manager"/>
+<field name="state" widget="statusbar"/></header>
+<sheet><field name="sealed" invisible="1"/><group>
+<field name="name" readonly="1" required="0"/><field name="claim_id" readonly="id"/>
+<field name="version"/><field name="settlement_amount" readonly="sealed"/><field name="amount"/>
+<field name="currency_id"/><field name="company_id"/><field name="reference" readonly="sealed"/>
+<field name="approval_department_id" readonly="sealed"/><field name="approval_risk_level" readonly="sealed"/><field name="approval_budget_reference" readonly="sealed"/>
+</group><field name="approval_snapshot" widget="json"/></sheet></form></field></record>
+<record id="review_form" model="ir.ui.view"><field name="name">mg.maritime.claim.review.form</field><field name="model">mg.maritime.claim.review</field><field name="arch" type="xml"><form create="0" edit="0" delete="0"><sheet><group><field name="claim_id"/><field name="invoice_id"/><field name="recorded_at"/><field name="actor_id"/><field name="reference"/><field name="snapshot_hash"/></group><field name="snapshot" widget="json"/></sheet></form></field></record>
+<record id="action_claims" model="ir.actions.act_window"><field name="name">Maritime Commercial Claims</field><field name="res_model">mg.maritime.claim</field><field name="view_mode">list,form</field></record>
+<menuitem id="menu_claims" name="Commercial Claim Cases" parent="mg_maritime_core.menu_maritime_root" action="action_claims" sequence="39" groups="mg_laytime_claims.group_laytime_user"/>
+</odoo>

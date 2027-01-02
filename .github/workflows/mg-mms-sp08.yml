@@ -1,0 +1,100 @@
+name: MG-MMS SP08 laytime and claim lifecycle
+
+'on':
+  pull_request:
+    paths:
+      - 'custom_addons/**'
+      - 'scripts/sp08_*'
+      - 'scripts/runtime_*'
+      - 'scripts/check_addons.py'
+      - 'scripts/mms_*'
+      - 'docs/sp08*'
+      - 'docs/requirements.json'
+      - '.github/workflows/mg-mms-sp08.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mg-mms-sp08-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  common-code:
+    name: Odoo19 SP08 ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [maritime, mixed]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mg_test
+          POSTGRES_PASSWORD: ephemeral-ci-password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mg_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MG_DB_HOST: 127.0.0.1
+      MG_DB_PORT: '5432'
+      MG_DB_USER: mg_test
+      PGPASSWORD: ephemeral-ci-password
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Fetch exact released SP07 source
+        if: matrix.profile == 'maritime'
+        run: git fetch --no-tags --depth=1 origin a601dc7cc53c9413161aab9c1cb1a0c2eb089abf
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native Python and patched-Qt PDF runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libpq-dev libxml2-dev libxslt1-dev libjpeg-dev zlib1g-dev libssl-dev libxrender1 libxext6 libfontconfig1 fonts-dejavu-core xfonts-75dpi xfonts-base
+          python3 scripts/runtime_setup.py
+      - name: Native closure installation and upgrade
+        run: .venv/bin/python scripts/sp08_validate.py --database mg_mms_sp08_test_ci_${{ matrix.profile }} --profile ${{ matrix.profile }}
+      - name: Prepare synthetic ordinary-actor source fixture
+        if: matrix.profile == 'maritime'
+        run: .venv/bin/python scripts/sp08_ui_seed.py --database mg_mms_sp08_test_ci_maritime --output .runtime/sp08-ci-fixture
+      - name: Five physical calculation and source-anchor races
+        if: matrix.profile == 'maritime'
+        run: .venv/bin/python scripts/sp08_concurrency.py
+      - name: Retire synthetic source fixture and credentials
+        if: always() && matrix.profile == 'maritime'
+        run: |
+          if test -f .runtime/sp08-ui-fixture.json; then
+            .venv/bin/python scripts/sp08_ui_seed.py --cleanup --database mg_mms_sp08_test_ci_maritime --output .runtime/sp08-ci-fixture
+          fi
+      - name: Preserve real SP07 approvals and canonical issued PDF
+        if: matrix.profile == 'maritime'
+        run: .venv/bin/python scripts/sp08_preservation.py --database mg_mms_sp08_preservation_test_ci
+      - name: Record acceptance boundary
+        run: |
+          echo 'Actual Odoo19 Community common-code installation/upgrade with native laytime, claim lifecycle and retained operational tests.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Physical claim races, browser acceptance, Enterprise/Odoo.sh and owner UAT remain separate gates. Historical test results do not verify reconstructed source.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mg-mms-sp08-${{ matrix.profile }}-evidence
+          path: |
+            .runtime/sp08-${{ matrix.profile }}-validation.json
+            .runtime/sp08-${{ matrix.profile }}-install.log
+            .runtime/sp08-${{ matrix.profile }}-upgrade.log
+            .runtime/sp08-concurrency.json
+            .runtime/sp08-preservation.json
+            .runtime/sp08-preservation-sp07-install.log
+            .runtime/sp08-preservation-sp08-upgrade.log
+          retention-days: 14

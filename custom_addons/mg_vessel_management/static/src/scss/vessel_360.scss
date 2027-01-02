@@ -1,0 +1,71 @@
+.o_mg_vessel_360,
+.o_mg_vessel_agreement {
+    --mg-vessel-navy: #102a43;
+    --mg-vessel-blue: #1565a8;
+    --mg-vessel-teal: #087e95;
+    --mg-vessel-gold: #c6a36a;
+    --mg-vessel-border: #dbe4ec;
+
+    .o_mg_maritime_eyebrow {
+        display: block;
+        color: var(--mg-vessel-blue);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.045em;
+        line-height: 1.6;
+    }
+
+    .o_mg_vessel_360_heading,
+    .o_mg_agreement_heading {
+        margin-block-end: 1.25rem;
+        padding-block: 1rem;
+        border-block-end: 1px solid var(--mg-vessel-border);
+        border-inline-start: 3px solid var(--mg-vessel-teal);
+        padding-inline-start: 1rem;
+
+        h1,
+        h2 {
+            color: var(--mg-vessel-navy);
+            margin-block: 0.25rem;
+        }
+
+        p {
+            color: #334155;
+            margin-block: 0.35rem 0;
+            max-width: 60rem;
+        }
+    }
+
+    .o_mg_agreement_revision {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        color: var(--mg-vessel-teal);
+        font-weight: 600;
+
+        .o_field_widget {
+            width: auto;
+        }
+    }
+
+    .o_mg_agreement_note {
+        margin-block-end: 1rem;
+        border-inline-start: 3px solid var(--mg-vessel-gold);
+        padding: 0.75rem 1rem;
+        background: #f4f7fa;
+        color: #334155;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 575.98px) {
+        .o_mg_maritime_eyebrow {
+            font-size: 0.6875rem;
+            letter-spacing: 0.015em;
+        }
+
+        .o_mg_vessel_360_heading,
+        .o_mg_agreement_heading {
+            padding-inline-start: 0.75rem;
+        }
+    }
+}

@@ -1,0 +1,312 @@
+<odoo>
+    <record id="cargo_shipment_form" model="ir.ui.view">
+        <field name="name">mg.shipment.general.cargo.form</field>
+        <field name="model">mg.shipment</field>
+        <field name="inherit_id" ref="mg_shipment.view_shipment_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="class">o_mg_cargo_control</attribute>
+            </xpath>
+            <xpath expr="//sheet" position="replace">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="maritime_cargo" invisible="1"/>
+                    <field name="maritime_planning_locked" invisible="1"/>
+                    <widget name="web_ribbon" text="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_cargo_allocations" type="object" class="oe_stat_button" icon="fa-ship" invisible="not id">
+                            <field name="maritime_allocation_count" widget="statinfo" string="Voyage Allocations"/>
+                        </button>
+                        <button name="action_cargo_packages" type="object" class="oe_stat_button" icon="fa-cubes" invisible="not id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Cargo Packages</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="o_mg_cargo_heading">
+                        <span class="o_mg_cargo_eyebrow">MAJESTIC GLOBAL · GENERAL CARGO OPERATIONS</span>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                        <div class="o_mg_cargo_route">
+                            <field name="origin_id" readonly="maritime_planning_locked"/>
+                            <span class="o_mg_cargo_separator" aria-hidden="true">→</span>
+                            <field name="destination_id" readonly="maritime_planning_locked"/>
+                        </div>
+                    </div>
+                    <div class="o_mg_cargo_summary">
+                        <div>
+                            <span>Gross Weight (kg)</span>
+                            <field name="total_weight" readonly="1"/>
+                        </div>
+                        <div>
+                            <span>Cargo Volume (m³)</span>
+                            <field name="total_volume" readonly="1"/>
+                        </div>
+                        <div>
+                            <span>Voyage Allocations</span>
+                            <field name="maritime_allocation_count" readonly="1"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Cargo Parties">
+                            <field name="partner_id" readonly="maritime_planning_locked"/>
+                            <field name="shipper_id" readonly="maritime_planning_locked"/>
+                            <field name="consignee_id" readonly="maritime_planning_locked"/>
+                            <field name="notify_party_id" readonly="maritime_planning_locked"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="id"/>
+                        </group>
+                        <group string="Commercial and Customs References">
+                            <field name="reference" readonly="maritime_planning_locked"/>
+                            <field name="fixture_id" readonly="maritime_planning_locked" options="{'no_create': True}"/>
+                            <field name="freight_basis" readonly="maritime_planning_locked"/>
+                            <field name="freight_terms" readonly="maritime_planning_locked"/>
+                            <field name="customs_reference" readonly="maritime_planning_locked"/>
+                            <field name="stowage_plan_reference" readonly="maritime_planning_locked"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cargo Lines" name="cargo_lines">
+                            <field name="line_ids" readonly="maritime_planning_locked" context="{'default_shipment_id': id}">
+                                <list editable="bottom" open_form_view="1">
+                                    <field name="name"/>
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                    <field name="gross_weight" string="Gross Weight (kg)"/>
+                                    <field name="net_weight_kg" optional="show"/>
+                                    <field name="volume" string="Volume (m³)"/>
+                                    <field name="package_count"/>
+                                    <field name="package_type_id" optional="hide"/>
+                                    <field name="hazardous"/>
+                                    <field name="un_number" optional="hide"/>
+                                    <field name="dg_class" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Voyage and Hold Allocation" name="cargo_allocations">
+                            <div class="o_mg_cargo_note">Allocate the cargo line to an actual voyage and cargo hold. Ship dimensions, hold limits and the referenced stowage plan remain technical inputs; this workspace does not replace approved stability or stress calculations.</div>
+                            <field name="cargo_allocation_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="voyage_id"/>
+                                    <field name="shipment_line_id"/>
+                                    <field name="hold_id"/>
+                                    <field name="hatch_id" optional="hide"/>
+                                    <field name="weight_tonnes" string="Planned Weight (t)"/>
+                                    <field name="volume_m3"/>
+                                    <field name="planned_package_count"/>
+                                    <field name="loaded_weight_tonnes"/>
+                                    <field name="discharged_weight_tonnes"/>
+                                    <field name="onboard_weight_tonnes"/>
+                                    <field name="stowage_reference" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Transport Milestones" name="cargo_transport">
+                            <group>
+                                <field name="service" readonly="maritime_planning_locked"/>
+                                <field name="planned_departure"/>
+                                <field name="planned_arrival"/>
+                                <field name="delivered_at" readonly="1"/>
+                            </group>
+                            <field name="leg_ids" readonly="state in ['delivered','cancelled']" context="{'default_shipment_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="mode"/>
+                                    <field name="carrier_id"/>
+                                    <field name="origin_id"/>
+                                    <field name="destination_id"/>
+                                    <field name="planned_start"/>
+                                    <field name="planned_end"/>
+                                    <field name="actual_start"/>
+                                    <field name="actual_end"/>
+                                </list>
+                            </field>
+                            <separator string="Shipment Events"/>
+                            <field name="event_ids" readonly="state == 'cancelled'">
+                                <list editable="bottom" delete="0">
+                                    <field name="name"/>
+                                    <field name="occurred_at"/>
+                                    <field name="location_id"/>
+                                    <field name="external_reference" optional="hide"/>
+                                    <field name="description"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Shipment Documents" name="cargo_documents">
+                            <field name="document_ids" readonly="state == 'cancelled'">
+                                <list editable="bottom" delete="0">
+                                    <field name="document_type"/>
+                                    <field name="name"/>
+                                    <field name="revision"/>
+                                    <field name="attachment_id" options="{'no_create': True}"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                            <div class="o_mg_cargo_note">Register private shipment attachments with their document reference and revision. Authorized maritime document issuance is a separate workflow.</div>
+                        </page>
+                        <page string="Instructions and Analysis" name="cargo_notes">
+                            <field name="notes"/>
+                            <group>
+                                <field name="analytic_account_id"/>
+                            </group>
+                            <div class="o_mg_cargo_note">Cargo carried for customers is recorded as transport cargo. These records do not establish company-owned inventory or create accounting entries.</div>
+                        </page>
+                    </notebook>
+                </sheet>
+            </xpath>
+        </field>
+    </record>
+    <record id="cargo_shipment_list" model="ir.ui.view">
+        <field name="name">mg.shipment.general.cargo.list</field>
+        <field name="model">mg.shipment</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'delivered'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="reference" optional="show"/>
+                <field name="partner_id"/>
+                <field name="origin_id"/>
+                <field name="destination_id"/>
+                <field name="fixture_id" optional="hide"/>
+                <field name="total_weight" string="Gross Weight (kg)" sum="Gross Weight (kg)"/>
+                <field name="total_volume" sum="Volume (m³)"/>
+                <field name="maritime_allocation_count"/>
+                <field name="planned_arrival" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="cargo_shipment_search" model="ir.ui.view">
+        <field name="name">mg.shipment.general.cargo.search</field>
+        <field name="model">mg.shipment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="partner_id"/>
+                <field name="shipper_id"/>
+                <field name="consignee_id"/>
+                <field name="fixture_id"/>
+                <field name="origin_id"/>
+                <field name="destination_id"/>
+                <filter name="draft" string="Draft Cargo" domain="[('state','=','draft')]"/>
+                <filter name="in_transit" string="In Transit" domain="[('state','=','in_transit')]"/>
+                <filter name="delivered" string="Delivered" domain="[('state','=','delivered')]"/>
+                <filter name="unallocated" string="No Voyage Allocation" domain="[('cargo_allocation_ids','=',False)]"/>
+                <filter name="archived" string="Archived" domain="[('active','=',False)]"/>
+                <group>
+                    <filter name="by_customer" string="Customer" context="{'group_by':'partner_id'}"/>
+                    <filter name="by_status" string="Status" context="{'group_by':'state'}"/>
+                    <filter name="by_origin" string="Loading Port" context="{'group_by':'origin_id'}"/>
+                    <filter name="by_destination" string="Discharge Port" context="{'group_by':'destination_id'}"/>
+                    <filter name="by_company" string="Company" context="{'group_by':'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="cargo_shipment_kanban" model="ir.ui.view">
+        <field name="name">mg.shipment.general.cargo.kanban</field>
+        <field name="model">mg.shipment</field>
+        <field name="arch" type="xml">
+            <kanban class="o_mg_cargo_kanban" default_group_by="state" records_draggable="false" quick_create="false">
+                <templates>
+                    <t t-name="card">
+                        <div class="o_mg_cargo_card_title">
+                            <strong>
+                                <field name="name"/>
+                            </strong>
+                            <field name="state" widget="badge"/>
+                        </div>
+                        <div class="o_mg_cargo_card_customer">
+                            <field name="partner_id"/>
+                        </div>
+                        <div class="o_mg_cargo_card_route">
+                            <field name="origin_id"/>
+                            <span class="o_mg_cargo_separator" aria-hidden="true">→</span>
+                            <field name="destination_id"/>
+                        </div>
+                        <div class="o_mg_cargo_card_metrics">
+                            <div>
+                                <span>Gross Weight (kg)</span>
+                                <field name="total_weight"/>
+                            </div>
+                            <div>
+                                <span>Volume (m³)</span>
+                                <field name="total_volume"/>
+                            </div>
+                        </div>
+                        <footer>
+                            <span>Voyage Allocations</span>
+                            <field name="maritime_allocation_count"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="cargo_shipment_pivot" model="ir.ui.view">
+        <field name="name">mg.shipment.general.cargo.pivot</field>
+        <field name="model">mg.shipment</field>
+        <field name="arch" type="xml">
+            <pivot string="Cargo Planning Quantities">
+                <field name="partner_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="total_weight" type="measure" string="Gross Weight (kg)"/>
+                <field name="total_volume" type="measure" string="Volume (m³)"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="cargo_shipment_graph" model="ir.ui.view">
+        <field name="name">mg.shipment.general.cargo.graph</field>
+        <field name="model">mg.shipment</field>
+        <field name="arch" type="xml">
+            <graph string="Cargo Planning Weight" type="bar">
+                <field name="state"/>
+                <field name="total_weight" type="measure" string="Gross Weight (kg)"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_general_cargo" model="ir.actions.act_window">
+        <field name="name">General Cargo Workspace</field>
+        <field name="res_model">mg.shipment</field>
+        <field name="view_mode">kanban,list,pivot,graph,form</field>
+        <field name="domain">[('maritime_cargo','=',True)]</field>
+        <field name="context">{'default_maritime_cargo': True, 'default_service': 'other'}</field>
+        <field name="search_view_id" ref="cargo_shipment_search"/>
+    </record>
+    <record id="cargo_action_kanban" model="ir.actions.act_window.view">
+        <field name="sequence">10</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="cargo_shipment_kanban"/>
+        <field name="act_window_id" ref="action_general_cargo"/>
+    </record>
+    <record id="cargo_action_list" model="ir.actions.act_window.view">
+        <field name="sequence">20</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="cargo_shipment_list"/>
+        <field name="act_window_id" ref="action_general_cargo"/>
+    </record>
+    <record id="cargo_action_pivot" model="ir.actions.act_window.view">
+        <field name="sequence">30</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="cargo_shipment_pivot"/>
+        <field name="act_window_id" ref="action_general_cargo"/>
+    </record>
+    <record id="cargo_action_graph" model="ir.actions.act_window.view">
+        <field name="sequence">40</field>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="cargo_shipment_graph"/>
+        <field name="act_window_id" ref="action_general_cargo"/>
+    </record>
+    <record id="cargo_action_form" model="ir.actions.act_window.view">
+        <field name="sequence">50</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="cargo_shipment_form"/>
+        <field name="act_window_id" ref="action_general_cargo"/>
+    </record>
+</odoo>

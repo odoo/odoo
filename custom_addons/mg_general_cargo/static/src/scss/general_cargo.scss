@@ -1,0 +1,105 @@
+// Scoped decoration for real native cargo records; native Odoo layouts and
+// keyboard interactions remain authoritative in both writing directions.
+.o_mg_cargo_control, .o_mg_cargo_kanban {
+    --mg-cargo-navy: #102a43;
+    --mg-cargo-blue: #1565a8;
+    --mg-cargo-teal: #087e95;
+    --mg-cargo-gold: #c6a36a;
+    --mg-cargo-slate: #334155;
+    --mg-cargo-bg: #f4f7fa;
+    --mg-cargo-border: #dbe4ec;
+
+    .o_mg_cargo_heading {
+        border-inline-start: 3px solid var(--mg-cargo-teal);
+        border-block-end: 1px solid var(--mg-cargo-border);
+        padding-block: .9rem 1.1rem;
+        padding-inline-start: 1rem;
+        margin-block-end: 1.4rem;
+        h1 { color: var(--mg-cargo-navy); margin-block: .3rem .65rem; }
+    }
+    .o_mg_cargo_eyebrow {
+        display: block;
+        color: var(--mg-cargo-blue);
+        font-size: .75rem;
+        font-weight: 600;
+        letter-spacing: .025em;
+        line-height: 1.6;
+    }
+    .o_mg_cargo_route, .o_mg_cargo_version {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: .6rem;
+        color: var(--mg-cargo-teal);
+        .o_field_widget { width: auto; max-width: 100%; }
+    }
+    .o_mg_cargo_separator { color: var(--mg-cargo-gold); }
+    .o_mg_cargo_summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .85rem;
+        margin-block: 1.1rem 1.4rem;
+        > div {
+            display: flex;
+            flex-direction: column;
+            gap: .45rem;
+            min-width: 0;
+            padding: .95rem 1rem;
+            border: 1px solid var(--mg-cargo-border);
+            border-block-start: 3px solid var(--mg-cargo-teal);
+            border-radius: .6rem;
+            background: var(--mg-cargo-bg);
+            > span { color: var(--mg-cargo-slate); font-size: .76rem; font-weight: 600; }
+            > .o_field_widget { color: var(--mg-cargo-navy); font-size: 1.1rem; font-weight: 600; }
+        }
+    }
+    .o_mg_cargo_note {
+        padding: .85rem 1rem;
+        margin-block: .85rem 1.1rem;
+        border-inline-start: 3px solid var(--mg-cargo-gold);
+        background: var(--mg-cargo-bg);
+        color: var(--mg-cargo-slate);
+        line-height: 1.65;
+    }
+    .o_mg_cargo_card_title {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: .65rem;
+        margin-block-end: .5rem;
+        color: var(--mg-cargo-navy);
+    }
+    .o_mg_cargo_card_customer { color: var(--mg-cargo-blue); font-weight: 600; }
+    .o_mg_cargo_card_route {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: .5rem;
+        margin-block: .65rem;
+        padding-block: .7rem;
+        border-block: 1px solid var(--mg-cargo-border);
+        color: var(--mg-cargo-slate);
+    }
+    .o_mg_cargo_card_metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .8rem;
+        margin-block: .75rem;
+        > div { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+        span { color: var(--mg-cargo-slate); font-size: .73rem; }
+        .o_field_widget { color: var(--mg-cargo-navy); font-weight: 600; }
+    }
+    .o_kanban_record:focus-visible { outline: 3px solid var(--mg-cargo-teal); outline-offset: 3px; }
+
+    @media (max-width: 767.98px) {
+        .o_mg_cargo_summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 575.98px) {
+        .o_mg_cargo_heading { padding-inline-start: .7rem; }
+        .o_mg_cargo_eyebrow { font-size: .68rem; letter-spacing: 0; }
+        .o_mg_cargo_summary {
+            gap: .6rem;
+            > div { padding: .7rem; > .o_field_widget { font-size: .95rem; } }
+        }
+    }
+}

@@ -1,0 +1,9 @@
+<odoo>
+    <menuitem id="menu_general_cargo" name="General Cargo" parent="mg_maritime_core.menu_maritime_root" sequence="30" groups="mg_logistics_core.group_logistics_user"/>
+    <menuitem id="menu_cargo_workspace" name="Cargo Operations Workspace" parent="menu_general_cargo" action="action_general_cargo" sequence="10"/>
+    <menuitem id="menu_cargo_lines" name="Cargo Lines" parent="menu_general_cargo" action="action_cargo_lines" sequence="20"/>
+    <menuitem id="menu_cargo_allocations" name="Voyage and Hold Allocations" parent="menu_general_cargo" action="action_cargo_allocations" sequence="30"/>
+    <menuitem id="menu_cargo_packages" name="Package Register" parent="menu_general_cargo" action="action_cargo_packages" sequence="40"/>
+    <menuitem id="menu_cargo_tallies" name="Loading and Discharging Tallies" parent="menu_general_cargo" action="action_cargo_tallies" sequence="50"/>
+    <menuitem id="menu_cargo_surveys" name="Survey and Securing Records" parent="menu_general_cargo" action="action_cargo_surveys" sequence="60"/>
+</odoo>

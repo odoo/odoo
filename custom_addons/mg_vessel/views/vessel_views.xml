@@ -1,0 +1,37 @@
+<odoo>
+    <record id="vessel_list" model="ir.ui.view">
+        <field name="name">mg.vessel.list</field><field name="model">mg.vessel</field>
+        <field name="arch" type="xml"><list><field name="code"/><field name="name"/><field name="imo_number"/><field name="vessel_type_id"/><field name="flag_id"/><field name="operational_state"/><field name="company_id" groups="base.group_multi_company"/></list></field>
+    </record>
+    <record id="vessel_form" model="ir.ui.view">
+        <field name="name">mg.vessel.form</field><field name="model">mg.vessel</field>
+        <field name="arch" type="xml"><form><sheet>
+            <div class="oe_button_box" name="button_box"><button name="action_certificates" type="object" class="oe_stat_button" icon="fa-certificate"><field name="certificate_count" widget="statinfo" string="Certificates"/></button></div>
+            <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+            <field name="active" invisible="1"/>
+            <div class="oe_title"><h1><field name="name" placeholder="Vessel name"/></h1></div>
+            <group><group><field name="code"/><field name="vessel_type_id"/><field name="imo_number"/><field name="mmsi"/><field name="call_sign"/><field name="operational_state"/></group>
+            <group><field name="company_id" groups="base.group_multi_company"/><field name="flag_id"/><field name="registry_port_id"/><field name="build_year"/><field name="classification_society_id"/></group></group>
+            <notebook>
+                <page string="Ownership and Management"><group><field name="owner_id"/><field name="operator_id"/><field name="technical_manager_id"/><field name="commercial_manager_id"/><field name="analytic_account_id"/><field name="stock_location_id"/></group></page>
+                <page string="Dimensions"><group><group><field name="dwt"/><field name="gross_tonnage"/><field name="net_tonnage"/></group><group><field name="length_m"/><field name="beam_m"/><field name="draft_m"/><field name="service_speed_knots"/></group></group></page>
+                <page string="Certificates"><field name="certificate_ids" context="{'default_company_id': company_id}"><list editable="bottom"><field name="company_id" column_invisible="True"/><field name="certificate_type_id"/><field name="reference"/><field name="issuer_id"/><field name="valid_from"/><field name="valid_until"/></list></field></page>
+                <page string="Crew"><field name="crew_assignment_ids" context="{'default_company_id': company_id}"><list editable="bottom"><field name="company_id" column_invisible="True"/><field name="employee_id"/><field name="rank_id"/><field name="date_start"/><field name="date_end"/></list></field></page>
+                <page string="Equipment"><field name="equipment_ids" context="{'default_company_id': company_id}"/></page>
+                <page string="Operating History"><field name="history_ids" readonly="1"><list create="0" edit="0" delete="0"><field name="recorded_at"/><field name="user_id"/><field name="owner_id"/><field name="operator_id"/><field name="flag_id"/><field name="operational_state"/></list></field></page>
+            </notebook>
+        </sheet><chatter/></form></field>
+    </record>
+    <record id="vessel_search" model="ir.ui.view"><field name="name">mg.vessel.search</field><field name="model">mg.vessel</field><field name="arch" type="xml"><search><field name="name"/><field name="code"/><field name="imo_number"/><filter name="available" string="Available" domain="[('operational_state','=','available')]"/><filter name="archived" string="Archived" domain="[('active','=',False)]"/><group><filter name="by_type" string="Vessel Type" context="{'group_by':'vessel_type_id'}"/><filter name="by_company" string="Company" context="{'group_by':'company_id'}"/></group></search></field></record>
+    <record id="action_vessels" model="ir.actions.act_window"><field name="name">Vessels</field><field name="res_model">mg.vessel</field><field name="view_mode">list,form</field></record>
+    <record id="action_vessel_types" model="ir.actions.act_window"><field name="name">Vessel Types and Readiness</field><field name="res_model">mg.vessel.type</field><field name="view_mode">list,form</field></record>
+    <record id="action_certificate_types" model="ir.actions.act_window"><field name="name">Marine Certificate Types</field><field name="res_model">mg.marine.certificate.type</field><field name="view_mode">list,form</field></record>
+    <record id="certificate_list" model="ir.ui.view"><field name="name">mg.vessel.certificate.list</field><field name="model">mg.vessel.certificate</field><field name="arch" type="xml"><list><field name="vessel_id"/><field name="certificate_type_id"/><field name="reference"/><field name="valid_from"/><field name="valid_until"/><field name="company_id" groups="base.group_multi_company"/></list></field></record>
+    <record id="certificate_form" model="ir.ui.view"><field name="name">mg.vessel.certificate.form</field><field name="model">mg.vessel.certificate</field><field name="arch" type="xml"><form><sheet><group><field name="company_id" groups="base.group_multi_company"/><field name="vessel_id"/><field name="certificate_type_id"/><field name="reference"/><field name="issuer_id"/><field name="valid_from"/><field name="valid_until"/><field name="attachment_ids" widget="many2many_binary"/></group></sheet><chatter/></form></field></record>
+    <record id="vessel_type_list" model="ir.ui.view"><field name="name">mg.vessel.type.list</field><field name="model">mg.vessel.type</field><field name="arch" type="xml"><list><field name="name"/><field name="minimum_crew"/><field name="block_critical_maintenance"/><field name="company_id" groups="base.group_multi_company"/></list></field></record>
+    <record id="vessel_type_form" model="ir.ui.view"><field name="name">mg.vessel.type.form</field><field name="model">mg.vessel.type</field><field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="company_id" groups="base.group_multi_company"/><field name="minimum_crew"/><field name="block_critical_maintenance"/><field name="certificate_type_ids" widget="many2many_tags"/></group></sheet></form></field></record>
+    <menuitem id="menu_mg_marine" name="Maritime" parent="mg_logistics_core.menu_mg_root" sequence="20"/>
+    <menuitem id="menu_vessels" name="Vessels" parent="menu_mg_marine" action="action_vessels" sequence="10"/>
+    <menuitem id="menu_vessel_types" name="Vessel Types and Readiness" parent="menu_mg_marine" action="action_vessel_types" sequence="80" groups="mg_logistics_core.group_logistics_manager"/>
+    <menuitem id="menu_certificate_types" name="Certificate Types" parent="menu_mg_marine" action="action_certificate_types" sequence="90" groups="mg_logistics_core.group_logistics_manager"/>
+</odoo>

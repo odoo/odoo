@@ -1,0 +1,87 @@
+<odoo>
+  <record id="company_mg_cargo_package" model="ir.rule">
+    <field name="name">mg.cargo.package: enabled companies</field>
+    <field name="model_id" ref="model_mg_cargo_package" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="scope_mg_cargo_package" model="ir.rule">
+    <field name="name">mg.cargo.package: whole cargo scope</field>
+    <field name="model_id" ref="model_mg_cargo_package" />
+    <field name="domain_force">user._mg_cargo_scope_domain('package')</field>
+  </record>
+  <record id="company_mg_cargo_tally" model="ir.rule">
+    <field name="name">mg.cargo.tally: enabled companies</field>
+    <field name="model_id" ref="model_mg_cargo_tally" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="scope_mg_cargo_tally" model="ir.rule">
+    <field name="name">mg.cargo.tally: whole cargo scope</field>
+    <field name="model_id" ref="model_mg_cargo_tally" />
+    <field name="domain_force">user._mg_cargo_scope_domain('observation')</field>
+  </record>
+  <record id="company_mg_cargo_survey" model="ir.rule">
+    <field name="name">mg.cargo.survey: enabled companies</field>
+    <field name="model_id" ref="model_mg_cargo_survey" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="scope_mg_cargo_survey" model="ir.rule">
+    <field name="name">mg.cargo.survey: whole cargo scope</field>
+    <field name="model_id" ref="model_mg_cargo_survey" />
+    <field name="domain_force">user._mg_cargo_scope_domain('observation')</field>
+  </record>
+  <record id="company_mg_cargo_tally_correction" model="ir.rule">
+    <field name="name">mg.cargo.tally.correction: enabled companies</field>
+    <field name="model_id" ref="model_mg_cargo_tally_correction" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="scope_mg_cargo_tally_correction" model="ir.rule">
+    <field name="name">mg.cargo.tally.correction: whole cargo scope</field>
+    <field name="model_id" ref="model_mg_cargo_tally_correction" />
+    <field name="domain_force">user._mg_cargo_scope_domain('tally_correction')</field>
+  </record>
+  <record id="company_mg_cargo_survey_correction" model="ir.rule">
+    <field name="name">mg.cargo.survey.correction: enabled companies</field>
+    <field name="model_id" ref="model_mg_cargo_survey_correction" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="scope_mg_cargo_survey_correction" model="ir.rule">
+    <field name="name">mg.cargo.survey.correction: whole cargo scope</field>
+    <field name="model_id" ref="model_mg_cargo_survey_correction" />
+    <field name="domain_force">user._mg_cargo_scope_domain('survey_correction')</field>
+  </record>
+  <record id="scope_mg_shipment" model="ir.rule">
+    <field name="name">mg.shipment: whole cargo source</field>
+    <field name="model_id" ref="mg_shipment.model_mg_shipment" />
+    <field name="domain_force">user._mg_cargo_scope_domain('shipment')</field>
+  </record>
+  <record id="scope_mg_shipment_line" model="ir.rule">
+    <field name="name">mg.shipment.line: whole cargo source</field>
+    <field name="model_id" ref="mg_shipment.model_mg_shipment_line" />
+    <field name="domain_force">user._mg_cargo_scope_domain('shipment_child')</field>
+  </record>
+  <record id="scope_mg_shipment_leg" model="ir.rule">
+    <field name="name">mg.shipment.leg: whole cargo source</field>
+    <field name="model_id" ref="mg_shipment.model_mg_shipment_leg" />
+    <field name="domain_force">user._mg_cargo_scope_domain('shipment_child')</field>
+  </record>
+  <record id="scope_mg_shipment_event" model="ir.rule">
+    <field name="name">mg.shipment.event: whole cargo source</field>
+    <field name="model_id" ref="mg_shipment.model_mg_shipment_event" />
+    <field name="domain_force">user._mg_cargo_scope_domain('shipment_child')</field>
+  </record>
+  <record id="scope_mg_shipment_document" model="ir.rule">
+    <field name="name">mg.shipment.document: whole cargo source</field>
+    <field name="model_id" ref="mg_shipment.model_mg_shipment_document" />
+    <field name="domain_force">user._mg_cargo_scope_domain('shipment_child')</field>
+  </record>
+  <record id="scope_voyage_cargo" model="ir.rule">
+    <field name="name">Cargo allocation: source intersection</field>
+    <field name="model_id" ref="mg_voyage.model_mg_voyage_cargo" />
+    <field name="domain_force">user._mg_cargo_scope_domain('allocation')</field>
+  </record>
+  <record id="native_package_company" model="ir.rule">
+    <field name="name">Native package classification: company isolation</field>
+    <field name="model_id" ref="stock.model_stock_package_type" />
+    <field name="domain_force">['|',('company_id','=',False),('company_id','in',company_ids)]</field>
+  </record>
+</odoo>
