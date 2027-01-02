@@ -29,20 +29,7 @@ beforeEach(() => {
     popoutWindow = {
         closed: false,
         get document() {
-            const doc = popoutIframe.contentDocument;
-            if (!doc) {
-                return undefined;
-            }
-            const originalWrite = doc.write;
-            doc.write = (content) => {
-                // This avoids duplicating the test script in the popoutWindow
-                const sanitizedContent = content.replace(
-                    /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
-                    ""
-                );
-                originalWrite.call(doc, sanitizedContent);
-            };
-            return doc;
+            return popoutIframe.contentDocument ?? undefined;
         },
         close: () => {
             popoutWindow.closed = true;
@@ -119,6 +106,8 @@ test("Attachment view popout controls test", async () => {
     await click(".o_attachment_preview .o_attachment_control");
     await animationFrame();
     expect(".o_attachment_preview").not.toBeVisible();
+    expect(popoutWindow.document.styleSheets.length).toBeGreaterThan(0);
+    expect(popoutWindow.document.scripts).toHaveLength(0);
     await popoutClick(".o_move_next");
     await popoutContains("img");
     await popoutClick(".o_move_previous");

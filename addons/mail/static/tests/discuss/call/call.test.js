@@ -72,6 +72,7 @@ import {
 
 import { waitNotifications } from "@bus/../tests/bus_test_helpers";
 import { browser } from "@web/core/browser/browser";
+import { cookie } from "@web/core/browser/cookie";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { patch } from "@web/core/utils/patch";
 import { deserializeDateTime } from "@web/core/l10n/dates";
@@ -1073,6 +1074,58 @@ test("Closing picture-in-picture from browser fullscreen restores the windowed m
     expect(rtc.isBrowserFullscreen).toBe(false);
 });
 
+test("Picture in Picture loads its own styles, and none of the scripts of the page", async () => {
+    const { popoutIframe } = mockPipWindow();
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await click(".o-discuss-CallActionList button[title='More']");
+    await click("[name='picture-in-picture']");
+    await mailContains(".o-mail-Meeting", { target: popoutIframe.contentDocument });
+    const doc = popoutIframe.contentDocument;
+    expect(doc.scripts).toHaveLength(0);
+    expect(doc.styleSheets).toHaveLength(1);
+    expect(doc.styleSheets[0].href).toMatch(/\/mail\.assets_pip_web\.(min\.)?css$/);
+    expect(doc.compatMode).toBe("CSS1Compat");
+    const hangUp = await waitFor("button[title='Disconnect']", { root: doc.body });
+    expect(hangUp.offsetHeight).toBe(48);
+});
+
+test("Picture in Picture keeps its styles when opened again in the same window", async () => {
+    const { popoutIframe } = mockPipWindow();
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await click(".o-discuss-CallActionList button[title='More']");
+    await click("[name='picture-in-picture']");
+    await mailContains(".o-mail-Meeting", { target: popoutIframe.contentDocument });
+    await getService("discuss.rtc").openPip();
+    await mailContains(".o-mail-Meeting", { target: popoutIframe.contentDocument });
+    const { styleSheets } = popoutIframe.contentDocument;
+    expect(styleSheets).toHaveLength(1);
+    expect(styleSheets[0].href).toMatch(/\/mail\.assets_pip_web\.(min\.)?css$/);
+});
+
+test("Picture in Picture loads the dark styles in dark mode", async () => {
+    cookie.set("color_scheme", "dark");
+    const { popoutIframe } = mockPipWindow();
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await click(".o-discuss-CallActionList button[title='More']");
+    await click("[name='picture-in-picture']");
+    await mailContains(".o-mail-Meeting", { target: popoutIframe.contentDocument });
+    const { styleSheets } = popoutIframe.contentDocument;
+    expect(styleSheets).toHaveLength(1);
+    expect(styleSheets[0].href).toMatch(/\/mail\.assets_pip_web_dark\.(min\.)?css$/);
+});
+
 test("Call tiles follow a picture-in-picture resize while the main tab is hidden", async () => {
     const { popoutIframe } = mockPipWindow();
     // Simulate a hidden main tab, where the browser pauses ResizeObserver.
@@ -1299,6 +1352,7 @@ test("Picture in Picture fits its call bar to the window with a single More", as
     await click(".o-mail-ActionList-button[name='more-action:call-layout']");
     await click(".o-dropdown-item[name='picture-in-picture']");
     const target = popoutIframe.contentDocument;
+    await mailContains(".o-mail-Meeting", { target });
     const root = target.body;
     const bar = ".o-mail-Meeting .o-discuss-CallActionList-bar";
     const more = `${bar} [name='more-action:compact-more']`;

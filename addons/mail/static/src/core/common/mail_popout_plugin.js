@@ -2,8 +2,10 @@ import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
 import { OverlayPlugin } from "@web/core/overlay/overlay_plugin";
 import { Component, Plugin, types, usePlugin, useProps, xml } from "@odoo/owl";
+import { loadBundle } from "@web/core/assets";
 import { useOwnDebugContext } from "@web/core/debug/debug_context";
 import { HotkeyPlugin } from "@web/core/hotkeys/hotkey_plugin";
+import { localization } from "@web/core/l10n/localization";
 import { OverlayContainer } from "@web/core/overlay/overlay_container";
 import { services } from "@web/core/services";
 import { useRootCreator } from "@web/core/utils/hooks";
@@ -102,25 +104,61 @@ export class PopoutManager {
     }
 
     /**
+     * Loads the css of a bundle in the external window, unless it already has it.
+     *
+     * @param {Document} doc
+     * @param {string} bundle
+     */
+    async #loadBundle(doc, bundle) {
+        if (doc.compatMode !== "CSS1Compat") {
+            doc.open();
+            doc.write("<!DOCTYPE html><html><head></head><body></body></html>");
+            doc.close();
+        }
+        doc.title = window.document.title;
+        await loadBundle(bundle, { js: false, targetDoc: doc });
+    }
+
+    /**
+     * Copies the head of the page in the external window, without its scripts.
+     *
+     * @param {Document} doc
+     */
+    #copyHead(doc) {
+        const head = window.document.head.cloneNode(true);
+        head.querySelectorAll("script").forEach((script) => script.remove());
+        doc.write(head.outerHTML);
+    }
+
+    /**
      * Reset the external window to its initial state:
-     * - Reset the external window header from main window (for appropriate title and other meta data)
+     * - Reset the external window header, from the given bundle, the alternative assets or the
+     *   main window (for appropriate title and other meta data)
      * - clear the external window's document body
      * - destroy the current root mounted on the window
      *
      * @param {Object} [options]
+     * @param {string} [options.bundle] the bundle whose css styles the window
      * @param {Boolean} [options.useAlternativeAssets]
      * @returns {Promise<void>}
      */
-    async reset({ useAlternativeAssets } = {}) {
+    async reset({ bundle, useAlternativeAssets } = {}) {
         const doc = this.#openedWindow?.document;
         if (doc) {
-            doc.head.textContent = "";
-            if (useAlternativeAssets) {
-                await this.#addAssets(this.#openedWindow);
+            if (bundle) {
+                await this.#loadBundle(doc, bundle);
             } else {
-                doc.write(window.document.head.outerHTML);
+                doc.head.textContent = "";
+                if (useAlternativeAssets) {
+                    await this.#addAssets(this.#openedWindow);
+                } else {
+                    this.#copyHead(doc);
+                }
             }
             doc.body = doc.createElement("body");
+            if (bundle) {
+                doc.body.dir = localization.direction;
+            }
         }
         this.#destroyRoot();
     }
@@ -160,6 +198,7 @@ export class PopoutManager {
      * @param {number} [param1.options.width] - The width of the popout window.
      * @param {number} [param1.options.height] - The height of the popout window.
      * @param {number} [param1.options.aspectRatio=16/9] - The aspect ratio of the popout window.
+     * @param {string} [param1.options.bundle] the bundle whose css styles the window
      * @param {boolean} [param1.options.useAlternativeAssets]
      * @returns {Promise<Window>} The external window. Rejects if the window could not be opened.
      */
@@ -167,7 +206,13 @@ export class PopoutManager {
         component,
         {
             props,
-            options: { width, height, aspectRatio = 16 / 9, useAlternativeAssets = false } = {},
+            options: {
+                width,
+                height,
+                aspectRatio = 16 / 9,
+                bundle,
+                useAlternativeAssets = false,
+            } = {},
         } = {}
     ) {
         let externalWindow = this.#openedWindow;
@@ -190,7 +235,12 @@ export class PopoutManager {
             this.#openedWindow = externalWindow;
             this.#pollClosedWindow();
         }
-        await this.reset({ useAlternativeAssets });
+        try {
+            await this.reset({ bundle, useAlternativeAssets });
+        } catch (error) {
+            this.close();
+            throw error;
+        }
         externalWindow.document.host = { ...externalWindow.document.host, id: this.#id };
         const rootEnv = Object.assign({}, this.#env, { rootId: this.#id });
         this.#root = this.#createRoot(OverlayWrapper, {

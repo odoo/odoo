@@ -23,6 +23,10 @@ class IrQweb(models.AbstractModel):
     def _get_template_cache_keys(self):
         return super()._get_template_cache_keys() + ["raise_on_forbidden_code_for_model"]
 
+    def _get_bundles_to_pregenarate(self):
+        js_assets, css_assets, bin_assets = super()._get_bundles_to_pregenarate()
+        return (js_assets, css_assets | {"mail.assets_pip", "mail.assets_pip_web"}, bin_assets)
+
     def _compile_directive(self, el, compile_context, directive, level):
         if (
             "raise_on_forbidden_code_for_model" in compile_context
