@@ -171,7 +171,11 @@ class WebsiteSnippetFilter(models.Model):
         :return: List of dictionaries containing category ID, name, and cover image URL.
         :rtype: list[dict]
         """
-        CategorySudo = self.env["product.public.category"].sudo()
+        # The server action runs in the website's default language; restore the visitor's.
+        dynamic_filter = self.env.context.get("dynamic_filter") or self
+        CategorySudo = (
+            self.env["product.public.category"].sudo().with_context(lang=dynamic_filter.env.lang)
+        )
         domain = CategorySudo._get_available_category_domain(self.env.website.id)
         if parent_id:
             parent_category = CategorySudo.browse(parent_id)
