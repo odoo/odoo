@@ -520,6 +520,34 @@ test("chat: correspondent is typing in chat window", async () => {
     await waitForNone("[title='Demo is typing...']");
 });
 
+for (const [im_status, colorClass] of [
+    ["online", "text-success"],
+    ["away", "o-yellow"],
+    ["busy", "text-danger"],
+    ["offline", "o-imStatus-offline"],
+]) {
+    test(`typing indicator has the color of the IM status (${im_status})`, async () => {
+        const pyEnv = await startServer();
+        const userId = pyEnv["res.users"].create({ name: "Demo", im_status });
+        const partnerId = pyEnv["res.partner"].create({ name: "Demo", user_ids: [userId] });
+        const channelId = pyEnv["discuss.channel"].create({
+            channel_member_ids: [
+                Command.create({ partner_id: serverState.partnerId }),
+                Command.create({ partner_id: partnerId }),
+            ],
+            channel_type: "group",
+        });
+        await start();
+        await openDiscuss(channelId);
+        withUser(userId, () =>
+            rpc("/discuss/channel/notify_typing", { channel_id: channelId, is_typing: true })
+        );
+        const indicator = `.${colorClass} > .rounded-pill:has([title='Demo is typing...'])`;
+        const { color } = getComputedStyle(await waitFor(`${indicator}:count(3)`));
+        expect(indicator).toHaveStyle({ backgroundColor: color });
+    });
+}
+
 test("show typing in member list", async () => {
     const pyEnv = await startServer();
     const userId = pyEnv["res.users"].create({ name: "Other 10" });

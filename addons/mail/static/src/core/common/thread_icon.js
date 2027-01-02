@@ -20,6 +20,7 @@ export class ThreadIcon extends Component {
             typing: t.boolean().optional(),
         });
         this.attClassObjectToString = attClassObjectToString;
+        this.getImStatusColorClass = ImStatus.getColorClass;
     }
 
     get channel() {
