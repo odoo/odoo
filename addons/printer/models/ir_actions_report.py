@@ -97,6 +97,8 @@ class IrActionsReport(models.Model):
         if not len(self.printer_ids.exists()):
             return res
 
+        if isinstance(docids, models.Model):
+            docids = docids.ids
         res["context"] = {
             **dict(res.get("context", {})),
             "report_id": self.id,
