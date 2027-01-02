@@ -128,7 +128,7 @@ export class ImageCrop extends Component {
 
         // todo: check that the mutations of loadImage are not problematic (they most probably are).
         Object.assign(this.media.dataset, await loadImageInfo(this.media));
-        const isIllustration = /^\/(?:html|web)_editor\/shape\/illustration\//.test(
+        const isIllustration = /^\/html_editor\/shape\/illustration\//.test(
             this.media.dataset.originalSrc
         );
         this.uncroppable = false;
