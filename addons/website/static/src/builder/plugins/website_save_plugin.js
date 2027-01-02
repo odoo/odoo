@@ -9,6 +9,10 @@ const ATTRS_TO_TRANSLATE = {
 
 /**
  * @typedef {((context: Object) => context)[]} save_element_context_processors
+ *
+ * @typedef {(() => Promise<void>)[]} on_editor_will_close_after_save_handlers
+ * Called concurrently once the page is saved, before the user leaves the edit
+ * mode. Not called by the saves after which the editor is opened again.
  */
 
 export class WebsiteSavePlugin extends Plugin {

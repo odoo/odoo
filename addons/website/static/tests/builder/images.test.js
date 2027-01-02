@@ -201,6 +201,7 @@ test("pasted/dropped images are converted to attachments on save in website edit
     // Save and check if image has been saved as attachment
     await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
     await expect.waitForSteps(["add_data", "save"]);
+    await waitForNone(".o_hb_snippets_top_actions");
 });
 
 test("pasted/dropped images are converted to attachments on snippet save", async () => {
@@ -278,6 +279,7 @@ test("pasted/dropped images are converted to attachments on snippet save", async
     // Save and check if image of section 2 has been saved as attachment
     await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
     await expect.waitForSteps(["add_data image-2.png", "save"]);
+    await waitForNone(".o_hb_snippets_top_actions");
 });
 
 describe("Image format/optimize", () => {

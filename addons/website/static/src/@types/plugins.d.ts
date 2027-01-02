@@ -32,7 +32,7 @@ declare module "plugins" {
     import { MediaTranslationPlugin } from "@website/builder/plugins/translation/options/media_translation_plugin";
     import { TranslateWebpageOptionPlugin } from "@website/builder/plugins/translation/options/translate_webpage_option_plugin";
     import { on_nodes_marked_translatable_handlers, TranslationPlugin } from "@website/builder/plugins/translation/translation_plugin";
-    import { save_element_context_processors } from "@website/builder/plugins/website_save_plugin";
+    import { on_editor_will_close_after_save_handlers, save_element_context_processors } from "@website/builder/plugins/website_save_plugin";
     import { force_background_translation_state_selectors } from "@website/builder/plugins/translation/repeat_translation_state_plugin";
     import { ValueHistoryPlugin } from "@website/builder/plugins/value_history_plugin";
     import { WebsiteBridgePlugin } from "@website/builder/plugins/website_bridge_plugin";
@@ -80,6 +80,7 @@ declare module "plugins" {
         // Handlers
         on_content_manually_updated_handlers: on_content_manually_updated_handlers;
         on_dynamic_snippet_template_updated_handlers: on_dynamic_snippet_template_updated_handlers;
+        on_editor_will_close_after_save_handlers: on_editor_will_close_after_save_handlers;
         on_hover_animation_mode_cleaned_handlers: on_hover_animation_mode_cleaned_handlers;
         on_hover_animation_mode_applied_handlers: on_hover_animation_mode_applied_handlers;
         on_nodes_marked_translatable_handlers: on_nodes_marked_translatable_handlers;

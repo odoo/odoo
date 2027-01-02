@@ -44,6 +44,7 @@ export class MailingListSubscribeOptionPlugin extends Plugin {
                     confirm: async () => {
                         // TODO properly save and redirect.
                         await this.dependencies.savePlugin.save();
+                        await Promise.all(this.trigger("on_editor_will_close_after_save_handlers"));
                         window.location.href =
                             "/odoo/action-mass_mailing.action_view_mass_mailing_lists";
                     },

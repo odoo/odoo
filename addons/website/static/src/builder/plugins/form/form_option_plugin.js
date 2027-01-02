@@ -1247,6 +1247,7 @@ export class PromptSaveRedirectAction extends BuilderAction {
                 confirmLabel: _t("Save and Redirect"),
                 confirm: async () => {
                     await this.dependencies.savePlugin.save();
+                    await Promise.all(this.trigger("on_editor_will_close_after_save_handlers"));
                     await this.config.closeEditor();
                     redirectToAction(mainParam);
                     resolve();

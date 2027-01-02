@@ -464,6 +464,7 @@ export class SwitchThemeAction extends BuilderAction {
         }
         // TODO not reload in savePlugin.save ?
         await this.dependencies.savePlugin.save(/* not in translation */);
+        await Promise.all(this.trigger("on_editor_will_close_after_save_handlers"));
         // TODO doAction in savePlugin.save ?
         this.services.action.doAction("website.theme_install_kanban_action", {});
     }
