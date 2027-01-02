@@ -1138,6 +1138,21 @@ class Picking(models.Model):
                     picking.name = picking_type.sequence_id.next_by_id()
                     vals['location_id'] = picking_type.default_location_src_id.id
                     vals['location_dest_id'] = picking_type.default_location_dest_id.id
+
+        if 'owner_id' in vals and not vals['owner_id']:  # if the owner is being removed
+            pickings = self.filtered('owner_id')
+            if pickings:
+                moves_to_clear = pickings.move_ids.filtered(  # Get stock moves related to this picking to clear the owner on the stock moves too
+                    lambda m: m.state not in ('done', 'cancel')
+                )
+                lines_to_clear = moves_to_clear.filtered(  # Do the same with stock move lines
+                    lambda m: m._should_bypass_reservation()
+                ).move_line_ids.filtered(
+                    lambda ml: ml.owner_id == ml.picking_id.owner_id
+                )
+                moves_to_clear.restrict_partner_id = False
+                lines_to_clear.owner_id = False
+
         res = super(Picking, self).write(vals)
         if vals.get('signature'):
             for picking in self:
