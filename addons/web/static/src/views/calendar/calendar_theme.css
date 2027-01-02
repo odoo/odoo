@@ -144,6 +144,11 @@
     background-color: var(--o-calendar-faint);
 }
 
+/* A year leaves the days out of its months blank */
+.o_calendar_fc_view_dayGridMonth .o_calendar_day[aria-disabled] {
+    background-color: var(--o-calendar-neutral);
+}
+
 /* Time grid (day and week) */
 .o_calendar_fc_view_timeGridDay,
 .o_calendar_fc_view_timeGridWeek {
