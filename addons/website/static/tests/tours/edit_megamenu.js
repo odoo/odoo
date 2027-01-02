@@ -7,6 +7,7 @@ import {
     openLinkPopup,
     registerWebsitePreviewTour,
     clickToolbarButton,
+    selectFullText,
     unfoldOptionsGroup,
 } from "@website/js/tours/tour_utils";
 
@@ -260,11 +261,10 @@ registerWebsitePreviewTour(
         // Edit a menu item
         clickOnExtraMenuItem({}, true),
         toggleMegaMenu({}),
-        {
-            content: "Select the first menu link of the first column",
-            trigger: ":iframe .s_mega_menu_odoo_menu .row > div:first-child .nav > :first-child",
-            run: "click",
-        },
+        selectFullText(
+            "first menu link of the first column",
+            ".s_mega_menu_odoo_menu .row > div:first-child .nav > :first-child"
+        ),
         // Change MegaMenu template
         ...unfoldOptionsGroup("Mega Menu"),
         ...changeOptionInPopover("Mega Menu", "Template", "[title='Big Icons Subtitles']"),
