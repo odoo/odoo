@@ -1119,105 +1119,110 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.product_fifo_auto.categ_id.property_valuation = 'real_time'
         quantity = 50.0
         self.product_fifo_auto.list_price = 1.5
-        self.product_fifo_auto.standard_price = 2.0
-        unit_12 = self.env['uom.uom'].create({
-            'name': 'Pack of 12 units',
-            'relative_factor': 12,
-            'relative_uom_id': self.env.ref('uom.product_uom_unit').id,
-        })
+        # Valuation compares dates: a move in the same second as the cost change would be revalued
+        with freeze_time(fields.Datetime.now()) as frozen:
+            self.product_fifo_auto.standard_price = 2.0
+            frozen.tick(timedelta(seconds=1))
+            unit_12 = self.env['uom.uom'].create({
+                'name': 'Pack of 12 units',
+                'relative_factor': 12,
+                'relative_uom_id': self.env.ref('uom.product_uom_unit').id,
+            })
 
-        # Create, confirm and deliver a sale order for 12@1.5 without reception with std_price = 2.0 (SO1)
-        so_1 = self.env['sale.order'].sudo().create({
-            'partner_id': self.owner.id,
-            'order_line': [Command.create({
-                'name': self.product_fifo_auto.name,
-                'product_id': self.product_fifo_auto.id,
-                'product_uom_qty': 1,
-                'product_uom_id': unit_12.id,
-                'price_unit': 18,
-                'tax_ids': False,  # no love taxes amls
-            })],
-        })
-        so_1.action_confirm()
-        so_1.picking_ids.move_ids.write({'quantity': 12, 'picked': True})
-        so_1.picking_ids.button_validate()
+            # Create, confirm and deliver a sale order for 12@1.5 without reception with std_price = 2.0 (SO1)
+            so_1 = self.env['sale.order'].sudo().create({
+                'partner_id': self.owner.id,
+                'order_line': [Command.create({
+                    'name': self.product_fifo_auto.name,
+                    'product_id': self.product_fifo_auto.id,
+                    'product_uom_qty': 1,
+                    'product_uom_id': unit_12.id,
+                    'price_unit': 18,
+                    'tax_ids': False,  # no love taxes amls
+                })],
+            })
+            so_1.action_confirm()
+            so_1.picking_ids.move_ids.write({'quantity': 12, 'picked': True})
+            so_1.picking_ids.button_validate()
 
-        # Invoice the sale order.
-        invoice_1 = so_1._create_invoices()
-        invoice_1.action_post()
+            # Invoice the sale order.
+            invoice_1 = so_1._create_invoices()
+            invoice_1.action_post()
 
-        # Invoice 1
+            # Invoice 1
 
-        # Correct Journal Items
+            # Correct Journal Items
 
-        # Name                            Debit       Credit
+            # Name                            Debit       Credit
 
-        # Product Sales                    0.00$      18.00$
-        # Account Receivable              18.00$       0.00$
-        # Default Account Stock Out        0.00$      24.00$
-        # Expenses                        24.00$       0.00$
+            # Product Sales                    0.00$      18.00$
+            # Account Receivable              18.00$       0.00$
+            # Default Account Stock Out        0.00$      24.00$
+            # Expenses                        24.00$       0.00$
 
-        aml = invoice_1.line_ids
-        # Product Sales
-        self.assertEqual(aml[0].debit, 0.0)
-        self.assertEqual(aml[0].credit, 18.0)
-        # Account Receivable
-        self.assertEqual(aml[1].debit, 18.0)
-        self.assertEqual(aml[1].credit, 0.0)
-        # Default Account Stock Out
-        self.assertEqual(aml[2].debit, 0.0)
-        self.assertEqual(aml[2].credit, 24.0)
-        # Expenses
-        self.assertEqual(aml[3].debit, 24.0)
-        self.assertEqual(aml[3].credit, 0.0)
+            aml = invoice_1.line_ids
+            # Product Sales
+            self.assertEqual(aml[0].debit, 0.0)
+            self.assertEqual(aml[0].credit, 18.0)
+            # Account Receivable
+            self.assertEqual(aml[1].debit, 18.0)
+            self.assertEqual(aml[1].credit, 0.0)
+            # Default Account Stock Out
+            self.assertEqual(aml[2].debit, 0.0)
+            self.assertEqual(aml[2].credit, 24.0)
+            # Expenses
+            self.assertEqual(aml[3].debit, 24.0)
+            self.assertEqual(aml[3].credit, 0.0)
 
-        # Create stock move 1
-        self._make_in_move(self.product_fifo_auto, quantity, 1.0)
+            # Create stock move 1
+            frozen.tick(timedelta(seconds=1))
+            self._make_in_move(self.product_fifo_auto, quantity, 1.0)
+            frozen.tick(timedelta(seconds=1))
 
-        # Create, confirm and deliver a sale order for 12@1.5 with reception (50 * 1.0, 50 * 0.0)(SO2)
-        so_2 = self.env['sale.order'].sudo().create({
-            'partner_id': self.owner.id,
-            'order_line': [Command.create({
-                'name': self.product_fifo_auto.name,
-                'product_id': self.product_fifo_auto.id,
-                'product_uom_qty': 1,
-                'product_uom_id': unit_12.id,
-                'price_unit': 18,
-                'tax_ids': False,  # no love taxes amls
-            })],
-        })
-        so_2.action_confirm()
-        so_2.picking_ids.move_ids.write({'quantity': 12, 'picked': True})
-        so_2.picking_ids.button_validate()
+            # Create, confirm and deliver a sale order for 12@1.5 with reception (50 * 1.0, 50 * 0.0)(SO2)
+            so_2 = self.env['sale.order'].sudo().create({
+                'partner_id': self.owner.id,
+                'order_line': [Command.create({
+                    'name': self.product_fifo_auto.name,
+                    'product_id': self.product_fifo_auto.id,
+                    'product_uom_qty': 1,
+                    'product_uom_id': unit_12.id,
+                    'price_unit': 18,
+                    'tax_ids': False,  # no love taxes amls
+                })],
+            })
+            so_2.action_confirm()
+            so_2.picking_ids.move_ids.write({'quantity': 12, 'picked': True})
+            so_2.picking_ids.button_validate()
 
-        # Invoice the sale order.
-        invoice_2 = so_2._create_invoices()
-        invoice_2.action_post()
+            # Invoice the sale order.
+            invoice_2 = so_2._create_invoices()
+            invoice_2.action_post()
 
-        # Invoice 2
+            # Invoice 2
 
-        # Correct Journal Items
+            # Correct Journal Items
 
-        # Name                            Debit       Credit
+            # Name                            Debit       Credit
 
-        # Product Sales                    0.00$       18.0$
-        # Account Receivable              18.00$        0.0$
-        # Default Account Stock Out        0.00$       12.0$
-        # Expenses                        12.00$        0.0$
+            # Product Sales                    0.00$       18.0$
+            # Account Receivable              18.00$        0.0$
+            # Default Account Stock Out        0.00$       12.0$
+            # Expenses                        12.00$        0.0$
 
-        aml = invoice_2.line_ids
-        # Product Sales
-        self.assertEqual(aml[0].debit, 0.0)
-        self.assertEqual(aml[0].credit, 18.0)
-        # Account Receivable
-        self.assertEqual(aml[1].debit, 18.0)
-        self.assertEqual(aml[1].credit, 0.0)
-        # Default Account Stock Out
-        self.assertEqual(aml[2].debit, 0.0)
-        self.assertEqual(aml[2].credit, 12.0)
-        # Expenses
-        self.assertEqual(aml[3].debit, 12.0)
-        self.assertEqual(aml[3].credit, 0.0)
+            aml = invoice_2.line_ids
+            # Product Sales
+            self.assertEqual(aml[0].debit, 0.0)
+            self.assertEqual(aml[0].credit, 18.0)
+            # Account Receivable
+            self.assertEqual(aml[1].debit, 18.0)
+            self.assertEqual(aml[1].credit, 0.0)
+            # Default Account Stock Out
+            self.assertEqual(aml[2].debit, 0.0)
+            self.assertEqual(aml[2].credit, 12.0)
+            # Expenses
+            self.assertEqual(aml[3].debit, 12.0)
+            self.assertEqual(aml[3].credit, 0.0)
 
     def test_fifo_return_and_credit_note(self):
         """When posting a credit note for a returned product, the COGS is re-evaluated
