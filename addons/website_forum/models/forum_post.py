@@ -3,6 +3,7 @@
 import logging
 import math
 import re
+from collections import defaultdict
 from collections.abc import Iterable
 from datetime import datetime
 
@@ -86,6 +87,9 @@ class ForumPost(models.Model):
         'forum.post', 'parent_id', string='Post Answers',
         ui_domain="[('forum_id', '=', forum_id)]")
     child_count = fields.Integer('Answers', compute='_compute_child_count', store=True)
+    list_answer_ids = fields.Many2many(
+        'forum.post', string='Answers Shown in Lists', compute='_compute_list_answer_ids',
+        help="The last 4 answers in the default order, not written by the author of the question.")
     uid_has_answered = fields.Boolean('Has Answered', compute='_compute_uid_has_answered')
     has_validated_answer = fields.Boolean(
         'Is answered',
@@ -284,10 +288,53 @@ class ForumPost(models.Model):
         for post in self:
             post.child_count = len(post.child_ids)
 
+    @api.depends(
+        'create_uid', 'child_ids.create_uid', 'child_ids.is_correct',
+        'child_ids.vote_count', 'child_ids.last_activity_date',
+    )
+    @api.depends_context('uid')
+    def _compute_list_answer_ids(self):
+        Post = self.env['forum.post']
+        Post.flush_model(['parent_id', 'create_uid', 'is_correct', 'vote_count', 'last_activity_date'])
+        query = Post._search([('parent_id', 'in', self.ids)])
+        table = query.table
+        query.add_where(SQL(
+            "%s IS DISTINCT FROM (SELECT question.create_uid FROM %s AS question WHERE question.id = %s)",
+            table.create_uid, SQL.identifier(Post._table), table.parent_id,
+        ))
+        # number the answers from the last one in the default order, the id
+        # breaking the ties
+        reverse_order = SQL(
+            "%s, %s DESC", Post._order_to_sql(table, Post._order, reverse=True), table.id,
+        )
+        rows = self.env.execute_query(SQL(
+            """ SELECT parent_id, id FROM (%s) AS answers
+                WHERE position <= 4
+                ORDER BY parent_id, position DESC """,
+            query.select(
+                SQL("%s AS parent_id", table.parent_id),
+                SQL("%s AS id", table.id),
+                SQL("ROW_NUMBER() OVER (PARTITION BY %s ORDER BY %s) AS position",
+                    table.parent_id, reverse_order),
+            ),
+        )) if not query.is_empty() else []
+        answer_ids = defaultdict(list)
+        for question_id, answer_id in rows:
+            answer_ids[question_id].append(answer_id)
+        for post in self:
+            post.list_answer_ids = Post.browse(answer_ids[post.id])
+
     @api.depends_context('uid')
     def _compute_uid_has_answered(self):
+        answered_ids = {
+            question.id
+            for [question] in self.env['forum.post']._read_group(
+                [('parent_id', 'in', self.ids), ('create_uid', '=', self.env.uid)],
+                ['parent_id'],
+            )
+        }
         for post in self:
-            post.uid_has_answered = post.env.uid in post.child_ids.create_uid.ids
+            post.uid_has_answered = post.id in answered_ids
 
     @api.depends('child_ids.is_correct')
     def _compute_has_validated_answer(self):
@@ -876,15 +923,10 @@ class ForumPost(models.Model):
         self.ensure_one()
         if self.parent_id:
             return {}
-        correct_post = None
-        suggested_posts = []
-        for child in self.child_ids.filtered(lambda post: post.state != 'flagged'):
-            if child.is_correct and not correct_post:
-                correct_post = child
-            elif not child.is_correct and len(suggested_posts) < 5:
-                suggested_posts.append(child)
-            if correct_post and len(suggested_posts) >= 5:
-                break
+        Post = self.env['forum.post']
+        domain = Domain('parent_id', '=', self.id) & Domain('state', '!=', 'flagged')
+        correct_post = Post.search(domain & Domain('is_correct', '=', True), limit=1)
+        suggested_posts = Post.search(domain & Domain('is_correct', '=', False), limit=5)
         if not correct_post and not suggested_posts:
             return {}
         main_entity = self._prepare_question_jsonld_vals()
@@ -913,7 +955,10 @@ class ForumPost(models.Model):
         }
         if date_modified := self._to_iso_datetime(self.write_date_content):
             vals['dateModified'] = date_modified
-        if replies := self.child_ids.filtered(lambda post: post.state != 'flagged')[:5]:
+        replies = self.env['forum.post'].search(
+            [('parent_id', '=', self.id), ('state', '!=', 'flagged')], limit=5,
+        )
+        if replies:
             vals['comment'] = [
                 reply._prepare_reply_jsonld_vals('Comment')
                 for reply in replies
@@ -1010,6 +1055,49 @@ class ForumPost(models.Model):
             data['tag_ids'] = post.tag_ids.read(['name'])
             data['image_url'] = self.env['website'].image_url(post.create_uid, 'avatar_128')
         return results_data
+
+    def _get_answers_domain(self):
+        """Return the domain of the answers of this question shown to the
+        current user: flagged answers are only shown to moderators."""
+        self.ensure_one()
+        domain = Domain('parent_id', '=', self.id)
+        if not self.can_moderate:
+            domain &= Domain('state', '!=', 'flagged')
+        return domain
+
+    def _get_answers_page(self, page=1, limit=20):
+        """Return the answers of the given page of this question, and the
+        number of answers on all pages."""
+        domain = self._get_answers_domain()
+        Post = self.env['forum.post']
+        answers = Post.search(domain, offset=(page - 1) * limit, limit=limit)
+        return answers, Post.search_count(domain)
+
+    def _get_answer_page(self, limit=20):
+        """Return the number of the page of its question where this answer is
+        shown, 1 when it is not shown."""
+        self.ensure_one()
+        answer_ids = self.env['forum.post'].search(self.parent_id._get_answers_domain()).ids
+        if self.id not in answer_ids:
+            return 1
+        return answer_ids.index(self.id) // limit + 1
+
+    def _get_uid_answer(self):
+        """Return the first answer of the current user to this question, if any."""
+        self.ensure_one()
+        return self.env['forum.post'].search(
+            [('parent_id', '=', self.id), ('create_uid', '=', self.env.uid)], limit=1,
+        )
+
+    def _get_answer_author_ids(self):
+        """Return the ids of the users who answered this question."""
+        self.ensure_one()
+        return {
+            author.id
+            for [author] in self.env['forum.post']._read_group(
+                [('parent_id', '=', self.id)], ['create_uid'],
+            )
+        }
 
     def _get_related_posts(self, limit=5):
         """Return at most a list of {limit} posts related to the main post, based on tag

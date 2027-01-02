@@ -5,6 +5,7 @@ import json
 
 from lxml import html
 
+from odoo import fields
 from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.addons.website.tests.common import set_url_code
 from odoo.addons.website_forum.controllers.website_forum import WebsiteForum
@@ -12,7 +13,7 @@ from odoo.tests import tagged
 
 from odoo.addons.website_forum.tests.common import KARMA, TestForumCommon
 from odoo.exceptions import AccessError
-from odoo.tests.common import HttpCase
+from odoo.tests.common import HttpCase, JsonRpcException
 from odoo.tools import mute_logger
 
 
@@ -156,3 +157,168 @@ class TestForumController(TestForumCommon, HttpCase):
         self.assertNotIn(hidden_question.name, [item['name'] for item in items])
         for item in items:
             self.assertTrue(item['url'].startswith(f'{self.base_url()}/fr/forum/'))
+
+    def test_question_page_answer_authors(self):
+        """The question page tells apart the comments of the users who answered."""
+        self.forum_1.mode = 'discussions'
+        self.user_employee.karma = KARMA['ans']
+        question = self.forum_post(self.env, self.user_admin, self.forum_1)
+        Post = self.env['forum.post']
+        admin_answer = Post.with_user(self.user_admin).create({
+            'name': 'Admin answer', 'forum_id': self.forum_1.id, 'parent_id': question.id,
+        })
+        Post.with_user(self.user_employee).create({
+            'name': 'Employee answer', 'forum_id': self.forum_1.id, 'parent_id': question.id,
+        })
+        Comment = self.env['forum.post.comment']
+        answerer_comment = Comment.with_user(self.user_employee).create({
+            'post_id': question.id, 'body': 'Comment by an answerer',
+        })
+        other_comment = Comment.with_user(self.user_employee_2).create({
+            'post_id': question.id, 'body': 'Comment by someone else',
+        })
+
+        self.authenticate('admin', 'admin')
+        res = self.url_open(question.website_url)
+        self.assertEqual(res.status_code, 200)
+        root = html.fromstring(res.content)
+        convert_actions = root.xpath('//form[contains(@action, "/convert_to_answer")]/@action')
+        self.assertEqual(len(convert_actions), 1)
+        self.assertTrue(convert_actions[0].endswith(
+            f'/comment/{self.env["ir.http"]._slug(other_comment)}/convert_to_answer'))
+        self.assertNotIn(f'/comment/{self.env["ir.http"]._slug(answerer_comment)}/', convert_actions[0])
+        self.assertEqual(root.xpath('//a[contains(., "View my answer")]/@href'),
+                         [f'#answer-{admin_answer.id}'])
+
+        res = self.url_open(
+            f'/forum/{self.env["ir.http"]._slug(self.forum_1)}'
+            f'/question/{self.env["ir.http"]._slug(question)}/edit_answer',
+            allow_redirects=False,
+        )
+        self.assertEqual(res.status_code, 303)
+        self.assertTrue(res.headers['Location'].endswith(
+            f'/post/{self.env["ir.http"]._slug(admin_answer)}/edit'))
+
+    def _create_answers(self, question, count):
+        now = fields.Datetime.now()
+        return self.env['forum.post'].create([{
+            'name': f'Answer {i}',
+            'forum_id': question.forum_id.id,
+            'parent_id': question.id,
+            'last_activity_date': fields.Datetime.subtract(now, minutes=i + 1),
+        } for i in range(count)])
+
+    def _get_displayed_answers(self, url, expected_status=200):
+        res = self.url_open(url)
+        self.assertEqual(res.status_code, expected_status)
+        root = html.fromstring(res.content)
+        answer_ids = [int(anchor_id.removeprefix('answer-'))
+                      for anchor_id in root.xpath('//a[starts-with(@id, "answer-")]/@id')]
+        return self.env['forum.post'].browse(answer_ids), root
+
+    def test_question_page_answers_pagination(self):
+        self.forum_1.mode = 'discussions'
+        question = self.forum_post(self.env, self.user_admin, self.forum_1)
+        answers = self._create_answers(question, 45)
+        answers[30].is_correct = True
+        ordered_answers = answers[30] | answers[:30] | answers[31:]
+        page_size = WebsiteForum._answer_per_page
+
+        displayed, root = self._get_displayed_answers(question.website_url)
+        self.assertEqual(displayed, ordered_answers[:page_size])
+        self.assertIn(f'{question.website_url}/page/2', root.xpath('//ul[hasclass("pagination")]//a/@href'))
+
+        displayed, root = self._get_displayed_answers(f'{question.website_url}/page/2')
+        self.assertEqual(displayed, ordered_answers[page_size:2 * page_size])
+        self.assertEqual(root.xpath('//link[@rel="canonical"]/@href'),
+                         [f'{self.base_url()}{question.website_url}/page/2'])
+
+        displayed, _root = self._get_displayed_answers(f'{question.website_url}/page/3')
+        self.assertEqual(displayed, ordered_answers[2 * page_size:])
+
+        self._get_displayed_answers(f'{question.website_url}/page/4', expected_status=404)
+
+    def test_question_page_answers_pagination_flagged(self):
+        """Flagged answers are only shown, and counted in the pages, for moderators."""
+        self.forum_1.mode = 'discussions'
+        question = self.forum_post(self.env, self.user_admin, self.forum_1)
+        answers = self._create_answers(question, 22)
+        answers[:3].state = 'flagged'
+        page_size = WebsiteForum._answer_per_page
+
+        displayed, root = self._get_displayed_answers(question.website_url)
+        self.assertEqual(displayed, answers[3:3 + page_size])
+        self.assertFalse(root.xpath('//ul[hasclass("pagination")]'))
+        self._get_displayed_answers(f'{question.website_url}/page/2', expected_status=404)
+
+        self.authenticate('admin', 'admin')
+        displayed, _root = self._get_displayed_answers(question.website_url)
+        self.assertEqual(displayed, answers[:page_size])
+        displayed, _root = self._get_displayed_answers(f'{question.website_url}/page/2')
+        self.assertEqual(displayed, answers[page_size:])
+
+    def _assert_answer_redirect(self, answer, expected_path):
+        res = self.url_open(answer.website_url, allow_redirects=False)
+        self.assertEqual(res.status_code, 302)
+        self.assertTrue(res.headers['Location'].endswith(f'{expected_path}#answer-{answer.id}'),
+                        res.headers['Location'])
+
+    def test_answer_url_redirects_to_its_page(self):
+        self.forum_1.mode = 'discussions'
+        question = self.forum_post(self.env, self.user_admin, self.forum_1)
+        answers = self._create_answers(question, 45)
+
+        self._assert_answer_redirect(answers[0], question.website_url)
+        self._assert_answer_redirect(answers[19], question.website_url)
+        self._assert_answer_redirect(answers[20], f'{question.website_url}/page/2')
+        self._assert_answer_redirect(answers[44], f'{question.website_url}/page/3')
+
+    def test_answer_url_redirects_to_its_page_flagged(self):
+        """Flagged answers only count in the position of an answer for moderators."""
+        self.forum_1.mode = 'discussions'
+        question = self.forum_post(self.env, self.user_admin, self.forum_1)
+        answers = self._create_answers(question, 22)
+        answers[:3].state = 'flagged'
+
+        self._assert_answer_redirect(answers[21], question.website_url)
+        self.authenticate('admin', 'admin')
+        self._assert_answer_redirect(answers[21], f'{question.website_url}/page/2')
+
+    def test_view_my_answer_on_another_page(self):
+        self.forum_1.mode = 'discussions'
+        question = self.forum_post(self.env, self.user_employee_2, self.forum_1)
+        self._create_answers(question, WebsiteForum._answer_per_page)
+        admin_answer = self.env['forum.post'].with_user(self.user_admin).create({
+            'name': 'Admin answer',
+            'forum_id': self.forum_1.id,
+            'parent_id': question.id,
+            'last_activity_date': fields.Datetime.subtract(fields.Datetime.now(), days=1),
+        })
+
+        self.authenticate('admin', 'admin')
+        _displayed, root = self._get_displayed_answers(question.website_url)
+        self.assertEqual(root.xpath('//a[contains(., "View my answer")]/@href'), [admin_answer.website_url])
+        _displayed, root = self._get_displayed_answers(f'{question.website_url}/page/2')
+        self.assertEqual(root.xpath('//a[contains(., "View my answer")]/@href'), [f'#answer-{admin_answer.id}'])
+
+    def test_answer_url_route(self):
+        self.forum_1.mode = 'discussions'
+        question, other_question = (
+            self.forum_post(self.env, self.user_admin, self.forum_1) for _i in range(2))
+        answers = self._create_answers(question, 45)
+        other_answer = self._create_answers(other_question, 1)
+        answers[44].state = 'flagged'
+        route = f'/forum/{self.forum_1.id}/{question.id}/answer_url'
+
+        self.assertEqual(self.make_jsonrpc_request(route, {'answer_id': answers[43].id}),
+                         f'{question.website_url}/page/3#answer-{answers[43].id}')
+        self.assertFalse(self.make_jsonrpc_request(route, {'answer_id': other_answer.id}))
+        self.assertFalse(self.make_jsonrpc_request(route, {'answer_id': answers[44].id}))
+
+        question.state = 'pending'
+        with self.assertRaises(JsonRpcException), mute_logger('odoo.http'):
+            self.make_jsonrpc_request(route, {'answer_id': answers[43].id})
+
+        self.authenticate('admin', 'admin')
+        self.assertEqual(self.make_jsonrpc_request(route, {'answer_id': answers[44].id}),
+                         f'{question.website_url}/page/3#answer-{answers[44].id}')

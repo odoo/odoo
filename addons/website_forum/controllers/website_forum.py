@@ -23,6 +23,7 @@ _logger = logging.getLogger(__name__)
 
 class WebsiteForum(WebsiteProfile):
     _post_per_page = 10
+    _answer_per_page = 20
     _user_per_page = 30
 
     def _prepare_user_values(self, **kwargs):
@@ -307,9 +308,25 @@ class WebsiteForum(WebsiteProfile):
             if not qs or qs.lower() in loc:
                 yield {'loc': loc, 'lastmod': forum_post.write_date.date()}
 
-    def _prepare_question_template_vals(self, forum, post, question):
+    def _get_answer_url(self, answer):
+        """Return the URL of the page of its question where the answer is shown,
+        scrolled to the answer."""
+        slug = request.env['ir.http']._slug
+        page = answer._get_answer_page(self._answer_per_page)
+        page_path = f'/page/{page}' if page > 1 else ''
+        return f'/forum/{slug(answer.forum_id)}/{slug(answer.parent_id)}{page_path}#answer-{answer.id}'
+
+    def _prepare_question_template_vals(self, forum, post, question, page=1):
         values = self._prepare_user_values(forum=forum, searches=post)
+        answers, answer_count = question._get_answers_page(page, self._answer_per_page)
+        if page > 1 and not answers:
+            raise werkzeug.exceptions.NotFound()
+        slug = request.env['ir.http']._slug
         values.update({
+            'answers': answers,
+            'answer_pager': self.env.website.pager(
+                url=f'/forum/{slug(forum)}/{slug(question)}', total=answer_count,
+                page=page, step=self._answer_per_page),
             'main_object': question,
             'edit_in_backend': True,
             'question': question,
@@ -321,28 +338,45 @@ class WebsiteForum(WebsiteProfile):
         })
         return values
 
-    @http.route('/forum/<model("forum.forum"):forum>/<model("forum.post"):question>',
+    @http.route(['/forum/<model("forum.forum"):forum>/<model("forum.post"):question>',
+                 '/forum/<model("forum.forum"):forum>/<model("forum.post"):question>/page/<int:page>'],
                 type='http', auth="public", website=True, sitemap=sitemap_forum_post)
-    def question(self, forum, question, **post):
+    def question(self, forum, question, page=1, **post):
         if not forum.active:
             return request.render("website_forum.header", {'forum': forum})
+        self._check_post_visible(forum, question)
 
+        if question.parent_id:
+            # temporary redirect: the page of the answer changes with new answers and votes
+            return request.redirect(self._get_answer_url(question), 302)
+        values = self._prepare_question_template_vals(forum, post, question, page=page)
+
+        return request.render("website_forum.post_description_full", values)
+
+    def _check_post_visible(self, forum, post):
         # Hide posts from abusers (negative karma), except for moderators
-        if not question.can_view:
+        if not post.can_view:
             raise werkzeug.exceptions.NotFound()
 
         # Hide pending posts from non-moderators and non-creator
         user = request.env.user
-        if question.state == 'pending' and user.karma < forum.karma_post and question.create_uid != user:
+        if post.state == 'pending' and user.karma < forum.karma_post and post.create_uid != user:
             raise werkzeug.exceptions.NotFound()
 
-        if question.parent_id:
-            slug = request.env['ir.http']._slug
-            redirect_url = f"/forum/{slug(forum)}/{slug(question.parent_id)}#answer-{question.id}"
-            return request.redirect(redirect_url, 301)
-        values = self._prepare_question_template_vals(forum, post, question)
-
-        return request.render("website_forum.post_description_full", values)
+    @http.route('/forum/<model("forum.forum"):forum>/<model("forum.post"):question>/answer_url',
+                type='jsonrpc', auth="public", website=True)
+    def question_answer_url(self, forum, question, answer_id):
+        """Return the URL of the page of the question showing the answer, or
+        False when the user cannot see that answer of the question."""
+        if not forum.active:
+            raise werkzeug.exceptions.NotFound()
+        self._check_post_visible(forum, question)
+        answer = request.env['forum.post'].search(
+            question._get_answers_domain() & Domain('id', '=', int(answer_id)), limit=1,
+        )
+        if not answer:
+            return False
+        return request.env['ir.http']._url_for(self._get_answer_url(answer))
 
     @http.route('/forum/<model("forum.forum"):forum>/question/<model("forum.post"):question>/toggle_favourite',
         type='jsonrpc', auth="user", methods=['POST'], website=True)
@@ -369,11 +403,8 @@ class WebsiteForum(WebsiteProfile):
     @http.route('/forum/<model("forum.forum"):forum>/question/<model("forum.post"):question>/edit_answer',
         type='http', auth="user", website=True)
     def question_edit_answer(self, forum, question, **kwargs):
-        for record in question.child_ids:
-            if record.create_uid.id == request.env.uid:
-                answer = record
-                break
-        else:
+        answer = question._get_uid_answer()
+        if not answer:
             raise werkzeug.exceptions.NotFound()
         slug = request.env['ir.http']._slug
         return request.redirect(f'/forum/{slug(forum)}/post/{slug(answer)}/edit')
@@ -659,7 +690,7 @@ class WebsiteForum(WebsiteProfile):
         post._mark_as_offensive(reason_id=int(kwargs.get('reason_id', False)))
         slug = request.env['ir.http']._slug
         if post.parent_id:
-            url = f'/forum/{slug(forum)}/{post.parent_id.id}/#answer-{post.id}'
+            url = self._get_answer_url(post)
         else:
             url = f'/forum/{slug(forum)}/{slug(post)}'
         return request.redirect(url)

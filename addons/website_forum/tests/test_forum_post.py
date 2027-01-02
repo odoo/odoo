@@ -175,3 +175,94 @@ class TestForumPost(TestForumCommon):
         post.with_user(self.user_employee).content = '<p><a href="https://my-website.com/shop">A</a></p>'
 
         self.assertEqual(post.content, '<p><a href="https://my-website.com/shop" rel="nofollow noopener noreferrer ugc">A</a></p>')
+
+    def test_answer_lookups(self):
+        Post = self.env['forum.post']
+        self.user_employee.karma = KARMA['ans']
+        other_question = Post.create({'name': 'Other question', 'forum_id': self.forum.id})
+        employee_answer = Post.with_user(self.user_employee).create({
+            'name': 'Employee answer',
+            'forum_id': self.forum.id,
+            'parent_id': other_question.id,
+        })
+        questions = self.post | other_question
+
+        self.assertEqual(questions.mapped('uid_has_answered'), [True, False])
+        self.assertEqual(
+            questions.with_user(self.user_employee).mapped('uid_has_answered'), [False, True])
+
+        self.assertEqual(self.post._get_uid_answer(), self.answer)
+        self.assertFalse(other_question._get_uid_answer())
+        self.assertFalse(self.post.with_user(self.user_employee)._get_uid_answer())
+        self.assertEqual(
+            other_question.with_user(self.user_employee)._get_uid_answer(), employee_answer)
+
+        self.assertEqual(self.post._get_answer_author_ids(), {self.answer.create_uid.id})
+        self.assertEqual(other_question._get_answer_author_ids(), {self.user_employee.id})
+
+    def test_jsonld_answers(self):
+        """The structured data lists the accepted answer and the first 5 other
+        answers, without flagged answers."""
+        self.forum.mode = 'discussions'
+        now = fields.Datetime.now()
+        answers = self.env['forum.post'].create([{
+            'name': f'Answer {i}',
+            'forum_id': self.forum.id,
+            'parent_id': self.post.id,
+            'last_activity_date': fields.Datetime.subtract(now, days=i + 1),
+        } for i in range(9)])
+        (self.answer | answers[:2]).state = 'flagged'
+        answers[5].is_correct = True
+
+        self.assertEqual(self.post._build_discussionforumposting_jsonld_vals()['comment'], [
+            answer._prepare_reply_jsonld_vals('Comment')
+            for answer in answers[5] | answers[2:5] | answers[6]
+        ])
+
+        self.forum.mode = 'questions'
+        main_entity = self.post._build_qapage_jsonld_vals()['mainEntity']
+        self.assertEqual(main_entity['acceptedAnswer'], answers[5]._prepare_reply_jsonld_vals())
+        self.assertEqual(main_entity['suggestedAnswer'], [
+            answer._prepare_reply_jsonld_vals() for answer in answers[2:5] | answers[6:8]
+        ])
+
+    def test_list_answer_ids(self):
+        """The answers shown in question lists are the last 4 answers, not
+        written by the author of the question, as the template used to read
+        them from child_ids."""
+        Post = self.env['forum.post']
+        self.forum.mode = 'discussions'
+        self.user_employee.karma = KARMA['ans']
+        other_question, unanswered_question = Post.create([
+            {'name': 'Other question', 'forum_id': self.forum.id},
+            {'name': 'Unanswered question', 'forum_id': self.forum.id},
+        ])
+        now = fields.Datetime.now()
+        dates = [fields.Datetime.subtract(now, minutes=minutes) for minutes in (1, 2, 3, 3, 3, 4, 5)]
+        answers = Post.with_user(self.user_employee).create([{
+            'name': f'Answer {i}',
+            'forum_id': self.forum.id,
+            'parent_id': self.post.id,
+            'last_activity_date': date,
+        } for i, date in enumerate(dates)] + [{
+            'name': f'Other answer {i}',
+            'forum_id': self.forum.id,
+            'parent_id': other_question.id,
+        } for i in range(2)])
+        answers[5].sudo().is_correct = True
+        self.env['forum.post.vote'].create({
+            'post_id': answers[6].id, 'user_id': self.user_employee_2.id, 'vote': '1',
+        })
+        questions = self.post | other_question | unanswered_question
+        self.env.invalidate_all()
+        expected = [
+            question.child_ids.filtered(lambda a: a.create_uid != question.create_uid)[-4:]
+            for question in questions
+        ]
+        self.env.invalidate_all()
+
+        self.assertEqual(questions.mapped('list_answer_ids'), expected[0] | expected[1])
+        for question, question_expected in zip(questions, expected):
+            self.assertEqual(question.list_answer_ids, question_expected)
+        self.assertNotIn(self.answer, questions.list_answer_ids)
+        self.assertEqual(len(self.post.list_answer_ids), 4)
