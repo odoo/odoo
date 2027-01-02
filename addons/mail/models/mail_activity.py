@@ -261,6 +261,7 @@ class MailActivity(models.Model):
             return 'planned'
 
     @api.depends('res_model', 'res_id', 'user_id')
+    @api.depends_context("uid")
     def _compute_can_write(self):
         valid_records = self._filtered_access('write')
         for record in self:
@@ -892,7 +893,8 @@ class MailActivity(models.Model):
     def _store_activity_fields(self, res: Store.FieldList):
         res.attr("activity_category")
         res.one("activity_type_id", ["name"])
-        res.extend(["can_write", "create_date"])
+        res.attr("can_write", version=False)
+        res.attr("create_date")
         res.one("create_uid", lambda res: res.one("partner_id", ["name"]))
         res.extend(["date_deadline", "date_done", "display_name", "icon", "note"])
         res.extend(["phone", "res_id", "res_model", "state", "summary"])
