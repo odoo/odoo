@@ -17,6 +17,12 @@ class IrMail_Server(models.Model):
         string='Mail template using this mail server',
         readonly=True)
 
+    smtp_outgoing_host = fields.Char('Outgoing email domain',
+        help='Many big providers send email with an IP/domain that do not match the one used to connect '
+        'to the SMTP server as a user. If you know (one of) your outgoing email domain(s), filling in this field'
+        'will help Odoo perform more accurate SPF/DKIM/DMARC checks to ensure your emails can be reliably delivered.'
+    )
+
     owner_user_id = fields.Many2one('res.users', 'Owner', copy=False)
 
     # Store the current time, and the number of emails we sent
@@ -104,3 +110,42 @@ class IrMail_Server(models.Model):
         0 fallbacks to 30 to avoid blocking servers.
         """
         return self.env['ir.config_parameter'].sudo().get_int('mail.server.personal.limit.minutes') or 30
+
+    @api.model
+    def _check_host(self, sender_email:str, mail_server_domain:str):
+        """
+        Trigger a predictive SPF host check to predict whether the given email address can send to the given mail server domain.
+        """
+        self.ensure_one()
+        return self.env['mail.spf.check.host'].check_host_mailserver_domain(sender_email, mail_server_domain)
+
+    def action_check_host(self):
+        """
+        Checks whether the emails in the from_filter are authorized to send email through this server's address.
+        """
+        self.ensure_one()
+        # use from from_filter
+        test_email_from = self._get_test_email_from()
+        mail_server = self.smtp_outgoing_host or self.smtp_host
+        spf_results = self._check_host(test_email_from, mail_server)
+
+        # format results
+        ar = []
+        for ip, (qualifier, exp) in spf_results.items():
+            ar.append(f'{ip}: {qualifier.name} {'with explaination ' + exp if exp else ''}')
+        result_str = '\n'.join(ar)
+        if any(val[0].name != 'PASS' for val in spf_results.values()):
+            notif_type = 'warning'
+        else:
+            notif_type = 'info'
+        
+        return {
+            'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'title': _(f'Results for SPF test using test email {test_email_from}'),
+                    'message': result_str,
+                    'type': notif_type,
+                    'sticky': True,
+                }
+        }
