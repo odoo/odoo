@@ -17,6 +17,7 @@ _logger = logging.getLogger(__name__)
 if not (importlib.util.find_spec('pdfminer') and importlib.util.find_spec('pdfminer.high_level')):
     _logger.warning("Attachment indexation of PDF documents is unavailable because the 'pdfminer.six' Python library cannot be found on the system. "
                     "You may install it from https://pypi.org/project/pdfminer.six/ (e.g. `pip3 install pdfminer.six`)")
+logging.getLogger("pdfminer").setLevel(logging.CRITICAL)
 
 FTYPES = ['docx', 'pptx', 'xlsx', 'opendoc', 'pdf']
 
@@ -102,7 +103,6 @@ class IrAttachment(models.Model):
 
         try:
             from openpyxl import load_workbook  # noqa: PLC0415
-            logging.getLogger("openpyxl").setLevel(logging.CRITICAL)
         except ImportError:
             _logger.info('openpyxl is not installed.')
             return ""
@@ -110,6 +110,8 @@ class IrAttachment(models.Model):
         f = io.BytesIO(bin_data)
         all_sheets = []
         try:
+            if not zipfile.is_zipfile(f):
+                return ""
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 workbook = load_workbook(f, data_only=True, read_only=True)
@@ -221,7 +223,6 @@ class IrAttachment(models.Model):
             from pdfminer.converter import TextConverter  # noqa: PLC0415
             from pdfminer.layout import LAParams  # noqa: PLC0415
             from pdfminer.pdfpage import PDFPage  # noqa: PLC0415
-            logging.getLogger("pdfminer").setLevel(logging.CRITICAL)
         except ImportError:
             # warned already during init of module
             return ""
