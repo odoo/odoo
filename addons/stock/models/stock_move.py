@@ -476,7 +476,7 @@ Please change the quantity done or the rounding precision of your unit of measur
             if move.state == 'done':
                 move.availability = move.product_qty
             else:
-                total_availability = self.env['stock.quant']._get_available_quantity(move.product_id, move.location_id) if move.product_id else 0.0
+                total_availability = self.env['stock.quant'].with_company(move.company_id)._get_available_quantity(move.product_id, move.location_id) if move.product_id else 0.0
                 move.availability = min(move.product_qty, total_availability)
 
     @api.depends('product_id', 'product_qty', 'picking_type_id', 'quantity', 'priority', 'state', 'product_uom_qty', 'location_id')
@@ -607,7 +607,7 @@ Please change the quantity done or the rounding precision of your unit of measur
                         }))
                         mls_without_lots -= move_line
                     else:  # No line without serial number, creates a new one.
-                        reserved_quants = self.env['stock.quant']._get_reserve_quantity(move.product_id, move.location_id, 1.0, lot_id=lot)
+                        reserved_quants = self.env['stock.quant'].with_company(move.company_id)._get_reserve_quantity(move.product_id, move.location_id, 1.0, lot_id=lot)
                         if reserved_quants and reserved_quants[0][0].lot_id:
                             move_line_vals = move._prepare_move_line_vals(quantity=0, reserved_quant=reserved_quants[0][0])
                         else:
@@ -2359,7 +2359,7 @@ Please change the quantity done or the rounding precision of your unit of measur
 
         # First reserve on quants
         if float_compare(_move_qty(qty), 0, precision_rounding=self.product_uom.rounding) > 0:
-            quants = self.env['stock.quant']._get_reserve_quantity(self.product_id, self.location_id, total_qty)
+            quants = self.env['stock.quant'].with_company(self.company_id)._get_reserve_quantity(self.product_id, self.location_id, total_qty)
             for quant, avail_qty in quants:
                 if quant.id in consumed_quant:
                     continue
