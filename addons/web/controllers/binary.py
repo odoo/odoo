@@ -256,7 +256,7 @@ class Binary(Controller):
         '/web/binary/company_logo',
         '/logo',
         '/logo.png',
-    ], type='http', auth="none", cors="*")
+    ], type='http', auth="none", cors="*", save_session=False)
     def company_logo(self, dbname=None, **kw):
         imgname = 'logo'
         imgext = '.png'

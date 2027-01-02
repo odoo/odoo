@@ -100,9 +100,11 @@ class Home(Controller):
             request.update_context(lang=lang)
 
         menus = request.env["ir.ui.menu"].load_web_menus(request.session.debug)
-        return request.make_json_response(menus, [
-            ('Cache-Control', 'no-store'),
+        response = request.make_json_response(menus, [
+            ('Cache-Control', 'private, no-cache'),
         ])
+        response.add_etag()
+        return response.make_conditional(request.httprequest)
 
     def _login_redirect(self, uid, redirect=None):
         return _get_login_redirect_url(uid, redirect)

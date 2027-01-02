@@ -94,7 +94,7 @@ export class MenuPlugin extends Plugin {
         if (!reload && odoo.loadMenusPromise) {
             return odoo.loadMenusPromise;
         }
-        const res = await fetch(LOAD_MENUS_URL, { cache: "no-store", signal: abortSignal });
+        const res = await fetch(LOAD_MENUS_URL, { cache: "no-cache", signal: abortSignal });
         if (!res.ok) {
             throw new Error("Error while fetching menus");
         }
