@@ -706,6 +706,8 @@ class PosConfig(models.Model):
                 vals['set_tip_after_payment'] = False
 
             self._check_header_footer(vals)
+            if vals.get('module_pos_restaurant') and 'iface_group_by_categ' not in vals:
+                vals['iface_group_by_categ'] = True
 
         pos_configs = super().create(vals_list)
         pos_configs._create_sequences()
