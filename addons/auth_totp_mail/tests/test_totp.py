@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
 import logging
 
 from datetime import datetime, timedelta
@@ -48,6 +49,27 @@ class TestTOTPMail(TestTOTPMixin, HttpCase):
         # With TOTP by mail, xmlrpc using an API key is expected
         [result] = self.xmlrpc_object.execute_kw(db, uid, api_key, 'res.users', 'read', [uid, ['login']])
         self.assertEqual(result['login'], login)
+
+    def test_totp_mail_neutralized_database(self):
+        """ Emails can't be sent on a neutralized database: TOTP by mail must
+        not be required there, otherwise users can't log in at all. """
+        ICP = self.env['ir.config_parameter'].sudo()
+        ICP.set_param('auth_totp.policy', 'all_required')
+
+        def authenticate():
+            self.url_open('/web/session/logout')
+            response = self.url_open('/web/session/authenticate', data=json.dumps({
+                'jsonrpc': '2.0',
+                'params': {'db': get_db_name(), 'login': 'test_user', 'password': 'test_user'},
+            }), headers={'Content-Type': 'application/json'})
+            return response.json()['result']['uid']
+
+        self.assertEqual(self.user_test._mfa_url(), '/web/login/totp')
+        self.assertIsNone(authenticate(), "the code sent by mail is required")
+
+        ICP.set_param('database.is_neutralized', True)
+        self.assertIsNone(self.user_test._mfa_url())
+        self.assertEqual(authenticate(), self.user_test.id, "no code required on a neutralized database")
 
 
 @tagged('post_install', '-at_install')

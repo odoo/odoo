@@ -129,7 +129,8 @@ class ResUsers(models.Model):
         r = super()._mfa_url()
         if r is not None:
             return r
-        if self._mfa_type() == 'totp_mail':
+        # emails are disabled on neutralized databases, the code would never be received
+        if self._mfa_type() == 'totp_mail' and not self.env['ir.config_parameter'].sudo().get_param('database.is_neutralized'):
             return '/web/login/totp'
 
     def _rpc_api_keys_only(self):
