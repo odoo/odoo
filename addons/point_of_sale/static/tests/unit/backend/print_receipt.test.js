@@ -1,6 +1,7 @@
 import { expect, test, describe } from "@odoo/hoot";
 import { waitFor } from "@odoo/hoot-dom";
 import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 import { PrintReceipt } from "@point_of_sale/backend/print_receipt/print_receipt";
 import { definePosModels } from "../data/generate_model_definitions";
 
@@ -46,6 +47,11 @@ async function mountPrintReceiptButton(receiptPrinters) {
 
 describe("PrintReceipt", () => {
     test("the browser is offered as a fallback when the printer is unreachable", async () => {
+        patch(PrintReceipt.prototype, {
+            printWeb() {
+                expect.step("print_web");
+            },
+        });
         await mountPrintReceiptButton([makePrinter(1, "Receipt Printer")]);
 
         await contains("button:contains('Print Receipt')").click();
@@ -54,6 +60,6 @@ describe("PrintReceipt", () => {
         expect(".modal").toHaveCount(0, {
             message: "a single printer is used without asking the device",
         });
-        expect.verifySteps(["print", "mark_receipt_as_printed"]);
+        expect.verifySteps(["print", "mark_receipt_as_printed", "print_web"]);
     });
 });
