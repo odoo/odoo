@@ -1,7 +1,9 @@
 from datetime import datetime
 
 from odoo.exceptions import AccessError
-from odoo.tests import common, tagged, new_test_user
+from odoo.tests import common, tagged
+
+from odoo.addons.mail.tests.common import mail_new_test_user
 
 
 @tagged('access_rights', 'post_install', '-at_install')
@@ -10,7 +12,7 @@ class TestHrAttendanceAccessRights(common.TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.attendance_officer_user = new_test_user(
+        cls.attendance_officer_user = mail_new_test_user(
             cls.env,
             login='attendance_officer',
             groups='hr_attendance.group_hr_attendance_officer',

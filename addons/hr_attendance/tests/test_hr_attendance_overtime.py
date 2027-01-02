@@ -1,8 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from datetime import datetime, date
 
-from odoo.tests import new_test_user, tagged
+from odoo.tests import tagged
 from odoo.tests.common import HttpCase, TransactionCase, freeze_time
+
+from odoo.addons.mail.tests.common import mail_new_test_user
 
 
 @tagged('post_install', '-at_install', 'attendance_overtime')
@@ -181,7 +183,7 @@ class TestAttendanceOvertime(TransactionCase):
                 self.assertAlmostEqual(attendance.overtime_hours, overtime, places=4)
 
     def test_attendance_reviewed_at_once(self):
-        officer = new_test_user(self.env, login='attendance_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
+        officer = mail_new_test_user(self.env, login='attendance_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
         self.employee.attendance_manager_id = officer
         attendance = self.env['hr.attendance'].with_user(officer).create({
             'employee_id': self.employee.id,
