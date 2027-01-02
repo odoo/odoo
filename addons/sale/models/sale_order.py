@@ -1630,6 +1630,9 @@ class SaleOrder(models.Model):
             return layout_action
         return action
 
+    def _mail_get_composer_context(self):
+        return super()._mail_get_composer_context() | self.action_quotation_send()["context"]
+
     def _find_mail_template(self):
         """Get the appropriate mail template for the current sales order based on its state.
 

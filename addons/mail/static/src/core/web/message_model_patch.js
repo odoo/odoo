@@ -13,7 +13,7 @@ const messagePatch = {
         }
         return (
             !this.thread.channel &&
-            ["comment", "email", "email_outgoing"].includes(this.message_type)
+            (this.isComment() || ["email", "email_outgoing"].includes(this.message_type))
         );
     },
 };

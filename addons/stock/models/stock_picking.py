@@ -1142,6 +1142,13 @@ class StockPicking(models.Model):
             moves = picking.move_ids.filtered(lambda m: m.location_dest_id.usage == 'transit')
             moves.move_line_ids.result_package_id.unpack()
 
+    def _mail_get_composer_context(self):
+        context = super()._mail_get_composer_context()
+        if self.picking_type_id.code == 'outgoing' and self.state == 'done':
+            context['default_template_id'] = self.company_id.stock_mail_confirmation_template_id.id
+            context['default_email_layout_xmlid'] = 'mail.mail_notification_light'
+        return context
+
     def _send_confirmation_email(self):
         subtype_id = self.env['ir.model.data']._xmlid_to_res_id('mail.mt_comment')
         for stock_pick in self.filtered(lambda p: p.company_id.stock_move_email_validation and p.picking_type_id.code == 'outgoing'):

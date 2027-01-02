@@ -94,7 +94,7 @@ class DigestDigest(models.Model):
             'mail.message',
             'kpi_mail_message_total_value',
             additional_domain=[('subtype_id', '=', self.env.ref('mail.mt_comment').id),
-                               ('message_type', 'in', ('comment', 'email', 'email_outgoing'))],
+                               ('message_type', 'in', (*self.env['mail.message']._get_comment_message_types(), 'email', 'email_outgoing'))],
             is_cross_company=True)
 
     @api.onchange('periodicity')

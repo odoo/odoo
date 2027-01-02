@@ -271,18 +271,22 @@ export class Message extends Record {
         return undefined;
     }
 
+    isComment() {
+        return this.message_type === "comment";
+    }
+
     get editable() {
         if (this.isEmpty || !this.allowsEdition || this.poll || this.isBeingPosted) {
             return false;
         }
-        return this.message_type === "comment";
+        return this.isComment();
     }
 
     get deletable() {
         if (this.isEmpty || !this.allowsEdition || this.isBeingPosted) {
             return false;
         }
-        return this.message_type === "comment";
+        return this.isComment();
     }
 
     dateDay = this.computed(() => {

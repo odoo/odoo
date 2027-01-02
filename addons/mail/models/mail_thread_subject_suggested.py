@@ -21,7 +21,7 @@ class MailThreadSubjectSuggest(models.AbstractModel):
         if messages := self._sort_suggested_messages(self.message_ids):
             for record in self:
                 record_msg = next(
-                    (msg for msg in messages if msg.res_id == record.id and msg.message_type in ('comment', 'email')),
+                    (msg for msg in messages if msg.res_id == record.id and msg.message_type in (*msg._get_comment_message_types(), 'email')),
                     self.env['mail.message']
                 )
                 if not record_msg:
