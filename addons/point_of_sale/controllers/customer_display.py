@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from werkzeug.exceptions import Unauthorized
+from werkzeug.exceptions import BadRequest, Unauthorized
 
 from odoo import http
 from odoo.http import request
@@ -31,9 +31,25 @@ class PosCustomerDisplay(http.Controller):
             },
         )
 
-    @http.route("/pos_customer_display/register-device", auth="public", type="jsonrpc", website=True)
-    def register_device(self, config_id, identifier, access_token, payload):
+    def _get_pos_config_sudo(self, config_id, access_token):
         pos_config_sudo = request.env["pos.config"].sudo().browse(int(config_id))
         if not consteq(access_token, pos_config_sudo.access_token):
             raise Unauthorized
+        return pos_config_sudo
+
+    @http.route("/pos_customer_display/register-device", auth="public", type="jsonrpc", website=True)
+    def register_device(self, config_id, identifier, access_token, payload):
+        pos_config_sudo = self._get_pos_config_sudo(config_id, access_token)
         pos_config_sudo._notify(f"REGISTER_CUSTOMER_DISPLAY_DEVICE-{identifier}", payload)
+
+    @http.route("/pos_customer_display/action", auth="public", type="jsonrpc", website=True)
+    def customer_display_action(self, config_id, identifier, access_token, payload):
+        pos_config_sudo = self._get_pos_config_sudo(config_id, access_token)
+        is_valid = (
+            isinstance(payload, dict)
+            and isinstance(payload.get("type"), str)
+            and isinstance(payload.get("data"), dict)
+        )
+        if not is_valid:
+            raise BadRequest
+        pos_config_sudo._notify(f"CUSTOMER_DISPLAY_ACTION-{identifier}", payload)

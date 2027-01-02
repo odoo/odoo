@@ -1,3 +1,6 @@
+import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
+import * as NumberPopup from "@point_of_sale/../tests/generic_helpers/number_popup_util";
+
 export function clickPercentTip(percent) {
     return [
         {
@@ -18,8 +21,10 @@ export function setCustomTip(amount) {
     return [
         {
             trigger: `.tip-screen .custom-amount-form input`,
-            run: `edit ${amount}`,
+            run: "click",
         },
+        ...NumberPopup.enterValue(String(amount)),
+        Dialog.confirm(),
     ];
 }
 export function clickSettle() {
