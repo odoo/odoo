@@ -411,3 +411,6 @@ DIRECT_MAPPED_ATTRIBUTE_IDENTIFIERS = {"color", "size", "material", "brand", "pa
 MAX_EXPANDED_FILTER_SECTIONS = 4
 
 TAX_EXCLUDED_COUNTRIES = {"CA", "US"}
+
+# GS1 prefixes of in-store and coupon codes, read on the barcode padded to 14 digits
+GTIN_EXCLUDED_PREFIXES = {"02", "04", "05", *map(str, range(20, 30)), "98", "99"}

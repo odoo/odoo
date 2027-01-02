@@ -253,8 +253,9 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
             msg="Should't load any image in memory",
         )
 
-    def test_gmc_items_identifier_exists_iff_barcode_exists(self):
-        self.red_sofa.barcode = "0232344532564"
+    def test_gmc_items_identifier_exists_iff_valid_gtin(self):
+        self.red_sofa.barcode = "5410000000019"
+        self.blue_sofa.barcode = "2000123456782"  # In-store prefix
 
         self.update_items()
 

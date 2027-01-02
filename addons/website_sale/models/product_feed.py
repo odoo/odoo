@@ -253,8 +253,8 @@ class ProductFeed(models.Model):
         :return: The barcode of the product as GTIN
         :rtype: dict
         """
-        if product.barcode:
-            return {"gtin": product.barcode, "identifier_exists": "yes"}
+        if gtin := product._get_gtin():
+            return {"gtin": gtin, "identifier_exists": "yes"}
         return {"identifier_exists": "no"}
 
     def _prepare_gmc_image_links(self, product, base_url):
