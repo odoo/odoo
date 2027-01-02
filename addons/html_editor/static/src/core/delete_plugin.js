@@ -427,6 +427,7 @@ export class DeletePlugin extends Plugin {
         if (range.startContainer === range.endContainer && range.startOffset === range.endOffset) {
             return range;
         }
+        const startNode = range.startContainer;
         // Split text nodes in order to have elements as start/end containers.
         range = this.splitTextNodes(range);
 
@@ -444,7 +445,10 @@ export class DeletePlugin extends Plugin {
 
         // Join fragments.
         const originalCommonAncestor = range.commonAncestorContainer;
-        if (allNodesRemoved) {
+        if (allNodesRemoved && isZwnbsp(startNode) && startNode.isConnected) {
+            range = { ...range, startContainer: startNode, startOffset: nodeSize(startNode) };
+            range = this.splitTextNodes(this.joinFragments(range));
+        } else if (allNodesRemoved) {
             range = this.joinFragments(range);
         }
 
@@ -836,9 +840,12 @@ export class DeletePlugin extends Plugin {
         }
         // Restore line break between removed block and inline content after it.
         if (parent === commonAncestor) {
-            const rightSibling = toRemove.nextSibling;
+            let rightSibling = toRemove.nextSibling;
+            while (rightSibling?.nodeType === Node.TEXT_NODE && !isVisibleTextNode(rightSibling)) {
+                rightSibling = rightSibling.nextSibling;
+            }
             if (rightSibling && !isBlock(rightSibling)) {
-                rightSibling.before(this.document.createElement("br"));
+                toRemove.after(this.document.createElement("br"));
             }
         }
         toRemove.remove();
