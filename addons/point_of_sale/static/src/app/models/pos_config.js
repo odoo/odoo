@@ -72,7 +72,7 @@ export class PosConfig extends Base {
     }
 
     get isShareable() {
-        return this.raw.trusted_config_ids.length > 0;
+        return this.module_pos_restaurant;
     }
 
     get printerCategories() {

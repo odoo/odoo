@@ -1917,7 +1917,6 @@ class TestUi(TestPointOfSaleHttpCommon):
     def test_loyalty_is_not_processed_for_draft_order(self):
         """Test that loyalty is not processed for draft orders"""
         self.env['loyalty.program'].search([]).write({'active': False})
-        trusted_pos_config = self.main_pos_config.copy()
         loyalty_program = self.create_programs([('Loyalty P', 'loyalty')])['Loyalty P']
         partner = self.env['res.partner'].create({'name': 'AAAA'})
         loyalty_card = self.env['loyalty.card'].create({
@@ -1925,7 +1924,6 @@ class TestUi(TestPointOfSaleHttpCommon):
             'partner_id': partner.id,
         })
         loyalty_card._adjust_points({loyalty_card: 50}, description="Initial balance")
-        self.main_pos_config.trusted_config_ids += trusted_pos_config
         self.start_pos_tour("test_loyalty_is_not_processed_for_draft_order", login="pos_user")
 
     def test_multiple_physical_gift_card_sale(self):

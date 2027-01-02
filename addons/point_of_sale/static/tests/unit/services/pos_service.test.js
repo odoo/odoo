@@ -16,7 +16,6 @@ import { patch } from "@web/core/utils/patch";
 import { getService, MockServer } from "@web/../tests/web_test_helpers";
 import { uuidv4 } from "@point_of_sale/utils";
 import { PosConfig } from "@point_of_sale/app/models/pos_config";
-import { RAW_SYMBOL } from "@point_of_sale/app/models/related_models/utils";
 
 const { DateTime } = luxon;
 
@@ -48,15 +47,12 @@ describe("pos_store.js", () => {
         expect(store.getOrder().uuid).toBe(newOrder.uuid);
     });
 
-    test("loadScannedOrder only loads orders of this config and its trusted configs", async () => {
+    test("loadScannedOrder only loads orders of this config", async () => {
         const store = await setupPosEnv();
-        const trustedConfig = MockServer.env["pos.config"].create({});
         const otherConfig = MockServer.env["pos.config"].create({});
-        store.config[RAW_SYMBOL].trusted_config_ids = new Set([trustedConfig]);
 
         const cases = [
             { configId: store.config.id, state: "draft", found: true },
-            { configId: trustedConfig, state: "draft", found: true },
             { configId: otherConfig, state: "draft", found: false },
             { configId: otherConfig, state: "paid", found: false },
         ];

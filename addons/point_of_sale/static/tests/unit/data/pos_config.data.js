@@ -119,7 +119,6 @@ export class PosConfig extends models.ServerModel {
             has_active_session: true,
             manual_discount: true,
             auto_validate_electronic_payment: true,
-            trusted_config_ids: [],
             show_product_images: true,
             show_category_images: true,
             note_ids: [],

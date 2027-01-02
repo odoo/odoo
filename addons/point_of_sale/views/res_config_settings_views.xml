@@ -174,17 +174,6 @@
                                 <setting invisible="use_kiosk_mode" help="Improve navigation for imprecise industrial touchscreens">
                                     <field name="pos_iface_big_scrollbars"/>
                                 </setting>
-                                <setting string="Share Open Orders" help="Allow to access each other's active orders" id="is_order_shared" invisible="pos_module_pos_restaurant or use_kiosk_mode">
-                                    <div class="content-group">
-                                        <div class="row mt16">
-                                            <label string="Trusted POS" for="pos_trusted_config_ids" class="col-lg-3 o_light_label" />
-                                            <field name="pos_trusted_config_ids" widget="many2many_tags" options="{'no_create':'true'}" placeholder="Select PoS to start sharing orders"/>
-                                        </div>
-                                        <div>
-                                            <button name="%(point_of_sale.action_pos_config_tree)d" icon="east" type="action" string="Point of Sales" class="btn-link"/>
-                                        </div>
-                                    </div>
-                                </setting>
                                 <setting string="Hide pictures in POS" help="Self-ordering interfaces are not impacted.">
                                     <div class="content-group">
                                         <div>

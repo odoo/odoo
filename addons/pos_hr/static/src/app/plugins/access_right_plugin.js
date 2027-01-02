@@ -34,7 +34,7 @@ patch(PosAccessRightPlugin.prototype, {
     },
     /**
      * Employees allowed on this PoS (see `pos.config._employee_domain`). Other employees can be
-     * loaded as the cashier of an order (e.g. of a trusted config), but can't log in here.
+     * loaded as the cashier of an order (e.g. of a kiosk), but can't log in here.
      */
     getPosEmployees() {
         const config = this.config;

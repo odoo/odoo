@@ -21,27 +21,6 @@ class PosSession(models.Model):
     def _load_pos_self_data_domain(self, data):
         return [('config_id', '=', data['pos.config'].id), ('state', 'not in', ['closed', 'closing_control'])]
 
-    def _load_pos_data_read(self, records, config):
-        read_records = super()._load_pos_data_read(records, config)
-        if not read_records:
-            return read_records
-
-        record = read_records[0]
-        record['_self_ordering'] = (
-            self.env["pos.config"]
-            .sudo()
-            .search_count(
-                [
-                    *self.env["pos.config"]._check_company_domain(self.env.company),
-                    '|', ("self_ordering_mode", "=", "kiosk"),
-                    ("self_ordering_mode", "=", "mobile"),
-                ],
-                limit=1,
-            )
-            > 0
-        )
-        return read_records
-
     def close_session_from_ui(self, payment_method_closing={}, opening_notes=None, closing_notes=None):
         result = super().close_session_from_ui(payment_method_closing, opening_notes, closing_notes)
         self.config_id.notify_session_state_changed()

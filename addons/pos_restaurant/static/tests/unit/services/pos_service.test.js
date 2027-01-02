@@ -1499,7 +1499,7 @@ describe("restaurant pos_store.js", () => {
         expect(orderChange[0].extra_data.order_label).toBe("Mitchell");
     });
 
-    test("order synced from a trusted config updates its session_id to the current session", async () => {
+    test("order synced from another config updates its session_id to the current session", async () => {
         const store = await setupPosEnv();
         const currentSession = store.session;
         store.config.module_pos_restaurant = false;
@@ -1511,7 +1511,7 @@ describe("restaurant pos_store.js", () => {
         const otherSession = MockServer.env["pos.session"].browse(otherSessionId);
 
         // Simulate Config A already knowing about Config B's session
-        // (as happens via notify_synchronisation for trusted configs)
+        // (as happens for kiosk orders)
         store.deviceSync.processStaticRecords({ "pos.session": otherSession });
 
         const orderId = MockServer.env["pos.order"].create({
