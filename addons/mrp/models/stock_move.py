@@ -33,7 +33,7 @@ class StockMove(models.Model):
     raw_material_production_id = fields.Many2one(
         'mrp.production', 'Production Order for components', check_company=True, index='btree_not_null', ondelete="cascade")
     production_group_id = fields.Many2one(
-        'mrp.production.group', 'Used for Productions')
+        'mrp.production.group', 'Used for Productions', index='btree_not_null')
     unbuild_id = fields.Many2one(
         'mrp.unbuild', 'Disassembly Order', check_company=True, index='btree_not_null')
     consume_unbuild_id = fields.Many2one(
