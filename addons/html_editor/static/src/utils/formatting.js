@@ -314,6 +314,12 @@ export function getFontSizeDisplayValue(sel, document) {
             fsName = `${activeClass.replace(/^o_/, "").replace(/-fs$/, "")}-font-size`;
         } else {
             fsName = `${closestFontSizedEl.tagName.toLowerCase()}-font-size`;
+            // The theme variable can be overridden around the heading, e.g. by
+            // the mailing Design tab: the document one is then not its size.
+            const elStyle = getComputedStyle(closestFontSizedEl);
+            if (getCSSVariableValue(fsName, elStyle) !== getCSSVariableValue(fsName, htmlStyle)) {
+                return parseFloat(getComputedStyle(closestStartContainerEl).fontSize);
+            }
         }
         remValue = parseFloat(getCSSVariableValue(fsName, htmlStyle));
     }
