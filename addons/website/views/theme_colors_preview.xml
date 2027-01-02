@@ -18,7 +18,9 @@
                             </span>
                             <div t-attf-class="o_colored_level o_cc o_cc#{preset_id} p-4 pb-3 border rounded-1 shadow-sm">
                                 <h4>Title</h4>
-                                <p>This is how text and <a>links</a> will look with this color preset.</p>
+                                <!-- The class keeps the link styled as the links of the website: Bootstrap
+                                     removes the underline of the links without an href or a class. -->
+                                <p>This is how text and <a class="o_website_theme_colors_preview_link">links</a> will look with this color preset.</p>
                                 <p class="mb-0">
                                     <a class="btn btn-primary mb-2">Primary</a>
                                     <a class="btn btn-secondary mb-2">Secondary</a>

@@ -54,9 +54,17 @@ function isLargeText(style) {
  * contrast minimum against its background. Text over background images or
  * gradients is skipped, as its contrast cannot be computed.
  *
+ * A link that is not underlined is told apart from the text around it by its
+ * color only: it also needs a 3:1 contrast with that text (WCAG 1.4.1).
+ *
  * @param {HTMLElement} rootEl
- * @returns {{ el: HTMLElement, ratio: number, threshold: number }[]} in
- *   document order
+ * @returns {{
+ *     el: HTMLElement,
+ *     ratio: number,
+ *     threshold: number,
+ *     isAgainstText: boolean,
+ * }[]} in document order, `isAgainstText` for the contrast of a link with
+ *   the text around it
  */
 export function findLowContrastElements(rootEl) {
     const doc = rootEl.ownerDocument;
@@ -81,7 +89,22 @@ export function findLowContrastElements(rootEl) {
             const ratio = getContrastRatio(composite(color, background), background);
             const threshold = isLargeText(style) ? 3 : 4.5;
             if (ratio < threshold) {
-                results.push({ el, ratio, threshold });
+                results.push({ el, ratio, threshold, isAgainstText: false });
+            }
+            const textEl = el.parentElement;
+            if (
+                !el.matches("a:not(.btn)") ||
+                style.textDecorationLine.includes("underline") ||
+                !hasOwnText(textEl)
+            ) {
+                continue;
+            }
+            const textColor = parseColor(view.getComputedStyle(textEl).color);
+            const textRatio =
+                textColor &&
+                getContrastRatio(composite(color, background), composite(textColor, background));
+            if (textRatio && textRatio < 3) {
+                results.push({ el, ratio: textRatio, threshold: 3, isAgainstText: true });
             }
         }
     } finally {
