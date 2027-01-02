@@ -29,6 +29,22 @@ const messagePatch = {
         });
         this.linkedSubChannel = fields.One("discuss.channel", { inverse: "from_message_id" });
         this.threadAsFirstUnread = fields.One("mail.thread", { inverse: "firstUnreadMessage" });
+        this.canForwardToConversations = this.computed(() =>
+            Boolean(
+                this.thread?.channel &&
+                    !this.isEmpty &&
+                    !this.poll &&
+                    !["notification", "user_notification"].includes(this.message_type)
+            )
+        );
+        /** original message, only set for those who can read it */
+        this.forwarded_from_id = fields.One("mail.message");
+        /** @type {boolean} */
+        this.is_forwarded = false;
+    },
+    get editable() {
+        // the content of a forwarded message is the one of its original message
+        return !this.is_forwarded && super.editable;
     },
     /** @returns {import("models").ChannelMember[]} */
     get channelMemberHaveSeen() {
