@@ -1,4 +1,4 @@
-import { markRaw, proxy } from "@odoo/owl";
+import { markRaw, proxy, usePlugin } from "@odoo/owl";
 import { Model } from "@odoo/o-spreadsheet";
 import { registry } from "@web/core/registry";
 import { OdooDataProvider } from "@spreadsheet/data_sources/odoo_data_provider";
@@ -7,6 +7,7 @@ import { _t } from "@web/core/l10n/translation";
 import { cookie } from "@web/core/browser/cookie";
 import { DashboardSearchModel } from "./dashboard_search_model";
 import { rpcBus } from "@web/core/network/rpc";
+import { GeoJsonPlugin } from "@spreadsheet/helpers/geo_json_plugin";
 
 /**
  * @type {{
@@ -299,9 +300,10 @@ export class DashboardLoader {
 }
 
 const dashboardLoaderService = {
-    dependencies: ["orm", "geo_json_service"],
-    start(env, { orm, geo_json_service }) {
-        const loader = new DashboardLoader(env, orm, geo_json_service);
+    dependencies: ["orm"],
+    start(env, { orm }) {
+        const geoJsonPlugin = usePlugin(GeoJsonPlugin);
+        const loader = new DashboardLoader(env, orm, geoJsonPlugin);
         env.bus.addEventListener("ACTION_MANAGER:UPDATE", () => {
             loader.clear();
         });
