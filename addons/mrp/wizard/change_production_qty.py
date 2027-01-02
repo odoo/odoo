@@ -2,8 +2,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError
-from odoo.tools import float_is_zero
 
 
 class ChangeProductionQty(models.TransientModel):
@@ -55,7 +53,6 @@ class ChangeProductionQty(models.TransientModel):
         return move.move_dest_ids and not move.uom_id.is_zero(qty)
 
     def change_prod_qty(self):
-        precision = self.env['decimal.precision'].precision_get('Product Unit')
         for wizard in self:
             production = wizard.mo_id
             old_production_qty = production.product_qty
@@ -81,15 +78,8 @@ class ChangeProductionQty(models.TransientModel):
                 production._set_qty_producing(False)
 
             for wo in production.workorder_ids:
-                quantity = wo.qty_production - wo.qty_produced
-                if production.product_id.tracking == 'serial':
-                    quantity = 1.0 if not float_is_zero(quantity, precision_digits=precision) else 0.0
-                else:
-                    quantity = quantity if (quantity > 0 and not float_is_zero(quantity, precision_digits=precision)) else 0
-                wo._update_qty_producing(quantity if wo.production_id.state != 'to_close' else wo.qty_production)
                 wo.duration_expected = wo._get_duration_expected(ratio=1 if wo.operation_id else new_production_qty / old_production_qty)
-                if wo.qty_produced < wo.qty_production and wo.state == 'done':
-                    wo.state = 'progress'
+
                 if wo.qty_produced == wo.qty_production and wo.state == 'progress':
                     wo.state = 'done'
 
