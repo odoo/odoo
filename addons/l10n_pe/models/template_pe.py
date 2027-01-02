@@ -30,6 +30,7 @@ class AccountChartTemplate(models.AbstractModel):
                 'account_journal_early_pay_discount_gain_account_id': 'chart775',
                 'account_sale_tax_id': 'sale_tax_igv_18',
                 'account_purchase_tax_id': 'purchase_tax_igv_18',
+<<<<<<< 83a47270deb2732cc3be4cba588cb871ae5d2946
                 'expense_account_id': 'chart6329',
                 'income_account_id': 'chart70121',
                 'account_stock_journal_id': 'inventory_valuation',
@@ -43,5 +44,9 @@ class AccountChartTemplate(models.AbstractModel):
             'chart20111': {
                 'account_stock_expense_id': 'chart6111',
                 'account_stock_variation_id': 'chart69121',
+||||||| a6b1c099fc368c371a0b2b1b504de1e6cff8406c
+=======
+                'deferred_expense_account_id': 'chart11111',
+>>>>>>> ba136688b42272f7207a8e84222382a5a05991a4
             },
         }
