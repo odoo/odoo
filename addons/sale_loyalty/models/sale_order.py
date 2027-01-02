@@ -9,7 +9,13 @@ from zoneinfo import ZoneInfo
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
+<<<<<<< bd77eb93412f43e3a04fb629437ca529d815af74
 from odoo.tools import float_round, lazy
+||||||| f2d3cab2518dd97ee3804f52f30c762f8ec044f3
+from odoo.tools import float_round, lazy, str2bool
+=======
+from odoo.tools import float_round, formatLang, lazy, str2bool
+>>>>>>> ac9cba2b14fa999febb8f7a4e63f044dc147192d
 
 
 def _generate_random_reward_code():
@@ -1581,9 +1587,12 @@ class SaleOrder(models.Model):
                 elif not minimum_amount_matched:
                     program_result["error"] = self.env._(
                         "To take advantage of this offer, your order must include at least"
-                        " %(amount)s %(currency)s of the eligible products.",
-                        amount=min(program.rule_ids.mapped("minimum_amount")),
-                        currency=program.currency_id.name,
+                        " %(amount)s of the eligible products.",
+                        amount=formatLang(
+                            self.env,
+                            min(program.rule_ids.mapped("minimum_amount")),
+                            currency_obj=program.currency_id,
+                        ),
                     )
                 elif not product_qty_matched:
                     program_result["error"] = self.env._(
