@@ -1354,7 +1354,7 @@ class MrpProduction(models.Model):
             target_uom = (move.bom_line_id or move.byproduct_id).uom_id or move.uom_id
             # In order to be able to multiply the move quantity by the ratio, we
             # have to be sure they both express in the same UoM.
-            qty = move.quantity or move.product_uom_qty
+            qty = (move.picked and move.quantity) or move.product_uom_qty or move.quantity
             qty = move.uom_id._compute_quantity(qty * ratio, target_uom)
             return (target_uom, qty)
 
