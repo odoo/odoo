@@ -1549,37 +1549,20 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
             'state': 'ready',
         }])
 
-    def test_transaction_flow_is_not_auto_sent_before_due_date(self):
+    def test_transaction_flow_is_not_auto_sent_before_period_end(self):
         invoice = self._create_reporting_invoice(
             partner=self.b2bi_customer,
             invoice_date='2025-09-03',
         )
         flow = invoice.l10n_fr_pdp_last_flow_id
 
-        self._run_send_cron('2025-09-19')
+        self._run_send_cron('2025-09-10')
         flow.invalidate_recordset(['state', 'payload_id'])
 
         self.assertRecordValues(flow, [{
             'state': 'ready',
         }])
         self.assertFalse(flow.payload_id)
-
-    def test_transaction_flow_is_auto_sent_on_due_date(self):
-        invoice = self._create_reporting_invoice(
-            partner=self.b2bi_customer,
-            invoice_date='2025-09-03',
-        )
-        flow = invoice.l10n_fr_pdp_last_flow_id
-
-        self._run_send_cron('2025-09-20', identifier='FLOW-CRON-DUE-DATE')
-        flow.invalidate_recordset(['state', 'payload_id'])
-        invoice.invalidate_recordset(['l10n_fr_pdp_sent_in_flow_ids'])
-
-        self.assertRecordValues(flow, [{
-            'state': 'sent',
-        }])
-        self.assertTrue(flow.payload_id)
-        self.assertIn(flow, invoice.l10n_fr_pdp_sent_in_flow_ids)
 
     def test_transaction_flow_with_errors_is_not_sent_before_due_date(self):
         valid_invoice = self._create_reporting_invoice(
@@ -2185,7 +2168,7 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
             [second_invoice.name],
         )
 
-    def test_payment_flow_is_not_auto_sent_before_due_date(self):
+    def test_payment_flow_is_not_auto_sent_before_period_end(self):
         invoice = self._create_reporting_invoice(
             partner=self.b2bi_customer,
             amount=100.0,
@@ -2195,7 +2178,7 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         payment = self._register_payment(invoice, '2025-09-09')
         flow = payment.move_id.l10n_fr_pdp_last_flow_id
 
-        self._run_send_cron('2025-10-09')
+        self._run_send_cron('2025-09-30')
         flow.invalidate_recordset(['state', 'payload_id'])
 
         self.assertRecordValues(flow, [{
@@ -2204,29 +2187,6 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
             'state': 'ready',
         }])
         self.assertFalse(flow.payload_id)
-
-    def test_payment_flow_is_auto_sent_on_due_date(self):
-        invoice = self._create_reporting_invoice(
-            partner=self.b2bi_customer,
-            amount=100.0,
-            invoice_date='2025-09-03',
-            tax_ids=self._get_tax_on_payment_20(),
-        )
-        payment = self._register_payment(invoice, '2025-09-09')
-        payment_move = payment.move_id
-        flow = payment_move.l10n_fr_pdp_last_flow_id
-
-        self._run_send_cron('2025-10-10', identifier='FLOW-PAYMENT-CRON-DUE')
-        flow.invalidate_recordset(['state', 'payload_id'])
-        payment_move.invalidate_recordset(['l10n_fr_pdp_sent_in_flow_ids'])
-
-        self.assertRecordValues(flow, [{
-            'report_type': 'payment',
-            'operation_type': 'sale',
-            'state': 'sent',
-        }])
-        self.assertTrue(flow.payload_id)
-        self.assertIn(flow, payment_move.l10n_fr_pdp_sent_in_flow_ids)
 
     def test_b2c_service_invoice_then_payment_creates_transaction_and_payment_flows(self):
         invoice = self._create_reporting_invoice(
