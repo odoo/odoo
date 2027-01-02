@@ -105,30 +105,34 @@ class SaleOrderLine(models.Model):
         :return: Dictionary with incoming moves and outgoing moves
         :rtype: dict
         """
-        # The first move created was the one created from the intial rule that started it all.
-        sorted_moves = self.move_ids.sorted('id')
-        triggering_rule_ids = []
-        seen_wh_ids = set()
-        seen_bom_id = set()
-        for move in sorted_moves:
-            if move.bom_line_id.bom_id.id in seen_bom_id:
-                triggering_rule_ids.append(move.rule_id.id)
-            elif move.warehouse_id.id not in seen_wh_ids:
-                triggering_rule_ids.append(move.rule_id.id)
-                seen_wh_ids.add(move.warehouse_id.id)
-                if move.bom_line_id and move.bom_line_id.bom_id.type == 'phantom':
-                    seen_bom_id.add(move.bom_line_id.bom_id.id)
+        # Like for a product, only the moves of the initial rule are considered, but each component
+        # has its own initial rule: the one of its first move. The moves of the next steps are
+        # ignored, so the quantity decreases are only counted through the returns.
+        def move_key(move):
+            return move.bom_line_id.id, move.warehouse_id.id, move.rule_id.id
+
+        triggering_keys = set()
+        seen_components = set()
+        for move in self.move_ids.sorted('id'):
+            component = (move.bom_line_id.id, move.warehouse_id.id)
+            if component not in seen_components:
+                seen_components.add(component)
+                triggering_keys.add(move_key(move))
 
         return {
             'incoming_moves': lambda m: (
                 m.state != 'cancel' and m.location_dest_usage != 'inventory'
-                and m.rule_id.id in triggering_rule_ids
+                and move_key(m) in triggering_keys
                 and m.location_final_id.usage == 'customer'
                 and (not m.origin_returned_move_id or (m.origin_returned_move_id and m.to_refund)
             )),
             'outgoing_moves': lambda m: (
-                m.state != 'cancel' and m.location_dest_usage != 'inventory'
-                and m.location_id.usage == 'customer' and m.to_refund
+                m.state != 'cancel' and m.location_dest_usage != 'inventory' and m.to_refund and (
+                    m.location_id.usage == 'customer' or (
+                        move_key(m) in triggering_keys
+                        and (m.location_final_id or m.location_dest_id).usage == 'internal'
+                    )
+                )
             ),
         }
 

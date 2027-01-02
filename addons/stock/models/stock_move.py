@@ -2714,6 +2714,22 @@ Please change the quantity done or the rounding precision in your settings.""",
     def _rollup_move_origs(self, seen=False) -> OrderedSet[int]:
         return self._rollup_moves(seen=seen)
 
+    def _rollup_internal_move_origs(self) -> OrderedSet[int]:
+        """ Return the ids of the origin moves of self, going up the chain only through the moves
+        that stay in internal locations: a move leaving or entering a non-internal location (e.g. a
+        delivery or a return from the customer) is returned but its own origins are not.
+        Unlike `_rollup_move_origs`, the ids of self are not included.
+        """
+        ancestor_ids = OrderedSet()
+        to_visit = self.move_orig_ids
+        while to_visit:
+            ancestor_ids.update(to_visit._ids)
+            to_visit = to_visit.filtered(
+                lambda m: m.location_id.usage == m.location_dest_id.usage == 'internal',
+            ).move_orig_ids
+            to_visit = to_visit.browse(id_ for id_ in to_visit._ids if id_ not in ancestor_ids)
+        return ancestor_ids
+
     def _rollup_moves(self, origin=True, seen=False) -> OrderedSet[int]:
         """
             Find all moves in chain depending the direction (origin)

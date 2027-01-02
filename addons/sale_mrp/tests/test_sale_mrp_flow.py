@@ -2184,6 +2184,94 @@ class TestSaleMrpFlow(TestSaleMrpFlowCommon):
             {'picking_id': return_picking.id, 'product_id': self.component_g.id, 'quantity': 40.0},
         ])
 
+    def test_kit_of_kits_update_sol_qty_with_mto_component(self):
+        """
+        Check that the components of a sub-kit are considered when updating the quantity of a
+        kit of kits whose first component is supplied through another rule (MTO).
+        """
+        # kit_2 --|- component_d x1 (MTO, manufactured from component_e)
+        #         |- kit_1 x2 --|- component_a x2
+        #                       |- component_b x1
+        #                       |- component_c x3
+        components_qty_per_kit = {self.component_d: 1, self.component_a: 4, self.component_b: 2, self.component_c: 6}
+        for component in components_qty_per_kit:
+            self.env['stock.quant']._update_available_quantity(component, self.warehouse.lot_stock_id, 100)
+        self.component_d.route_ids = self.warehouse.mto_pull_id.route_id | self.warehouse.manufacture_pull_id.route_id
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': self.component_d.product_tmpl_id.id,
+            'bom_line_ids': [Command.create({'product_id': self.component_e.id, 'product_qty': 1})],
+        })
+
+        so = self._so_deliver(product=self.kit_2, quantity=5, partner=self.partner_a, picking=False)
+        for qty in (2, 0):
+            so.order_line.product_uom_qty = qty
+            moves = so.picking_ids.move_ids.filtered(lambda m: m.state != 'cancel')
+            for component, qty_per_kit in components_qty_per_kit.items():
+                self.assertEqual(
+                    sum(moves.filtered(lambda m: m.product_id == component).mapped('product_uom_qty')), qty * qty_per_kit,
+                )
+
+    def test_kit_multistep_update_sol_qty_after_pick(self):
+        """
+        Check that updating the quantity of a kit delivered in 2 steps once the pick is done
+        doesn't count twice the decreases, nor the components brought back to the stock.
+        """
+        self.warehouse.delivery_steps = 'pick_ship'
+        components_qty_per_kit = {self.component_a: 2, self.component_b: 1, self.component_c: 3}
+        for component in components_qty_per_kit:
+            self.env['stock.quant']._update_available_quantity(component, self.warehouse.lot_stock_id, 100)
+        so = self._so_deliver(product=self.kit_1, quantity=5, partner=self.partner_a, picking=False)
+        so.picking_ids.button_validate()
+
+        stock_location = self.warehouse.lot_stock_id
+        # (new kit qty, kits to ship: the new picks are only shipped once done)
+        for qty, ship_qty in ((3, 3), (5, 3), (0, 0), (2, 0), (0, 0)):
+            so.order_line.product_uom_qty = qty
+            moves = so.picking_ids.move_ids.filtered(lambda m: m.state != 'cancel')
+            for component, qty_per_kit in components_qty_per_kit.items():
+                component_moves = moves.filtered(lambda m: m.product_id == component)
+                # The components sent from a step minus the ones returned to it
+                picked_qty = sum(component_moves.filtered(lambda m: m.location_id == stock_location).mapped('product_uom_qty')) \
+                    - sum(component_moves.filtered(lambda m: m.location_dest_id == stock_location).mapped('product_uom_qty'))
+                shipped_qty = sum(component_moves.filtered(lambda m: m.location_dest_id.usage == 'customer').mapped('product_uom_qty')) \
+                    - sum(component_moves.filtered(lambda m: m.location_id.usage == 'customer').mapped('product_uom_qty'))
+                self.assertEqual((picked_qty, shipped_qty), (qty * qty_per_kit, ship_qty * qty_per_kit))
+
+    def test_kit_multistep_return_all_steps(self):
+        """
+        Deliver a kit in 3 steps, then return some kits from the customer back to the stock
+        through each step. Check that the delivered quantity only decreases by the returned kits.
+        """
+        self.warehouse.delivery_steps = 'pick_pack_ship'
+        components_qty_per_kit = {self.component_a: 2, self.component_b: 1, self.component_c: 3}
+        for component in components_qty_per_kit:
+            self.env['stock.quant']._update_available_quantity(component, self.warehouse.lot_stock_id, 100)
+        so = self._so_deliver(product=self.kit_1, quantity=5, partner=self.partner_a, picking=False)
+        pickings = self.env['stock.picking']
+        for _step in range(3):
+            picking = so.picking_ids - pickings
+            picking.button_validate()
+            pickings |= picking
+        self.assertEqual(so.order_line.qty_delivered, 5)
+
+        # Return 2 kits from the customer back to the stock, through all the steps
+        for picking in pickings.sorted('id', reverse=True):
+            return_wizard = Form(self.env['stock.return.picking'].with_context(
+                active_ids=picking.ids, active_id=picking.id, active_model='stock.picking')).save()
+            for return_line in return_wizard.product_return_moves:
+                return_line.write({
+                    'quantity': 2 * components_qty_per_kit[return_line.product_id],
+                    'to_refund': True,
+                })
+            return_picking = self.env['stock.picking'].browse(return_wizard.action_create_returns()['res_id'])
+            # The customer return goes by default to the stock: bring it back to the ship source
+            return_picking.location_dest_id = picking.location_id
+            return_picking.move_ids.picked = True
+            return_picking.button_validate()
+
+        self.assertEqual(so.order_line.qty_delivered, 3)
+        self.assertEqual(so.order_line._get_qty_procurement(), 3)
+
     def test_fifo_reverse_and_create_new_invoice(self):
         """
         FIFO automated
