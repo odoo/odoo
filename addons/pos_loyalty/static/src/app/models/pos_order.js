@@ -700,9 +700,14 @@ patch(PosOrder.prototype, {
                                     rule.validProductIds.has(line._reward_product_id?.id)))) &&
                         !line.ignoreLoyaltyPoints({ program })
                     ) {
+                        // Refund lines of reward lines are handled like the reward lines they refund
+                        const rewardLine = line.is_reward_line
+                            ? line
+                            : line.refunded_orderline_id?.is_reward_line &&
+                              line.refunded_orderline_id;
                         // We only count reward products from the same program to avoid unwanted feedback loops
-                        if (line.is_reward_line) {
-                            const reward = line.reward_id;
+                        if (rewardLine) {
+                            const reward = rewardLine.reward_id;
                             if (
                                 program.id === reward.program_id.id ||
                                 ["gift_card", "ewallet"].includes(reward.program_id.program_type)
@@ -724,7 +729,7 @@ patch(PosOrder.prototype, {
                             line.combo_line_ids.length > 0
                                 ? line.comboTotalPrice
                                 : line.prices.total_included;
-                        if (!line.is_reward_line) {
+                        if (!rewardLine) {
                             totalProductQty += lineQty;
                             hasValidProduct = true;
                         }
