@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+    <t t-inherit="website_sale.CartLine" t-inherit-mode="extension">
+        <xpath expr="//div[@name='o_wsale_cart_line_button_container']/button[hasclass('js_delete_product')]" position="attributes">
+            <attribute name="t-if">!this.props.is_sold_with_event_ticket</attribute>
+        </xpath>
+        <xpath expr="//div[@name='o_wsale_cart_line_button_container_mobile']/button[hasclass('js_delete_product')]" position="attributes">
+            <attribute name="t-if">!this.props.is_sold_with_event_ticket</attribute>
+        </xpath>
+    </t>
+</templates>

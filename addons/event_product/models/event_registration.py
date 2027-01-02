@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class EventRegistration(models.Model):
@@ -9,6 +9,13 @@ class EventRegistration(models.Model):
             ('sold', 'Sold'),
             ('free', 'Free'),
         ], compute="_compute_registration_status", compute_sudo=True, store=True, readonly=True, precompute=True)
+
+    @api.constrains('active', 'state', 'event_id', 'registration_answer_ids')
+    def _check_answer_quantities_availability(self):
+        """ Like seats, the maximum quantity of the answers is checked on confirmed registrations. """
+        to_check = self.filtered(lambda registration: registration.state in ('open', 'done') and registration.active)
+        for event, registrations in to_check.grouped('event_id').items():
+            registrations.registration_answer_ids.value_answer_id._verify_quantities_availability(event)
 
     def _has_order(self):
         return False

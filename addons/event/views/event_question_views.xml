@@ -74,14 +74,22 @@
                             <field name="is_reusable" readonly="is_default"/>
                         </group>
                     </group>
-                    <notebook invisible="question_type != 'simple_choice'">
-                        <page string="Answers" name="answers">
+                    <notebook>
+                        <page string="Answers" name="answers" invisible="question_type != 'simple_choice'">
                             <field name="answer_ids">
                                 <list editable="bottom">
                                     <!-- 'display_name' is necessary for the many2many_tags to work on the event view -->
                                     <field name="display_name" column_invisible="True" /> <!-- kept loaded for record data though not shown in this form -->
                                     <field name="sequence" widget="handle" />
                                     <field name="name"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Tickets" name="tickets">
+                            <field name="event_ticket_ids">
+                                <list>
+                                    <field name="event_id" string="Name"/>
+                                    <field name="name" string="Ticket" optional="hide"/>
                                 </list>
                             </field>
                         </page>

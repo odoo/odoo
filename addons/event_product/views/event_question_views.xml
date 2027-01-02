@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="event_question_view_form" model="ir.ui.view">
+        <field name="name">event.question.view.form.inherit.event.product</field>
+        <field name="model">event.question</field>
+        <field name="inherit_id" ref="event.event_question_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='answer_ids']/list/field[@name='name']" position="after">
+                <field name="product_id"/>
+                <field name="max_quantity" string="Max" invisible="not product_id"/>
+            </xpath>
+            <xpath expr="//field[@name='event_ticket_ids']/list/field[@name='event_id']" position="before">
+                <field name="product_id"/>
+            </xpath>
+            <xpath expr="//field[@name='event_ticket_ids']/list/field[@name='name']" position="after">
+                <field name="currency_id" column_invisible="True"/> <!-- Used to get the currency symbol on the ticket price. -->
+                <field name="price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
