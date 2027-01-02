@@ -3,6 +3,7 @@ import { URL_REGEX, cleanZWChars, deduceURLfromText } from "./utils";
 import { isImageUrl } from "@html_editor/utils/url";
 import { Plugin } from "@html_editor/plugin";
 import { childNodeIndex } from "@html_editor/utils/position";
+import { getActiveHotkey } from "@web/core/hotkeys/hotkey_service";
 
 /**
  * @typedef {((text: string, url: string) => void | true)[]} paste_url_overrides
@@ -17,11 +18,26 @@ export class LinkPastePlugin extends Plugin {
         paste_text_overrides: this.handlePasteText.bind(this),
     };
 
+    setup() {
+        this.addDomListener(this.editable, "keydown", (ev) => {
+            this.isCtrlShiftV = getActiveHotkey(ev) === "control+shift+v";
+        });
+        this.addDomListener(this.editable, "keyup", (ev) => {
+            delete this.isCtrlShiftV;
+        });
+    }
+
     /**
      * @param {EditorSelection} selection
      * @param {string} text
      */
     handlePasteText(selection, text) {
+        if (this.isCtrlShiftV) {
+            // Detect if it is plain text paste via ctrl+shift+v.
+            // In such case let the default paste insert the URL
+            // as text instead of converting it into a link.
+            return false;
+        }
         let splitAroundUrl;
         // todo: add placeholder plugin that prevent any other plugin
         // Avoid transforming dynamic placeholder pattern to url.

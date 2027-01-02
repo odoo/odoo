@@ -6,7 +6,13 @@ import { dataURItoBlob, onRpc, patchWithCleanup } from "@web/../tests/web_test_h
 import { setupEditor, testEditor } from "./_helpers/editor";
 import { cleanLinkArtifacts, unformat } from "./_helpers/format";
 import { getContent, setSelection } from "./_helpers/selection";
-import { pasteHtml, pasteOdooEditorHtml, pasteText, undo } from "./_helpers/user_actions";
+import {
+    insertText,
+    pasteHtml,
+    pasteOdooEditorHtml,
+    pasteText,
+    undo,
+} from "./_helpers/user_actions";
 import { createBaseContainer } from "@html_editor/utils/base_container";
 import { expectElementCount } from "./_helpers/ui_expectations";
 import {
@@ -3378,6 +3384,36 @@ describe("link", () => {
                     '<p>ab visit <a href="https://google.com">https://google.com</a> <a href="mailto:user@domain.com">user@domain.com</a>[]</p>',
             });
         });
+
+        test("should paste an URL as text on ctrl+shift+v", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]cd</p>",
+                stepFunction: async (editor) => {
+                    await dispatch(editor.editable, "keydown", {
+                        key: "V",
+                        ctrlKey: true,
+                        shiftKey: true,
+                    });
+                    pasteText(editor, "http://www.xyz.com");
+                },
+                contentAfter: "<p>abhttp://www.xyz.com[]cd</p>",
+            });
+        });
+
+        test("should paste URLs among text as text on ctrl+shift+v", async () => {
+            await testEditor({
+                contentBefore: "<p>ab []</p>",
+                stepFunction: async (editor) => {
+                    await dispatch(editor.editable, "keydown", {
+                        key: "V",
+                        ctrlKey: true,
+                        shiftKey: true,
+                    });
+                    pasteText(editor, "visit https://google.com user@domain.com");
+                },
+                contentAfter: "<p>ab visit https://google.com user@domain.com[]</p>",
+            });
+        });
     });
 
     describe("range not collapsed", () => {
@@ -3812,6 +3848,19 @@ describe("youtube video", () => {
                 const { params } = await request.json();
                 return { embed_url: params.video_url };
             });
+        });
+
+        test("should transform a pasted youtube URL into a link and close the powerbox when typing a space", async () => {
+            const { el, editor } = await setupEditor("<p>ab []cd</p>", { config });
+            pasteText(editor, videoUrl);
+            await animationFrame();
+            await expectElementCount(".o-we-powerbox", 1);
+            await insertText(editor, " ");
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                `<p>ab <a href="${videoUrl}">${videoUrl}</a> []cd</p>`
+            );
+            await animationFrame();
+            await expectElementCount(".o-we-powerbox", 0);
         });
 
         test("should paste and transform a youtube URL in a p (1)", async () => {
