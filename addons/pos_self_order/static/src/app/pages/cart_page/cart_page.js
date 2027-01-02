@@ -510,7 +510,7 @@ export class CartPage extends Component {
                 }
                 result = await makeAwaitable(this.dialog, PillsSelectionPopup, {
                     options: this.presetTimingOptions,
-                    title: _t("Select a hour"),
+                    title: _t("Select an hour"),
                     subtitle: slotUnavailable
                         ? _t(
                               "It seems that the slot you selected is no longer available. Please select another one."
