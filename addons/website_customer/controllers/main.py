@@ -169,8 +169,10 @@ class WebsiteCustomer(GoogleMap):
         if partner_id:
             partner = request.env['res.partner'].sudo().browse(partner_id)
             if partner.exists() and partner.website_published:
-                if request.env['ir.http']._slug(partner) != current_slug:
-                    return request.redirect('/customers/%s' % request.env['ir.http']._slug(partner))
+                partner_slug = request.env['ir.http']._slug(partner)
+                if partner_slug != current_slug:
+                    canonical_url = request.env['ir.http']._url_for('/customers/%s' % partner_slug)
+                    return request.redirect_query(canonical_url, query=post, code=301)
                 values = {}
                 values['main_object'] = values['partner'] = partner
                 return request.render("website_customer.details", values)
