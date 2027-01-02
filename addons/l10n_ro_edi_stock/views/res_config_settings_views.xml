@@ -5,10 +5,9 @@
         <field name="model">res.config.settings</field>
         <field name="inherit_id" ref="account.res_config_settings_view_form"/>
         <field name="arch" type="xml">
-            <!-- Match the appropriate <li> by using contains() instead of matching the whole text() because we can't properly escape the double quotes in the text -->
-            <xpath expr="//block[@id='l10n_ro_edi_settings']//li//li[@id='serviciu']" position="replace">
-                <li>In "Serviciu", select the options "E-Factura" and "E-Transport"</li>
-            </xpath>
+            <!-- Deliberately empty: removing the record would leave the old view active until the end of
+                 the module update, breaking the validation of the views loaded in between. -->
+            <data/>
         </field>
     </record>
 </odoo>
