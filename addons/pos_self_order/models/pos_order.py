@@ -293,6 +293,12 @@ class PosOrder(models.Model):
         payment_lines = self._check_pos_order_payment(device_type, order, order.get("payment_ids"))
         payment_lines = [line for line in payment_lines if len(line)]
         partner = self._get_self_partner_from_token(pos_config, order.get('partner_id')) if order.get('partner_id') else False
+        if not partner and order.get('uuid'):
+            # A table mate (pay after meal) gets the table's draft orders without their customer's
+            # signed id (see /pos-self-order/get-user-data): sending theirs back keeps the customer,
+            # only a signed id sets or changes it
+            existing_order = self._get_open_order(order)
+            partner = existing_order.partner_id if existing_order.state == 'draft' else False
 
         if order.get('id') and order.get('uuid') and isinstance(order['id'], int):
             exists = pos_config.env['pos.order'].search_count([
@@ -406,6 +412,10 @@ class PosOrder(models.Model):
             return False
         partner = pos_config.env['res.partner'].sudo().browse(partner_id)
         return partner if partner.exists() else False
+
+    def _get_self_order_non_negative_lines(self):
+        """Lines whose recomputed price may not be negative (see process_order)."""
+        return self.lines
 
     def recompute_prices(self):
         self.ensure_one()

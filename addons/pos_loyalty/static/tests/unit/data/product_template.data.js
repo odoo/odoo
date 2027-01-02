@@ -3,7 +3,7 @@ import { ProductTemplate } from "@point_of_sale/../tests/unit/data/product_templ
 ProductTemplate._records = [
     ...ProductTemplate._records,
     {
-        id: 200,
+        id: 300,
         name: "Gift Card Discount Product",
         display_name: "Gift Card Discount Product",
         type: "service",
@@ -13,6 +13,6 @@ ProductTemplate._records = [
         available_in_pos: true,
         active: true,
         taxes_id: [],
-        product_variant_ids: [200],
+        product_variant_ids: [300],
     },
 ];

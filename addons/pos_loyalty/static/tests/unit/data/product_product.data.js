@@ -10,9 +10,9 @@ patch(ProductProduct.prototype, {
 ProductProduct._records = [
     ...ProductProduct._records,
     {
-        id: 200,
+        id: 300,
         name: "Gift Card Discount Product",
-        product_tmpl_id: 200,
+        product_tmpl_id: 300,
         lst_price: 0,
         standard_price: 0,
         display_name: "Gift Card Discount Product",

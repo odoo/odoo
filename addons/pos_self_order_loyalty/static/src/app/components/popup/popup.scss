@@ -1,0 +1,28 @@
+// On small screens, Dialog goes fullscreen (o_modal_full, sliding from the right).
+// Turn it into a bottom sheet sliding up instead, like PillsSelectionPopup.
+// The !important override o_modal_full's more specific rules.
+@include media-breakpoint-down(md) {
+    .o_self_loyalty_bottom_sheet {
+        position: absolute;
+        bottom: 0;
+        // Room left above for the icon, which overflows the top of the popup
+        max-height: 80% !important;
+        height: auto !important;
+        border-bottom-right-radius: 0;
+        border-bottom-left-radius: 0;
+
+        .modal-body {
+            height: auto !important;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            animation: o_self_loyalty_slide_up .3s ease !important;
+        }
+    }
+}
+
+@keyframes o_self_loyalty_slide_up {
+    from {
+        transform: translateY(100%);
+    }
+}

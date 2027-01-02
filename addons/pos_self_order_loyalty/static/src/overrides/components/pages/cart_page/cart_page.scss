@@ -1,0 +1,18 @@
+// Raise the floating label onto the input's top border
+.order_discount_container .form-floating {
+    > .form-control:focus,
+    > .form-control:not(:placeholder-shown) {
+        // The label is no longer inside the input, keep the value centered
+        padding-top: $form-floating-padding-y;
+        padding-bottom: $form-floating-padding-y;
+
+        ~ label {
+            transform: scale(.85) translateY(-1.625rem) translateX(.15rem);
+
+            // Bootstrap masks the border with $input-bg, which is transparent here
+            &::after {
+                background-color: color-mix(in srgb, #fff 85%, var(--primary));
+            }
+        }
+    }
+}
