@@ -131,9 +131,9 @@
                     <i class="oi oi-fw me-1 small text-primary-emphasis" data-icon="grid_view"/> Apps
                 </a>
                 <div id="o_logout_divider" class="dropdown-divider"/>
-                <form method="POST" action="/web/session/logout?redirect=/" role="menuitem" class="dropdown-item p-0">
+                <form method="POST" action="/web/session/logout?redirect=/" class="m-0">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <button id="o_logout" type="submit" class="btn w-100 ps-3 text-start">
+                    <button id="o_logout" type="submit" role="menuitem" class="dropdown-item ps-3">
                         <i class="oi oi-fw small text-primary-emphasis" data-icon="logout"/> Logout
                     </button>
                 </form>

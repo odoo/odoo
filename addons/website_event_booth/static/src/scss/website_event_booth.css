@@ -16,7 +16,7 @@ label.o_wbooth_category_unavailable {
     position: relative;
 
     & > input {
-        visibility: hidden;
+        opacity: 0;
         position: absolute;
     }
 
@@ -35,6 +35,13 @@ label.o_wbooth_category_unavailable {
         box-shadow: 0 0 0 calc(var(--o-bs-border-width) * 2) var(--primary);
     }
 
+    & > input:focus-visible + div,
+    &:hover > input:focus-visible + div {
+        outline: var(--o-focus-ring-outline);
+        outline-offset: -1px;
+        box-shadow: var(--o-focus-ring);
+    }
+
     & img {
         min-height: 250px;
     }
@@ -46,8 +53,9 @@ label.o_wbooth_category_unavailable {
     padding-left: 0;
 
     & > input {
-        visibility: hidden;
+        opacity: 0;
         position: absolute;
+        margin: 0;
     }
 
     & > input + label {
@@ -62,5 +70,18 @@ label.o_wbooth_category_unavailable {
         --o-border-color: var(--primary);
 
         box-shadow: 0 0 0 var(--o-bs-border-width) var(--primary);
+    }
+
+    & > input:focus-visible + label,
+    &:hover > input:focus-visible + label {
+        outline: var(--o-focus-ring-outline);
+        outline-offset: -1px;
+        box-shadow: var(--o-focus-ring);
+    }
+
+    & > input:checked:focus-visible + label {
+        box-shadow:
+            inset 0 0 0 var(--o-bs-border-width) var(--primary),
+            var(--o-focus-ring);
     }
 }

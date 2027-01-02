@@ -53,8 +53,8 @@
                     <form method="post" class="form-horizontal js_website_submit_form o_wbooth_registration_form mt-1"
                           t-attf-action="/event/#{slug(event)}/booth/register" t-att-data-event-id="event.id">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                        <div class="row mb-3">
-                            <h5 class="mt-0 mb-3">Choose your type of booth</h5>
+                        <div class="row mb-3" role="radiogroup" aria-labelledby="o_wbooth_category_label">
+                            <h5 id="o_wbooth_category_label" class="mt-0 mb-3">Choose your type of booth</h5>
                             <t t-foreach="event.event_booth_category_ids" t-as="booth_category">
                                 <t t-set="booth_category_unavailable" t-value="booth_category not in available_booth_category_ids"/>
                                 <div t-attf-class="col-md-6 col-lg-4 mb-4 {{ (len(event.event_booth_category_ids) &gt; 3) and 'col-xxl-3' }}">
@@ -80,7 +80,7 @@
                         <t t-if="available_booth_category_ids">
                             <div class="row">
                                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                                    <h5 class="my-0">Location</h5>
+                                    <h5 id="o_wbooth_location_label" class="my-0">Location</h5>
                                     <div t-if="event.exhibition_map" class="ms-2 small">
                                         <a class="text-decoration-none text-center" href="#" data-bs-toggle="modal" data-bs-target="#mapModal"><i class="oi me-1" data-icon="map" role="img" aria-hidden="true"/>View Plan</a>
                                         <div role="dialog" id="mapModal" class="modal" tabindex="-1">
@@ -94,7 +94,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-12 o_wbooth_booths d-flex flex-wrap align-items-center gap-2" t-att-data-selected-booth-ids="selected_booth_ids or ''"/>
+                                <div class="col-12 o_wbooth_booths d-flex flex-wrap align-items-center gap-2" role="group" aria-labelledby="o_wbooth_location_label" t-att-data-selected-booth-ids="selected_booth_ids or ''"/>
                                 <div class="row">
                                     <div class="alert alert-danger col-12 o_wbooth_unavailable_booth_alert d-none" role="alert">
                                         <i class="oi" data-icon="warning" role="img" aria-hidden="true"/>

@@ -135,7 +135,7 @@
         />
         <div id="delivery_address_list">
             <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-                <h5 name="delivery_address_title" class="mb-0">Delivery address</h5>
+                <h5 id="o_delivery_address_label" name="delivery_address_title" class="mb-0">Delivery address</h5>
                 <!-- We don't allow public users to have multiple delivery addresses. -->
                 <a
                     t-if="not order.website_id.is_public_user()"
@@ -161,7 +161,7 @@
         <t t-set="has_delivery" t-value="order._has_deliverable_products()"/>
         <div id="billing_address_list" class="mb-3 pt-2">
             <div class="d-flex justify-content-between align-items-start gap-3">
-                <p t-attf-class="mb-0 {{only_services and 'h4' or 'h5'}}">
+                <p id="o_billing_address_label" t-attf-class="mb-0 {{only_services and 'h4' or 'h5'}}">
                     Billing address
                 </p>
                 <a
@@ -200,6 +200,10 @@
     </template>
 
     <template id="website_sale.address_list" inherit_id="portal.address_list" primary="True">
+        <div name="address_list" position="attributes">
+            <attribute name="role">radiogroup</attribute>
+            <attribute name="t-attf-aria-labelledby">o_#{address_type}_address_label</attribute>
+        </div>
         <t t-call="portal.address_card" position="replace">
             <t t-set="contact" t-value="address"/>
             <t t-call="website_sale.address_card"
@@ -213,7 +217,22 @@
     </template>
 
     <!-- To ensure modification dones in the checkout are not applied on the portal -->
-    <template id="website_sale.address_card" inherit_id="portal.address_card" primary="True"/>
+    <template id="website_sale.address_card" inherit_id="portal.address_card" primary="True">
+        <xpath expr="//div[@name='address_card']/div[hasclass('card-body')]/div[1]" position="attributes">
+            <attribute name="t-attf-id">o_address_#{address_type}_#{contact.id}</attribute>
+        </xpath>
+        <xpath expr="//div[@name='address_card']/div[hasclass('card-body')]/div[1]" position="before">
+            <input
+                t-attf-name="o_#{address_type}_address"
+                type="radio"
+                class="o_wsale_address_radio form-check-input"
+                t-att-value="contact.id"
+                t-att-checked="selected"
+                t-attf-aria-labelledby="o_address_#{address_type}_#{contact.id}"
+                autocomplete="off"
+                />
+        </xpath>
+    </template>
 
     <!-- /shop/address route -->
     <template id="website_sale.address_form_fields" inherit_id="portal.address_form_fields" primary="True">
