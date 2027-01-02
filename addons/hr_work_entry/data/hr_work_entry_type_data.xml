@@ -438,6 +438,15 @@
         <field name="country_id" ref="base.be"/>
     </record>
 
+    <record id="be_work_entry_type_overtime_175" model="hr.work.entry.type">
+        <field name="name">Overtime hours non recoverable - 175%</field>
+        <field name="color">2</field>
+        <field name="display_code">O17</field>
+        <field name="code">040.75</field>
+        <field name="amount_rate">1.75</field>
+        <field name="country_id" ref="base.be"/>
+    </record>
+
     <record id="be_hr_work_entry_type_out_of_contract" model="hr.work.entry.type">
         <field name="name">Out Of Contract</field>
         <field name="color">0</field>
@@ -596,6 +605,16 @@
         <field name="country_id" ref="base.be"/>
         <field name="count_as">working_time</field>
         <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="l10n_be_work_entry_type_overtime_recoverable_75" model="hr.work.entry.type">
+        <field name="name">Overtime hours (recoverable) - 75%</field>
+        <field name="code">026.75</field>
+        <field name="display_code">OT7</field>
+        <field name="color">2</field>
+        <field name="country_id" ref="base.be"/>
+        <field name="count_as">working_time</field>
+        <field name="amount_rate">0.75</field>
     </record>
 
     <record id="l10n_be_work_entry_type_overtime_recoverable_100" model="hr.work.entry.type">
