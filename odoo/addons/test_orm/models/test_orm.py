@@ -1771,11 +1771,17 @@ class TestOrmUser(models.Model):
     name = fields.Char()
     group_ids = fields.Many2many('test_orm.group')
     group_count = fields.Integer(compute='_compute_group_count', store=True)
+    non_stored_group_ids = fields.Many2many('test_orm.group', compute='_compute_non_stored_group_ids')
 
     @api.depends('group_ids')
     def _compute_group_count(self):
         for user in self:
             user.group_count = len(user.group_ids)
+
+    @api.depends('group_ids')
+    def _compute_non_stored_group_ids(self):
+        for user in self:
+            user.non_stored_group_ids = user.group_ids
 
 
 class TestOrmGroup(models.Model):
