@@ -17,6 +17,13 @@
         <field name="partner_id" ref="base.partner_demo_company_mk"/>
     </record>
 
+    <record id="base.demo_bank_mk" model="res.partner.bank" forcecreate="1">
+        <field name="account_number">MK07250120000058984</field>
+        <field name="partner_id" ref="base.partner_demo_company_mk"/>
+        <field name="company_id" ref="base.demo_company_mk"/>
+        <field name="allow_out_payment" eval="True"/>
+    </record>
+
     <function model="res.company" name="_onchange_country_id">
         <value eval="[ref('base.demo_company_mk')]"/>
     </function>
