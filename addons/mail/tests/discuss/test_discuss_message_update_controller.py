@@ -16,7 +16,7 @@ class TestDiscussMessageUpdateController(MailControllerUpdateCommon):
             channel.with_user(self.user_public)
             .with_context(guest=self.guest)
             .sudo()
-            .message_post(body=self.message_body, message_type="comment")
+            .message_post(body=self.message_body, message_type="comment", subtype_xmlid="mail.mt_comment")
         )
         self._execute_subtests(
             message,
