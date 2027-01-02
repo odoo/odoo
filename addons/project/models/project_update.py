@@ -51,7 +51,10 @@ class ProjectUpdate(models.Model):
     ], required=True, tracking=True, export_string_translation=False)
     color = fields.Integer(compute='_compute_color', export_string_translation=False)
     progress = fields.Integer(tracking=True)
-    user_id = fields.Many2one('res.users', string='Author', required=True, default=lambda self: self.env.user)
+    user_id = fields.Many2one(
+        'res.users', string='Responsible', required=True, default=lambda self: self.env.user, tracking=True,
+        domain=lambda self: [('all_group_ids', '=', self.env.ref('project.group_project_user').id)],
+        )
     description = fields.Html()
     date = fields.Date(default=fields.Date.context_today, tracking=True)
     project_id = fields.Many2one('project.project', required=True, domain=[('is_template', '=', False)], index=True, export_string_translation=False)
