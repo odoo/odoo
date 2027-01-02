@@ -1,0 +1,210 @@
+{
+  "$id": "urn:f:d:2026:50:9",
+  "$schema": "https://belcotax.be/fiches/schema/1",
+  "additionalProperties": false,
+  "description": "Commissions, courtages, ristournes, vacations, honoraires, gratifications, rétributions ou avantages de toute nature",
+  "properties": {
+    "$s": {
+      "oneOf": [
+        {
+          "const": "urn:f:d:2026:50:9"
+        },
+        {
+          "const": "urn:f:d:2026:50:9:fr"
+        },
+        {
+          "const": "urn:f:d:2026:50:9:nl"
+        },
+        {
+          "const": "urn:f:d:2026:50:9:de"
+        }
+      ],
+      "title": "Schéma de la fiche",
+      "type": "string"
+    },
+    "2010": {
+      "maxLength": 100,
+      "minLength": 0,
+      "title": "Numéro de suite",
+      "type": "string"
+    },
+    "2031": {
+      "oneOf": [
+        {
+          "const": "0",
+          "title": "Pas d'application"
+        },
+        {
+          "const": "1",
+          "title": "D'application"
+        }
+      ],
+      "title": "Si aucun paiement n’a eu lieu en 2026, cochez la mention NEANT",
+      "type": "string"
+    },
+    "2060": {
+      "maximum": 10000000000000.0,
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "title": "Commissions, courtages, ristournes commerciales, etc",
+      "type": "number",
+      "unit": "euro"
+    },
+    "2061": {
+      "maximum": 10000000000000.0,
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "title": "Honoraires et vacations",
+      "type": "number",
+      "unit": "euro"
+    },
+    "2062": {
+      "maximum": 10000000000000.0,
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "title": "Montant",
+      "type": "number",
+      "unit": "euro"
+    },
+    "2063": {
+      "maximum": 10000000000000.0,
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "title": "Frais exposés pour compte du bénéficiaire",
+      "type": "number",
+      "unit": "euro"
+    },
+    "2064": {
+      "maximum": 10000000000000.0,
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "readOnly": true,
+      "title": "Total",
+      "type": "number",
+      "unit": "euro"
+    },
+    "2065": {
+      "maximum": 10000000000000.0,
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "title": "Si le montant indiqué à la rubrique e) ne coïncide pas avec le montant payé en 2026, inscrivez ci-contre le montant réellement payé au cours de cette même année.(y compris les sommes qui ont un rapport avec d’autres périodes imposables)",
+      "type": "number",
+      "unit": "euro"
+    },
+    "2066": {
+      "maximum": 10000000000000.0,
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "title": "des sportifs pour leurs prestations sportives",
+      "type": "number",
+      "unit": "euro"
+    },
+    "2067": {
+      "maximum": 10000000000000.0,
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "title": "des formateurs, entraîneurs ou accompagnateurs pour leurs activités au profit de sportifs",
+      "type": "number",
+      "unit": "euro"
+    },
+    "2068": {
+      "maximum": 10000000000000.0,
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "title": "Indemnités perçues de tutelles qui sont exonérées conformément à l’article 38, §1, alinéa 1er, 21°, CIR92 (option uniquement possible pour le SPF JUSTICE)",
+      "type": "number",
+      "unit": "euro"
+    },
+    "2099": {
+      "maxLength": 500,
+      "title": "précisions éventuelles sur les montants repris sous 3.a) à 3.f).",
+      "type": "string"
+    },
+    "2103": {
+      "maxLength": 500,
+      "title": "nature",
+      "type": "string"
+    },
+    "2107": {
+      "maxLength": 500,
+      "title": "Profession exercée",
+      "type": "string"
+    },
+    "2205": {
+      "oneOf": [
+        {
+          "const": "3",
+          "title": "annule et remplace une fiche"
+        }
+      ],
+      "title": "Si modification, nature de la modification",
+      "type": "string"
+    },
+    "5100": {
+      "maximum": 10000000000000.0,
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "readOnly": true,
+      "title": "Revenu imposable",
+      "type": "number",
+      "unit": "euro"
+    },
+    "5200": {
+      "maximum": 10000000000000.0,
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "readOnly": true,
+      "title": "Précompte professionnel",
+      "type": "number",
+      "unit": "euro"
+    },
+    "5300": {
+      "maximum": 10000000000000.0,
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "readOnly": true,
+      "title": "Cotisations sociales",
+      "type": "number",
+      "unit": "euro"
+    },
+    "b": {
+      "title": "Votre référence pour le bénéficiaire des revenus",
+      "type": "string",
+      "entities": [
+        "organisation",
+        "person"
+      ],
+      "role": "beneficiary",
+      "zoneType": "entity"
+    },
+    "c": {
+      "title": "Votre référence pour les données de contact",
+      "type": "string",
+      "zoneType": "contact"
+    },
+    "d": {
+      "title": "Votre référence pour le débiteur des revenus",
+      "type": "string",
+      "entities": [
+        "organisation",
+        "person"
+      ],
+      "role": "debtor",
+      "zoneType": "entity"
+    },
+    "k": {
+      "title": "Votre référence pour la fiche",
+      "type": "string",
+      "zoneType": "key"
+    }
+  },
+  "required": [
+    "$s",
+    "b",
+    "c",
+    "d",
+    "k"
+  ],
+  "title": "281.50",
+  "type": "object"
+}
