@@ -17,6 +17,7 @@ import { SelectMenu } from "@web/core/select_menu/select_menu";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
 import { url } from "@web/core/utils/urls";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class LivechatChannelInfoList extends Component {
     static components = { ActionPanel, ExpertiseTagsAutocomplete, SelectMenu, TranscriptSender };
@@ -26,8 +27,8 @@ export class LivechatChannelInfoList extends Component {
     setup() {
         super.setup();
         this.ancestors = useAncestors();
-        this.actionService = useService("action");
         this.orm = usePlugin(ORM);
+        this.action = usePlugin(ActionPlugin);
         this.store = useService("mail.store");
         this.ui = usePlugin(UIPlugin);
         if (this.store.has_access_livechat) {
@@ -96,7 +97,7 @@ export class LivechatChannelInfoList extends Component {
         } else {
             this.props.thread.channel.openChatWindow({ focus: true });
         }
-        this.actionService.doAction({
+        this.action.doAction({
             type: "ir.actions.act_window",
             res_model: "res.partner",
             res_id: this.props.thread.channel.livechatVisitorMember.partner_id.id,
@@ -117,6 +118,6 @@ export class LivechatChannelInfoList extends Component {
         const action = await this.orm.call("discuss.channel", "action_recent_channels", [
             this.props.thread.channel.id,
         ]);
-        this.actionService.doAction(action, { newWindow: true });
+        this.action.doAction(action, { newWindow: true });
     }
 }
