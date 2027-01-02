@@ -235,11 +235,16 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
                 self.assertEqual(buyer.findtext('{*}Name'), self.partner_fr.name)
                 self.assertEqual(buyer.findtext('{*}DefinedTradeContact/{*}PersonName'), contact.name)
 
-    def test_invoice_buyer_unnamed_address(self):
-        """ When the customer is an unnamed address of a company, the commercial partner's name is used. """
+    def test_invoice_buyer_invoice_address(self):
+        """ When the customer is an unnamed address of a company :
+        - The commercial partner's name is used.
+        - The Buyer postal address (BG-8) is exported from that adess.
+            if that partner has no country, the export must raise an error (BR-10 / BR-11),
+            even if its commercial partner has one.
+        """
         invoice_address = self.env['res.partner'].create({
-            'type': 'invoice',
             'parent_id': self.partner_fr.id,
+            'type': 'invoice',
         })
 
         invoice = self._create_invoice_one_line(
@@ -255,7 +260,9 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
             self.env['ir.config_parameter'].sudo().set_param(
                 'account_edi_ubl_cii.use_new_dict_to_xml_helpers', str(use_new_dict_to_xml_helpers))
             with self.subTest(use_new_dict_to_xml_helpers=use_new_dict_to_xml_helpers):
-                xml_tree = etree.fromstring(self.env['account.edi.xml.cii']._export_invoice(invoice)[0])
+                xml_content, errors = self.env['account.edi.xml.cii']._export_invoice(invoice)
+                self.assertIn(f"The field 'Country' is required on {invoice_address.display_name}.", errors)
+                xml_tree = etree.fromstring(xml_content)
                 buyer = xml_tree.find('.//{*}BuyerTradeParty')
                 self.assertEqual(buyer.findtext('{*}Name'), self.partner_fr.name)
                 if use_new_dict_to_xml_helpers:
