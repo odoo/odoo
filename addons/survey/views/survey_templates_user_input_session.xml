@@ -86,7 +86,7 @@
             t-att-data-survey-has-conditional-questions="survey.has_conditional_questions"
             t-att-data-attendees-count="survey.session_answer_count"
             t-att-data-survey-access-token="survey.access_token"
-            t-att-data-timer="survey.session_question_start_time.isoformat()"
+            t-att-data-timer="survey.session_question_start_time and survey.session_question_start_time.isoformat()"
             t-att-data-time-limit-minutes="question.time_limit / 60"
             t-att-data-is-scored-question="is_scored_question"
             t-att-data-session-show-leaderboard="survey.session_show_leaderboard"
