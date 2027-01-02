@@ -1055,7 +1055,9 @@ patch(PosOrder.prototype, {
             }
             const taxKey = isPaymentReward
                 ? line.tax_ids.map((t) => t.id)
-                : line.tax_ids.filter((t) => t.amount_type !== "fixed").map((t) => t.id);
+                : line.tax_ids
+                      .filter((t) => accountTaxHelpers.can_be_discounted(t))
+                      .map((t) => t.id);
             discountable += line.prices.total_included;
             if (!discountablePerTax[taxKey]) {
                 discountablePerTax[taxKey] = 0;
@@ -1092,7 +1094,9 @@ patch(PosOrder.prototype, {
         }
         const taxKey = ["ewallet", "gift_card"].includes(reward.program_id.program_type)
             ? cheapestLine.tax_ids.map((t) => t.id)
-            : cheapestLine.tax_ids.filter((t) => t.amount_type !== "fixed").map((t) => t.id);
+            : cheapestLine.tax_ids
+                  .filter((t) => accountTaxHelpers.can_be_discounted(t))
+                  .map((t) => t.id);
         return {
             discountable: cheapestLine.comboTotalBasePrice,
             discountablePerTax: Object.fromEntries([[taxKey, cheapestLine.comboTotalBasePrice]]),
@@ -1212,7 +1216,9 @@ patch(PosOrder.prototype, {
             discountable += remainingAmountPerLine[line.uuid];
             const taxKey = ["ewallet", "gift_card"].includes(reward.program_id.program_type)
                 ? line.tax_ids.map((t) => t.id)
-                : line.tax_ids.filter((t) => t.amount_type !== "fixed").map((t) => t.id);
+                : line.tax_ids
+                      .filter((t) => accountTaxHelpers.can_be_discounted(t))
+                      .map((t) => t.id);
             if (!discountablePerTax[taxKey]) {
                 discountablePerTax[taxKey] = 0;
             }
