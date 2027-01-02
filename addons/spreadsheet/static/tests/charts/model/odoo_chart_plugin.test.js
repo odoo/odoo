@@ -1,4 +1,4 @@
-import { animationFrame } from "@odoo/hoot-mock";
+import { animationFrame, mockTimeZone } from "@odoo/hoot-mock";
 import { describe, expect, test } from "@odoo/hoot";
 
 import { ChartDataSource } from "@spreadsheet/chart/data_source/chart_data_source";
@@ -707,14 +707,15 @@ test("Load odoo chart spreadsheet with models that cannot be accessed", async fu
     const chartId = model.getters.getChartIds(model.getters.getActiveSheetId())[0];
     const chartDataSource = model.getters.getChartDataSource(chartId);
     await waitForDataLoaded(model);
-    const data = chartDataSource.getData();
-    expect(data.datasets.length).toBe(1);
-    expect(data.labels.length).toBe(2);
+    expect(chartDataSource.getDatasets().length).toBe(1);
+    expect(chartDataSource.getDisplayLabels().length).toBe(2);
 
     hasAccessRights = false;
     chartDataSource.load({ reload: true });
     await waitForDataLoaded(model);
-    expect(chartDataSource.getData()).toEqual({ datasets: [], labels: [] });
+    expect(chartDataSource.getDatasets()).toEqual([]);
+    expect(chartDataSource.getDisplayLabels()).toEqual([]);
+    expect(chartDataSource.getLabelValues()).toEqual([]);
 });
 
 test("Line chart to support cumulative data", async () => {
@@ -1219,6 +1220,145 @@ test("See records when clicking on a geo chart country", async () => {
         { datasetIndex: 0, index: 0, element: mockElement },
     ]);
     expect.verifySteps(["do-action"]);
+});
+
+function getCalendarChartDefinition(groupBy = ["date:month"]) {
+    return {
+        type: "calendar",
+        horizontalGroupBy: "year",
+        verticalGroupBy: "month_number",
+        dataSource: {
+            type: "odoo",
+            metaData: { groupBy, measure: "probability", resModel: "partner", order: null },
+            searchParams: { context: {}, domain: [], groupBy: [], orderBy: [] },
+        },
+        title: { text: "Partners" },
+        dataSourceId: "42",
+        id: "42",
+    };
+}
+
+test("Odoo calendar chart groups the values by the calendar groupBys", async () => {
+    const { model } = await createSpreadsheetWithChart({
+        type: "calendar",
+        serverData: cumulativeDateServerData,
+        definition: getCalendarChartDefinition(),
+    });
+    const chartId = model.getters.getChartIds(model.getters.getActiveSheetId())[0];
+    await waitForDataLoaded(model);
+    const { data } = model.getters.getChartRuntime(chartId).chartJsConfig;
+    expect(data.labels).toEqual(["2020", "2021", "2022"]);
+    expect(data.datasets.map((ds) => ds.label)).toEqual(["June", "March", "January"]);
+    expect(data.datasets.map((ds) => ds.values)).toEqual([
+        [undefined, undefined, 5],
+        [undefined, undefined, 4],
+        [10, 2, 3],
+    ]);
+});
+
+test("Odoo calendar chart data source with only date is grouped by the date only, as finely as needed", async () => {
+    onRpc("partner", "formatted_read_group", ({ kwargs }) => {
+        expect.step(kwargs.groupby.join(","));
+    });
+    const { model } = await createSpreadsheetWithChart({
+        type: "calendar",
+        serverData: cumulativeDateServerData,
+        definition: getCalendarChartDefinition(["date:year", "bar"]),
+    });
+    const sheetId = model.getters.getActiveSheetId();
+    const chartId = model.getters.getChartIds(sheetId)[0];
+    await waitForDataLoaded(model);
+    expect.verifySteps(["date:month"]);
+
+    for (const verticalGroupBy of ["day_of_week", "hour_number"]) {
+        model.dispatch("UPDATE_CHART", {
+            definition: { ...model.getters.getChartDefinition(chartId), verticalGroupBy },
+            chartId,
+            figureId: model.getters.getFigureIdFromChartId(chartId),
+            sheetId,
+        });
+        await waitForDataLoaded(model);
+    }
+    // a date field can't be grouped by hour
+    expect.verifySteps(["date:day", "date:day"]);
+
+    model.dispatch("UPDATE_CHART", {
+        definition: { ...model.getters.getChartDefinition(chartId), type: "bar" },
+        chartId,
+        figureId: model.getters.getFigureIdFromChartId(chartId),
+        sheetId,
+    });
+    await waitForDataLoaded(model);
+    expect.verifySteps(["date:year,bar"]);
+});
+
+test("Odoo calendar chart data source granularity for each calendar groupBy", async () => {
+    onRpc("partner", "formatted_read_group", ({ kwargs }) => {
+        expect.step(kwargs.groupby.join(","));
+    });
+    const { model } = await createSpreadsheetWithChart({
+        type: "calendar",
+        serverData: cumulativeDateServerData,
+        definition: { ...getCalendarChartDefinition(), verticalGroupBy: "year" },
+    });
+    const sheetId = model.getters.getActiveSheetId();
+    const chartId = model.getters.getChartIds(sheetId)[0];
+    await waitForDataLoaded(model);
+    expect.verifySteps(["date:year"]);
+
+    const cases = [
+        ["quarter_number", "year", "date:quarter"],
+        ["month_number", "year", "date:month"],
+        ["day_of_week", "year", "date:day"],
+    ];
+    for (const [horizontalGroupBy, verticalGroupBy, expected] of cases) {
+        model.dispatch("UPDATE_CHART", {
+            definition: {
+                ...model.getters.getChartDefinition(chartId),
+                horizontalGroupBy,
+                verticalGroupBy,
+            },
+            chartId,
+            figureId: model.getters.getFigureIdFromChartId(chartId),
+            sheetId,
+        });
+        await waitForDataLoaded(model);
+        expect.verifySteps([expected]);
+    }
+});
+
+test("Odoo calendar chart granularity overrides the search params groupBy", async () => {
+    onRpc("partner", "formatted_read_group", ({ kwargs }) => {
+        expect.step(kwargs.groupby.join(","));
+    });
+    const definition = getCalendarChartDefinition();
+    definition.dataSource.searchParams.groupBy = ["date:month"];
+    const { model } = await createSpreadsheetWithChart({
+        type: "calendar",
+        serverData: cumulativeDateServerData,
+        definition: { ...definition, horizontalGroupBy: "day_of_week", verticalGroupBy: "year" },
+    });
+    await waitForDataLoaded(model);
+    expect.verifySteps(["date:day"]);
+});
+
+test("Odoo calendar chart uses the user timezone for datetime fields", async () => {
+    mockTimeZone(+2);
+    Partner._records = [{ id: 1, create_date: "2024-01-15 08:30:00", probability: 10 }];
+    const { model } = await createSpreadsheetWithChart({
+        type: "calendar",
+        definition: {
+            ...getCalendarChartDefinition(["create_date:month"]),
+            horizontalGroupBy: "day_of_month",
+            verticalGroupBy: "hour_number",
+        },
+    });
+    const chartId = model.getters.getChartIds(model.getters.getActiveSheetId())[0];
+    await waitForDataLoaded(model);
+    const { data } = model.getters.getChartRuntime(chartId).chartJsConfig;
+    expect(data.labels).toEqual(["15"]);
+    expect(data.datasets.map((ds) => ds.label)).toEqual(["10 AM"]);
+    expect(data.datasets.map((ds) => ds.values)).toEqual([[10]]);
 });
 
 test("See records when clicking on a sunburst chart slice", async () => {
@@ -2204,7 +2344,7 @@ test("Odoo charts can have a background color", async () => {
     }
 });
 
-test("chart getData wraps monetary data points with currency format", async () => {
+test("chart getDatasets wraps monetary data points with currency format", async () => {
     const serverData = getBasicServerData();
     serverData.models.partner.records = [
         { bar: false, currency_id: 1, pognon: 100 },
@@ -2223,7 +2363,7 @@ test("chart getData wraps monetary data points with currency format", async () =
     const chartId = model.getters.getChartIds(sheetId)[0];
     await waitForDataLoaded(model);
 
-    const { datasets } = model.getters.getChartDataSource(chartId).getData();
+    const datasets = model.getters.getChartDataSource(chartId).getDatasets();
     expect(datasets[0].data).toEqual([
         { value: 100, format: "[$$]#,##0.00" },
         { value: 200, format: "[$$]#,##0.00" },
@@ -2254,13 +2394,13 @@ test("chart getHierarchicalData wraps monetary labels with currency format", asy
     expect(labels[1].format).toBe("[$$]#,##0.00");
 });
 
-test("chart getData has undefined format for non-monetary measure", async () => {
+test("chart getDatasets has undefined format for non-monetary measure", async () => {
     const { model } = await createSpreadsheetWithChart({ createMockApp: true, type: "bar" });
     const sheetId = model.getters.getActiveSheetId();
     const chartId = model.getters.getChartIds(sheetId)[0];
     await waitForDataLoaded(model);
 
-    const { datasets } = model.getters.getChartDataSource(chartId).getData();
+    const datasets = model.getters.getChartDataSource(chartId).getDatasets();
     for (const dataPoint of datasets[0].data) {
         expect(dataPoint.format).toBe(undefined);
     }
