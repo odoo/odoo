@@ -261,6 +261,7 @@
                                 </div>
                             </div>
 
+<<<<<<< 4ce03925403c5362fa607e362e5346805546cd07
                             <!-- User input amount only if the product has no cost (in other currency if multi-currency) -->
                             <label for="total_amount_currency" string="Total"/>
                             <div class="o_row">
@@ -270,6 +271,21 @@
                                        options="{'no_create': True, 'no_open': True}"
                                        readonly="not is_editable" groups="base.group_multi_currency"/>
                             </div>
+||||||| f2d3cab2518dd97ee3804f52f30c762f8ec044f3
+                            <!-- CASE: product has no cost defined -> user input amount (in other currency if multi-currency) -->
+                            <field name="total_amount_currency" string="Total"  widget='monetary' options="{'currency_field': 'currency_id'}"
+                                invisible="product_has_cost" readonly="not is_editable"/>
+                            <field name="currency_id" string="Currency"
+                                options="{'no_create': True, 'no_open': True}"
+                                readonly="not is_editable" groups="base.group_multi_currency"/>
+=======
+                            <!-- CASE: product has no cost defined -> user input amount (in other currency if multi-currency) -->
+                            <field name="total_amount_currency" string="Total"  widget='monetary' options="{'currency_field': 'currency_id'}"
+                                invisible="product_has_cost" readonly="not is_editable"/>
+                            <field name="currency_id" string="Currency" invisible="product_has_cost"
+                                options="{'no_create': True, 'no_open': True}"
+                                readonly="not is_editable" groups="base.group_multi_currency"/>
+>>>>>>> f4486f233bf8e5d1371728527a84e60d244c709b
 
                             <!-- CASE: converter when currency is different than the company one -->
                             <label name="total_amount_multicurrency_label" for="total_amount" string="" invisible="not is_multiple_currency"/>
