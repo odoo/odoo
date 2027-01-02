@@ -83,11 +83,12 @@ class WebsiteVisitor(models.Model):
                 )
             ]
             if visitor.partner_id:
-                members_to_add.append(
-                    Command.create(
-                        {"partner_id": visitor.partner_id.id, "livechat_member_type": "visitor"}
+                if visitor.partner_id != operator.partner_id:
+                    members_to_add.append(
+                        Command.create(
+                            {"partner_id": visitor.partner_id.id, "livechat_member_type": "visitor"}
+                        )
                     )
-                )
             else:
                 # sudo: mail.guest - creating a guest in a dedicated channel created from livechat
                 guest = self.env["mail.guest"].sudo().create(

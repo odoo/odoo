@@ -16,7 +16,9 @@ class LivechatChannelController(ChannelController):
         """Internal users having the rights to read the session can update its note."""
         if self.env.user.share:
             raise NotFound()
-        channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
+        channel = request.env["discuss.channel"].search(
+            [("id", "=", channel_id), ("channel_type", "=", "livechat")]
+        )
         if not channel:
             raise NotFound()
         # sudo: discuss.channel - internal users having the rights to read the session can update its note
@@ -28,7 +30,9 @@ class LivechatChannelController(ChannelController):
         """Internal users having the rights to read the session can update its status."""
         if self.env.user.share:
             raise NotFound()
-        channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
+        channel = request.env["discuss.channel"].search(
+            [("id", "=", channel_id), ("channel_type", "=", "livechat")]
+        )
         if not channel:
             raise NotFound()
         # sudo: discuss.channel - internal users having the rights to read the session can update its status

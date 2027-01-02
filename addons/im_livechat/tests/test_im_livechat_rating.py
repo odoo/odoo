@@ -2,8 +2,6 @@
 
 from odoo.addons.im_livechat.tests.chatbot_common import ChatbotCase
 from odoo.addons.im_livechat.tests.common import TestGetOperatorCommon
-from odoo.tests.common import JsonRpcException
-from odoo.tools.misc import mute_logger
 
 
 class TestImLivechatFeedback(ChatbotCase, TestGetOperatorCommon):
@@ -24,7 +22,6 @@ class TestImLivechatFeedback(ChatbotCase, TestGetOperatorCommon):
         )
         self.assertEqual(chat.livechat_rating, "5")
 
-    @mute_logger("odoo.http")
     def test_rating_not_allowed_for_agent(self):
         agent = self._create_operator()
         livechat_channel = self.env["im_livechat.channel"].create(
@@ -37,11 +34,12 @@ class TestImLivechatFeedback(ChatbotCase, TestGetOperatorCommon):
         )
         chat = self.env["discuss.channel"].browse(data["channel_id"])
         self.authenticate(agent.login, "operator_password")
-        with self.assertRaises(JsonRpcException):
+        self.assertFalse(
             self.make_jsonrpc_request(
                 "/im_livechat/feedback",
                 {"channel_id": chat.id, "rate": 5, "reason": "Excellent!"},
-            )
+            ),
+        )
         self.assertFalse(chat.livechat_rating)
 
     def test_rating_for_chat_bot(self):
