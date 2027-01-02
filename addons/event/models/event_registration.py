@@ -439,6 +439,16 @@ class EventRegistration(models.Model):
     # ------------------------------------------------------------
 
     @api.model
+    def mail_allowed_qweb_expressions(self):
+        return (
+            *super().mail_allowed_qweb_expressions(),
+            "object.company_name",
+            "object.event_id",
+            "object.event_id.name",
+            "object.event_id.display_name",
+        )
+
+    @api.model
     def _mail_template_default_values(self):
         return {
             "email_from": "{{ (object.event_id.organizer_id.email_formatted or object.event_id.company_id.email_formatted or user.email_formatted or '') }}",
