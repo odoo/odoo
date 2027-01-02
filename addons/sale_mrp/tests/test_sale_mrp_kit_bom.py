@@ -848,6 +848,88 @@ class TestSaleMrpKitBom(BaseCommon):
 
         self.assertEqual(so.order_line.qty_delivered, 1)
 
+    def test_inter_company_resupply_qty_delivered_with_kit(self):
+        """Check that the shipment and the receipt resupplying the components of a kit sold by another company
+        through the inter-company transit do not count on the delivered quantity of the sale order line."""
+        company_a, company_b = self.env.company, self.company_2
+        wh_a = self.env['stock.warehouse'].search([('company_id', '=', company_a.id)], limit=1)
+        wh_b = self.env['stock.warehouse'].search([('company_id', '=', company_b.id)], limit=1)
+        interco_location = self.env.ref('stock.stock_location_inter_company')
+        customer_location = self.env.ref('stock.stock_location_customers')
+
+        kit = self._create_product('Kit', False, 1)
+        component = self._create_product('Component', True, 1)
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'company_id': False,
+            'bom_line_ids': [Command.create({'product_id': component.id, 'product_qty': 2})],
+        })
+        self.env['stock.quant']._update_available_quantity(component, wh_a.lot_stock_id, 10.0)
+        component.route_ids = self.env['stock.route'].create({
+            'name': 'Resupply B from A via Interco',
+            'company_id': False,
+            'rule_ids': [
+                Command.create({
+                    'name': 'Co B to Customer',
+                    'action': 'pull',
+                    'location_src_id': wh_b.lot_stock_id.id,
+                    'location_dest_id': customer_location.id,
+                    'picking_type_id': wh_b.out_type_id.id,
+                    'procure_method': 'make_to_order',
+                    'company_id': company_b.id,
+                }),
+                Command.create({
+                    'name': 'Interco to Co B',
+                    'action': 'pull',
+                    'location_src_id': interco_location.id,
+                    'location_dest_id': wh_b.lot_stock_id.id,
+                    'picking_type_id': wh_b.in_type_id.id,
+                    'procure_method': 'make_to_order',
+                    'company_id': company_b.id,
+                }),
+                Command.create({
+                    'name': 'Co A to Interco',
+                    'action': 'pull',
+                    'location_src_id': wh_a.lot_stock_id.id,
+                    'location_dest_id': interco_location.id,
+                    'picking_type_id': wh_a.out_type_id.id,
+                    'procure_method': 'make_to_stock',
+                    'company_id': company_a.id,
+                    'location_dest_from_rule': True,
+                }),
+            ],
+        })
+
+        so = self.env['sale.order'].with_company(company_b).create({
+            'partner_id': self.customer_1.id,
+            'company_id': company_b.id,
+            'warehouse_id': wh_b.id,
+            'order_line': [Command.create({'product_id': kit.id, 'product_uom_qty': 5.0})],
+        })
+        so.action_confirm()
+
+        moves = self.env['stock.move'].search([('product_id', '=', component.id)], order='id')
+        self.assertRecordValues(moves, [
+            {'location_id': wh_b.lot_stock_id.id, 'location_dest_id': customer_location.id, 'company_id': company_b.id, 'sale_line_id': so.order_line.id},
+            {'location_id': interco_location.id, 'location_dest_id': wh_b.lot_stock_id.id, 'company_id': company_b.id, 'sale_line_id': so.order_line.id},
+            {'location_id': wh_a.lot_stock_id.id, 'location_dest_id': interco_location.id, 'company_id': company_a.id, 'sale_line_id': so.order_line.id},
+        ])
+        delivery = so.picking_ids.filtered(lambda p: p.picking_type_id == wh_b.out_type_id)
+        receipt_b = so.picking_ids.filtered(lambda p: p.picking_type_id == wh_b.in_type_id)
+        shipment_a = so.picking_ids.filtered(lambda p: p.picking_type_id == wh_a.out_type_id)
+        shipment_a.move_ids.quantity = 10.0
+        shipment_a.with_company(company_a).button_validate()
+        self.assertEqual(so.order_line.qty_delivered, 0.0)
+
+        receipt_b.move_ids.quantity = 10.0
+        receipt_b.with_company(company_b).button_validate()
+        self.assertEqual(so.order_line.qty_delivered, 0.0)
+
+        delivery.move_ids.quantity = 10.0
+        delivery.with_company(company_b).button_validate()
+        self.assertEqual(so.order_line.qty_delivered, 5.0)
+
     def test_kit_component_packaging_uom_not_converted_so(self):
         """ The delivery move of a kit component must keep the component's own
         UoM as packaging UoM."""
