@@ -738,6 +738,39 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
         )
 
 
+@tagged("post_install", "-at_install")
+class TestWebsitePriceListPromoCode(WebsiteSaleCommon):
+    """A pricelist requiring a promotional code is never the default pricelist of the website."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._enable_pricelists()
+        cls.code_pricelist = cls.env["product.pricelist"].create({
+            "name": "Dealer",
+            "website_id": False,
+            "selectable": False,
+            "code": "DEALER",
+            "sequence": 1,
+        })
+
+    def _get_visitor_pricelist(self):
+        self.env.invalidate_all()
+        website = self.website.with_user(self.public_user)
+        with MockRequest(website.env, website=website):
+            return website._get_and_cache_current_pricelist()
+
+    def test_visitor_skips_code_pricelist_placed_first(self):
+        self.assertEqual(self._get_visitor_pricelist(), self.pricelist)
+
+    def test_visitor_gets_no_pricelist_when_only_code_pricelist(self):
+        self.pricelist.action_archive()
+        self.assertFalse(
+            self._get_visitor_pricelist(),
+            msg="The website should behave as if no pricelist was available",
+        )
+
+
 @tagged('post_install', '-at_install')
 class TestWebsitePriceListHttp(HttpCaseWithUserPortal):
     def test_get_pricelist_available_multi_company(self):
