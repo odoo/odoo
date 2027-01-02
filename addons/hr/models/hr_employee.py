@@ -1790,7 +1790,7 @@ class HrEmployee(models.Model):
         employee_departments = employees.department_id
         if employee_departments:
             self.env['discuss.channel'].sudo().search([
-                ('subscription_department_ids', 'in', employee_departments.ids)
+                ('subscription_department_ids', 'parent_of', employee_departments.ids)
             ])._subscribe_users_automatically()
         onboarding_notes_bodies = {}
         hr_root_menu = self.env.ref('hr.menu_hr_root')
@@ -1853,11 +1853,26 @@ class HrEmployee(models.Model):
         if vals.get('department_id') or vals.get('user_id'):
             department_id = vals['department_id'] if vals.get('department_id') else self[:1].department_id.id
             # When added to a department or changing user, subscribe to the channels auto-subscribed by department
+<<<<<<< f3a83ff012728da74b98707ca1cdb67ad6eecc98
             self.env['discuss.channel'].sudo().search([
                 ('subscription_department_ids', 'in', department_id)
             ])._subscribe_users_automatically()
         if res and ('resource_calendar_id' in vals or 'hours_per_week' in vals or 'hours_per_day' in vals):
             resources = self.env['resource.resource']
+||||||| 96a5827dd8ffdae00a57ccfee0339d12c3b34695
+            self.env['discuss.channel'].sudo().search([
+                ('subscription_department_ids', 'in', department_id)
+            ])._subscribe_users_automatically()
+        if res and 'resource_calendar_id' in vals:
+            resources_per_calendar_id = defaultdict(lambda: self.env['resource.resource'])
+=======
+            if department_id:
+                self.env['discuss.channel'].sudo().search([
+                    ('subscription_department_ids', 'parent_of', department_id)
+                ])._subscribe_users_automatically()
+        if res and 'resource_calendar_id' in vals:
+            resources_per_calendar_id = defaultdict(lambda: self.env['resource.resource'])
+>>>>>>> 15034f2866c427c6896f2d9aed3adabbf749ba19
             for employee in self:
                 if employee.version_id == employee.current_version_id:
                     resources |= employee.resource_id
