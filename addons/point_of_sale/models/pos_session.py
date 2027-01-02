@@ -706,6 +706,7 @@ class PosSession(models.Model):
         third = (self.name if self.name != '/' else '')
         self.name = first + second + third
         self._set_opening_control_data(cashbox_value, notes)
+        self.config_id._notify_other_devices({'pos.session': self.ids})
         return {
             'pos.session': self._load_pos_data_read(self, self.config_id)
         }

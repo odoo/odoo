@@ -85,6 +85,7 @@ class ProductTemplate(models.Model):
         pos_config = self.env['pos.config'].browse(config_id)
         product_template_attribute_value_ids = self.env['product.template.attribute.value'].browse(attribute_value_ids)
         product_variant = self._create_product_variant(product_template_attribute_value_ids)
+        pos_config._notify_other_devices({'product.product': product_variant.ids})
         return {
             'product.product': product_variant.read(self.env['product.product']._load_pos_data_fields(pos_config), load=False),
         }
