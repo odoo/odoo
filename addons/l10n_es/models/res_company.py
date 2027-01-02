@@ -31,6 +31,9 @@ class ResCompany(models.Model):
 
     def _l10n_es_special_vat_regime_codes(self):
         self.ensure_one()
+        if self._l10n_es_is_canary():
+            # The equivalence surcharge does not exist in the IGIC and 18, 19 and 20 mean something else there
+            return {'cash_basis': '07'}
         return {
             'cash_basis': '07',
             'equivalence_surcharge': '18_iva',
