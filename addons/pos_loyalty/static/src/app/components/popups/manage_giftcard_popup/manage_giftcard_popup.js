@@ -38,12 +38,19 @@ export class ManageGiftCardPopup extends Component {
             amountValue: this.props.line.prices.total_included.toString(),
             error: false,
             amountError: false,
-            expirationDate: luxon.DateTime.now().plus({ year: 1 }),
+            expirationDate: this.getGiftCardProgram()?.date_to || false,
         });
         this.inputRef = useRef("input");
         this.amountInputRef = useRef("amountInput");
         this.batchedGiftcardCodeKeydown = debounce(this.checkGiftCard.bind(this), 500);
         onMounted(this.onMounted);
+    }
+
+    getGiftCardProgram() {
+        return (
+            this.props.line._e_wallet_program_id ||
+            this.pos.models["loyalty.program"].find((p) => p.program_type === "gift_card")
+        );
     }
 
     onMounted() {

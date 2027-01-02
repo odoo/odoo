@@ -1,5 +1,5 @@
 import { test, expect } from "@odoo/hoot";
-import { animationFrame, mockDate } from "@odoo/hoot-mock";
+import { animationFrame } from "@odoo/hoot-mock";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { MainComponentsContainer } from "@web/core/main_components_container";
 import { getFilledOrder, setupPosEnv } from "@point_of_sale/../tests/unit/utils";
@@ -10,9 +10,6 @@ definePosModels();
 
 test("addBalance", async () => {
     const store = await setupPosEnv();
-
-    // Freeze current date so luxon.DateTime.now() is fixed
-    mockDate("2025-01-01");
 
     let payloadResult = null;
 
@@ -44,8 +41,8 @@ test("addBalance", async () => {
 
     expect(payloadResult.code).toBe("101");
     expect(payloadResult.amount).toBe(100);
-    // expiration is +1 year
-    expect(payloadResult.expDate).toBe("2026-01-01");
+    // no program end date: no expiration by default
+    expect(payloadResult.expDate).toBe(false);
 });
 
 test("checkGiftCard notifies the cashier when the connection is lost", async () => {
