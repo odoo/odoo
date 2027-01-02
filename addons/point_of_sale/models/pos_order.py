@@ -615,7 +615,8 @@ class PosOrder(models.Model):
         for order in self:
             if vals.get('payment_ids'):
                 order._compute_prices()
-                totally_paid_or_more = order.currency_id.compare_amounts(order.amount_paid, order.amount_total)
+                sign = -1 if order.amount_total < 0 else 1
+                totally_paid_or_more = order.currency_id.compare_amounts(sign * order.amount_paid, sign * order.amount_total)
                 if totally_paid_or_more < 0 and order.state in ['paid', 'done']:
                     raise UserError(_('The paid amount is different from the total amount of the order.'))
                 elif totally_paid_or_more > 0 and order.state == 'paid':
