@@ -7,6 +7,9 @@ _lt = LazyTranslate(__name__, default_lang="en_US")
 # The keys that are sensitive and should not be logged.
 SENSITIVE_KEYS = set()
 
+# The operations of transactions whose payment data must be processed in priority
+PRIORITY_OPERATIONS = ("online_redirect", "online_direct", "online_token", "validation")
+
 # Mapping of ISO 3166-1 country codes in alpha-2 format to the numeric format.
 COUNTRY_NUMERIC_CODES = {
     "AF": "004",
