@@ -37,7 +37,8 @@ class PosPayment(models.Model):
                                or session_id == self.viva_com_session_id
                                or self.amount < 0 and not session_id)
             # A tip added on the terminal can make the captured amount larger.
-            amount_matches = self.currency_id.compare_amounts(transaction.get('Amount') or 0.0, self.amount) >= 0
+            comparison = self.currency_id.compare_amounts(transaction.get('Amount') or 0.0, self.amount)
+            amount_matches = comparison == 0 if self.amount < 0 else comparison >= 0
             currency_matches = str(self.currency_id.iso_numeric) == str(transaction.get('CurrencyCode'))
             if not session_matches:
                 results.append({
