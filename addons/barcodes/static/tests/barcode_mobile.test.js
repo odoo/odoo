@@ -1,8 +1,9 @@
 /** @odoo-module **/
 
 import { beforeEach, expect, test } from "@odoo/hoot";
-import { getActiveElement, queryFirst, keyDown, click } from "@odoo/hoot-dom";
-import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { getActiveElement, queryFirst, keyDown, click, press } from "@odoo/hoot-dom";
+import { advanceTime, animationFrame } from "@odoo/hoot-mock";
+import { getService, mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { barcodeService } from "@barcodes/barcode_service";
 import { Component, xml } from "@odoo/owl";
 
@@ -73,4 +74,48 @@ test("barcode field automatically focus behavior", async () => {
     expect(`[contenteditable=true]`).toBeFocused({
         message: "contenteditable should keep focus",
     });
+});
+
+test.tags("mobile");
+test("barcode field accepts text from the trigger key to the end of the scan", async () => {
+    patchWithCleanup(barcodeService, { maxTimeBetweenKeysInMs: 150 });
+    await mountWithCleanup(Root);
+    getService("barcode").bus.addEventListener("barcode_scanned", (ev) =>
+        expect.step(ev.detail.barcode)
+    );
+
+    await click(document.body);
+    await keyDown("Unidentified");
+    await animationFrame();
+    const input = getActiveElement();
+    expect(input).toHaveProperty("name", "barcode");
+    expect(input).toHaveAttribute("inputmode", "text");
+
+    for (const char of "123") {
+        await press(char);
+        expect(input).toHaveAttribute("inputmode", "text", {
+            message: "inputmode should not change during the scan",
+        });
+    }
+    expect.verifySteps([]);
+
+    await advanceTime(150);
+    expect.verifySteps(["123"]);
+    expect(input).toHaveAttribute("inputmode", "none");
+});
+
+test.tags("mobile");
+test("barcode field does not change inputmode when the scan starts with a character", async () => {
+    patchWithCleanup(barcodeService, { maxTimeBetweenKeysInMs: 150 });
+    await mountWithCleanup(Root);
+
+    // A keyboard sends "Shift" before a capital letter
+    for (const key of ["1", "Shift"]) {
+        await click(document.body);
+        expect(getActiveElement()).not.toHaveProperty("name", "barcode");
+        await keyDown(key);
+        await animationFrame();
+        expect(getActiveElement()).toHaveProperty("name", "barcode");
+        expect(getActiveElement()).toHaveAttribute("inputmode", "none");
+    }
 });

@@ -59,6 +59,7 @@ export const barcodeService = {
             }
             if (barcodeInput) {
                 barcodeInput.value = "";
+                barcodeInput.setAttribute("inputmode", "none");
             }
             bufferedBarcode = "";
         }
@@ -100,17 +101,24 @@ export const barcodeService = {
             }
         }
 
-        function mobileChromeHandler() {
+        function mobileChromeHandler(ev) {
             if (document.activeElement && !document.activeElement.matches('input:not([type]), input[type="text"], textarea, [contenteditable], ' +
                 '[type="email"], [type="number"], [type="password"], [type="tel"], [type="search"]')) {
                 barcodeInput.focus();
-                browser.requestAnimationFrame(() => barcodeInput.setAttribute("inputmode", "text"));
+                // Some devices send the barcode or the RFID tags through the Android
+                // keyboard, after the trigger key. The keyboard ignores the input if
+                // inputmode is "none".
+                // Do not change inputmode on another key (character, Shift): the scan is
+                // in progress, and the keyboard can open and delay the next characters.
+                if (ev.key === "Unidentified") {
+                    browser.requestAnimationFrame(() =>
+                        barcodeInput.setAttribute("inputmode", "text")
+                    );
+                }
             }
         }
 
         function inputHandler() {
-            barcodeInput.setAttribute("inputmode", "none");
-
             const isEndCharacter = barcodeInput.value.slice(-1).match(REGEX_END_CHARACTER);;
 
             clearTimeout(timeout);
