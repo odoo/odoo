@@ -107,3 +107,31 @@ class TestStockReplenish(TestStockCommon):
         self.productA.write({"categ_id": product_categoryA.id, 'is_storable': True})
         wizard = Form(self.env['product.replenish'].with_context(default_product_tmpl_id=self.productA.product_tmpl_id.id))
         self.assertIn(route.id, wizard._values['allowed_route_ids'])
+
+    def test_replenish_route_follows_warehouse(self):
+        """ The allowed routes of the replenish wizard must follow
+        the selected warehouse: a route without any rule for the
+        warehouse must neither be proposed nor selected.
+        """
+        warehouse_2 = self.env['stock.warehouse'].sudo().create({
+            'name': 'Warehouse 2',
+            'code': 'WH2',
+            'resupply_wh_ids': [Command.set(self.warehouse_1.ids)],
+        })
+        self.warehouse_1.resupply_wh_ids = [Command.set(warehouse_2.ids)]
+        route_wh1 = self.warehouse_1.resupply_route_ids
+        route_wh2 = warehouse_2.resupply_route_ids
+        warehouse_3 = self.env['stock.warehouse'].sudo().create({'name': 'Warehouse 3', 'code': 'WH3'})
+        self.productA.write({'is_storable': True, 'route_ids': [Command.set((route_wh1 | route_wh2).ids)]})
+        wizard = Form(self.env['product.replenish'].with_context(
+            default_product_tmpl_id=self.productA.product_tmpl_id.id,
+            default_warehouse_id=self.warehouse_1.id,
+        ))
+        self.assertEqual(wizard.route_id, route_wh1)
+
+        wizard.warehouse_id = warehouse_2
+        self.assertEqual(wizard.route_id, route_wh2)
+
+        # No route can resupply the third warehouse
+        wizard.warehouse_id = warehouse_3
+        self.assertFalse(wizard.route_id)

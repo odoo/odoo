@@ -32,6 +32,7 @@ class ProductReplenish(models.TransientModel):
     def _onchange_product_id(self):
         if not self.env.context.get('default_quantity'):
             self.quantity = abs(self.forecasted_quantity) if self.forecasted_quantity < 0 else 1
+        self.route_id = self._get_default_route()
 
     @api.depends('product_id', 'product_id.uom_id', 'product_id.uom_ids', 'product_id.extra_uom_ids', 'product_id.seller_ids', 'product_id.seller_ids.uom_id')
     def _compute_allowed_uom_ids(self):
@@ -73,11 +74,15 @@ class ProductReplenish(models.TransientModel):
         if 'warehouse_id' in fields and 'warehouse_id' not in res:
             warehouse = self.env['stock.warehouse'].search([('company_id', '=', company.id)], limit=1)
             res['warehouse_id'] = warehouse.id
-        if 'route_id' in fields and 'route_id' not in res and product_tmpl_id:
-            res['route_id'] = self.env['stock.route'].search(self._get_route_domain(product_tmpl_id), limit=1).id
-            if not res['route_id'] and product_tmpl_id.route_ids:
-                res['route_id'] = product_tmpl_id.route_ids.filtered(lambda r: r.company_id == self.env.company or not r.company_id)[:1].id
         return res
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        wizards = super().create(vals_list)
+        for wizard, vals in zip(wizards, vals_list):
+            if 'route_id' not in vals:
+                wizard.route_id = wizard._get_default_route()
+        return wizards
 
     def _get_date_planned(self, route_id, **kwargs):
         now = fields.Datetime.now()
@@ -135,11 +140,12 @@ class ProductReplenish(models.TransientModel):
             }]
         return False
 
+    @api.depends('warehouse_id')
     def _compute_allowed_route_ids(self):
         super()._compute_allowed_route_ids()
         for wizard in self:
-            categ_route_ids = wizard.product_id.route_from_categ_ids
-            wizard.allowed_route_ids = wizard.allowed_route_ids | categ_route_ids
+            routes = wizard.allowed_route_ids | wizard.product_id.route_from_categ_ids
+            wizard.allowed_route_ids = routes.filtered(lambda r: not r.rule_ids or wizard._is_route_available_for_warehouse(r))
 
     def _get_replenishment_order_notification(self, move):
         link = self._get_replenishment_order_notification_link(move)
@@ -155,6 +161,23 @@ class ProductReplenish(models.TransientModel):
                 'sticky': False,
             }
         }
+
+    def _is_route_available_for_warehouse(self, route):
+        self.ensure_one()
+        route = route._origin
+        rule = self.env['stock.rule']._get_rule(self.product_id, self.warehouse_id.lot_stock_id, {
+            'route_ids': route,
+            'warehouse_id': self.warehouse_id,
+        })
+        return rule.route_id == route
+
+    def _get_default_route(self):
+        self.ensure_one()
+        allowed_routes = self.allowed_route_ids._origin.filtered('rule_ids')
+        if not allowed_routes:
+            return self.env['stock.route']
+        preferred_routes = self.env['stock.route'].search(self._get_route_domain(self.product_tmpl_id)) | self.product_tmpl_id.route_ids
+        return preferred_routes.filtered(lambda r: r in allowed_routes)[:1]
 
     def _get_route_domain(self, product_tmpl_id):
         company = product_tmpl_id.company_id or self.env.company
