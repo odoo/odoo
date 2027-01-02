@@ -176,15 +176,16 @@ export class RecipientsInput extends Component {
 
     get followersBadge() {
         const text =
-            this.props.thread.recipientsCount === 1
+            this.props.thread.otherRecipientsCount === 1
                 ? _t("1 Follower")
                 : _t("%(followersCount)s Followers", {
-                      followersCount: this.props.thread.recipientsCount,
+                      followersCount: this.props.thread.otherRecipientsCount,
                   });
         return {
             color: 4,
             text,
             tooltip: this.props.thread.recipients
+                .filter((f) => f.partner_id.notEq(this.store.self_user?.partner_id))
                 .map((f) => {
                     const email = f.partner_id.displayEmail;
                     return `${this.props.thread.getPersonaName(f.partner_id) || _t("Unnamed")} ${

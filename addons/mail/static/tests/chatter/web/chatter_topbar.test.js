@@ -1,6 +1,7 @@
 import {
     defineMailModels,
     listenStoreFetch,
+    onRpcBefore,
     openFormView,
     registerArchs,
     start,
@@ -11,7 +12,7 @@ import { describe, expect, test, waitFor, waitForNone, mockUserAgent } from "@od
 import { advanceTime } from "@odoo/hoot-mock";
 
 import { DELAY_FOR_SPINNER } from "@mail/chatter/web/chatter_patch";
-import { contains } from "@web/../tests/web_test_helpers";
+import { contains, serverState } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -332,4 +333,43 @@ test("Send message displays the number of notified followers inside a badge", as
     await openFormView("res.partner", partnerId_4);
     await contains("button:text('Send message'):enabled:count(1)").click();
     await waitFor(".o-mail-RecipientsInput .badge:text('2 Followers'):count(1)");
+});
+
+test("Followers badge does not count the current user", async () => {
+    const pyEnv = await startServer();
+    const [edenId, recordId] = pyEnv["res.partner"].create([
+        { name: "Eden Hazard" },
+        { name: "Record" },
+    ]);
+    const [mtCommentId] = pyEnv["mail.message.subtype"].search([
+        ["subtype_xmlid", "=", "mail.mt_comment"],
+    ]);
+    const otherSubtypeId = pyEnv["mail.message.subtype"].create({ default: true, name: "Other" });
+    pyEnv["mail.followers"].create(
+        [edenId, serverState.partnerId].map((partner_id) => ({
+            partner_id,
+            res_id: recordId,
+            res_model: "res.partner",
+            subtype_ids: [mtCommentId, otherSubtypeId],
+        }))
+    );
+    await start();
+    await openFormView("res.partner", recordId);
+    await contains("button:text('Send message'):enabled:count(1)").click();
+    await waitFor(".o-mail-RecipientsInput .badge:text('1 Follower'):count(1)");
+    expect(".o-mail-RecipientsInput .badge").toHaveAttribute("data-tooltip", /^Eden Hazard\s*$/);
+    await contains(".o-mail-Followers-button:enabled:count(1)").click();
+    await contains(
+        ".o-mail-Follower:contains('Eden Hazard') [title='Edit Notification Preferences']:count(1)"
+    ).click();
+    await contains(
+        `.o-mail-FollowerSubtypeDialog-subtype[data-follower-subtype-id='${mtCommentId}'] input:checked:count(1)`
+    ).click();
+    const reloadBlocker = Promise.withResolvers();
+    onRpcBefore("/mail/store", () => reloadBlocker.promise);
+    await contains(".modal-footer button:text('Update'):count(1)").click();
+    await waitFor(".o_notification:text('Notification preferences updated.'):count(1)");
+    await waitForNone(".o-mail-RecipientsInput .badge");
+    expect(".o-mail-RecipientsInput").toHaveCount(1);
+    reloadBlocker.resolve();
 });

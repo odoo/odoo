@@ -275,9 +275,14 @@ export class Thread extends Record {
     /* The additional recipients are the recipients that are manually added
      * by the user by using the "To" or "Cc" fields of the Chatter. */
     additionalRecipients = fields.Attr([], { asProxy: true });
-    /** @type {number|undefined} */
     recipients = fields.Many("mail.followers");
-    recipientsCount = undefined;
+    /** @type {number|undefined} */
+    recipientsCount;
+    /** @type {boolean|undefined} */
+    is_self_recipient;
+    otherRecipientsCount = this.computed(() =>
+        this.is_self_recipient ? this.recipientsCount - 1 : this.recipientsCount
+    );
     /* The suggested recipients are the recipients that are suggested by the
      * current model and includes the recipients of the last message. (e.g: for
      * a crm lead, the model will suggest the customer associated to the lead). */

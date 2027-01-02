@@ -4927,7 +4927,6 @@ class MailThread(models.AbstractModel):
             # Not batched by simplicity as it is always called on a single thread.
             domain = Domain("res_id", "in", thread.id)
             domain &= Domain("res_model", "=", thread._name)
-            domain &= Domain("partner_id", "!=", thread.env.user.partner_id.id)
             if filter_recipients:
                 mt_comment_id = thread.env["ir.model.data"]._xmlid_to_res_id("mail.mt_comment")
                 domain &= Domain("subtype_ids", "=", mt_comment_id)
@@ -5154,6 +5153,28 @@ class MailThread(models.AbstractModel):
                 version=False,
             )
 
+    def _store_self_follower_fields(self, res: Store.FieldList):
+        followers = self.env["mail.followers"].search_fetch([
+            ("res_id", "in", self.ids),
+            ("res_model", "=", self._name),
+            ("partner_id", "=", res.target_user().partner_id.id),
+        ])
+        follower_by_tid = followers.grouped("res_id")
+        no_follower = self.env["mail.followers"]
+        mt_comment_id = self.env["ir.model.data"]._xmlid_to_res_id("mail.mt_comment")
+        res.one(
+            "selfFollower",
+            "_store_follower_fields",
+            value=lambda t: follower_by_tid.get(t.id, no_follower),
+            version=False,
+        )
+        res.attr(
+            "is_self_recipient",
+            lambda t: mt_comment_id
+            in follower_by_tid.get(t.id, no_follower).filtered("is_active").subtype_ids.ids,
+            version=False,
+        )
+
     def _store_thread_fields(self, res: Store.FieldList, *, request_list, **kwargs):
         if res.is_for_current_user():
             # Access rights: no write_date reflects them.
@@ -5201,26 +5222,14 @@ class MailThread(models.AbstractModel):
             follower_count = self.env["mail.followers"]._read_group(domain, **count_by_tid)
             follower_count_by_tid = defaultdict(int, follower_count)
             res.attr("followersCount", lambda t: follower_count_by_tid[t.id], version=False)
-            # follower of current user
-            self_partner_domain = Domain("partner_id", "=", self.env.user.partner_id.id)
-            self_followers = self.env["mail.followers"].search_fetch(domain & self_partner_domain)
-            self_follower_by_tid = defaultdict(
-                self.env["mail.followers"].browse,
-                self_followers.grouped("res_id"),
-            )
-            res.one(
-                "selfFollower",
-                "_store_follower_fields",
-                value=lambda t: self_follower_by_tid[t.id],
-                version=False,
-            )
+            if res.target_user():
+                self._store_self_follower_fields(res)
             # follower list with limit
             self._store_message_followers_fields(res)
             # recipient count
             mt_comment_id = self.env["ir.model.data"]._xmlid_to_res_id("mail.mt_comment")
             recipient_count = self.env["mail.followers"]._read_group(
                 domain
-                & ~self_partner_domain
                 & Domain("subtype_ids", "=", mt_comment_id)
                 & Domain("partner_id.active", "=", True),
                 **count_by_tid,

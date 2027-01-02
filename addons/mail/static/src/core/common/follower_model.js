@@ -53,7 +53,16 @@ export class Follower extends Record {
     }
 
     removeRecipient() {
-        this.thread.recipients.delete(this);
+        const thread = this.thread;
+        const isSelf = this.eq(thread.selfFollower);
+        if (isSelf ? !thread.is_self_recipient : this.notIn(thread.recipients)) {
+            return;
+        }
+        thread.recipients.delete(this);
+        thread.recipientsCount--;
+        if (isSelf) {
+            thread.is_self_recipient = false;
+        }
     }
 }
 
