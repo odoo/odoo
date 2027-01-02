@@ -47,8 +47,7 @@
                     <field name="is_in_menu" widget="boolean_toggle" options="{'autosave': False}"/>
                     <button type="action" name="%(website.open_custom_menu)d" context="{'xmlid': 'website.menu_edit_menu'}" string="Edit Menu" class="btn-link" icon="oi-arrow-right"/>
                 </div>
-                <!-- is_homepage toggle auto-save is enabled to update the current homepage for assigning parent_id -->
-                <field name="is_homepage" string="Is Homepage" widget="boolean_toggle"/>
+                <field name="is_homepage" string="Is Homepage" widget="boolean_toggle" options="{'autosave': False}"/>
                 <field invisible="not can_publish" string="Published" name="is_published" widget="boolean_toggle" readonly="publish_on" options="{'autosave': False}"/>
                 <label invisible="not can_publish or is_published" for="publish_on" string="Publish on"/>
                 <div invisible="not can_publish or is_published" class="o_row">

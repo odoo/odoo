@@ -200,6 +200,14 @@ export class PagePropertiesFormController extends FormController {
         clonePage: { type: Function, optional: true },
         deletePage: { type: Function, optional: true },
     };
+
+    async beforeExecuteActionButton(clickParams) {
+        if (clickParams.name === "action_unschedule") {
+            await this.model.root.update({ publish_on: false });
+            return false;
+        }
+        return super.beforeExecuteActionButton(...arguments);
+    }
 }
 
 registry.category("views").add("page_properties_dialog_form", {

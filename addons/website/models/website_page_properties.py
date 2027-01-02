@@ -233,8 +233,11 @@ class WebsitePageProperties(models.TransientModel):
 
     @api.onchange('has_parent_page')
     def _onchange_has_parent_page(self):
-        domain = self.website_id.website_domain() + [('url', '=', self.website_id.homepage_url or '/')]
-        homepage = self.env['website.page'].search(domain, limit=1)
+        Page = self.env['website.page']
+        domain = self.website_id.website_domain()
+        homepage = Page.search(domain + [('url', '=', self.website_id.homepage_url or '/')], limit=1)
+        if homepage == self.target_model_id:
+            homepage = Page.search(domain + [('url', '=', '/')], limit=1)
         self.parent_id = (self.has_parent_page and (self.parent_id or homepage)) or False
 
     @api.model_create_multi
@@ -249,7 +252,7 @@ class WebsitePageProperties(models.TransientModel):
 
     def write(self, vals):
         # If the page is being set as homepage, clear its parent page
-        if 'is_homepage' in vals:
+        if vals.get('is_homepage'):
             vals['parent_id'] = False
         write_result = super().write(vals)
 

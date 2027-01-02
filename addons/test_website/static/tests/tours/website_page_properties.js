@@ -183,10 +183,38 @@ function testCommonProperties(url, canPublish, modifiedUrl = undefined) {
             trigger: "#is_published_0",
             run: "uncheck",
         });
-        steps.checkTorndown.push({
-            content: "Verify is not published",
-            trigger: '[data-hotkey="p"] .form-check input:not(:checked)',
-        });
+        steps.checkTorndown.push(
+            {
+                content: "Verify is not published",
+                trigger: '[data-hotkey="p"] .form-check input:not(:checked)',
+            },
+            ...openPagePropertiesDialog,
+            {
+                content: "Set as homepage",
+                trigger: "#is_homepage_0",
+                run: "check",
+            },
+            {
+                content: "Schedule",
+                trigger: "#publish_on_0",
+                run: "edit 12/31/2050 10:00:00 && press Enter",
+            },
+            {
+                content: "Unschedule",
+                trigger: "[name='action_unschedule']",
+                run: "click",
+            },
+            {
+                content: "Discard",
+                trigger: ".modal:not(:has([name='action_unschedule'])) .o_form_button_cancel",
+                run: "click",
+            },
+            ...openPagePropertiesDialog,
+            {
+                content: "Verify homepage was not saved",
+                trigger: "#is_homepage_0:not(:checked)",
+            }
+        );
     }
 
     return steps;

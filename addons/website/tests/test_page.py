@@ -7,7 +7,7 @@ from lxml import html
 from odoo.exceptions import AccessError
 from odoo.fields import Command
 from odoo.http.session import session_store
-from odoo.tests import HttpCase, common, tagged
+from odoo.tests import Form, HttpCase, common, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.base.tests.common import TransactionCaseWithUserDemo
@@ -843,6 +843,13 @@ class TestPageInMenu(common.TransactionCase):
         properties.is_in_menu = False
         self.assertFalse(self._main_menu_entries(), "Switching 'In Menu' off should remove the page from the main menu")
         self.assertTrue(self.other_entry.exists(), "'In Menu' should not remove the entries of other menu trees")
+
+    def test_parent_page_of_former_homepage(self):
+        self.website.homepage_url = self.page.url
+        with Form(self._page_properties(), 'website.website_page_properties_view_form') as properties:
+            properties.is_homepage = False
+            properties.has_parent_page = True
+        self.assertEqual(self.page.parent_id.url, '/')
 
 
 @tagged('-at_install', 'post_install')
