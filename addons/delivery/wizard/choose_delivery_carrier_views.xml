@@ -21,17 +21,17 @@
                         <div class="d-flex flex-row gap-1">
                             <field
                                 name="carrier_id"
-                                context="{
-                                    'carrier_prices_dumped': carrier_prices_dumped,
-                                    'wizard_currency_id': currency_id,
-                                    'list_view_ref': 'delivery.view_delivery_carrier_so_list'
-                                }"
+                                widget="delivery_carrier_rate_many2one"
                                 options="{'no_open': True}"
                                 readonly="is_loading_prices"
                             />
-                            <widget name="delivery_carrier_rates_loader" class="w-100" invisible="not show_delivery_rates_button"/>
+                            <field
+                                name="rate_ids"
+                                widget="delivery_carrier_rates_loader"
+                                class="w-100"
+                                invisible="not show_delivery_rates_button"
+                            />
                         </div>
-                        <field name="carrier_prices" invisible="1"/> <!-- read by the carrier rates loader widget -->
                         <field name="delivery_type" invisible="1"/> <!-- drives invisible of the button_confirm button -->
                         <field name="currency_id" invisible="1"/> <!-- currency_field option of the display_price monetary widget -->
                         <field name="order_id" invisible="1"/> <!-- source record(s) the wizard works on, filled from the context -->
@@ -71,6 +71,21 @@
                     <button special="cancel" data-hotkey="x" class="btn-secondary"/>
                 </footer>
             </form>
+        </field>
+    </record>
+
+    <record id="choose_delivery_carrier_rate_view_list" model="ir.ui.view">
+        <field name="name">choose.delivery.carrier.rate.list</field>
+        <field name="model">choose.delivery.carrier.rate</field>
+        <field name="arch" type="xml">
+            <list string="Delivery Methods" create="0">
+                <!-- currency_field of display_price -->
+                <field name="currency_id" column_invisible="True"/>
+                <field name="carrier_id"/>
+                <field name="delivery_type"/>
+                <field name="display_price" invisible="error_message"/>
+                <field name="error_message" decoration-danger="True"/>
+            </list>
         </field>
     </record>
 </odoo>

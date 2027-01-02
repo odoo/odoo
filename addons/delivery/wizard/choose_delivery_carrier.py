@@ -21,8 +21,9 @@ class ChooseDeliveryCarrier(models.TransientModel):
         ui_domain="[('id', 'in', available_carrier_ids)]",
         required=True,
     )
-    carrier_prices = fields.Json()
-    carrier_prices_dumped = fields.Char()
+    rate_ids = fields.One2many(
+        string="Rates", comodel_name="choose.delivery.carrier.rate", inverse_name="wizard_id"
+    )
     delivery_type = fields.Selection(related="carrier_id.delivery_type")
     delivery_price = fields.Float()
     display_price = fields.Float(string="Cost", readonly=True)
@@ -42,15 +43,13 @@ class ChooseDeliveryCarrier(models.TransientModel):
     is_loading_prices = fields.Boolean(default=False)
     show_delivery_rates_button = fields.Integer("Number of carriers", compute="_compute_show_delivery_rates_button")
 
-    @api.onchange("carrier_id", "carrier_prices")
+    @api.onchange("carrier_id")
     def _onchange_carrier_id(self):
         self._retrieve_delivery_rate()
 
     @api.onchange("total_weight")
     def _onchange_total_weight(self):
-        self.carrier_prices = None
-        self.carrier_prices_dumped = None
-        self._retrieve_delivery_rate()
+        self._retrieve_delivery_rate()  # The rates cached for the previous weight are not used
 
     @api.onchange("order_id")
     def _onchange_order_id(self):
@@ -88,10 +87,12 @@ class ChooseDeliveryCarrier(models.TransientModel):
                 else carriers
             )
 
-    @api.depends("available_carrier_ids")
+    @api.depends("available_carrier_ids", "rate_ids.carrier_id", "rate_ids.weight", "total_weight")
     def _compute_show_delivery_rates_button(self):
         for wizard in self:
-            wizard.show_delivery_rates_button = len(wizard.available_carrier_ids) > 1
+            wizard.show_delivery_rates_button = len(wizard.available_carrier_ids) > 1 and any(
+                not wizard._get_rate(carrier) for carrier in wizard.available_carrier_ids
+            )
 
     def _set_delivery_vals(self, delivery_vals):
         self.ensure_one()
@@ -142,13 +143,22 @@ class ChooseDeliveryCarrier(models.TransientModel):
         self.ensure_one()
 
         delivery_vals = {}
-        if not self.carrier_prices:
-            if self.carrier_id:
-                delivery_vals = self._get_carrier_delivery_rate(self.carrier_id)
-        else:
-            delivery_vals = self.carrier_prices.get(str(self.carrier_id.id), {})
+        if rate := self._get_rate(self.carrier_id):
+            delivery_vals = rate._get_delivery_vals()
+        elif self.carrier_id:
+            delivery_vals = self._get_carrier_delivery_rate(self.carrier_id)
 
         self._handle_delivery_vals(delivery_vals)
+
+    def _get_rate(self, carrier):
+        """Return the cached rate of the carrier if it was computed for the current weight.
+
+        The weights are compared exactly since the rate stores the wizard's own value.
+        """
+        self.ensure_one()
+        return self.rate_ids.filtered(
+            lambda r: r.carrier_id == carrier and r.weight == self.total_weight
+        )
 
     def button_confirm(self):
         self.order_id.set_delivery_line(self.carrier_id, self.delivery_price)
@@ -157,7 +167,13 @@ class ChooseDeliveryCarrier(models.TransientModel):
             "delivery_message": self.delivery_message,
         })
 
-    def get_wizard_carrier_rate(self, carrier_id):
-        """Compute delivery prices for a single carier"""
-        carrier = self.env['delivery.carrier'].browse(carrier_id)
-        return self._get_carrier_delivery_rate(carrier)
+    def load_carrier_rate(self, carrier_id):
+        """Fetch and cache the rate of a carrier, called once per carrier by "Get all rates"."""
+        self.ensure_one()
+        rate = self.rate_ids.filtered(lambda r: r.carrier_id.id == carrier_id)
+        if not rate:
+            rate = self.env["choose.delivery.carrier.rate"].create({
+                "wizard_id": self.id,
+                "carrier_id": carrier_id,
+            })
+        rate._fetch()

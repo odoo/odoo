@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="delivery.CarrierRateMany2OneField">
+        <div t-ref="this.rootRef">
+            <Many2One t-props="this.m2oProps">
+                <t t-set-slot="autoCompleteItem" t-slot-scope="autoCompleteItemScope">
+                    <div class="d-flex justify-content-between gap-3">
+                        <span t-out="autoCompleteItemScope.label"/>
+                        <t t-set="rate" t-value="this.getRate(autoCompleteItemScope.record?.id)"/>
+                        <t t-if="rate">
+                            <t
+                                t-set="unavailable"
+                                t-value="rate.data.error_message or rate.data.no_rate"
+                            />
+                            <span
+                                name="carrier_rate"
+                                class="text-nowrap"
+                                t-att-class="unavailable ? 'text-danger' : 'text-muted'"
+                                t-out="this.formatRate(rate)"
+                            />
+                        </t>
+                    </div>
+                </t>
+            </Many2One>
+        </div>
+    </t>
+</templates>
