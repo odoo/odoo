@@ -920,6 +920,47 @@ class TestInvoicePurchaseMatch(TestPurchaseToInvoiceCommon):
         self.assertTrue(invoice.id in po.invoice_ids.ids)
         self.assertEqual(invoice.amount_total, po.amount_total)
 
+    def test_total_match_billed_before_receipt(self):
+        """Billing before receipt must not make the next bill negative."""
+        po = self.init_purchase(confirm=True, products=[self.product_deliver, self.product_order])
+        deliver_line, order_line = po.order_line
+        prepaid_bill = self.init_invoice('in_invoice', partner=self.partner_a, products=[self.product_deliver])
+        prepaid_bill.invoice_line_ids.purchase_line_id = deliver_line
+        prepaid_bill.action_post()
+
+        invoice = self.init_invoice('in_invoice', partner=self.partner_a, products=[self.product_order])
+        amount_total = invoice.amount_total
+
+        invoice._find_and_set_purchase_orders(
+            ['my_match_reference'], invoice.partner_id.id, invoice.amount_total)
+
+        self.assertEqual(invoice.amount_total, amount_total)
+        self.assertEqual(invoice.invoice_line_ids.filtered(lambda l: l.display_type == 'product').purchase_line_id, order_line)
+
+    def test_total_match_limited_to_received_quantity(self):
+        po = self.init_purchase(products=[self.product_deliver])
+        po.order_line.product_qty = 2
+        po.button_confirm()
+        po.order_line.qty_received = 1
+
+        invoice = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'partner_id': po.partner_id.id,
+            'invoice_date': fields.Date.today(),
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_deliver.id,
+                'quantity': 2,
+                'price_unit': po.order_line.price_unit,
+                'tax_ids': [Command.set(po.order_line.taxes_id.ids)],
+            })],
+        })
+
+        invoice._find_and_set_purchase_orders([po.name], invoice.partner_id.id, invoice.amount_total)
+
+        product_lines = invoice.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+        self.assertEqual(product_lines.purchase_line_id, po.order_line)
+        self.assertEqual(product_lines.quantity, 1)
+
     def test_subset_total_match_from_ocr(self):
         po = self.init_purchase(confirm=True, products=[self.product_order, self.service_order])
         invoice = self.init_invoice('in_invoice', partner=self.partner_a, products=[self.product_order])
