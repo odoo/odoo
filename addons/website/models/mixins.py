@@ -956,14 +956,15 @@ class WebsiteSearchableMixin(models.AbstractModel):
 
         :return: search detail as expected in elements of the result of website._search_get_details()
             These elements contain the following fields:
+
             - model: name of the searched model
             - base_domain: list of domains within which to perform the search
             - search_fields: fields within which the search term must be found
             - fetch_fields: fields from which data must be fetched
             - mapping: mapping from the results towards the structure used in rendering templates.
-                The mapping is a dict that associates the rendering name of each field
-                to a dict containing the 'name' of the field in the results list and the 'type'
-                that must be used for rendering the value
+              The mapping is a dict that associates the rendering name of each field
+              to a dict containing the 'name' of the field in the results list and the 'type'
+              that must be used for rendering the value
             - icon: name of the icon to use if there is no image
 
         This method must be implemented by all models that inherit this mixin.
@@ -1017,13 +1018,13 @@ class WebsiteSearchableMixin(models.AbstractModel):
         :param term: the search term to highlight in the value
 
         :return: tuple (skip_field, processed_value, resulting_type)
+
             - skip_field (bool): Whether this field should be omitted from the
-                                 final result set
+              final result set
             - processed_value: The updated/highlighted value
             - resulting_type (str): The effective field type after processing
-                                    Handlers may override the type (e.g., 'text'
-                                    becoming 'html' if highlight markup is
-                                    applied)
+              Handlers may override the type (e.g., 'text' becoming 'html' if
+              highlight markup is applied)
         """
         field_type = field_meta.get('type')
 
@@ -1043,10 +1044,11 @@ class WebsiteSearchableMixin(models.AbstractModel):
         behaviour by adding new field types and corresponding handler methods.
 
         :return: dict where:
+
             - key (str): field type
             - value (callable): handler function accepting
-                                (field_meta, value, term) and returning
-                                (skip_field, processed_value, resulting_type)
+              (field_meta, value, term) and returning
+              (skip_field, processed_value, resulting_type)
         """
         return {
             'text': self._search_highlight_text,
@@ -1061,10 +1063,10 @@ class WebsiteSearchableMixin(models.AbstractModel):
         highlight markup.
 
         :return: tuple (skip_field, processed_value, resulting_type)
+
             - skip_field (bool): Always False for text fields
             - processed_value: Highlighted HTML or the original text
-            - resulting_type (str): 'html' if highlights were added, else
-                                    'text'
+            - resulting_type (str): 'html' if highlights were added, else 'text'
         """
         parts, has_highlight = self._split_for_highlight(value, term)
 

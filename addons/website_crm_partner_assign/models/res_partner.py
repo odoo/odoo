@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
+from odoo.fields import Domain
 
 
 class ResPartner(models.Model):
@@ -82,3 +83,25 @@ class ResPartner(models.Model):
                     seen_partners.add(partner)
                 assign_partner = assign_partner.parent_id
                 partner = partner.parent_id
+
+    @api.model
+    def _search_get_partners_domain(self, website, options):
+        domain = super()._search_get_partners_domain(website, options)
+        if website.is_view_active('website_crm_partner_assign.countries_setting'):
+            # The search bar gets the country the page shows from its form action.
+            if country_id := self._search_get_option_id(options, 'country'):
+                domain &= Domain('country_id', '=', country_id)
+        if website.is_view_active('website_crm_partner_assign.industries_setting'):
+            industry = self.env['res.partner.industry'].sudo().browse(
+                self._search_get_option_id(options, 'industry')).exists()
+            if industry:
+                domain &= Domain('implemented_partner_ids.industry_id', 'in', industry.id)
+        return domain
+
+    @api.model
+    def _search_get_detail(self, website, order, options):
+        detail = super()._search_get_detail(website, order, options)
+        if options.get('searchType') != 'partners':
+            return detail
+        detail['order'] = 'grade_sequence ASC, implemented_partner_count DESC, complete_name ASC, id ASC'
+        return detail
