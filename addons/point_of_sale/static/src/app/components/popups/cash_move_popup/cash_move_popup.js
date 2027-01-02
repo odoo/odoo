@@ -120,8 +120,11 @@ export class CashMovePopup extends Component {
     _getCashInOutExtraParams() {
         return {};
     }
+    isValidAmount(value) {
+        return this.pos.isValidFloat(value) && this.pos.parseCurrency(value) >= 0;
+    }
     isValidCashMove() {
-        return this.pos.isValidFloat(this.state.amount) && this.state.reason.trim() !== "";
+        return this.isValidAmount(this.state.amount) && this.state.reason.trim() !== "";
     }
     async openDetails() {
         this.dialog.add(CashMoveListPopup, {

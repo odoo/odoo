@@ -745,6 +745,8 @@ class PosSession(models.Model):
     def try_cash_in_out(self, _type, amount, reason, partner_id):
         if not self.env.user._has_cash_move_permission():
             raise AccessError(_("You don't have the access rights to perform a cash in/out."))
+        if amount < 0:
+            raise UserError(_("The amount of a cash in/out cannot be negative."))
 
         sign = 1 if _type == 'in' else -1
         cash_pm = self.config_id._get_cash_payment_method()
