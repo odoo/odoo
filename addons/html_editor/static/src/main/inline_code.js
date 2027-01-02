@@ -61,6 +61,16 @@ export class InlineCodePlugin extends Plugin {
                 return false;
             }
         },
+        should_show_hint_predicates: (el) => {
+            // The FEFFs around a space make it visible.
+            if (
+                [...selectElements(el, "code.o_inline_code")].some((code) =>
+                    code.textContent.replaceAll("\ufeff", "")
+                )
+            ) {
+                return false;
+            }
+        },
         is_powerbox_available_predicates: (node) => {
             if (closestElement(node, "code.o_inline_code")) {
                 return false;

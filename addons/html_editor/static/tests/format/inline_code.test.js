@@ -156,6 +156,6 @@ test("hint should not be visible if inline code has a space", async () => {
     );
     deleteBackward(editor);
     expect(getContent(el)).toBe(
-        `<p>\ufeff<code class="o_inline_code">\ufeff&nbsp;[]\ufeff</code>\ufeff<br></p>`
+        `<p>\ufeff<code class="o_inline_code">\ufeff []\ufeff</code>\ufeff<br></p>`
     );
 });
