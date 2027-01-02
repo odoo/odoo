@@ -1,7 +1,7 @@
 import { _t } from "@web/core/l10n/translation";
 import { parseFloat } from "@web/views/fields/parsers";
 import { formatCurrency } from "@web/core/currency";
-import { useErrorHandlers } from "@point_of_sale/app/hooks/hooks";
+import { useErrorHandlers, useAsyncLockedMethod } from "@point_of_sale/app/hooks/hooks";
 import { registry } from "@web/core/registry";
 import { useOwnedDialogs, useService } from "@web/core/utils/hooks";
 
@@ -41,6 +41,7 @@ export class PaymentScreen extends Component {
         this.numberBuffer.use(this._getNumberBufferConfig);
         useRouterParamsChecker();
         useErrorHandlers();
+        this.onClickValidate = useAsyncLockedMethod(this.onClickValidate.bind(this));
         this.error = false;
         onMounted(this.onMounted);
     }
