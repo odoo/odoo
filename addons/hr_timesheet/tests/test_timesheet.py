@@ -30,13 +30,11 @@ class TestCommonTimesheet(TransactionCase):
             'phone': '42',
         })
 
-        cls.analytic_plan = cls.env['account.analytic.plan'].create({
-            'name': 'Timesheet Plan Test',
-        })
+        project_plan, _other_plans = cls.env['account.analytic.plan']._get_all_plans()
         cls.analytic_account = cls.env['account.analytic.account'].create({
             'name': 'Analytic Account for Test Customer',
             'partner_id': cls.partner.id,
-            'plan_id': cls.analytic_plan.id,
+            'plan_id': project_plan.id,
             'code': 'TEST'
         })
 
@@ -117,10 +115,17 @@ class TestCommonTimesheet(TransactionCase):
 
 class TestTimesheet(TestCommonTimesheet):
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.analytic_plan, cls.other_analytic_plan = cls.env['account.analytic.plan'].create([
+            {'name': 'Timesheet Plan Test'},
+            {'name': 'Analytic Plan'},
+        ])
+        cls.analytic_account.plan_id = cls.analytic_plan
+
     def setUp(self):
         super().setUp()
-        # Make sure to clean the plan fields
-        self.env.registry._setup_models__(self.env.cr)
 
         # Crappy hack to disable the rule from timesheet grid, if it exists
         # The registry doesn't contain the field timesheet_manager_id.
@@ -436,12 +441,10 @@ class TestTimesheet(TestCommonTimesheet):
         company_2 = self.env['res.company'].create({'name': 'Company 2'})
         company_3 = self.env['res.company'].create({'name': 'Company 3'})
 
-        analytic_plan = self.env['account.analytic.plan'].create({
-            'name': 'Plan Test',
-        })
+        project_plan, _other_plans = self.env['account.analytic.plan']._get_all_plans()
         analytic_account = self.env['account.analytic.account'].create({
             'name': 'Aa Aa',
-            'plan_id': analytic_plan.id,
+            'plan_id': project_plan.id,
             'company_id': company_3.id,
         })
         project = self.env['project.project'].create({
@@ -777,16 +780,13 @@ class TestTimesheet(TestCommonTimesheet):
             'project_id': self.project_customer.id,
             'employee_id': self.empl_employee.id,
         })
-        analytic_plan = self.env['account.analytic.plan'].create({
-            'name': 'Analytic Plan'
-        })
         analytic_account = self.env['account.analytic.account'].create({
             'name': 'Analytic Account',
             'partner_id': self.partner.id,
-            'plan_id': analytic_plan.id,
+            'plan_id': self.other_analytic_plan.id,
             'code': 'TEST',
         })
-        plan_name = f'{analytic_plan._column_name()}'
+        plan_name = f'{self.other_analytic_plan._column_name()}'
         other_project = self.env['project.project'].create({
             'name': 'Other Project',
             'allow_timesheets': True,

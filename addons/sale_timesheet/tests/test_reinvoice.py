@@ -30,10 +30,6 @@ class TestReInvoice(TestCommonSaleTimesheet):
         cls.company_data['product_delivery_sales_price'].write(service_values)
 
         # create AA, SO and invoices
-        cls.analytic_plan = cls.env['account.analytic.plan'].create({
-            'name': 'Timesheet Plan',
-        })
-
         cls.analytic_account = cls.env['account.analytic.account'].create({
             'name': 'Test AA',
             'code': 'TESTSALE_TIMESHEET_REINVOICE',
@@ -45,7 +41,7 @@ class TestReInvoice(TestCommonSaleTimesheet):
         cls.project = cls.env['project.project'].create({
             'name': 'SO Project',
             'allow_timesheets': False,
-            f'{cls.analytic_plan._column_name()}': cls.analytic_account.id,
+            'account_id': cls.analytic_account.id,
         })
 
         cls.sale_order = cls.env['sale.order'].create({
