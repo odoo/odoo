@@ -27,6 +27,10 @@ export class ClonePlugin extends Plugin {
         get_overlay_buttons: withSequence(2, {
             getButtons: this.getActiveOverlayButtons.bind(this),
         }),
+        options_container_top_buttons_providers: withSequence(
+            90,
+            this.getOptionsContainerTopButtons.bind(this)
+        ),
     };
 
     setup() {
@@ -52,6 +56,22 @@ export class ClonePlugin extends Plugin {
             },
         });
         return buttons;
+    }
+
+    getOptionsContainerTopButtons(el) {
+        const disabledReason = this.dependencies.builderOptions.getCloneDisabledReason(el);
+        if (!this.dependencies.builderOptions.isClonable(el) && !disabledReason) {
+            return [];
+        }
+        return [
+            {
+                class: "oi oi-fw oe_snippet_clone btn btn-success-color-hover",
+                icon: "content_copy",
+                title: _t("Duplicate this block"),
+                disabledReason,
+                handler: (el) => this.cloneElement(el, { activateClone: false }),
+            },
+        ];
     }
 
     /**

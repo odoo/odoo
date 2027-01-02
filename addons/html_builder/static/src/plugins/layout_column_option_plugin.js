@@ -5,7 +5,7 @@ import { registry } from "@web/core/registry";
 
 export class LayoutColumnOptionPlugin extends Plugin {
     static id = "LayoutColumnOption";
-    static dependencies = ["clone", "selection"];
+    static dependencies = ["selection"];
     /** @type {import("plugins").BuilderResources} */
     resources = {
         on_cloned_handlers: this.onCloned.bind(this),

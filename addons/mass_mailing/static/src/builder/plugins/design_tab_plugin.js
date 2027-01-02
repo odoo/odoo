@@ -79,8 +79,6 @@ export class DesignTabPlugin extends Plugin {
             element: this.editable,
             hasOverlayOptions: false,
             headerMiddleButton: false,
-            isClonable: false,
-            isRemovable: false,
             options: [Option],
             optionsContainerTopButtons: [],
         };

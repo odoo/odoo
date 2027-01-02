@@ -9,7 +9,6 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
 import { ThemeTab } from "./plugins/theme/theme_tab";
-import { Plugin } from "@html_editor/plugin";
 import { revertPreview } from "@html_builder/core/utils";
 import { rpc } from "@web/core/network/rpc";
 import { redirect } from "@web/core/utils/urls";
@@ -17,16 +16,6 @@ import {
     localStorageNoDialogKey,
     TranslatorInfoDialog,
 } from "./translation_components/translatorInfoDialog";
-
-// Other Plugins depend on those 2 plugins, but they are not used in translation
-// mode.
-// Todo: find a better way to handle that.
-class FakeClonePlugin extends Plugin {
-    static id = "clone";
-}
-class FakeRemovePlugin extends Plugin {
-    static id = "remove";
-}
 
 export class WebsiteBuilder extends Component {
     static template = "website.WebsiteBuilder";
@@ -176,11 +165,7 @@ export class WebsiteBuilder extends Component {
     get builderProps() {
         const builderProps = Object.assign({}, this.props.builderProps);
         const websitePlugins = this.props.translation
-            ? [
-                  FakeClonePlugin,
-                  FakeRemovePlugin,
-                  ...registry.category("translation-plugins").getAll(),
-              ]
+            ? registry.category("translation-plugins").getAll()
             : [
                   ...registry.category("builder-plugins").getAll(),
                   ...registry.category("website-plugins").getAll(),
