@@ -273,6 +273,34 @@ test("invoice button stays enabled for a refund whose original order was not inv
     expect(invoiceBtn.disabled).toBe(false);
 });
 
+test("refund stays linked to its original order when it is synced meanwhile", async () => {
+    const store = await setupPosEnv();
+    const originalOrder = await getPaidOrder(store, { invoiced: true });
+    const refundOrder = getRefundOrderFor(store, originalOrder);
+    expect(refundOrder.raw.refunded_order_id).toBe(originalOrder.uuid);
+
+    // The original order gets its server id after the refund was created.
+    await store.syncAllOrders({ orders: [originalOrder] });
+    expect(originalOrder.isSynced).toBe(true);
+    expect(refundOrder.raw.refunded_order_id).toBe(originalOrder.uuid);
+
+    patchWithCleanup(store.data, {
+        async loadServerOrders(domain) {
+            expect.step(domain);
+            return [];
+        },
+    });
+    await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: refundOrder.uuid },
+    });
+    await animationFrame();
+
+    expect.verifySteps([]);
+    expect(refundOrder.raw.refunded_order_id).toBe(originalOrder.id);
+    expect(refundOrder.isToInvoice()).toBe(true);
+    expect(".js_invoice").toHaveProperty("disabled", true);
+});
+
 test("invoice button is enabled for normal orders", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
