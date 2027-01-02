@@ -190,6 +190,60 @@ class TestResourceCalendar(TransactionCase):
         leave_intervals = calendar._leave_intervals_batch(date_from, date_to, {UTC: resource})
         self.assertFalse(leave_intervals[resource.id], "the time off of another company should not apply")
 
+    def test_company_leave_skips_calendar_of_another_company(self):
+        """ A time off of a company, set on no resource and no calendar, only closes the calendars
+        of this company, whether or not resources are computed along with the calendar. """
+        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        calendar = self.env['resource.calendar'].create({
+            'name': 'Shop',
+            'company_id': self.env.company.id,
+            'attendance_ids': [Command.clear()] + [
+                Command.create({'dayofweek': str(weekday), 'hour_from': 8, 'hour_to': 18})
+                for weekday in range(5)
+            ],
+        })
+        other_resource = self.env['resource.resource'].create({
+            'name': 'Resource of the other company',
+            'company_id': other_company.id,
+            'tz': 'UTC',
+        })
+        # The other company is closed on Wednesday, the company of the calendar on Thursday
+        other_leave, own_leave = self.env['resource.calendar.leaves'].create([{
+            'name': f'Public holiday of {company.name}',
+            'company_id': company.id,
+            'calendar_id': False,
+            'date_from': datetime(2019, 5, day, 0, 0, 0),
+            'date_to': datetime(2019, 5, day, 23, 59, 59),
+        } for company, day in ((other_company, 29), (self.env.company, 30))])
+        self.assertEqual((other_leave + own_leave).company_id, other_company + self.env.company)
+        # From Wednesday 07:00 to Friday 18:00
+        start = datetime(2019, 5, 29, 7, 0, 0, tzinfo=UTC)
+        end = datetime(2019, 5, 31, 18, 0, 0, tzinfo=UTC)
+
+        def get_leaves(intervals):
+            return self.env['resource.calendar.leaves'].union(*(leave for _start, _stop, leave in intervals))
+
+        leave_intervals = calendar._leave_intervals_batch(start, end)
+        self.assertEqual(get_leaves(leave_intervals[False]), own_leave)
+
+        leave_intervals = calendar._leave_intervals_batch(start, end, {UTC: other_resource})
+        self.assertEqual(get_leaves(leave_intervals[False]), own_leave)
+        self.assertEqual(get_leaves(leave_intervals[other_resource.id]), other_leave)
+
+        self.assertEqual(
+            calendar._get_closest_work_time(start, search_range=(start, end)),
+            datetime(2019, 5, 29, 8, 0, 0, tzinfo=UTC),
+            "the calendar should be open on Wednesday",
+        )
+        self.assertEqual(
+            [(start, stop) for start, stop, _meta in calendar._unavailable_intervals(start, end)],
+            [
+                (datetime(2019, 5, 29, 7, 0, 0, tzinfo=UTC), datetime(2019, 5, 29, 8, 0, 0, tzinfo=UTC)),
+                (datetime(2019, 5, 29, 18, 0, 0, tzinfo=UTC), datetime(2019, 5, 31, 8, 0, 0, tzinfo=UTC)),
+            ],
+            "the calendar should only be closed at night and on Thursday",
+        )
+
     def test_calendar_leave_applies_to_resource_of_another_calendar(self):
         """ A time off set on no resource and on a calendar applies when this calendar is computed for a resource of another calendar. """
         calendar, other_calendar = self.env['resource.calendar'].create([
