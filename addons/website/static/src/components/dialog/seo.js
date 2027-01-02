@@ -11,8 +11,10 @@ import { CheckBox } from "@web/core/checkbox/checkbox";
 import { MediaDialog } from "@html_editor/main/media/media_dialog/media_dialog";
 import { getMimetype } from "@html_editor/utils/image";
 import { PLATFORMS } from "@html_editor/main/media/media_dialog/video_selector";
+import { checkLinkStatus } from "@website/utils/misc";
 import { WebsiteDialog } from "./dialog";
 import { lcpMeasurement } from "./lcp_measurement_utils";
+import { PageDependencies } from "./page_properties";
 import {
     Component,
     markup,
@@ -38,6 +40,9 @@ export const seoContext = proxy({
     keywords: [],
     title: "",
     seoName: "",
+    pageUrl: "",
+    redirectOldUrl: false,
+    redirectType: "301",
     metaImage: "",
     defaultTitle: "",
     hasNoImageWarning: true,
@@ -50,13 +55,6 @@ export const seoContext = proxy({
     headingIssues: [],
 });
 
-const LINK_CHECK_BASE_OPTIONS = {
-    method: "GET",
-    referrerPolicy: "no-referrer",
-    credentials: "omit",
-};
-const LINK_CHECK_MANUAL_OPTIONS = { ...LINK_CHECK_BASE_OPTIONS, redirect: "manual" };
-const LINK_CHECK_NO_CORS_OPTIONS = { ...LINK_CHECK_BASE_OPTIONS, mode: "no-cors" };
 const VIDEO_THUMBNAIL_FALLBACK = "/website/static/src/img/snippets_thumbs/s_video.svg";
 // Platforms rendered as a scaled-down iframe preview instead of a thumbnail image.
 const IFRAME_PREVIEW_PLATFORMS = new Set(["facebook", "instagram", "twitch", "gDrive"]);
@@ -83,33 +81,6 @@ const getVideoData = (src) => {
         }
     }
     return null;
-};
-
-const inspectLink = async (url, options) => {
-    try {
-        const response = await fetch(url, options);
-        if (response.type === "opaqueredirect") {
-            return "external_redirect";
-        }
-        if (response.status >= 400) {
-            return "error";
-        }
-        return "ok";
-    } catch {
-        return "failed";
-    }
-};
-
-const checkLinkStatus = async (url, { useNoCorsFallback = false } = {}) => {
-    let status = await inspectLink(url, LINK_CHECK_BASE_OPTIONS);
-    if (status === "failed") {
-        const fallbackStatus = await inspectLink(url, LINK_CHECK_MANUAL_OPTIONS);
-        status = fallbackStatus === "external_redirect" ? "ok" : fallbackStatus;
-    }
-    if (useNoCorsFallback && status === "failed") {
-        status = await inspectLink(url, LINK_CHECK_NO_CORS_OPTIONS);
-    }
-    return status;
 };
 
 const getSeo = async (self, onlyKeywords = false) => {
@@ -256,6 +227,37 @@ function getHeadingIssues(contentEl) {
         previousLevel = level;
     }
     return issues;
+}
+
+/**
+ * Replace the page URL at the end of the path of the given URL, keeping its
+ * language prefix (e.g. "/fr/contact" becomes "/fr/new-contact"). The page
+ * URLs are given without their leading slash, "" being the one of "/".
+ *
+ * @param {string} url
+ * @param {string} oldPageUrl
+ * @param {string} newPageUrl
+ * @returns {string}
+ */
+function replacePageUrl(url, oldPageUrl, newPageUrl) {
+    const urlObj = new URL(url);
+    // The page URLs are not encoded, unlike the pathname.
+    const pathname = decodeURI(urlObj.pathname).replace(/\/$/, "");
+    const oldPagePath = oldPageUrl ? `/${oldPageUrl}` : "";
+    if (pathname.endsWith(oldPagePath)) {
+        const langPrefix = pathname.slice(0, pathname.length - oldPagePath.length);
+        urlObj.pathname = `${langPrefix}/${newPageUrl}`;
+    }
+    return urlObj.href;
+}
+
+/**
+ * Return the page URL typed by the user. An empty URL is "/".
+ *
+ * @returns {string}
+ */
+function getNewPageUrl() {
+    return seoContext.pageUrl.trim().replace(/^\/+/, "");
 }
 
 /**
@@ -675,14 +677,17 @@ export class TitleDescription extends Component {
         canEditDescription: t.boolean(),
         canEditUrl: t.boolean(),
         canEditTitle: t.boolean(),
-        seoNameHelp: t.string(),
+        customUrlHelp: t.string(),
         seoNameDefault: t.string().optional(),
+        seoObject: t.object(),
+        isDefaultLang: t.boolean(),
         isIndexed: t.boolean(),
         defaultTitle: t.string(),
         previewDescription: t.string(),
         url: t.string(),
     });
     static components = {
+        PageDependencies,
         SEOPreview,
     };
     autofocusRef = signal.ref();
@@ -696,6 +701,7 @@ export class TitleDescription extends Component {
             language: this.getLanguage(),
         });
         this.previousSeoName = this.seoContext.seoName;
+        this.previousPageUrl = this.seoContext.pageUrl;
 
         this.maxRecommendedDescriptionSize = 160;
         this.minRecommendedDescriptionSize = 50;
@@ -737,11 +743,22 @@ export class TitleDescription extends Component {
         return this.pathname.split(this.seoNameUrl).slice(-1)[0]; // at least the -id theorically
     }
 
+    get isWebsitePage() {
+        return this.props.seoObject.model === "website.page";
+    }
+
+    get pageUrlPre() {
+        return `${new URL(this.props.url).origin}/`;
+    }
+
     get pathname() {
         return decodeURI(new URL(this.props.url).pathname);
     }
 
     get url() {
+        if (this.isWebsitePage) {
+            return replacePageUrl(this.props.url, this.previousPageUrl, getNewPageUrl());
+        }
         if (this.seoContext.seoName) {
             return this.props.url.replace(this.seoNameUrl, this.seoContext.seoName);
         }
@@ -778,6 +795,10 @@ export class TitleDescription extends Component {
         return pyToJsLocale(
             this.website.pageDocument.documentElement.getAttribute("lang") || "en-US"
         );
+    }
+
+    isPageUrlChanged() {
+        return getNewPageUrl() !== this.previousPageUrl;
     }
 
     //--------------------------------------------------------------------------
@@ -1140,6 +1161,8 @@ export class OptimizeSEODialog extends Component {
         seoContext.hasNoImageWarning = true;
         seoContext.hasNoVideoWarning = true;
         seoContext.checkedLinks = false;
+        seoContext.redirectOldUrl = false;
+        seoContext.redirectType = "301";
 
         onWillStart(async () => {
             // Wait for the preview iframe because this dialog reads directly
@@ -1163,23 +1186,38 @@ export class OptimizeSEODialog extends Component {
             // split URL to only decode the path (not the query string)
             const { origin, pathname, search, hash } = new URL(path);
             const decodedPathname = decodeURI(pathname);
-            // The URL must not be customizable if it does not contain an editable slug.
-            const editableSlugPattern = new RegExp(
-                `.*/(${this.data.seo_name || ""}|${this.data.seo_name_default || ""})-\\d+.*`
-            );
-            this.canEditUrl =
-                this.canEditSeo && Boolean(decodedPathname.match(editableSlugPattern));
-
-            // If website.page, hide the google preview & tell user his page is currently unindexed
-            this.isIndexed = "website_indexed" in this.data ? this.data.website_indexed : true;
-            this.seoNameHelp = _t(
-                "This value will be escaped to be compliant with all major browsers and used in url. Keep it empty to use the default name of the record."
-            );
-            this.previousSeoName = this.canEditUrl && this.data.seo_name;
-            seoContext.seoName = this.previousSeoName;
-            if (this.canEditUrl) {
-                this.seoNameDefault = this.data.seo_name_default;
+            this.isWebsitePage = this.object.model === "website.page";
+            this.customUrlHelp = this.isWebsitePage
+                ? _t(
+                      "The URL of the page, after the domain. Its old URL can be redirected to the new one."
+                  )
+                : _t(
+                      "This value will be escaped to be compliant with all major browsers and used in url. Keep it empty to use the default name of the record."
+                  );
+            if (this.isWebsitePage) {
+                this.dataUrl = this.data.url || "";
+                if (this.dataUrl[0] === "/") {
+                    this.dataUrl = this.dataUrl.substring(1);
+                }
+                seoContext.pageUrl = this.dataUrl;
+                this.canEditUrl = this.canEditSeo && this.website.isDesigner;
+            } else {
+                // The URL of a record is customizable through its slug, so not
+                // if it does not contain it.
+                const editableSlugPattern = new RegExp(
+                    `.*/(${this.data.seo_name || ""}|${this.data.seo_name_default || ""})-\\d+.*`
+                );
+                this.canEditUrl =
+                    this.canEditSeo && Boolean(decodedPathname.match(editableSlugPattern));
+                this.previousSeoName = this.canEditUrl && this.data.seo_name;
+                seoContext.seoName = this.previousSeoName;
+                if (this.canEditUrl) {
+                    this.seoNameDefault = this.data.seo_name_default;
+                }
             }
+            // If website.page, hide the google preview & tell user his page is
+            // currently unindexed
+            this.isIndexed = "website_indexed" in this.data ? this.data.website_indexed : true;
 
             const storedDescription = this.canEditDescription
                 ? this.data.website_meta_description
@@ -1282,7 +1320,7 @@ export class OptimizeSEODialog extends Component {
         if (this.canEditKeywords) {
             data.website_meta_keywords = seoContext.keywords.join(",");
         }
-        if (this.canEditUrl) {
+        if (this.canEditUrl && !this.isWebsitePage) {
             if (seoContext.seoName !== this.previousSeoName) {
                 data.seo_name = seoContext.seoName;
             }
@@ -1372,11 +1410,62 @@ export class OptimizeSEODialog extends Component {
 
         await Promise.all(rpcCalls);
 
-        this.website.goToWebsite({
-            path: this.url.replace(
+        let path = this.url;
+        if (this.isWebsitePage) {
+            const pageUrl = getNewPageUrl();
+            if (this.canEditUrl && pageUrl !== this.dataUrl) {
+                const newPageUrl = await this.updatePageUrl(pageUrl, {
+                    lang: currentLang,
+                    website_id: this.website.currentWebsite.id,
+                });
+                path = replacePageUrl(this.url, this.dataUrl, newPageUrl);
+            }
+        } else {
+            path = this.url.replace(
                 this.previousSeoName || this.seoNameDefault,
                 seoContext.seoName || this.seoNameDefault
-            ),
-        });
+            );
+        }
+        this.website.goToWebsite({ path });
+    }
+
+    /**
+     * Update the URL of the page through its properties, which also create the
+     * redirection from the old URL if requested.
+     *
+     * @param {string} pageUrl the new URL of the page, without its leading
+     *     slash
+     * @param {Object} context
+     * @returns {Promise<string>} the new URL of the page, as normalized by the
+     *     server, without its leading slash
+     */
+    async updatePageUrl(pageUrl, context) {
+        const websiteId = this.website.currentWebsite.id;
+        const [pageId = this.object.id] = await this.orm.search(
+            "website.page",
+            [
+                ["key", "=", this.data.key],
+                ["website_id", "=", websiteId],
+            ],
+            { limit: 1 }
+        );
+        const [propertiesId] = await this.orm.create(
+            "website.page.properties",
+            [{ target_model_id: pageId, website_id: websiteId }],
+            { context }
+        );
+        const [{ url }] = await this.orm.webSave(
+            "website.page.properties",
+            [propertiesId],
+            {
+                url: `/${pageUrl}`,
+                // Only the URL of the default language can be redirected (the
+                // other ones are its translations.
+                redirect_old_url: this.isDefaultLang && seoContext.redirectOldUrl,
+                redirect_type: seoContext.redirectType,
+            },
+            { context, specification: { url: {} } }
+        );
+        return url.replace(/^\//, "");
     }
 }

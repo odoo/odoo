@@ -54,6 +54,11 @@ class WebsitePage(models.Model):
     is_new_page_template = fields.Boolean(string="New Page Template", help='Add this page to the "+New" page templates. It will be added to the "Custom" category.')
     parent_id = fields.Many2one('website.page', string="Parent Page")
     parent_ids = fields.Many2many('website.page', compute='_compute_parent_ids')
+    # Result of the last SEO check of the page (`False` if it was never checked).
+    seo_check_state = fields.Selection(
+        [('optimized', "SEO Optimized"), ('not_optimized', "SEO Needs attention")],
+        string="SEO Check", readonly=True, copy=False)
+    seo_check_date = fields.Datetime("Last SEO Check", readonly=True, copy=False)
 
     # don't use mixin website_id but use website_id on ir.ui.view instead
     website_id = fields.Many2one(related='view_id.website_id', store=True, readonly=False, ondelete='cascade')
@@ -364,6 +369,22 @@ class WebsitePage(models.Model):
             'view_mode': 'form',
             'view_id': self.env.ref('website.view_view_form_extend').id,
         }
+
+    def action_optimize_seo(self):
+        """ Open the page in the website preview, with the SEO optimizer on
+        top of it. """
+        self.ensure_one()
+        action = self.env['website'].get_client_action(self.url, website_id=self.website_id.id)
+        action['params']['optimize_seo'] = True
+        return action
+
+    def set_seo_check_state(self, state):
+        """ Store the result of the SEO check of the pages, once their links
+        are checked (see `/website/seo/check_pages`).
+
+        :param str state: 'optimized' or 'not_optimized'
+        """
+        self.write({'seo_check_state': state, 'seo_check_date': fields.Datetime.now()})
 
     def open_website_url(self):
         default_website = self.env.ref('base.default_website', raise_if_not_found=False)

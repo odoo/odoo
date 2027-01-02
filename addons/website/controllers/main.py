@@ -1770,6 +1770,104 @@ class Website(Home):
                 result.append(values)
         return json.dumps(result)
 
+    @http.route(['/website/seo/check_pages'], type='jsonrpc', auth="user", website=True)
+    def check_pages_seo(self, page_ids):
+        """Check the SEO of the given pages.
+
+        The pages are rendered in the default language of their website and
+        checked for the issues the SEO dialog reports: description length,
+        image and video descriptions, headings structure (Their links are
+        checked by the caller, which then stores the result on the pages).
+
+        :param list[int] page_ids: ids of the pages to check
+        :return: by page id, whether the page has issues and, if not, its local
+            links to check
+        :rtype: dict[int, dict]
+        """
+        pages = request.env['website.page'].browse(page_ids)
+        pages.check_access('write')
+        # Pages shared by all websites are checked on the current one
+        current_website = self.env.website
+        results = {}
+        for page in pages:
+            website = page.website_id or current_website
+            lang = website.default_lang_id.code
+            # `get_media_elements` reads the website and the language from the
+            # request
+            request.update_context(website_id=website.id, lang=lang)
+            content = website.with_context(lang=lang)._render_template(page.view_id.id, {'main_object': page})
+            tree = html.fromstring(str(content))
+            has_issues = self._has_seo_content_issues(tree)
+            results[page.id] = {
+                'has_issues': has_issues,
+                'links': [] if has_issues else self._get_seo_local_links(tree, page.url),
+            }
+        return results
+
+    def _has_seo_content_issues(self, tree):
+        """Return whether the given rendered page has issues reported by the SEO
+        dialog."""
+        # Check the description of the page: the stored one or the default one,
+        # and accept an empty description.
+        description = (tree.xpath("string(//meta[@name='description']/@content)") or '').strip()
+        if description and not 50 <= len(description) <= 160:
+            return True
+
+        # As the SEO dialog, only check the media of the static content
+        models = OrderedSet()
+        media_els = tree.xpath(
+            "//*[@id='wrapwrap']//img | //*[@id='wrapwrap']//div[hasclass('media_iframe_video')]"
+        )
+        for media_el in media_els:
+            record_els = media_el.xpath('ancestor-or-self::*[@data-oe-model and @data-oe-field and @data-oe-id][1]')
+            if not record_els:
+                continue
+            model, res_id, field = (record_els[0].get(attr) for attr in ('data-oe-model', 'data-oe-id', 'data-oe-field'))
+            if self.is_static_content(model, field, record_els[0].get('data-oe-type')):
+                models.add((model, int(res_id), field))
+        media = json.loads(self.get_media_elements([
+            {'model': model, 'id': res_id, 'field': field} for model, res_id, field in models
+        ]))
+        if any(not (element['alt'] if element['type'] == 'img' else element['description']) for element in media):
+            return True
+
+        # Check the headings (1~6).
+        main_els = tree.xpath('//main')
+        levels = [int(el.tag[1]) for el in main_els[0].iter('h1', 'h2', 'h3', 'h4', 'h5', 'h6')] if main_els else []
+        if levels.count(1) != 1:
+            return True
+        previous_level = 0
+        for level in levels:
+            if level > previous_level + 1:
+                return True
+            previous_level = level
+        return False
+
+    def _get_seo_local_links(self, tree, page_url):
+        """Return the links of the given rendered page that the SEO dialog
+        checks: the local ones of its static content, without anchor."""
+        base_url = tools.urls.urljoin(request.httprequest.host_url, page_url)
+        host = request.httprequest.host
+        links = OrderedSet()
+        for link_el in tree.xpath("//*[@id='wrapwrap']//a[@href and not(hasclass('oe_unremovable'))]"):
+            href = link_el.get('href')
+            url = urllib.parse.urlsplit(urllib.parse.urljoin(base_url, href))
+            if href in ('', '#') or url.scheme not in ('http', 'https') or url.netloc != host:
+                continue
+            record_els = link_el.xpath(
+                'ancestor-or-self::*[(@data-res-model and @data-res-id) or (@data-oe-model and @data-oe-id)][1]'
+            )
+            if not record_els or not self.is_static_content(
+                record_els[0].get('data-oe-model'),
+                record_els[0].get('data-oe-field'),
+                record_els[0].get('data-oe-type')):
+                continue
+            links.add(url.path + (f'?{url.query}' if url.query else ''))
+        return list(links)
+
+    def is_static_content(self, record_model, record_field, record_type):
+        return (record_model == 'ir.ui.view' and record_field == 'arch') or record_type == 'html'
+
     @http.route(['/website/update_media_elements'], type='jsonrpc', auth="user", website=True)
     def update_media_elements(self, elements):
         """Save image alt text and video descriptions edited in the SEO dialog.
@@ -1884,6 +1982,8 @@ class Website(Home):
                 - `website_is_published` (bool, optional): Page publication status (for website pages).
                 - `website_indexed` (bool, optional): Whether the page is indexed (for website pages).
                 - `website_id` (int, optional): ID of the related website (for website pages).
+                - `url` (str, optional): URL of the page (for website pages).
+                - `key` (str, optional): Key of the page (for website pages).
                 - `website_meta_title` (str): Title for SEO.
                 - `website_meta_description` (str): Description for SEO.
                 - `website_meta_keywords` (str): Keywords for SEO.
@@ -1933,7 +2033,7 @@ class Website(Home):
         # Basic field values
         base_fields = ['website_meta_og_img']
         if res_model == "website.page":
-            base_fields.extend(['website_indexed', 'website_id'])
+            base_fields.extend(['website_indexed', 'website_id', 'url', 'key'])
         res.update(record.read(base_fields)[0])
 
         # Translatable fields
