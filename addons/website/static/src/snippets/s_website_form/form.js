@@ -609,7 +609,10 @@ export class Form extends Interaction {
                 ) {
                     return true;
                 } else if (this.requirementFunction(fieldEl) === false) {
-                    this.updateStatusInline(fieldEl.dataset.errorMessage, inputEl);
+                    this.updateStatusInline(
+                        this.getCustomErrorMessage(fieldEl) || this.defaultMessage(fieldEl),
+                        inputEl
+                    );
                     return true;
                 }
 
@@ -948,6 +951,99 @@ export class Form extends Interaction {
             return true;
         }
         return this.compareTo(comparator, value, condition, between);
+    }
+
+    /**
+     * Returns the error message written by the user for the field, if any. It
+     * is the text of a hidden element, so that it is translated with the page.
+     *
+     * @param {HTMLElement} fieldEl
+     * @returns {string|undefined}
+     */
+    getCustomErrorMessage(fieldEl) {
+        const customErrorMessageEl = fieldEl.querySelector(".s_website_form_error_message");
+        // Fields saved before keep it in their `data-error-message`, which the
+        // editor also fills with the default message, in its own language: the
+        // stored message is only custom if the custom message option is on.
+        const { customError, errorMessage } = fieldEl.dataset;
+        return customErrorMessageEl?.textContent || (customError && errorMessage);
+    }
+
+    /**
+     * Generates the default error message of the requirement set on a field,
+     * in the visitor's language.
+     *
+     * @param {HTMLElement} fieldEl
+     * @returns {string}
+     */
+    defaultMessage(fieldEl) {
+        const {
+            requirementComparator: comparator,
+            requirementCondition: condition,
+            requirementBetween: between,
+            type,
+        } = fieldEl.dataset;
+        const textMessages = {
+            contains: _t("This field must include keyword %s.", condition),
+            "!contains": _t("This field must not include keyword %s.", condition),
+            substring: _t("This field must include keyword %s.", condition),
+            "!substring": _t("This field must not include keyword %s.", condition),
+            greater: _t("Invalid: field is not greater than %s.", condition),
+            less: _t("Invalid: field is not less than %s.", condition),
+            "greater or equal": _t("Invalid: field is not greater than or equal to %s.", condition),
+            "less or equal": _t("Invalid: field is not less than or equal to %s.", condition),
+        };
+
+        if (condition && textMessages[comparator]) {
+            return textMessages[comparator];
+        }
+
+        if (["date", "datetime"].includes(type)) {
+            const format = type === "date" ? localization.dateFormat : localization.dateTimeFormat;
+            const start = formatDate(DateTime.fromSeconds(parseInt(condition)), { format });
+            const end = formatDate(DateTime.fromSeconds(parseInt(between)), { format });
+
+            const dateMessages = {
+                dateEqual: _t(
+                    "Entered date or time is not correct! It must be %(start)s (%(format)s).",
+                    { start, format }
+                ),
+                "date!equal": _t(
+                    "Entered date or time is not correct! It must not be %(start)s (%(format)s).",
+                    { start, format }
+                ),
+                before: _t(
+                    "Entered date or time is not correct! It must be before %(start)s (%(format)s).",
+                    { start, format }
+                ),
+                after: _t(
+                    "Entered date or time is not correct! It must be after %(start)s (%(format)s).",
+                    { start, format }
+                ),
+                "equal or before": _t(
+                    "Entered date or time is not correct! It must be before or equal to %(start)s (%(format)s).",
+                    { start, format }
+                ),
+                "equal or after": _t(
+                    "Entered date or time is not correct! It must be after or equal to %(start)s (%(format)s).",
+                    { start, format }
+                ),
+                between: _t(
+                    "Entered date or time is not correct! It must be within %(start)s and %(end)s (%(format)s).",
+                    { start, end, format }
+                ),
+                "!between": _t(
+                    "Entered date or time is not correct! It must not be within %(start)s and %(end)s (%(format)s).",
+                    { start, end, format }
+                ),
+            };
+
+            if (condition && dateMessages[comparator]) {
+                return dateMessages[comparator];
+            }
+        }
+
+        return _t("An error has occurred, the form has not been sent.");
     }
 
     isFieldVisible(fieldEl) {

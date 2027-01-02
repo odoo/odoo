@@ -308,6 +308,7 @@ export function replaceFieldElement(oldFieldEl, fieldEl) {
     const previousInputEl = oldFieldEl.querySelector(".s_website_form_input");
     const previousName = previousInputEl.name;
     const previousType = previousInputEl.type;
+    const customErrorMessageEl = oldFieldEl.querySelector(".s_website_form_error_message");
     [...oldFieldEl.childNodes].forEach((node) => node.remove());
     [...fieldEl.childNodes].forEach((node) => oldFieldEl.appendChild(node));
     [...fieldEl.attributes].forEach((el) => oldFieldEl.removeAttribute(el.nodeName));
@@ -335,6 +336,10 @@ export function replaceFieldElement(oldFieldEl, fieldEl) {
     const newInputEl = oldFieldEl.querySelector("input");
     if (newInputEl && previousName === newName && previousType === newType) {
         newInputEl.dataset.fillWith = dataFillWith;
+    }
+    // The custom error message is not part of the rendered field: keep it.
+    if (customErrorMessageEl) {
+        oldFieldEl.append(customErrorMessageEl);
     }
 }
 
