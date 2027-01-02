@@ -358,7 +358,6 @@ class CalendarEvent(models.Model):
             'name': microsoft_event.subject or _("(No title)"),
             'description': microsoft_event.body and microsoft_event.body['content'],
             'location': microsoft_event.location and microsoft_event.location.get('displayName') or False,
-            'user_id': organizer,
             'privacy': sensitivity_m2o.get(microsoft_event.sensitivity, False),
             'attendee_ids': commands_attendee,
             'allday': microsoft_event.isAllDay,
@@ -367,10 +366,11 @@ class CalendarEvent(models.Model):
             'show_as': 'free' if microsoft_event.showAs == 'free' else 'busy',
             'recurrency': microsoft_event.is_recurrent()
         })
-        # Only set the calendar_id when first creating it from Outlook, or if the user is the organizer
+        # Only set the user_id and calendar_id when first creating it from Outlook, or if the organizer is an Odoo user
         # In the situation where multiple non-organizers import the same event, this prevents the evnet from jumping
         # between their calendars.
         if create or organizer:
+            values['user_id'] = organizer
             values['calendar_id'] = self.env['res.users'].browse(organizer)._find_or_create_primary_calendar().id \
                 if organizer else self.env.user._find_or_create_primary_calendar().id
 
