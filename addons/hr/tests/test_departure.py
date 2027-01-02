@@ -82,6 +82,32 @@ class TestDeparture(MailCase, TestHrCommon):
                 'dismissal_date': date(2025, 2, 1),
             }])
 
+    @freeze_time('2025-06-01')
+    def test_departure_date_before_dismissal_date(self):
+        departure = self.env['hr.employee.departure'].create({
+            'employee_id': self.emp_A.id,
+            'departure_date': date(2025, 5, 1),
+        })
+        self.assertEqual(departure.dismissal_date, date(2025, 5, 1))
+
+        with self.assertRaises(ValidationError):
+            self.env['hr.employee.departure'].create({
+                'employee_id': self.emp_B.id,
+                'dismissal_date': date(2025, 5, 2),
+                'departure_date': date(2025, 5, 1),
+            })
+
+    @freeze_time('2025-06-01')
+    def test_archive_date_before_departure_date(self):
+        departure = self.env['hr.employee.departure'].create({
+            'employee_id': self.emp_A.id,
+            'dismissal_date': date(2025, 5, 1),
+            'departure_date': date(2025, 5, 10),
+        })
+        self.assertFalse(departure.action_date)
+        with self.assertRaises(ValidationError):
+            departure.action_date = date(2025, 5, 9)
+
     def test_future_departure(self):
         with freeze_time('2025-04-01'):
             departure = self.env['hr.employee.departure'].create([{
