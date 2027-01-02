@@ -6,7 +6,9 @@ $utilities: map-merge(
     $utilities,
     (
         "rounded": (
-            property: --box-border-radius,
+            // "border-radius" is needed on pages that do not load
+            // html_editor.frontend.scss, like the Attendance kiosk.
+            property: --box-border-radius border-radius,
             class: rounded,
             // FIXME addons/web/static/src/scss/utilities_custom.scss is
             // forcing non CSS values (and actually less values) for partial
