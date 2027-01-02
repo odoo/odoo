@@ -53,7 +53,8 @@ class AccountChartTemplate(models.AbstractModel):
         company = self.env.company
         inter_state_ref = 'base.state_in_ts'
         intra_state_ref = 'base.state_in_gj'
-        default_partner_dict = {'country_id': 'base.in', 'company_id': company.id}
+        # a branch shares its root's demo partners, they must stay on the root
+        default_partner_dict = {'country_id': 'base.in', 'company_id': company.root_id.id}
         return {
             'res_partner_registered_customer': {
                 **default_partner_dict,
