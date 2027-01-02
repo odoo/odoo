@@ -72,6 +72,8 @@ export class SearchBar extends Component {
             () => [this.props.config.defaultSearchDetails],
             (searchDetails) => {
                 this.state.searchInput = searchDetails.searchTerm || "";
+                const fieldId = this.searchFieldsList.indexOf(searchDetails.fieldName);
+                this.state.selectedSearchFieldId = fieldId === -1 ? 0 : fieldId;
             },
             { initialRun: false }
         );
