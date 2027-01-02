@@ -47,7 +47,6 @@ import { MonetaryFieldPlugin } from "@html_builder/plugins/monetary_field_plugin
 import { DateTimeFieldPlugin } from "@html_builder/plugins/date_time_field_plugin";
 import { Many2OneOptionPlugin } from "@html_builder/plugins/many2one_option_plugin";
 import { CustomizeTranslationTab } from "@website/builder/plugins/translation_tab/customize_translation_tab";
-import { CustomizeTranslationTabPlugin } from "./plugins/translation_tab/customize_translation_tab_plugin";
 import { Plugin } from "@html_editor/plugin";
 import { revertPreview } from "@html_builder/core/utils";
 import { rpc } from "@web/core/network/rpc";
@@ -93,7 +92,6 @@ const TRANSLATION_PLUGINS = [
     DateTimeFieldPlugin,
     Many2OneOptionPlugin,
     ValueHistoryPlugin,
-    CustomizeTranslationTabPlugin,
     // Those plugin are depended by other Plugin but not used in translation
     // mode.
     // Todo: find a better way to handle that.
