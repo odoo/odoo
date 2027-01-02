@@ -505,6 +505,32 @@ class TestWebsiteSaleProductConfigurator(HttpCase, WebsiteSaleCommon):
         self.assertTrue(is_combination_possible)
         self.assertTrue(self.env["product.product"].browse(combination_product_id).active)
 
+    def test_product_page_selects_single_range_value_from_url(self):
+        attribute = self.env["product.attribute"].create({
+            "name": "Size",
+            "display_type": "range",
+            "value_ids": [Command.create({"name": name}) for name in ("40", "42", "44")],
+        })
+        product = self.env["product.template"].create({
+            "name": "Shoe",
+            "website_published": True,
+            "attribute_line_ids": [
+                Command.create({
+                    "attribute_id": attribute.id,
+                    "value_ids": [Command.set(attribute.value_ids.ids)],
+                }),
+            ],
+        })
+        slug = self.env["ir.http"]._slug
+        with self.mock_request() as request:
+            product_values = self.pc_controller._prepare_product_values(
+                product.with_context(request.env.context),
+                **{slug(attribute): slug(attribute.value_ids[2])},
+            )
+        variant_id = product_values["combination_info"]["product_id"]
+        variant = self.env["product.product"].browse(variant_id)
+        self.assertEqual(variant.product_template_attribute_value_ids.name, "44")
+
     def test_product_page_category_respects_current_website(self):
         """When two categories share the same name but belong to different websites, the product
         page breadcrumb should show the category accessible from the current website, not the one

@@ -821,6 +821,12 @@ class WebsiteSale(payment_portal.PaymentPortal):
         if search_term and not kwargs.get("attribute_values"):
             attribute_values = product._get_attribute_values_from_search_term(search_term)
             if attribute_values:
+                values_by_attribute = attribute_values.sorted().grouped("attribute_id")
+                # Keep one value per attribute, as the page selects one, except for checkboxes
+                attribute_values = self.env["product.attribute.value"].concat(
+                    values if attribute.display_type == "multi" else values[:1]
+                    for attribute, values in values_by_attribute.items()
+                )
                 kwargs["attribute_values"] = ",".join(str(v) for v in sorted(attribute_values.ids))
 
         product_values = self._prepare_product_values(
@@ -2195,7 +2201,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
                 pavs = attribute.value_ids.sorted("sequence")
                 min_slug, _separator, max_slug = attr_values.partition("<")
                 min_id = unslug(min_slug)[1]
-                max_id = unslug(max_slug)[1]
+                max_id = unslug(max_slug or min_slug)[1]  # A single value, as the product page sets
 
                 if min_id not in pavs._ids or max_id not in pavs._ids:
                     continue

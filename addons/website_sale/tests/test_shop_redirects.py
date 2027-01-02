@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from urllib.parse import parse_qs, urlsplit
+
 from odoo.fields import Command
 from odoo.tests import HttpCase, tagged
 
@@ -112,6 +114,26 @@ class TestWebsiteSaleShopRedirects(HttpCase, WebsiteSaleCommon):
                 response = self.url_open(url, allow_redirects=False)
                 self.assertEqual(response.status_code, 301)
                 self.assertURLEqual(response.headers.get("Location"), location)
+
+    def test_product_search_redirect_selects_one_value_per_attribute(self):
+        attribute = self.env["product.attribute"].create({
+            "name": "Finish",
+            "value_ids": [Command.create({"name": "Goldenrod"}), Command.create({"name": "Gold"})],
+        })
+        product = self.env["product.template"].create({
+            "name": "Frame",
+            "website_published": True,
+            "attribute_line_ids": [
+                Command.create({
+                    "attribute_id": attribute.id,
+                    "value_ids": [Command.set(attribute.value_ids.ids)],
+                }),
+            ],
+        })
+        slug = self.env["ir.http"]._slug
+        response = self.url_open(f"/shop/{slug(product)}?search=gold", allow_redirects=False)
+        query = parse_qs(urlsplit(response.headers["Location"]).query)
+        self.assertEqual(query[slug(attribute)], [slug(attribute.value_ids[0])])
 
     def test_ecommerce_product_page_url_unpublished_product(self):
         # Unpublished products should be hidden and return a 404.
