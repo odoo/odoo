@@ -437,6 +437,21 @@ class TestPosReceipt(PosReceiptCommon):
         self.assertIn('<epos-print', data['printers'][0]['receipt'])
         self.assertIn('pos-receipt', data['receipt_html'])
 
+    def test_receipt_print_data_uses_browser_timezone(self):
+        """
+        A receipt printed from the backend shows the same time as the order there.
+        """
+        self.env.company.tz = 'Europe/Brussels'
+        order, _ = self.create_backend_pos_order({
+            'pos_config': self.main_pos_config,
+            'order_data': {'date_order': '2026-12-28 17:33:52'},
+            'line_data': [{'product_id': self.example_simple_product.product_variant_id.id, 'qty': 1}],
+        })
+
+        data = order.with_context(browser_tz='America/New_York').get_receipt_print_data()
+
+        self.assertIn('12:33:52', data['receipt_html'])
+
     def test_receipt_print_format(self):
         """
         Printers behind an IoT box are given an image, the ePOS ones a document.

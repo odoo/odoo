@@ -65,7 +65,7 @@ class PosOrderReceipt(models.AbstractModel):
     def _order_receipt_tz(self):
         """Receipts must use the shop timezone, since the rendering user (self ordering user, public user, OdooBot, ...) can be in a different tz"""
         self.ensure_one()
-        return self.company_id.sudo().tz or self.env.context.get('tz') or self.env.user.tz or 'UTC'
+        return self.env.context.get('browser_tz') or self.company_id.sudo().tz or self.env.context.get('tz') or self.env.user.tz or 'UTC'
 
     def _order_receipt_preset_datetime(self):
         """Mirror of the JS presetDateTime getter: show only the hour if pickup is same day as order."""
