@@ -2391,6 +2391,41 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         self.assertEqual(afternoon_leaves.filtered(lambda l: l.employee_id == employee_1).number_of_days, 0.5, "for the regular calendar, the leave is 0.5 day")
         self.assertEqual(afternoon_leaves.filtered(lambda l: l.employee_id == employee_2).number_of_days, 1, "for the irregular calendar, the leave is 1 day")
 
+    def test_multi_timeoff_wizard_half_day_conflicting(self):
+        monday, wednesday, friday = date(2025, 12, 1), date(2025, 12, 3), date(2025, 12, 5)
+        afternoon, hours, week, flexible = employees = self.env['hr.employee'].sudo().create([
+            {'name': 'Afternoon'}, {'name': 'Hours'}, {'name': 'Week'},
+            {'name': 'Fully Flexible', 'resource_calendar_id': self.env['resource.calendar'].sudo().create({
+                'name': 'Fully Flexible', 'calendar_type': 'undefined', 'hours_per_day': 0, 'hours_per_week': 0,
+            }).id},
+        ])
+        self.env['hr.leave'].sudo().create([{
+            'employee_id': employee.id,
+            'work_entry_type_id': work_entry_type.id,
+            'request_date_from': date_from,
+            'request_date_to': date_to,
+            **vals,
+        } for employee, work_entry_type, date_from, date_to, vals in [
+            (afternoon, self.holidays_type_half, wednesday, wednesday, {'request_duration': 'pm'}),
+            (hours, self.holidays_type_hours, wednesday, wednesday, {'request_hour_from': 14, 'request_hour_to': 16}),
+            (week, self.holidays_type_half, monday, friday, {}),
+            (flexible, self.holidays_type_half, monday, friday, {}),
+        ]]).filtered(lambda leave: leave.state != 'validate')._action_validate(check_state=False)
+        self.env['hr.leave.generate.multi.wizard'].create({
+            'work_entry_type_id': self.holidays_type_half.id,
+            'date_from': wednesday,
+            'date_to': wednesday,
+            'request_duration': 'am',
+            'employee_ids': employees.ids,
+        }).action_generate_time_off()
+
+        leaves = self.env['hr.leave'].search([('employee_id', 'in', employees.ids)], order='date_from').grouped('employee_id')
+        self.assertEqual(leaves[afternoon].mapped('state'), ['validate', 'validate'])
+        self.assertEqual(leaves[hours].mapped('state'), ['validate', 'validate'])
+        self.assertEqual(leaves[week].mapped('number_of_days'), [2, 0.5, 0.5, 2])
+        # both halves of a day last the whole day with a fully flexible schedule
+        self.assertEqual(leaves[flexible].mapped('number_of_days'), [2, 0.5, 2])
+
     def test_multi_timeoff_wizard_half_day_with_allocation(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {'name': 'Emp1'}, {'name': 'Emp2'},
