@@ -8,12 +8,15 @@
                 <div class="alert alert-info">
                     <table>
                         <tbody>
-                            <t t-foreach="Object.keys(this.props.version_changes)" t-as="field_name" t-key="field_name">
+                            <t t-foreach="this.props.version_changes" t-as="change" t-key="change_index">
                                 <tr>
-                                    <td class="ps-3 pe-3"><t t-out="this.props.version_changes[field_name][0]"/></td>
-                                    <td><i class="oi" data-icon="east"/></td>
-                                    <td class="ps-3 pe-3"><t t-out="this.props.version_changes[field_name][1]"/></td>
-                                    <td><t t-out="field_name"/></td>
+                                    <t t-if="change.values">
+                                        <td class="ps-3 pe-3"><t t-out="change.values[0]"/></td>
+                                        <td><i class="oi" data-icon="east"/></td>
+                                        <td class="ps-3 pe-3"><t t-out="change.values[1]"/></td>
+                                    </t>
+                                    <td t-else="" class="ps-3 pe-3" colspan="3">Value changed</td>
+                                    <td><t t-out="change.label"/></td>
                                 </tr>
                             </t>
                         </tbody>
