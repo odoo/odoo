@@ -1,5 +1,4 @@
-import { useLayoutEffect } from "@web/owl2/utils";
-import { Component, proxy, useProps } from "@odoo/owl";
+import { Component, proxy, useOnChange, useProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { _t } from "@web/core/l10n/translation";
@@ -22,10 +21,9 @@ export class GloryAdminButtons extends Component {
         this.gloryService = new GloryService((newStatus) => (this.state.status = newStatus));
         this.state = proxy({ status: "DISCONNECTED", resetInProgress: false });
 
-        useLayoutEffect(
-            () => {
-                const { glory_websocket_address, glory_username, glory_password, glory_use_lna } =
-                    this.props.record.data;
+        useOnChange(
+            () => [this.props.record.data],
+            ({ glory_websocket_address, glory_username, glory_password, glory_use_lna }) => {
                 if (glory_use_lna) {
                     initLNA(this.notification);
                 }
@@ -41,8 +39,7 @@ export class GloryAdminButtons extends Component {
                         this.notification.add(error.message, { type: "danger" });
                     }
                 }
-            },
-            () => [this.props.record.data]
+            }
         );
     }
 
