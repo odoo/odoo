@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Shop "In stock" and "On sale" filters: published goods, most of them storable, some
+        variants out of stock, and one pricelist per pricing case (no rules, fixed prices only,
+        discounts shown on the shop). The ribbon filters are enabled on the shop.
+    -->
+    <record id="benchmark_shop_ribbon_filters" model="populate.blueprint">
+        <field name="name">Benchmark: Shop Ribbon Filters</field>
+        <field name="definition_xml" type="xml">
+            <create model="res.config.settings" count="1" scale="False" id="settings">
+                <field name="group_product_pricelist" eval="True"/>
+            </create>
+            <function model="res.config.settings" name="execute" ref="settings" batched="True"/>
+            <create model="product.category" count="10" scale="False" id="categories">
+                <field name="name" generator="fake.catch_phrase"/>
+            </create>
+            <create model="product.attribute.value" count="3" scale="False" id="sizes">
+                <field name="attribute_id" eval="env.ref('product.pa_size').id"/>
+                <value name="number" generator="misc.counter" start="1" unique="True"/>
+                <field name="name" eval="'Shop size %s' % number"/>
+            </create>
+            <create model="product.template" count="600" id="single_templates" context="{'tracking_disable': True}">
+                <field name="name" generator="fake.catch_phrase"/>
+                <field name="categ_id" ref="categories"/>
+                <field name="type" eval="'consu'"/>
+                <field name="is_storable" values="{True: 8, False: 2}"/>
+                <field name="allow_out_of_stock_order" values="{True: 1, False: 3}"/>
+                <field name="list_price" start="20.0" end="500.0"/>
+                <field name="sale_ok" eval="True"/>
+                <field name="is_published" eval="True"/>
+            </create>
+            <create model="product.template" count="400" id="multi_templates" context="{'tracking_disable': True, 'create_product_product': False}">
+                <field name="name" generator="fake.catch_phrase"/>
+                <field name="categ_id" ref="categories"/>
+                <field name="type" eval="'consu'"/>
+                <field name="is_storable" values="{True: 8, False: 2}"/>
+                <field name="allow_out_of_stock_order" values="{True: 1, False: 3}"/>
+                <field name="list_price" start="20.0" end="500.0"/>
+                <field name="sale_ok" eval="True"/>
+                <field name="is_published" eval="True"/>
+            </create>
+            <write model="product.template" ref="multi_templates" batched="True">
+                <value name="attribute" eval="env.ref('product.pa_size').id"/>
+                <value name="size_ids" generator="relation.many" comodel_name="product.attribute.value" ref="sizes" count="3"/>
+                <field name="attribute_line_ids" eval="[(0, 0, {'attribute_id': attribute, 'value_ids': size_ids})]"/>
+            </write>
+            <!-- Picked with replacement: about a third of the storable variants stay out of stock. -->
+            <create model="stock.quant" count="1500" id="quants" context="{'inventory_mode': True}">
+                <field name="product_id" generator="relation.one" ref="single_templates.product_variant_ids" domain="[('is_storable', '=', True)]"/>
+                <field name="location_id" eval="env.ref('stock.stock_location_stock').id"/>
+                <field name="inventory_quantity" start="1.0" end="50.0"/>
+            </create>
+            <create model="stock.quant" count="1500" id="multi_quants" context="{'inventory_mode': True}">
+                <field name="product_id" generator="relation.one" ref="multi_templates.product_variant_ids" domain="[('is_storable', '=', True)]"/>
+                <field name="location_id" eval="env.ref('stock.stock_location_stock').id"/>
+                <field name="inventory_quantity" start="1.0" end="50.0"/>
+            </create>
+            <function model="stock.quant" name="action_apply_inventory" ref="quants" batched="True"/>
+            <function model="stock.quant" name="action_apply_inventory" ref="multi_quants" batched="True"/>
+
+            <create model="product.pricelist" count="1" scale="False" id="no_rules_pricelist">
+                <field name="name" eval="'Shop benchmark: no rules'"/>
+                <field name="selectable" eval="True"/>
+                <field name="item_ids" eval="[]"/>
+            </create>
+            <create model="product.pricelist" count="1" scale="False" id="fixed_prices_pricelist">
+                <field name="name" eval="'Shop benchmark: fixed prices'"/>
+                <field name="selectable" eval="True"/>
+                <field name="item_ids" eval="[]"/>
+            </create>
+            <create model="product.pricelist.item" count="20" id="fixed_rules">
+                <field name="pricelist_id" ref="fixed_prices_pricelist"/>
+                <field name="product_tmpl_id" ref="single_templates"/>
+                <field name="compute_price" eval="'fixed'"/>
+                <field name="fixed_price" start="10.0" end="300.0"/>
+            </create>
+            <create model="product.pricelist" count="1" scale="False" id="discounts_pricelist">
+                <field name="name" eval="'Shop benchmark: discounts'"/>
+                <field name="selectable" eval="True"/>
+                <field name="item_ids" eval="[]"/>
+            </create>
+            <create model="product.pricelist.item" count="3" scale="False" id="discount_rules">
+                <field name="pricelist_id" ref="discounts_pricelist"/>
+                <field name="categ_id" ref="categories" unique="True"/>
+                <field name="compute_price" eval="'discount'"/>
+                <field name="price_discount" start="10.0" end="30.0"/>
+            </create>
+
+            <write model="ir.ui.view" domain="[('key', '=', 'website_sale.ribbon_filter_pills')]" batched="True">
+                <field name="active" eval="True"/>
+            </write>
+        </field>
+    </record>
+</odoo>
