@@ -912,6 +912,120 @@
         <field name="count_days_as">calendar</field>
     </record>
 
+<!-- CI : Cote d'Ivoire -->
+    <!-- Overtime and work on a paid public holiday are encoded by HR, not requested by the employees -->
+    <record id="hr_work_entry.ci_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_ci_work_entry_type_overtime_150" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_ci_work_entry_type_overtime_175" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_ci_work_entry_type_overtime_200" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_ci_work_entry_type_public_holiday_work" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
+    <!-- Annual leave: 2.2 working days (Monday to Saturday) per month of service, more with the seniority (Labour Code,
+         art. 25.1 and 25.2) -->
+    <record id="hr_work_entry.ci_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">half_day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
+    <!-- Sick leave on a medical certificate, paid by the employer: full pay then half pay per calendar year, depending on
+         the seniority and the category (collective agreement of 1977, art. 29), unpaid beyond -->
+    <record id="hr_work_entry.ci_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_ci_work_entry_type_sick_leave_half" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_ci_work_entry_type_sick_leave_unpaid" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
+    <!-- Work accident: daily allowance of the CNPS from the day after the accident -->
+    <record id="hr_work_entry.l10n_ci_work_entry_type_work_accident" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
+    <!-- Maternity leave: 14 weeks, the daily allowance is paid to the employee by the CNPS (Labour Code, art. 23.6 and
+         23.11) -->
+    <record id="hr_work_entry.l10n_ci_work_entry_type_maternity_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
+    <!-- Family events: at most 10 working days a year on full pay (Labour Code, art. 25.12) -->
+    <record id="hr_work_entry.l10n_ci_work_entry_type_family_event_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
+    <!-- Time off granted to the monthly-paid employees working on a public holiday that is not paid double (collective
+         agreement of 1977, art. 65) -->
+    <record id="hr_work_entry.ci_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">hour</field>
+        <field name="unit_of_measure">hour</field>
+        <field name="country_id" ref="base.ci"/>
+    </record>
+
 <!-- EG: Egypt -->
     <record id="hr_work_entry.l10n_eg_work_entry_type_marriage" model="hr.work.entry.type">
         <field name="name">Marriage Leave</field>
