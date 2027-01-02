@@ -42,6 +42,7 @@ import {
     deleteBackward,
     deleteForward,
     ensureDistinctHistoryCommit,
+    insertText,
     redo,
     undo,
 } from "./_helpers/user_actions";
@@ -1947,4 +1948,218 @@ test("Should not duplicate selection placeholders", async () => {
     mergePeersCommits(peerInfos);
     expect(getContent(e1.editable)).toBe(contentBefore.replace("a[]", "ab[]"));
     expect(getContent(e2.editable)).toBe(contentBefore.replace("a[]", "a[]b"));
+});
+
+describe("links", () => {
+    // Each peer computes its own FEFFs around links, and the class of the link
+    // that holds the selection depends on the selection of each peer.
+    const validateLinkContent = (peerInfos, content) => {
+        for (const peerInfo of Object.values(peerInfos)) {
+            const value = peerInfo.editor.editable.innerHTML.replace(
+                ` class="o_link_in_selection"`,
+                ""
+            );
+            expect(value).toBe(content, { message: `error with peer ${peerInfo.peerId}` });
+        }
+    };
+
+    test("should share text typed after a link", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: `<p><a href="http://test.test/">link</a>[c1}{c1]b</p><p>[c2}{c2]c</p>`,
+        });
+        applyConcurrentActions(peerInfos, { c1: (editor) => insert(editor, "a") });
+        mergePeersCommits(peerInfos);
+        validateSameHistory(peerInfos);
+        validateLinkContent(
+            peerInfos,
+            `<p>\ufeff<a href="http://test.test/">\ufefflink\ufeff</a>\ufeffab</p><p>c</p>`
+        );
+    });
+
+    test("should share the undo of text typed after a link", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: `<p><a href="http://test.test/">link</a>[c1}{c1]b</p><p>[c2}{c2]c</p>`,
+        });
+        applyConcurrentActions(peerInfos, { c1: (editor) => insert(editor, "a") });
+        mergePeersCommits(peerInfos);
+        undo(peerInfos.c1.editor);
+        mergePeersCommits(peerInfos);
+        validateSameHistory(peerInfos);
+        validateLinkContent(
+            peerInfos,
+            `<p>\ufeff<a href="http://test.test/">\ufefflink\ufeff</a>\ufeffb</p><p>c</p>`
+        );
+    });
+
+    test("should share a node inserted right after a link", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: `<p><a href="http://test.test/">link</a>[c1}{c1]b</p><p>[c2}{c2]c</p>`,
+        });
+        applyConcurrentActions(peerInfos, {
+            c1: (editor) => {
+                editor.shared.dom.insert(parseHTML(editor.document, `<span class="x">x</span>`));
+                editor.shared.history.commit();
+            },
+        });
+        mergePeersCommits(peerInfos);
+        validateSameHistory(peerInfos);
+        validateLinkContent(
+            peerInfos,
+            `<p>\ufeff<a href="http://test.test/">\ufefflink\ufeff</a>\ufeff<span class="x">x</span>b</p><p>c</p>`
+        );
+    });
+
+    test("should share text typed after a link inserted by another peer", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: `<p>a[c1}{c1]b</p><p>[c2}{c2]c</p>`,
+        });
+        applyConcurrentActions(peerInfos, {
+            c1: (editor) => {
+                editor.shared.dom.insert(
+                    parseHTML(editor.document, `<a href="http://test.test/">x</a>`)
+                );
+                editor.shared.history.commit();
+            },
+        });
+        mergePeersCommits(peerInfos);
+        // c2 types right after the link, next to the FEFFs that its editor
+        // added when it applied the commit of c1.
+        const c2Editor = peerInfos.c2.editor;
+        const link = c2Editor.editable.querySelector("a");
+        c2Editor.shared.selection.setSelection({
+            anchorNode: link.parentNode,
+            anchorOffset: [...link.parentNode.childNodes].indexOf(link) + 1,
+        });
+        insert(c2Editor, "y");
+        mergePeersCommits(peerInfos);
+        validateSameHistory(peerInfos);
+        validateLinkContent(
+            peerInfos,
+            `<p>a\ufeff<a href="http://test.test/">\ufeffxy\ufeff</a>\ufeffb</p><p>c</p>`
+        );
+    });
+
+    describe("next to a link inserted by another peer", () => {
+        // c1 inserts a link, c2 receives it: the FEFFs that the editor of c2
+        // adds around the link are not observed.
+        const setupPeerLink = async () => {
+            const peerInfos = await setupMultiEditor({
+                peerIds: ["c1", "c2"],
+                contentBefore: `<p>a[c1}{c1]b</p><p>[c2}{c2]c</p>`,
+            });
+            applyConcurrentActions(peerInfos, {
+                c1: (editor) => {
+                    editor.shared.dom.insert(
+                        parseHTML(editor.document, `<a href="http://test.test/">link</a>`)
+                    );
+                    editor.shared.history.commit();
+                },
+            });
+            mergePeersCommits(peerInfos);
+            return peerInfos;
+        };
+        // The browser puts the cursor in the FEFF text node after the link.
+        const setCursorAfterLink = (editor) => {
+            const feff = editor.editable.querySelector("a").nextSibling;
+            expect(feff.textContent).toBe("\ufeff");
+            editor.shared.selection.setSelection({ anchorNode: feff, anchorOffset: 1 });
+        };
+        const pressEnter = async (editor, inputType) => {
+            await manuallyDispatchProgrammaticEvent(editor.editable, "beforeinput", { inputType });
+            editor.shared.history.commit();
+        };
+        // The position of the FEFFs is not the same for all peers.
+        const validateContentWithoutFeffs = (peerInfos, content) => {
+            for (const { editor, peerId } of Object.values(peerInfos)) {
+                const value = editor.editable.innerHTML
+                    .replaceAll("\ufeff", "")
+                    .replace(` class="o_link_in_selection"`, "");
+                expect(value).toBe(content, { message: `error with peer ${peerId}` });
+            }
+        };
+
+        test("should share text typed in the FEFF after the link", async () => {
+            const peerInfos = await setupPeerLink();
+            const { editor } = peerInfos.c2;
+            setCursorAfterLink(editor);
+            await insertText(editor, "xy");
+            editor.shared.history.commit();
+            mergePeersCommits(peerInfos);
+            validateSameHistory(peerInfos);
+            const typed = `<p>a<a href="http://test.test/">link</a>xyb</p><p>c</p>`;
+            validateContentWithoutFeffs(peerInfos, typed);
+        });
+
+        test("should share the undo and redo of text typed in the FEFF after the link", async () => {
+            const peerInfos = await setupPeerLink();
+            const { editor } = peerInfos.c2;
+            setCursorAfterLink(editor);
+            await insertText(editor, "x");
+            editor.shared.history.commit();
+            undo(editor);
+            mergePeersCommits(peerInfos);
+            validateSameHistory(peerInfos);
+            validateContentWithoutFeffs(
+                peerInfos,
+                `<p>a<a href="http://test.test/">link</a>b</p><p>c</p>`
+            );
+            redo(editor);
+            mergePeersCommits(peerInfos);
+            validateSameHistory(peerInfos);
+            validateContentWithoutFeffs(
+                peerInfos,
+                `<p>a<a href="http://test.test/">link</a>xb</p><p>c</p>`
+            );
+        });
+
+        test("should keep the link when pressing enter after it", async () => {
+            const peerInfos = await setupPeerLink();
+            const { editor } = peerInfos.c2;
+            setCursorAfterLink(editor);
+            await pressEnter(editor, "insertParagraph");
+            mergePeersCommits(peerInfos);
+            validateSameHistory(peerInfos);
+            validateContentWithoutFeffs(
+                peerInfos,
+                `<p>a<a href="http://test.test/">link</a></p><p>b</p><p>c</p>`
+            );
+        });
+
+        test("should keep the link and the text after it when pressing shift+enter", async () => {
+            const peerInfos = await setupPeerLink();
+            const { editor } = peerInfos.c2;
+            setCursorAfterLink(editor);
+            await pressEnter(editor, "insertLineBreak");
+            mergePeersCommits(peerInfos);
+            validateSameHistory(peerInfos);
+            validateContentWithoutFeffs(
+                peerInfos,
+                `<p>a<a href="http://test.test/">link</a><br>b</p><p>c</p>`
+            );
+        });
+
+        test("should share the deletion of the text of the link", async () => {
+            const peerInfos = await setupPeerLink();
+            const { editor } = peerInfos.c2;
+            const text = [...editor.editable.querySelector("a").childNodes].find(
+                (node) => node.textContent === "link"
+            );
+            editor.shared.selection.setSelection({
+                anchorNode: text,
+                anchorOffset: 0,
+                focusNode: text,
+                focusOffset: 4,
+            });
+            deleteBackward(editor);
+            mergePeersCommits(peerInfos);
+            validateSameHistory(peerInfos);
+            // c1 has no cursor in the empty link: its editor removes it.
+            expect(peerInfos.c1.editor.editable.textContent).not.toInclude("link");
+            expect(peerInfos.c2.editor.editable.textContent).not.toInclude("link");
+        });
+    });
 });

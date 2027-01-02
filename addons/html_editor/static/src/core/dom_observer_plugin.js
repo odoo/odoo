@@ -97,7 +97,8 @@ export const EDITOR_MUTATION_TYPES = /** @type {const} */ ({
  *   > } SerializedMutation
  */
 
-/** @typedef { WeakMap<NativeMutation<"childList">, { added: Tree[], removed: Tree[] }> } ChildListToTreesMap */
+/** @typedef { WeakMap<NativeMutation<"childList">, { added: Tree[], removed: Tree[], childListAfter: Node[] }> } ChildListToTreesMap */
+/** @typedef { WeakMap<NativeMutation<"characterData">, { parent: Node | null, childList: Node[] }> } TextPositionsMap */
 
 /**
  * @typedef { ((root: HTMLElement) => void)[] } on_content_updated_handlers
@@ -111,6 +112,7 @@ export const EDITOR_MUTATION_TYPES = /** @type {const} */ ({
  *
  * @typedef { ((mutation: NativeMutation) => boolean | undefined)[] } is_mutation_savable_predicates
  * @typedef { ((mutation: EditorMutation<"classList">) => boolean | undefined)[] } is_classlist_mutation_savable_predicates
+ * @typedef { ((mutation: NativeMutation<"characterData">) => boolean | undefined)[] } should_observe_changed_text_predicates
  */
 
 export class DomObserverPlugin extends Plugin {
@@ -125,6 +127,8 @@ export class DomObserverPlugin extends Plugin {
     /** @type {import("plugins").EditorResources} */
     resources = {
         history_commit_data_properties: ["mutations"],
+        serializable_descendants_processors: (trees) =>
+            trees.filter((tree) => this.isObservedNode(tree.node)),
 
         // Handlers
         // --------
@@ -215,7 +219,7 @@ export class DomObserverPlugin extends Plugin {
         ),
         snapshot_history_commit_data_processors: (data) => {
             data.mutations = childNodes(this.editable)
-                .filter((node) => this.dependencies.domReferenceMap.hasNode(node))
+                .filter((node) => this.isObservedNode(node))
                 .map((node) => ({
                     type: EDITOR_MUTATION_TYPES.ADD,
                     parentNodeId: "root",
@@ -247,6 +251,12 @@ export class DomObserverPlugin extends Plugin {
         this.mutationFilteredAttributes = new Set(this.getResource("system_attributes"));
         this.observer = new MutationObserver((mutations) => this.stagePendingMutations(mutations));
         this.ignoreMutationsIds = new Set();
+        /**
+         * Nodes that have an id but are not recorded in history: added while
+         * ignoring mutations ({@link ignore}), or by a mutation that is not
+         * savable (`is_mutation_savable_predicates`).
+         */
+        this.unobservedNodes = new WeakSet();
         this._cleanups.push(() => {
             this.observer.disconnect();
             this.isObserverConnected = false;
@@ -324,19 +334,57 @@ export class DomObserverPlugin extends Plugin {
     }
 
     /**
-     * Any node that was added to the DOM without a mutation record in a commit
-     * (typically due to {@link ignore}) is considered an unobserved node.
+     * Any new node that was added to the DOM without a mutation record in a
+     * commit (due to {@link ignore} or to an unsavable mutation) is considered
+     * an unobserved node, and so are the nodes added inside it. Every added
+     * node gets an id, observed or not.
      *
-     * A known limitation to this approach is when a node that had been present
-     * in the editable before (and thus has an entry in the nodeMap) is re-added
-     * with {@link ignore}. Such node will not be flagged as unobserved and
-     * history might become inconsistent.
+     * A known node that is moved without a mutation record keeps its state:
+     * embedded components put their hosts and editable descendants back in
+     * place this way, and the changes in them must still be recorded.
+     *
+     * An unobserved text node becomes observed when its text changes and
+     * `should_observe_changed_text_predicates` asks for it.
      *
      * @param { Node } node
      * @returns { boolean }
      */
     isObservedNode(node) {
-        return this.dependencies.domReferenceMap.hasNode(node);
+        return (
+            this.dependencies.domReferenceMap.hasNode(node) && !this.unobservedNodes.has(node)
+        );
+    }
+
+    /**
+     * Give an id to the nodes added by a childList mutation, and track whether
+     * they are recorded in history.
+     *
+     * @param { NativeMutation<"childList"> } mutation
+     * @param { ChildListToTreesMap } childListToTrees
+     * @param { boolean } isSavable
+     */
+    trackAddedNodes(mutation, childListToTrees, isSavable) {
+        const addedNodes = childListToTrees.get(mutation).added.flatMap(treeToNodes);
+        // Only new nodes become unobserved when their addition is not
+        // recorded: a known node moved without being recorded keeps its state
+        // (e.g. embedded components put their hosts and editable descendants
+        // back in place that way).
+        const newNodes = new Set(
+            addedNodes.filter((node) => !this.dependencies.domReferenceMap.hasNode(node))
+        );
+        for (const node of newNodes) {
+            this.dependencies.domReferenceMap.register(node, false);
+        }
+        const isUnobserved =
+            // Nodes added to an unobserved node are unobserved too.
+            !this.isObservedNode(mutation.target) || !this.isObserving || !isSavable;
+        for (const node of addedNodes) {
+            if (!isUnobserved) {
+                this.unobservedNodes.delete(node);
+            } else if (newNodes.has(node)) {
+                this.unobservedNodes.add(node);
+            }
+        }
     }
 
     // =======
@@ -515,8 +563,9 @@ export class DomObserverPlugin extends Plugin {
             return true;
         });
 
-        // Build a map of childList trees for all the mutations.
-        const childListToTrees = this.createChildListToTreesMap(mutations);
+        // Build a map of childList trees and a map of the positions of the
+        // changed text nodes for all the mutations.
+        const { childListToTrees, textPositions } = this.createMutationSnapshots(mutations);
 
         // Track the attributes/characterData mutation occurrences.
         const [isFirstAttribute, isFirstCharData] = [trackOccurrencesPair(), trackOccurrences()];
@@ -532,12 +581,25 @@ export class DomObserverPlugin extends Plugin {
         // Now do the processing.
         return mutations
             .flatMap((mutation) => {
-                if (!this.isObservedNode(mutation.target)) {
-                    return false;
-                }
                 const isSavable =
                     this.isObserving &&
                     (this.checkPredicates("is_mutation_savable_predicates", mutation) ?? true);
+                if (mutation.type === NATIVE_MUTATION_TYPES.CHILD_LIST) {
+                    this.trackAddedNodes(mutation, childListToTrees, isSavable);
+                }
+                if (!this.isObservedNode(mutation.target)) {
+                    if (
+                        isSavable &&
+                        mutation.type === NATIVE_MUTATION_TYPES.CHARACTER_DATA &&
+                        this.shouldObserveChangedText(mutation, textPositions)
+                    ) {
+                        // The added node is recorded with its final text: skip
+                        // the next changes of its text in this batch.
+                        isFirstOccurrence(mutation);
+                        return this.processNewlyObservedText(mutation, textPositions);
+                    }
+                    return false;
+                }
                 switch (mutation.type) {
                     case NATIVE_MUTATION_TYPES.ATTRIBUTES:
                     case NATIVE_MUTATION_TYPES.CHARACTER_DATA: {
@@ -670,6 +732,89 @@ export class DomObserverPlugin extends Plugin {
     }
 
     /**
+     * Whether an unobserved text node must become observed because of a change
+     * of its text. Its parent must be observed: the addition of the node is
+     * recorded in it.
+     *
+     * @param { NativeMutation<"characterData"> } mutation
+     * @param { TextPositionsMap } textPositions
+     * @returns { boolean }
+     */
+    shouldObserveChangedText(mutation, textPositions) {
+        const { parent } = textPositions.get(mutation);
+        return (
+            !!parent &&
+            this.isObservedNode(parent) &&
+            (this.checkPredicates("should_observe_changed_text_predicates", mutation) ?? false)
+        );
+    }
+
+    /**
+     * Mark an unobserved text node as observed. History does not know this
+     * node: record its addition, with its final text, instead of the change of
+     * its text.
+     *
+     * @param { NativeMutation<"characterData"> } mutation
+     * @param { TextPositionsMap } textPositions
+     * @returns { EditorMutation<"add"> }
+     */
+    processNewlyObservedText(mutation, textPositions) {
+        const { target } = mutation;
+        const { parent, childList } = textPositions.get(mutation);
+        const index = childList.indexOf(target);
+        const siblings = this.getObservedSiblings(
+            childList[index - 1] ?? null,
+            childList[index + 1] ?? null,
+            childList
+        );
+        if (!this.dependencies.domReferenceMap.hasNode(target)) {
+            this.dependencies.domReferenceMap.register(target, false);
+        }
+        this.unobservedNodes.delete(target);
+        return {
+            type: EDITOR_MUTATION_TYPES.ADD,
+            tree: { node: target, children: [] },
+            parent,
+            ...siblings,
+        };
+    }
+
+    /**
+     * Replace sibling references to unobserved nodes by the nearest observed
+     * sibling in the given child list. If there is none, the reference is
+     * invalid (undefined): `null` means the edge of the parent, which may hold
+     * other nodes for a collaborator.
+     *
+     * @param { Node | null } previousSibling
+     * @param { Node | null } nextSibling
+     * @param { Node[] } childList
+     * @returns { { previousSibling: Node | null | undefined, nextSibling: Node | null | undefined } }
+     */
+    getObservedSiblings(previousSibling, nextSibling, childList) {
+        const isObserved = (node) => this.isObservedNode(node);
+        const nearestObservedSibling = (sibling, isPrevious) => {
+            if (sibling === null || isObserved(sibling)) {
+                return sibling;
+            }
+            const index = childList.indexOf(sibling);
+            if (index === -1) {
+                return undefined;
+            }
+            return isPrevious
+                ? childList.slice(0, index).findLast(isObserved)
+                : childList.slice(index + 1).find(isObserved);
+        };
+        previousSibling = nearestObservedSibling(previousSibling, true);
+        nextSibling = nearestObservedSibling(nextSibling, false);
+        if (previousSibling === undefined && nextSibling === undefined) {
+            // No observed sibling on either side: insert at the start of the
+            // parent rather than dropping the mutation.
+            previousSibling = null;
+        }
+        return { previousSibling, nextSibling };
+    }
+
+    /**
      * Process a native mutation of type "childList" by turning it into an array
      * of single-node `EditorMutation`s of types "add" and/or "remove", or
      * returning `false` if it should be ignored.
@@ -684,7 +829,7 @@ export class DomObserverPlugin extends Plugin {
      *   of the record's corresponding `addedNodes` or `removedNodes` item.
      *
      * Note: Splitting the record requires having build a `ChildListToTreesMap`
-     * with @see createChildListToTreesMap using all the records in the batch.
+     * with @see createMutationSnapshots using all the records in the batch.
      *
      * @param { NativeMutation<"childList"> } mutation
      * @param { ChildListToTreesMap } childListToTrees
@@ -708,36 +853,18 @@ export class DomObserverPlugin extends Plugin {
         trees.removed = trees.removed.map(removeUnobservedNodes).filter(Boolean);
         childListToTrees.set(mutation, trees); // TODO: probably not necessary.
 
-        // Invalidate sibling references to unobserved nodes
-        const previousSibling =
-            mutation.previousSibling === null || this.isObservedNode(mutation.previousSibling)
-                ? mutation.previousSibling
-                : undefined;
-        const nextSibling =
-            mutation.nextSibling === null || this.isObservedNode(mutation.nextSibling)
-                ? mutation.nextSibling
-                : undefined;
+        const { previousSibling, nextSibling } = this.getObservedSiblings(
+            mutation.previousSibling,
+            mutation.nextSibling,
+            trees.childListAfter
+        );
 
-        if (
-            // Filter out no-op
-            (!trees.added.length && !trees.removed.length) ||
-            // Filter out mutation without a valid position for node insertion
-            (previousSibling === undefined && nextSibling === undefined)
-        ) {
+        // Filter out no-op
+        if (!trees.added.length && !trees.removed.length) {
             return false;
         }
 
-        // Assign ids to newly added childList nodes early so later records in
-        // the same `MutationObserver` batch can resolve them (notably in
-        // `isObservedNode`).
-        trees.added
-            .flatMap(treeToNodes)
-            .filter((node) => !this.dependencies.domReferenceMap.hasNode(node))
-            // TODO: see if we can get rid of this case of `register` with
-            // `setDescendentsIds = false`. That would likely involve redefining
-            // `isObservedNode` so it's not using `domReferenceMap` to mark
-            // observed nodes.
-            .forEach((node) => this.dependencies.domReferenceMap.register(node, false));
+        // Note: ids are assigned to added nodes in `trackAddedNodes`.
 
         // Split the mutation into single node mutations.
         return [
@@ -823,14 +950,19 @@ export class DomObserverPlugin extends Plugin {
      * `NativeMutation` records of type "childList" do not contain information
      * about the descendants of the added/removed nodes at the time of the
      * mutation. This returns a map from the "childList" mutations in a batch to
-     * their respective added/removed trees.
+     * their respective added/removed trees, and a map from the "characterData"
+     * mutations to the position of their target at the time of the mutation.
      *
      * @param { NativeMutation[] } mutations
-     * @returns { ChildListToTreesMap }
+     * @returns { { childListToTrees: ChildListToTreesMap, textPositions: TextPositionsMap } }
      */
-    createChildListToTreesMap(mutations) {
+    createMutationSnapshots(mutations) {
         /** @type { ChildListToTreesMap } */
-        const childListToTreesMap = new WeakMap();
+        const childListToTrees = new WeakMap();
+        /** @type { TextPositionsMap } */
+        const textPositions = new WeakMap();
+        /** @type { WeakMap<Node, Node | null> } */
+        const parentSnapshot = new WeakMap();
         /** @type { WeakMap<Node, Node[]> } */
         const childListSnapshot = new WeakMap();
         /**
@@ -865,18 +997,30 @@ export class DomObserverPlugin extends Plugin {
             return [...previousSiblingNodes, ...removedNodes, ...nextSiblingNodes];
         };
         mutations.toReversed().forEach((/** @type { NativeMutation } */ mutation) => {
-            if (mutation.type === NATIVE_MUTATION_TYPES.CHILD_LIST) {
-                childListToTreesMap.set(mutation, {
+            if (mutation.type === NATIVE_MUTATION_TYPES.CHARACTER_DATA) {
+                const { target } = mutation;
+                const parent = parentSnapshot.has(target)
+                    ? parentSnapshot.get(target)
+                    : target.parentNode;
+                textPositions.set(mutation, {
+                    parent,
+                    childList: parent ? getChildListSnapshot(parent) : [],
+                });
+            } else if (mutation.type === NATIVE_MUTATION_TYPES.CHILD_LIST) {
+                const childListAfterMutation = getChildListSnapshot(mutation.target);
+                childListToTrees.set(mutation, {
                     added: [...mutation.addedNodes].map(makeSnapshotTree),
                     removed: [...mutation.removedNodes].map(makeSnapshotTree),
+                    childListAfter: childListAfterMutation,
                 });
                 // Update snapshot for previous mutations
-                const childListAfterMutation = getChildListSnapshot(mutation.target);
                 const childListBefore = reconstructChildList(childListAfterMutation, mutation);
                 childListSnapshot.set(mutation.target, childListBefore);
+                mutation.addedNodes.forEach((node) => parentSnapshot.set(node, null));
+                mutation.removedNodes.forEach((node) => parentSnapshot.set(node, mutation.target));
             }
         });
-        return childListToTreesMap;
+        return { childListToTrees, textPositions };
     }
 
     /**
@@ -903,7 +1047,7 @@ export class DomObserverPlugin extends Plugin {
                         // Preserve undefined and null values
                         sibling ? this.dependencies.domReferenceMap.getNodeId(sibling) : sibling
                     );
-                    // Note: IDs are assigned to added nodes in `processChildListMutation`.
+                    // Note: IDs are assigned to added nodes in `trackAddedNodes`.
                     return {
                         type: mutation.type,
                         nodeId: this.dependencies.domReferenceMap.getNodeId(mutation.tree.node),
