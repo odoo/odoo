@@ -64,7 +64,7 @@ class PosSession(models.Model):
 
     def _aggregate_moves_by_employee(self):
         moves_per_employee = {}
-        for employee, moves in self.sudo().bank_statement_line_ids.grouped('employee_id').items():
+        for employee, moves in self._get_cash_in_out_lines().grouped('employee_id').items():
             moves_per_employee[employee.id] = {
                 'id': employee.id,
                 'name': employee.name,
@@ -81,14 +81,20 @@ class PosSession(models.Model):
         cash_payment_method_ids = self.payment_method_ids.filtered(lambda pm: pm.type == 'cash')
         default_cash_payment_method_id = cash_payment_method_ids[0] if cash_payment_method_ids else None
         default_cash_payments = payments.filtered(
-            lambda p: p.payment_method_id == default_cash_payment_method_id
-            and not p.pos_order_id.is_singly_invoiced
-            and not p.pos_order_id.is_globally_invoiced,
+            lambda p: p.payment_method_id == default_cash_payment_method_id,
         ) if default_cash_payment_method_id else self.env['pos.payment']
         non_cash_payment_method_ids = self.payment_method_ids - default_cash_payment_method_id if default_cash_payment_method_id else self.payment_method_ids
         non_cash_payments_grouped_by_method_id = {pm.id: orders.payment_ids.filtered(lambda p: p.payment_method_id == pm) for pm in non_cash_payment_method_ids}
 
-        data['default_cash_details']['amount_per_employee'] = self._aggregate_payments_amounts_by_employee(default_cash_payments)
+        cash_details = data['default_cash_details']
+        cash_per_employee = self._aggregate_payments_amounts_by_employee(default_cash_payments)
+        # Customer deposits are paid without an order, so without a cashier
+        deposits = cash_details.get('payment_amount', 0) - sum(p['amount'] for p in cash_per_employee)
+        if not self.currency_id.is_zero(deposits):
+            if not cash_per_employee or cash_per_employee[-1]['id'] != 'others':
+                cash_per_employee.append({'id': 'others', 'name': _('Others'), 'amount': 0})
+            cash_per_employee[-1]['amount'] += deposits
+        cash_details['amount_per_employee'] = cash_per_employee
         for payment_method in data['non_cash_payment_methods']:
             payment_method['amount_per_employee'] = self._aggregate_payments_amounts_by_employee(non_cash_payments_grouped_by_method_id[payment_method['id']])
 
