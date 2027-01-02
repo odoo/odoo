@@ -2,7 +2,7 @@ import { Builder } from "@html_builder/builder";
 import { CORE_PLUGINS, MAIN_PLUGINS } from "@html_builder/core/core_plugins";
 import { removePlugins } from "@html_builder/utils/utils";
 import { closestElement } from "@html_editor/utils/dom_traversal";
-import { Component, onMounted, onWillStart, useProps, t } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, onWillStart, useProps, t } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
@@ -57,8 +57,15 @@ export class WebsiteBuilder extends Component {
             }
             this.websiteEditService?.clearRpcCache();
             this.pushHistoryState();
+            // When its iframe is reloaded, this builder stays displayed until a
+            // new one replaces it, but its editor must not outlive the page.
+            this.editorWindow = this.editor.document.defaultView;
+            this.editorWindow.addEventListener("pagehide", this.onPageHide);
         });
+        onWillDestroy(() => this.editorWindow?.removeEventListener("pagehide", this.onPageHide));
     }
+
+    onPageHide = () => this.editor.destroy(true);
 
     pushHistoryState() {
         const state = { skipRouteChange: true };
@@ -68,6 +75,9 @@ export class WebsiteBuilder extends Component {
     }
 
     async discard() {
+        if (this.editor.isDestroyed) {
+            return;
+        }
         await revertPreview(this.editor);
         if (this.editor.shared.history.canUndo()) {
             this.dialog.add(ConfirmationDialog, {
@@ -90,7 +100,7 @@ export class WebsiteBuilder extends Component {
     }
 
     onBeforeUnload(event) {
-        if (!this.editor) {
+        if (!this.editor || this.editor.isDestroyed) {
             return;
         }
         if (this.editor.shared.history.canUndo()) {
@@ -100,7 +110,7 @@ export class WebsiteBuilder extends Component {
     }
 
     async onBeforeLeave() {
-        if (!this.editor) {
+        if (!this.editor || this.editor.isDestroyed) {
             return true;
         }
         if (this.editor.shared.history.canUndo()) {
@@ -143,6 +153,9 @@ export class WebsiteBuilder extends Component {
      *   is.
      */
     async save({ reloadIframe = true }) {
+        if (this.editor.isDestroyed) {
+            return;
+        }
         if (this.editor.shared.operation.hasTimedOut()) {
             const shouldContinue = await new Promise((resolve) => {
                 this.dialog.add(ConfirmationDialog, {
