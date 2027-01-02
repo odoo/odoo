@@ -72,6 +72,7 @@ BTREE_INDEX_IGNORE_MODELS = {  # model._name
     'stock.picking.type',
     'stock.warehouse',
     'uom.uom',
+    'warning.warning',
     'website',
     'website.sale.extra.field',
 }

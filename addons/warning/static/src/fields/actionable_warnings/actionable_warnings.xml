@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="warning.ActionableWarningLine">
+        <t t-out="warning.message"/>
+        <t t-if="warning.action" class="d-flex">
+            <t t-set="actionText" t-value="warning.action_text"/>
+            <ViewButton t-if="warning.action.type === 'object' and !warning.action.res_model" record="this.props.record" className="'btn-link p-0 lh-1'"
+                        clickParams="{type: 'object', name: warning.action.name, args: warning.action.args, context: warning.action.context, confirm: warning.action.confirm}">
+                <t t-set-slot="contents">
+                    <i class="oi ms-1" data-icon="east"/>
+                    <span class="ms-1" t-out="actionText"/>
+                </t>
+            </ViewButton>
+            <a t-else="" class="fw-bold" href="#" t-on-click.prevent.stop="() => this.handleOnClick(warning)">
+                <i class="oi ms-1" data-icon="east"/>
+                <span class="ms-1" t-out="actionText"/>
+            </a>
+            <t t-foreach="warning.extra_actions or []" t-as="extra_action" t-key="extra_action_index">
+                <ViewButton record="this.props.record" className="'btn-link p-0 lh-1 ms-2'"
+                            clickParams="{type: 'object', name: extra_action.action.name, args: extra_action.action.args, context: extra_action.action.context, confirm: extra_action.action.confirm}">
+                    <t t-set-slot="contents">
+                        <span t-out="extra_action.action_text"/>
+                    </t>
+                </ViewButton>
+            </t>
+        </t>
+    </t>
+
+    <t t-name="warning.ActionableWarnings">
+        <t t-if="this.inListView">
+            <t t-if="this.displayedWarnings.length">
+                <div class="d-flex align-items-center">
+                    <t t-set="warning" t-value="this.displayedWarnings[0]"/>
+                    <span t-attf-class="d-flex flex-row text-{{warning.level}}">
+                        <t t-call="warning.ActionableWarningLine"/>
+                    </span>
+                    <t t-if="this.remainingCount > 0">
+                        <span t-attf-class="ms-2 text-{{warning.level}} link p-0">
+                            (<t t-out="this.remainingCount"/> more…)
+                        </span>
+                    </t>
+                </div>
+            </t>
+        </t>
+        <t t-else="">
+            <t t-set="warnings" t-value="this.warningsByLevel"/>
+            <t t-foreach="['danger','warning']" t-as="level" t-key="level">
+                <t t-if="warnings[level].length">
+                    <div t-attf-class="alert alert-{{level}} mb-1" role="alert">
+                        <t t-foreach="warnings[level]" t-as="warning" t-key="warning.id">
+                            <!-- Keep the line breaks of the message, one line per split part. -->
+                            <div class="d-flex flex-row" style="white-space: pre-wrap;">
+                                <t t-call="warning.ActionableWarningLine"/>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </t>
+</templates>

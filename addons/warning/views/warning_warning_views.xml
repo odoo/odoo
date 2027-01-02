@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="warning_warning_view_form" model="ir.ui.view">
+        <field name="name">warning.warning.view.form</field>
+        <field name="model">warning.warning</field>
+        <field name="arch" type="xml">
+            <form string="Warning">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Warning Title"/></h1>
+                    </div>
+                    <group name="main">
+                        <group name="main_left">
+                            <field name="description" placeholder="Warning description"/>
+                            <field name="checked_model_id" options="{'no_open': True, 'no_create': True}"/>
+                            <field name="blocking"/>
+                            <field name="snooze_date"/>
+                        </group>
+                        <group name="main_right">
+                            <field name="country_id" placeholder="All" options="{'no_open': True, 'no_create': True}"/>
+                            <field name="display_model_ids" widget="many2many_tags"
+                                options="{'no_create': True}"/>
+                            <field name="warning_color_class"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="computation" string="Computation" groups="base.group_system">
+                            <field name="checked_model_name" invisible="1"/>  <!-- Needed for `domain` widget -->
+                            <group name="domain_spec" invisible="not checked_model_name">
+                                <field name="warning_domain" widget="domain"
+                                    options="{'foldable': True, 'model': 'checked_model_name', 'allow_expressions': True}"/>
+                            </group>
+                            <div class="text-muted opacity-75 mb-3" invisible="not checked_model_name">
+                                The records matching the domain are injected in the Python code through
+                                <code>warning_records</code>, in case further filtering is needed.
+                            </div>
+                            <div class="w-100 d-flex flex-row gap-3">
+                                <field name="evaluation_code" class="w-50" widget="code" options="{'mode': 'python'}"/>
+                                <div class="w-50 opacity-75 text-muted">
+                                    <span> Available variables:</span>
+                                    <ul name="available_variables">
+                                        <li><code>self</code>: the current warning object</li>
+                                        <li><code>self.env</code>: environment on which the warning is computed</li>
+                                        <li><code>model</code>: empty recordset of the checked model</li>
+                                        <li><code>warning_records</code>: records of the checked model matching the domain</li>
+                                        <li><code>company</code>: company for which the warning is computed</li>
+                                        <li><code>display_model</code>: name of the model showing the issues; <code>False</code> outside of it</li>
+                                        <li><code>date, datetime, dateutil, relativedelta, float_compare, defaultdict, json, literal_eval, Domain</code>: useful Python tools</li>
+                                    </ul>
+                                    <span>Results:</span>
+                                    <ul name="result_variables">
+                                        <li><code>warning_count</code>: number of issues</li>
+                                        <li><code>warning_records</code>: records containing the issue</li>
+                                        <li><code>warning_action</code>: action to open on click</li>
+                                        <li><code>warning_title</code>: override the title of the warning</li>
+                                        <li><code>warning_description</code>: override the description of the warning</li>
+                                        <li><code>warning_deadline</code>: override the deadline of the warning</li>
+                                        <li><code>warning_button</code>: override the button name of the warning</li>
+                                        <li><code>warning_color_class</code>: override the color class of the warning on the dashboard</li>
+                                        <li><code>additional_context</code>: dict to add in the context of action</li>
+                                        <li><code>warning_summary</code>: function (concerned_records, display_record) returning the issue (dict of message, level, action_text, action) or the list of issues shown on a record</li>
+                                        <li><code>warning_multi_results</code>: list of dashboard cards replacing the cards of the warning (dicts of name, description, button_name, schedule, records, warning_date, action)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </page>
+                        <page name="action" string="Action">
+                            <group>
+                                <group>
+                                    <field name="button_name" placeholder="Open Records" required="not blocking"/>
+                                    <field name="button_action"
+                                        placeholder="Default action: open the records of the warning"
+                                        groups="base.group_no_one"/>
+                                </group>
+                            </group>
+                            <label for="action_config" class="mb-2" groups="base.group_no_one"/>
+                            <div class="w-100 d-flex flex-row gap-3" groups="base.group_no_one">
+                                <field name="action_config"
+                                    class="w-50"
+                                    widget="code"
+                                    options="{'mode': 'python', 'lineWrapping': True}"/>
+                                <div class="w-50 opacity-75 text-muted">
+                                    <span>The Action Configuration overrides the values of the action (by default, the records of the warning are opened):</span>
+                                    <ul>
+                                        <li><code>context</code>: dict added to the context of the action</li>
+                                        <li><code>domain</code>: replaces the default restriction to the records of the warning</li>
+                                    </ul>
+                                    <span>Available variable: <code>warning_record_ids</code>, ids of the records of the warning card.</span><br/>
+                                    <span>If the python code defines <code>warning_action</code>, the Action and the Action Configuration are ignored.</span>
+                                </div>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="warning_warning_view_list" model="ir.ui.view">
+        <field name="name">warning.warning.view.list</field>
+        <field name="model">warning.warning</field>
+        <field name="arch" type="xml">
+            <list multi_edit="1">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description" class="text-muted"/>
+                <field name="country_id" optional="hide"/>
+                <field name="warning_color_class" widget="warning_color_badge"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="warning_warning_view_kanban" model="ir.ui.view">
+        <field name="name">warning.warning.view.kanban</field>
+        <field name="model">warning.warning</field>
+        <field name="arch" type="xml">
+            <kanban
+                quick_create="0"
+                records_draggable="0"
+                group_create="false"
+            >
+                <templates>
+                    <t t-name="menu">
+                        <button name="action_archive" type="object" class="btn" string="Archive"/>
+                        <button name="unlink" type="object" class="btn text-danger" string="Delete"/>
+                    </t>
+                    <t t-name="card" class="cursor-pointer w-100">
+                        <div class="fw-bold fs-4 sm-fs-3">
+                            <field name="name"/>
+                        </div>
+                        <div class="mt-1">
+                            <field name="description"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="warning_warning_view_search" model="ir.ui.view">
+        <field name="name">warning.warning.view.search</field>
+        <field name="model">warning.warning</field>
+        <field name="arch" type="xml">
+            <search string="Search Warning">
+                <field name="name"/>
+                <filter name="blocking" string="Blocking" domain="[('blocking', '=', True)]"/>
+                <filter name="not_blocking" string="Not Blocking" domain="[('blocking', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group name="groupby">
+                    <filter name="group_by_warning_color_class" string="Color Class" context="{'group_by': 'warning_color_class'}"/>
+                    <filter name="group_by_country_id" string="Country" context="{'group_by': 'country_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_warning_warning" model="ir.actions.act_window">
+        <field name="name">Warnings</field>
+        <field name="res_model">warning.warning</field>
+        <field name="path">warnings</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('active', 'in', (True, False))]</field>
+        <field name="search_view_id" ref="warning_warning_view_search"/>
+    </record>
+
+    <menuitem id="menu_warning_warning"
+        name="Warnings"
+        parent="base.menu_custom"
+        action="action_warning_warning"
+        groups="base.group_no_one"
+        sequence="30"/>
+</odoo>
