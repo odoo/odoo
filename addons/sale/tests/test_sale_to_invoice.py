@@ -920,6 +920,25 @@ class TestSaleToInvoice(TestSaleCommon):
             "Invoicing 3 orders for the same partner with 2 currencies"
             "should create exactly 2 invoices.")
 
+    def test_group_invoice_mixed_incoterm_location(self):
+        """ Grouping orders where only some have an incoterm location must not crash
+        (an empty location is False and was compared with text while sorting). """
+        orders = self.env['sale.order'].create([{
+            'partner_id': self.partner_a.id,
+            'incoterm_location': location,
+            'order_line': [Command.create({'product_id': self.company_data['product_order_no'].id})],
+        } for location in ('Paris', False, 'Paris')])
+        orders.action_confirm()
+
+        invoices = orders._create_invoices()
+
+        self.assertEqual(len(invoices), 2, "Orders with different incoterm locations must not be merged.")
+        self.assertEqual(
+            sorted(invoices.mapped(lambda inv: (inv.incoterm_location or '', len(inv.invoice_line_ids)))),
+            [('', 1), ('Paris', 2)],
+            "Both 'Paris' orders should be merged in one invoice, the order without location in another.",
+        )
+
     def test_so_note_to_invoice(self):
         """Test that notes from SO are pushed into invoices"""
 
