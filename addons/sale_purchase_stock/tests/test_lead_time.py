@@ -100,6 +100,7 @@ class TestLeadTime(TestCommonSalePurchaseNoChart):
     def test_dynamic_lead_time_delay(self):
         self.env.company.horizon_days = 0
         self.product_a.write({
+            'is_storable': True,
             'seller_ids': [(0, 0, {
                 'partner_id': self.partner_a.id,
                 'price': 800.0,

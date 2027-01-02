@@ -1186,6 +1186,7 @@ class TestProcurement(TestMrpCommon):
         # Create a product with manufacture route
         product_1 = self.env['product.product'].create({
             'name': 'AAA',
+            'is_storable': True,
         })
 
         component_1 = self.env['product.product'].create({

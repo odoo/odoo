@@ -467,6 +467,7 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
 
         product = self.env['product.product'].create({
             'name': 'Super Product',
+            'is_storable': True,
             'seller_ids': [(0, 0, {
                 'partner_id': self.partner_a.id,
                 'min_qty': 1,
@@ -1129,6 +1130,7 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
         product = self.env['product.product'].create({
             'name': 'Test Product',
             'type': 'consu',
+            'is_storable': True,
             'route_ids': [Command.link(self.env.ref('purchase_stock.route_warehouse0_buy').id)],
         })
         vendor_1 = self.env['res.partner'].create({'name': 'Slow Vendor'})

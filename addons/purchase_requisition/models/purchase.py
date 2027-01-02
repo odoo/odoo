@@ -210,7 +210,5 @@ class PurchaseOrderLine(models.Model):
             seller = requisition_line.supplier_info_ids[:1] or pol.selected_seller_id
             product_ctx = {'seller_id': seller.id, 'lang': get_lang(pol.env, partner.lang).code}
             name = pol._get_product_purchase_description(pol.product_id.with_context(product_ctx))
-            if requisition_line.product_description_variants:
-                name += '\n' + requisition_line.product_description_variants
-            pol.name = name
+            pol.name = '\n'.join(filter(None, (name, requisition_line.product_description_variants, requisition_line.name)))
         super(PurchaseOrderLine, po_lines_without_requisition)._compute_price_unit_and_date_planned_and_name()

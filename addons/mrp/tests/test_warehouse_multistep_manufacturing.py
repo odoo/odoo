@@ -929,6 +929,7 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
             self.assertEqual(mo.picking_ids[0].move_type, move_type)
 
     def test_update_mo_from_bom_forecast(self):
+        self.product_1.is_storable = True
         self.warehouse_1.manufacture_steps = 'pbm_sam'
         # product_2 is in Units, its BoM line in Dozens
         self.bom_1.bom_line_ids[0].uom_id = self.uom_dozen

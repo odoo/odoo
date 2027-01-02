@@ -966,6 +966,7 @@ class TestWarehouse(TestStockCommon):
         then updates `qty_to_order` to a non-zero value to ensure the search
         properly filters records based on the field value.
         """
+        (self.product_1 | self.product_2).is_storable = True
         self.env['stock.warehouse.orderpoint'].search([]).write({'active': False})
         orderpoints = self.env['stock.warehouse.orderpoint'].create([
             {
