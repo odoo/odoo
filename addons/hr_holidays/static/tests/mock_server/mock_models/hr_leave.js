@@ -30,6 +30,7 @@ export class HrLeave extends models.Model {
             ["cancel", "Cancelled"],
         ],
     });
+    duration_display = fields.Char();
     number_of_days = fields.Integer();
     number_of_hours = fields.Integer();
     work_entry_type_request_unit = fields.Selection({

@@ -228,6 +228,7 @@ export class TimeOffCalendarModel extends CalendarModel {
                       "state",
                       "validation_type",
                       "can_reschedule",
+                      "duration_display",
                   ]
                 : [];
         return this.orm.searchRead(

@@ -43,7 +43,7 @@ class HrLeaveDisplayNameMixin(models.AbstractModel):
         ctx = self.env.context
 
         if ctx.get('short_name'):
-            short_name = leave.name or work_entry_type_display or self.env._('Time Off')
+            short_name = work_entry_type_display or self.env._('Time Off')
             return self.env._("%(name)s: %(duration)s", name=short_name, duration=duration_display)
 
         hide_employee = (

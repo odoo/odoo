@@ -2,7 +2,10 @@ import { CalendarYearRenderer } from "@web/views/calendar/calendar_year/calendar
 import { useService } from "@web/core/utils/hooks";
 import { useMandatoryDays } from "../../hooks";
 import { useCalendarPopover } from "@web/views/calendar/hooks/calendar_popover_hook";
-import { TimeOffCalendarYearPopover } from "./calendar_year_popover";
+import {
+    TimeOffCalendarYearPopover,
+    TimeOffRequestCalendarYearPopover,
+} from "./calendar_year_popover";
 import { getLeaveLastMoment } from "../utils";
 
 export class TimeOffCalendarYearRenderer extends CalendarYearRenderer {
@@ -11,8 +14,13 @@ export class TimeOffCalendarYearRenderer extends CalendarYearRenderer {
         this.orm = useService("orm");
         this.mandatoryDays = useMandatoryDays(this.props);
         this.mandatoryDaysList = [];
-        this.mandatoryDayPopover = useCalendarPopover(TimeOffCalendarYearPopover);
-        this.popover = useCalendarPopover(TimeOffCalendarYearPopover);
+        // the time off overview (hr.leave.report.calendar) keeps the popover listing them by dates
+        const Popover =
+            this.props.model.resModel === "hr.leave"
+                ? TimeOffRequestCalendarYearPopover
+                : TimeOffCalendarYearPopover;
+        this.mandatoryDayPopover = useCalendarPopover(Popover);
+        this.popover = useCalendarPopover(Popover);
     }
 
     get options() {
