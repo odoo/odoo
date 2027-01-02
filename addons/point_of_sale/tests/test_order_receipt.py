@@ -823,3 +823,15 @@ class TestPosOrderReceipt(TestPointOfSaleHttpCommon, CommonPosTest):
         self.assertIn('Label 5', html)
         self.assertEqual([line['tax_group_labels'] for line in data['lines']], ['Label 5', ''])
         self.assertNotIn('Label 15', html)
+
+    def test_receipt_narrow_viewport_styles(self):
+        order, _ = self.create_backend_pos_order({
+            'pos_config': self.main_pos_config,
+            'line_data': [
+                {'product_id': self.example_simple_product.product_variant_id.id, 'qty': 1},
+            ],
+        })
+        receipt_html = order.order_receipt_generate_html()
+        self.assertIn('@media screen and (max-width: 511px)', receipt_html)
+        self.assertIn('max-width: 512px !important', receipt_html)
+        self.assertIn('#pos-receipt table { max-width: 100% !important; }', receipt_html)
