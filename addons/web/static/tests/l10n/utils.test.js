@@ -115,6 +115,20 @@ describe("normalize", () => {
     test("ligatures", () => expect(normalize("ŒÆĲ")).toBe("oeaeij"));
     test("ligatures lower case", () => expect(normalize("œæĳ")).toBe("oeaeij"));
     test("empty string", () => expect(normalize("")).toBe(""));
+    test("multi-line ASCII skips Unicode decomposition", () => {
+        const nativeNormalize = String.prototype.normalize;
+        let decompositions = 0;
+        patchWithCleanup(String.prototype, {
+            normalize(form) {
+                decompositions++;
+                return nativeNormalize.call(this, form);
+            },
+        });
+        expect(normalize("Rue Neuve 1\n1000 Bruxelles\tBE")).toBe(
+            "rue neuve 1\n1000 bruxelles\tbe"
+        );
+        expect(decompositions).toBe(0);
+    });
     test("more normalize tests", () => {
         expect(normalize("Երևան")).toBe("երեւան");
         expect(normalize("déçûmes")).toBe("decumes");

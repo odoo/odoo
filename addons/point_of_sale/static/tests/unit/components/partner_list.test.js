@@ -15,6 +15,11 @@ test("PartnerList sorts the selected partner first, skips exactMatch on empty qu
         name: "Élodie Café",
         barcode: "PARTNER-1001",
     });
+    store.models["res.partner"].create({
+        id: 1002,
+        name: "Accented Barcode",
+        barcode: "CAFÉ-1002",
+    });
     for (let i = 0; i < 60; i++) {
         store.models["res.partner"].create({
             id: 2000 + i,
@@ -54,9 +59,8 @@ test("PartnerList sorts the selected partner first, skips exactMatch on empty qu
     const barcodeResults = comp.getPartners(comp.initialPartners);
     expect(barcodeResults.map((p) => p.id)).toEqual([1001]);
 
-    accented.barcode = "CAFÉ-1001";
-    comp.state.query = "cafe-1001";
-    expect(comp.getPartners(comp.initialPartners).map((p) => p.id)).toEqual([1001]);
+    comp.state.query = "cafe-1002";
+    expect(comp.getPartners(comp.initialPartners).map((p) => p.id)).toEqual([1002]);
 
     comp.state.query = "Bulk Match";
     let searchStringReads = 0;
@@ -74,6 +78,38 @@ test("PartnerList sorts the selected partner first, skips exactMatch on empty qu
     const capped = comp.getPartners(spiedPartners);
     expect(capped.length).toBe(50);
     expect(searchStringReads).toBe(50);
+});
+
+test("PartnerList normalizes each partner barcode once across searches", async () => {
+    const store = await setupPosEnv();
+    for (let i = 0; i < 3; i++) {
+        store.models["res.partner"].create({
+            id: 3000 + i,
+            name: `Barcode ${i}`,
+            barcode: `B${i}`,
+        });
+    }
+    const comp = await mountWithCleanup(PartnerList, {
+        props: { partner: null, getPayload: () => {}, close: () => {} },
+    });
+
+    let barcodeReads = 0;
+    const spiedPartners = comp.initialPartners.filter((p) => p.id >= 3000);
+    for (const partner of spiedPartners) {
+        const barcode = partner.barcode;
+        Object.defineProperty(partner, "barcode", {
+            get() {
+                barcodeReads++;
+                return barcode;
+            },
+            configurable: true,
+        });
+    }
+    comp.state.query = "b1";
+    expect(comp.getPartners(spiedPartners).map((p) => p.id)).toEqual([3001]);
+    comp.state.query = "b2";
+    expect(comp.getPartners(spiedPartners).map((p) => p.id)).toEqual([3002]);
+    expect(barcodeReads).toBe(3);
 });
 
 test("PartnerList renders initial partners progressively on scroll, then fetches from server up to 1000 partners", async () => {
