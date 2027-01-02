@@ -65,7 +65,7 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         })
         cls.b2bi_invalid_customer = cls.env['res.partner'].create({
             'name': 'PDP B2BI Customer',
-            'zip': '6870',
+            'zip': '12345678901',  # Too long for the Flow 10 delivery address.
             'city': 'Eghezee',
             'country_id': cls.env.ref('base.be').id,
             'vat': 'BE0477472701',
@@ -225,7 +225,7 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         move._compute_l10n_fr_pdp_status()
 
     def _correct_partner(self, invoice):
-        invoice.partner_id.street = 'Mainstreet'
+        invoice.partner_id.zip = '6870'
         self._refresh_pdp_fields(invoice)
 
     def _register_payment(self, invoices, payment_date, amount=None, group_payment=True, currency=None):
@@ -1083,7 +1083,24 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         )
         self.assertIn('Partner country code must contain two letters.', errors)
         self.assertIn('Address zip code must not exceed 10 characters.', errors)
-        self.assertIn('Missing address country.', errors)
+
+    def test_b2bi_invoice_reports_empty_delivery_address(self):
+        """The delivery address (TG-19) and all of its fields are optional in Flow 10."""
+        delivery_contact = self.env['res.partner'].create({
+            'name': 'PDP B2BI Warehouse',
+            'type': 'delivery',
+            'parent_id': self.b2bi_customer.id,
+        })
+        invoice = self._create_reporting_invoice(partner=self.b2bi_customer)
+        self.assertEqual(invoice.partner_shipping_id, delivery_contact)
+
+        self.assertFalse(invoice._get_l10n_fr_pdp_errors())
+
+        xml = self._build_flow_xml(invoice.l10n_fr_pdp_last_flow_id)
+        invoice_node = xml.find('./TransactionsReport/Invoice')
+        self.assertEqual(invoice_node.findtext('Buyer/PostalAddress/CountryId'), 'BE')
+        self.assertIsNotNone(invoice_node.find('Delivery/Date'))
+        self.assertIsNone(invoice_node.find('Delivery/Location'))
 
     def test_b2bi_invoice_ignores_vat_formatting_characters_for_length_check(self):
         swiss_customer = self.env['res.partner'].create({
