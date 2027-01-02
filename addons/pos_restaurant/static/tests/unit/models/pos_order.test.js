@@ -6,6 +6,8 @@ import { SplitBillScreen } from "@pos_restaurant/app/screens/split_bill_screen/s
 import { GeneratePrinterData } from "@point_of_sale/app/utils/printer/generate_printer_data";
 import { OrderSummary } from "@point_of_sale/app/screens/product_screen/order_summary/order_summary";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 describe("pos.order restaurant patches", () => {

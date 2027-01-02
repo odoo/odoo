@@ -2,6 +2,8 @@ import { describe, expect, test } from "@odoo/hoot";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 describe("restaurant floor_plan_service.js", () => {

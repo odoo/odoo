@@ -174,14 +174,6 @@ export function goTo(name) {
         },
     ];
 }
-export function selectedFloorIs(name) {
-    return [
-        {
-            content: `selected floor is '${name}'`,
-            trigger: `.button-floor.active:contains("${name}")`,
-        },
-    ];
-}
 export function orderCountSyncedInTableIs(table, count) {
     if (count === 0 || count === "0") {
         return [

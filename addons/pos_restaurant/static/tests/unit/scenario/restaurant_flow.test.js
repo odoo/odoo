@@ -162,6 +162,7 @@ test("RefundStayCurrentTableTour: refund from another table creates floating ord
 });
 
 test.timeout(10000);
+test.tags("desktop");
 test("PreparationPrinterContent: guest, notes, preset, note update in preparation data", async () => {
     const store = await setupAndMountPosApp({ set_tip_after_payment: false });
 
@@ -760,6 +761,7 @@ test("CategLabelCheck: order button shows category counts", async () => {
     expect(catCount.length).toBeGreaterThan(0);
 });
 
+test.tags("desktop");
 test("test_combo_preparation_receipt: combo parent above children, category counts, order count", async () => {
     const store = await setupAndMountPosApp({ set_tip_after_payment: false });
 
@@ -822,6 +824,7 @@ test("test_combo_preparation_receipt: combo parent above children, category coun
     }
 });
 
+test.tags("desktop");
 test("MultiPreparationPrinter: only printer with matching category prints, no empty receipt", async () => {
     const store = await setupAndMountPosApp({
         use_order_printer: true,
@@ -1027,6 +1030,7 @@ test("test_combo_apply_after_preparation: apply combo groups standalone lines, p
     expect(standaloneAfter).toBe(undefined);
 });
 
+test.tags("desktop");
 test("test_multiple_preparation_printer_different_categories: both printers triggered, then pay without warning", async () => {
     const store = await setupAndMountPosApp({
         use_order_printer: true,
@@ -1122,6 +1126,7 @@ test("test_combo_synchronisation: combo links persist after partner change, cour
     expect(allSameCourse).toBe(true);
 });
 
+test.tags("desktop");
 test("test_combo_preparation_receipt_layout: combo parent above children in receipt", async () => {
     const store = await setupAndMountPosApp({ set_tip_after_payment: false });
 

@@ -4,6 +4,8 @@ import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_mode
 import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { OrderDetailsDialog } from "@point_of_sale/app/screens/ticket_screen/order_details_dialog/order_details_dialog";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 describe("order_details_dialog.js", () => {

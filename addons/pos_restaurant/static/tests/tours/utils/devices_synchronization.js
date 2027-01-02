@@ -1,5 +1,7 @@
 /* global posmodel */
 
+import { delay } from "@web/core/utils/concurrency";
+
 const getData = ({ lineProductName, productName, partnerName } = {}) => {
     const order = posmodel.models["pos.order"].find((o) => o.pos_reference.includes("device_sync"));
 
@@ -45,64 +47,39 @@ const getLineData = (product, order, quantity) => ({
 // when the write_date of the local order is smaller than that of the server.
 // To prevent the PoS from ignoring our synchronization.
 const writeOnOrder = async (order, data) => {
-    const sec = new Date(order.write_date).getMilliseconds() + 1010;
-    const timeout = Math.ceil(sec - new Date().getMilliseconds(), 0);
-    await new Promise((res) => setTimeout(res, timeout));
+    await delay(Math.max(0, order.write_date.toMillis() + 1010 - Date.now()));
     const orm = posmodel.env.services.orm;
     await orm.write("pos.order", [order.id], data);
     await notify();
 };
 
 /**
- * @param {string} productName
- * @param {number} quantity
+ * Add a line, change a line quantity and set the partner in a single write.
+ *
+ * @param {Object} changes
+ * @param {[string, number]} changes.newLine product name and quantity
+ * @param {[string, number]} changes.lineQuantity product name and quantity
+ * @param {string} changes.partnerName
  * @returns StepSchema[]
  */
-export function createNewLine(productName, quantity) {
+export function updateOrder({ newLine, lineQuantity, partnerName }) {
     return [
         {
             trigger: "body",
             run: async () => {
-                const { order, product } = getData({ productName });
-                await writeOnOrder(order, {
-                    lines: [[0, 0, getLineData(product, order, quantity)]],
+                const [newProductName, newQuantity] = newLine;
+                const [lineProductName, quantity] = lineQuantity;
+                const { order, line, product, partner } = getData({
+                    lineProductName,
+                    productName: newProductName,
+                    partnerName,
                 });
-            },
-        },
-    ];
-}
-
-/**
- * @param {string} productName
- * @param {number} quantity
- * @returns StepSchema[]
- */
-export function changeLineQuantity(productName, quantity) {
-    return [
-        {
-            trigger: "body",
-            run: async () => {
-                const { order, line } = getData({ lineProductName: productName });
-                await writeOnOrder(order, {
-                    lines: [[1, line.id, getLineData(line.product_id, order, quantity)]],
-                });
-            },
-        },
-    ];
-}
-
-/**
- * @param {string} partnerName
- * @returns StepSchema[]
- */
-export function changePartner(partnerName) {
-    return [
-        {
-            trigger: "body",
-            run: async () => {
-                const { order, partner } = getData({ partnerName });
                 await writeOnOrder(order, {
                     partner_id: partner.id,
+                    lines: [
+                        [0, 0, getLineData(product, order, newQuantity)],
+                        [1, line.id, getLineData(line.product_id, order, quantity)],
+                    ],
                 });
             },
         },
