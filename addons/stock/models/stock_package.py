@@ -448,6 +448,7 @@ class StockPackage(models.Model):
             'default_package_ids': self.ids,
             'default_location_dest_id': self.location_dest_id[:1].id,
             'confirm_pack_in_pack': confirm_pack_in_pack,
+            'picking_ids': self.move_line_ids.picking_id.ids,
         }
         return action
 
@@ -599,6 +600,46 @@ class StockPackage(models.Model):
         for child_package in child_packages:
             weight += child_package._get_effective_weight_in_pickings(picking_ids, defined_weights_per_pack, content_weights_per_pick, ongoing_package_ids, done_children_by_pack)
         return weight
+
+    def check_max_weight(self, picking_ids=None, added_content=None):
+        """ Called by the barcode app: return a warning when the outermost package of one of the
+        packages exceeds the max weight of its package type, False otherwise.
+
+        :param picking_ids: the transfers the packages are used in, by default their ongoing ones
+        :param added_content: list of {'product_id', 'uom_id', 'quantity'} about to be put in the
+            packages but not saved yet
+        """
+        added_weight = 0.0
+        for content in added_content or []:
+            product = self.env['product.product'].browse(content['product_id'])
+            uom = self.env['uom.uom'].browse(content['uom_id'])
+            added_weight += uom._compute_quantity(content['quantity'], product.uom_id) * product.weight
+        for package in self.outermost_package_id:
+            package_type = package.package_type_id
+            pickings = self.env['stock.picking'].browse(picking_ids) if picking_ids else package.picking_ids
+            if (
+                package_type.max_weight
+                and len(pickings.picking_type_id) == 1
+                and pickings.picking_type_id.set_package_type
+                and package._get_projected_weight(pickings) + added_weight > package_type.max_weight + package_type.base_weight
+            ):
+                return {
+                    'title': self.env._("Package Too Heavy!"),
+                    'message': self.env._("The weight of your package is higher than the maximum weight authorized for its package type. Please choose another package."),
+                }
+        return False
+
+    def _get_projected_weight(self, pickings):
+        """ Return the weight of the package once `pickings` are done, sub-packages included. """
+        self.ensure_one()
+        __, package_ids = self._get_all_children_package_dest_ids()
+        package_ids = list(package_ids)
+        return self._get_effective_weight_in_pickings(
+            pickings,
+            self._get_defined_weights_per_package(package_ids),
+            pickings._get_content_weight_per_pickings(package_ids),
+            set(package_ids),
+        )
 
     def _get_effective_volume_in_pickings(self, picking_ids, defined_volumes_per_pack, content_volumes_per_pick, ongoing_package_ids, done_children_by_pack=None):
         """
