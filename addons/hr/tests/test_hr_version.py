@@ -92,6 +92,21 @@ class TestHrVersion(TestHrCommon):
         self.env.cr.flush()
         self.assertFalse(wage_messages(employee.message_ids - messages))
 
+    def test_create_versions_action_as_officer(self):
+        """ The versions of several employees can be created from the list without being an administrator """
+        employees = self.env['hr.employee'].create([
+            {'name': name, 'date_version': '2020-01-01'} for name in ('John Doe', 'Jane Doe')
+        ])
+        action = self.env.ref('hr.action_hr_employee_create_versions').with_user(self.res_users_hr_officer).with_context(
+            active_model='hr.employee', active_ids=employees.ids, active_id=employees[0].id).run()
+        self.assertEqual(action['res_model'], 'hr.employee.create.version.wizard')
+        wizard = self.env[action['res_model']].with_user(self.res_users_hr_officer).with_context(active_ids=employees.ids).create({
+            'date_version': '2021-01-01',
+        })
+        wizard.action_create_versions()
+        for employee in employees:
+            self.assertEqual(employee.version_ids.mapped('date_version'), [date(2020, 1, 1), date(2021, 1, 1)])
+
     def test_contracts_no_overlap(self):
         # Simple overlap cases
         employee = self.env['hr.employee'].create({

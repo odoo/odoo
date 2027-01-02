@@ -154,6 +154,13 @@ class TestHrAttendance(HttpCase, TransactionCase):
         attendance_form = Form(self.env['hr.attendance'].with_context(action['context']))
         self.assertEqual(attendance_form.employee_id, self.employee)
 
+    def test_last_month_attendances_own(self):
+        """The Monthly Hours of the user open like My Attendances, without the counters and the help of a manager."""
+        user = new_test_user(self.env, login='att_user', groups='base.group_user')
+        own_employee = self.env['hr.employee'].create({'name': 'Own Employee', 'user_id': user.id})
+        self.assertTrue(own_employee.with_user(user).action_open_last_month_attendances()['context']['my_attendances'])
+        self.assertFalse(self.employee.action_open_last_month_attendances()['context']['my_attendances'])
+
     def test_last_month_attendances_rights(self):
         """The Monthly Hours of an employee can only be changed with the rights to change them."""
         officer = new_test_user(self.env, login='att_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')

@@ -39,6 +39,8 @@ export class EmployeeFormController extends FormController {
         // Ask as soon as the end date is changed, without waiting for the save (autosave would be
         // blocked by the dialog). The result is applied once this hook returns, as it updates and
         // saves the record.
+        // A typed date updates the record twice: only ask once, until the result is applied.
+        record._skipContractEndDialog = true;
         const result = await new Promise((resolve) => {
             this.dialogService.add(ContractEndDialog, { record }, { onClose: resolve });
         });

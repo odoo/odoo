@@ -4,6 +4,7 @@ import { HrHolidaysSearchModel } from "@hr_holidays/search/hr_holidays_search_mo
 import { onWillStart } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
+import { user } from "@web/core/user";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { ListController } from "@web/views/list/list_controller";
 import { listView } from "@web/views/list/list_view";
@@ -37,13 +38,16 @@ export class HolidaysListController extends ListController {
         provideViewButtonHandler(this.handleViewButtonClick.bind(this));
 
         onWillStart(async () => {
-            const hasEmployee = await userHasEmployeeInCurrentCompany(this.orm);
+            const [hasEmployee, isOfficer] = await Promise.all([
+                userHasEmployeeInCurrentCompany(this.orm),
+                user.hasGroup("hr_holidays.group_hr_holidays_user"),
+            ]);
             const ignoreActions = [
                 "hr_holidays.hr_leave_action_action_approve_department",
                 "hr_holidays.hr_leave_allocation_action_approve_department",
             ];
             const ignoreHasEmployee = ignoreActions.includes(this.env.config.actionXmlId);
-            if (!hasEmployee && !ignoreHasEmployee) {
+            if (!hasEmployee && !isOfficer && !ignoreHasEmployee) {
                 this.env.services.notification.add(
                     _t(
                         "You are not linked to an employee in the current company, so you cannot create requests for yourself."

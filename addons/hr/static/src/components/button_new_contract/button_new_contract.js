@@ -16,6 +16,11 @@ export class ButtonNewContractWidget extends Component {
         super.setup();
         this.orm = useService("orm");
 
+        // The server refuses a day of an existing contract
+        const isDateValid = (date) => {
+            const { contract_date_start: start, contract_date_end: end } = this.props.record.data;
+            return !start || date < start || Boolean(end && date > end);
+        };
         this.dateTimePicker = useDateTimePicker({
             target: this.datetimePickerTargetRef,
             onApply: (date) => {
@@ -24,7 +29,7 @@ export class ButtonNewContractWidget extends Component {
                 }
             },
             get pickerProps() {
-                return { type: "date" };
+                return { type: "date", isDateValid };
             },
         });
     }

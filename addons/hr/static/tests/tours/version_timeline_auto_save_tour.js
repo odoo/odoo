@@ -60,7 +60,7 @@ registry.category("web_tour.tours").add("version_timeline_auto_save_tour", {
             trigger: "body:not(:has(.o_datetime_picker))",
         },
         {
-            content: "The End of Contract dialog opens without saving: 'Correct terms' saves the form",
+            content: "The End of Contract dialog opens without saving: 'Set End Date' saves the form",
             trigger: ".modal button.btn-primary",
             run: "click",
         },

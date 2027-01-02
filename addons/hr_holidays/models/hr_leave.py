@@ -562,6 +562,7 @@ class HrLeave(models.Model):
             & Domain('work_entry_type_id.allow_request_on_top', '=', False)
             & Domain('state', 'not in', ['cancel', 'refuse'])
         )
+        is_officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
         for holiday in check_warning_leaves:
             conflicting_holidays = all_leaves.filtered_domain([
                 ('employee_id', 'in', holiday.employee_id.ids),
@@ -585,6 +586,8 @@ class HrLeave(models.Model):
                     'date_to': format_date(self.env, min(conflicting_holiday.mapped('date_to'))),
                     'state': holiday_states[conflicting_holiday.state]
                 }
+                if is_officer:
+                    conflicting_holiday_data['state'] += f" ({conflicting_holiday.work_entry_type_id.name})"
                 if conflicting_holiday.employee_id.user_id.id != self.env.uid:
                     holidays_only_have_uid = False
                 if conflicting_holiday_data not in conflicting_holidays_list:
@@ -604,6 +607,8 @@ class HrLeave(models.Model):
                     'state': conflicting_holiday_data['state']
                 }).lstrip()) for conflicting_holiday_data in conflicting_holidays_list
             )
+            if is_officer:
+                holiday.dashboard_warning_message += "\n" + self.env._("Shorten, split or refuse it first.")
 
     @api.depends_context('uid')
     def _compute_description(self):
@@ -2191,14 +2196,12 @@ class HrLeave(models.Model):
             Holiday.browse(meeting.res_id).meeting_id = meeting
 
         for holiday in holidays:
-            user_tz = ZoneInfo(holiday.tz)
-            utc_tz = holiday.date_from.replace(tzinfo=UTC).astimezone(user_tz)
             notify_partner_ids = holiday.employee_id.user_id.partner_id.ids
             holiday.message_post(
                 body=_(
                     'Your %(work_entry_type)s planned on %(date)s has been accepted',
                     work_entry_type=holiday.work_entry_type_id.display_name,
-                    date=utc_tz.replace(tzinfo=None)
+                    date=format_date(self.env, holiday.request_date_from),
                 ),
                 partner_ids=notify_partner_ids)
 
@@ -2483,7 +2486,11 @@ class HrLeave(models.Model):
         for holiday in self:
             if holiday.employee_id.user_id:
                 holiday.message_post(
-                    body=_('Your %(work_entry_type)s planned on %(date)s has been refused', work_entry_type=holiday.work_entry_type_id.display_name, date=holiday.date_from),
+                    body=_(
+                        'Your %(work_entry_type)s planned on %(date)s has been refused',
+                        work_entry_type=holiday.work_entry_type_id.display_name,
+                        date=format_date(self.env, holiday.request_date_from),
+                    ),
                     partner_ids=holiday.employee_id.user_id.partner_id.ids)
 
         self.activity_update()

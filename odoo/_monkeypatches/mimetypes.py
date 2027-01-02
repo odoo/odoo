@@ -8,6 +8,8 @@ def patch_module():
     mimetypes.add_type('application/vnd.ms-fontobject', '.eot')
     mimetypes.add_type('application/x-font-ttf', '.ttf')
     mimetypes.add_type('image/webp', '.webp')
+    # Unknown everywhere: a download named .jsonl would get .txt added
+    mimetypes.add_type('application/jsonl', '.jsonl')
     # Add potentially wrong (detected on windows) svg mime types
     mimetypes.add_type('image/svg+xml', '.svg')
     # this one can be present on windows with the value 'text/plain' which

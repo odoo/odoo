@@ -325,11 +325,13 @@ class HrLeaveAllocation(models.Model):
     @api.depends('number_of_hours', 'number_of_days_display')
     def _compute_duration_display(self):
         for allocation in self:
-            allocation.duration_display = '%g %s' % (
-                (float_round(allocation.number_of_hours, precision_digits=2)
-                if allocation.type_request_unit == 'hour'
-                else float_round(allocation.number_of_days_display, precision_digits=2)),
-                _('hours') if allocation.type_request_unit == 'hour' else _('days'))
+            if allocation.type_request_unit == 'hour':
+                duration = float_round(allocation.number_of_hours, precision_digits=2)
+                unit = _('hours')
+            else:
+                duration = float_round(allocation.number_of_days_display, precision_digits=2)
+                unit = _('day') if duration == 1 else _('days')
+            allocation.duration_display = '%g %s' % (duration, unit)
 
     @api.depends_context('uid')
     @api.depends('state', 'employee_id')
@@ -1124,6 +1126,9 @@ class HrLeaveAllocation(models.Model):
     @api.depends('employee_id', 'work_entry_type_id', 'type_request_unit', 'number_of_days')
     def _compute_display_name(self):
         for allocation in self:
+            if not (allocation.employee_id and allocation.work_entry_type_id):
+                allocation.display_name = _("New Allocation")
+                continue
             allocation.display_name = _("Allocation of %(work_entry_type)s: %(amount).2f %(unit)s to %(target)s",
                 work_entry_type=allocation.work_entry_type_id.sudo().name,
                 amount=allocation.number_of_hours if allocation.type_request_unit == 'hour' else allocation.number_of_days,

@@ -371,7 +371,7 @@
                         role="alert"
                         name="support_document_alert"
                         invisible="state in ['validate', 'refuse', 'cancel'] or not work_entry_type_support_document">
-                    A supporting document is required for this type of time type.
+                    A supporting document is required for this time type.
                 </div>
                 <div class="o_hr_leave_content row">
                     <div class="o_hr_leave_column col_left col-md-6 col-12">
@@ -439,12 +439,13 @@
                                                invisible="work_entry_type_request_unit != 'hour'"/>
                                         <field name="number_of_days" readonly="1" nolabel="1"
                                                invisible="work_entry_type_request_unit == 'hour'"
+                                               options="{'hide_trailing_zeros': True}"
                                                class="text-muted w-auto"/>
                                         <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit == 'hour'">day(s)</span>
                                         <div class="text-muted d-flex gap-1 me-1" invisible="not max_leaves">
-                                            (<field name="virtual_remaining_leaves" widget="float" class="w-auto" digits="[3,2]"/>
+                                            (<field name="virtual_remaining_leaves" widget="float" class="w-auto" digits="[3,2]" options="{'hide_trailing_zeros': True}"/>
                                             <span class="text-nowrap">remaining out of</span>
-                                            <field name="max_leaves" widget="float" class="w-auto" digits="[3,2]"/>)
+                                            <field name="max_leaves" widget="float" class="w-auto" digits="[3,2]" options="{'hide_trailing_zeros': True}"/>)
                                             <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit != 'hour'">hour(s)</span>
                                             <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit == 'hour'">day(s)</span>
                                         </div>
@@ -461,9 +462,9 @@
                                                required="1"
                                         />
                                         <div class="text-muted d-flex gap-1 me-1" invisible="not max_leaves">
-                                            <field name="virtual_remaining_leaves" widget="float" class="w-auto" digits="[3,2]"/>
+                                            <field name="virtual_remaining_leaves" widget="float" class="w-auto" digits="[3,2]" options="{'hide_trailing_zeros': True}"/>
                                             <span class="text-nowrap">remaining out of</span>
-                                            <field name="max_leaves" widget="float" class="w-auto" digits="[3,2]"/>
+                                            <field name="max_leaves" widget="float" class="w-auto" digits="[3,2]" options="{'hide_trailing_zeros': True}"/>
                                             <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit != 'hour'">hour(s)</span>
                                             <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit == 'hour'">day(s)</span>
                                         </div>
@@ -590,7 +591,7 @@
                 </div>
                 <div groups="hr_holidays.group_hr_holidays_responsible">
                     <field name="employee_id" groups="hr_holidays.group_hr_holidays_responsible"
-                        readonly="state != 'confirm'" widget="many2one_avatar_employee"/>
+                        default_focus="1" readonly="state != 'confirm'" widget="many2one_avatar_employee"/>
                 </div>
             </xpath>
             <field name="work_entry_type_id" position="attributes">
@@ -755,13 +756,13 @@
                         data-hotkey="x"
                     />
                 </header>
-                <field name="employee_id" widget="many2one_avatar_employee" readonly="state in ['cancel', 'refuse', 'validate', 'validate1']" />
-                <field name="work_entry_type_id" widget="many2one_work_entry_type" readonly="state in ['cancel', 'refuse', 'validate', 'validate1']" options="{'no_open': true}" />
-                <field name="date_from" readonly="state in ['cancel', 'refuse', 'validate', 'validate1']"/>
-                <field name="date_to" string="End Date" readonly="state in ['cancel', 'refuse', 'validate', 'validate1']"/>
+                <field name="employee_id" width="[130]" widget="many2one_avatar_employee" readonly="state in ['cancel', 'refuse', 'validate', 'validate1']" />
+                <field name="work_entry_type_id" width="[160]" widget="many2one_work_entry_type" readonly="state in ['cancel', 'refuse', 'validate', 'validate1']" options="{'no_open': true}" />
+                <field name="date_from" width="[155,195]" readonly="state in ['cancel', 'refuse', 'validate', 'validate1']"/>
+                <field name="date_to" width="[155,195]" string="End Date" readonly="state in ['cancel', 'refuse', 'validate', 'validate1']"/>
                 <field name="duration_display" string="Duration"/>
                 <field name="name" optional="hidden"/>
-                <field name="state" widget="badge" decoration-warning="state in ('confirm','validate1')" decoration-success="state == 'validate'" decoration-danger="state == 'refuse'"/>
+                <field name="state" width="[90]" widget="badge" decoration-warning="state in ('confirm','validate1')" decoration-success="state == 'validate'" decoration-danger="state == 'refuse'"/>
                 <field name="time_rule_id" column_invisible="1"/> <!-- drives decoration-it of the list -->
                 <button string="Approve" name="action_approve" type="object"
                     icon="thumb_up" icon_class="oi-filled"
@@ -773,7 +774,7 @@
                     icon="close"
                     invisible="not can_refuse"/>
                 <field name="company_id" optional="hidden" groups="base.group_multi_company"/>
-                <field name="activity_exception_decoration" widget="activity_exception"/>
+                <field name="activity_exception_decoration" width="20px" widget="activity_exception"/>
             </list>
         </field>
     </record>
@@ -959,9 +960,9 @@
         <field name="domain">[('employee_id.company_id', 'in', allowed_company_ids)]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Meet the time off dashboard.
+                No time off to show
             </p><p>
-                A great way to keep track on employee’s time off, sick days, and approval status.
+                The requests waiting for your approval appear here. Clear the search to see all the time off.
             </p>
         </field>
     </record>

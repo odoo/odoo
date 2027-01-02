@@ -437,6 +437,7 @@ class HrEmployee(models.Model):
             "domain": [('employee_id', '=', self.id), ('check_in', '>=', month_start), ('check_in', '<', month_end)],
             "context": {
                 "default_employee_id": self.id,
+                "my_attendances": self.user_id == user,
                 "create": can_edit,
                 "edit": can_edit,
                 "delete": can_manage,

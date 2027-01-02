@@ -110,8 +110,8 @@
                 <form string="Employee" js_class="hr_employee_form" duplicate="false">
                     <header groups="hr.group_hr_user">
                         <button string="Invite" name="action_send_invitation" type="object"
-                                class="btn btn-primary align-self-center" invisible="user_id" groups="base.group_erp_manager"/>
-                        <field name="user_state" class="align-self-center d-none d-md-block" widget="employee_user_status"/>
+                                class="btn btn-secondary align-self-center" invisible="not id or user_id" groups="base.group_erp_manager"/>
+                        <field name="user_state" class="align-self-center d-none d-md-block" widget="employee_user_status" invisible="not id"/>
                         <field name="version_id" class="align-self-center" widget="versions_timeline" context="{'version_revision': version_revision}" invisible="not id" options="{'clickable': True}" readonly="False"/>
                         <field name="version_revision" invisible="1"/> <!-- passed as version_revision in the context of version_id -->
                     </header>
@@ -132,7 +132,7 @@
                             </button>
                         </div>
                         <div class="d-flex flex-row flex-wrap flex-md-nowrap align-items-center justify-content-center justify-content-md-start gap-3 column-gap-2 column-gap-md-3" name="employee_photo_and_info">
-                            <field name="user_state" widget="employee_user_status" class="d-md-none order-first ms-0 mt-n2"/>
+                            <field name="user_state" widget="employee_user_status" class="d-md-none order-first ms-0 mt-n2" invisible="not id"/>
                             <div class="o_employee_avatar d-none d-md-block">
                                 <field name="hr_icon_display" invisible="not show_hr_icon_display or not id" widget="hr_presence_status"/>
                                 <field name="image_1920" widget="image" options="{'size': [128,158], 'zoom': true, 'preview_image':'image_1024', 'img_class': 'border rounded vw-100 vh-100 object-fit-cover'}"/>
@@ -156,26 +156,26 @@
                                 </h1>
                                 <group class="d-flex flex-column gap-md-0 w-100 m-0 p-0">
                                     <label for="work_email" class="d-md-none"/>
-                                    <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                    <div class="d-flex align-items-baseline w-md-75 gap-2">
                                         <i class="oi oi-filled d-none d-md-inline-flex" data-icon="mail" title="Work Email"/>
                                         <field name="work_email" widget="email" placeholder="e.g. johndoe@example.com" string="Work Email"/>
                                     </div>
                                     <label for="work_phone" class="d-md-none"/>
-                                    <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                    <div class="d-flex align-items-baseline w-md-75 gap-2">
                                         <i class="oi oi-filled d-none d-md-inline-flex" data-icon="phone" title="Work Phone"/>
                                         <field name="work_phone_sanitized" invisible="1"/> <!-- read by the phone widget of work_phone for the tel: link -->
                                         <field name="work_phone_formatted" invisible="1"/> <!-- read by the phone widget of work_phone for the displayed format -->
                                         <field name="work_phone" widget="phone" placeholder="Work Phone" string="Work Phone"/>
                                     </div>
                                     <label for="mobile_phone" class="d-md-none"/>
-                                    <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                    <div class="d-flex align-items-baseline w-md-75 gap-2">
                                         <i class="oi d-none d-md-inline-flex" data-icon="smartphone" title="Work Mobile"/>
                                         <field name="mobile_phone_sanitized" invisible="1"/> <!-- read by the phone widget of mobile_phone for the tel: link -->
                                         <field name="mobile_phone_formatted" invisible="1"/> <!-- read by the phone widget of mobile_phone for the displayed format -->
                                         <field name="mobile_phone" widget="phone" placeholder="Work Mobile" string="Work Mobile"/>
                                     </div>
                                     <label for="category_ids" class="d-md-none"/>
-                                    <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                    <div class="d-flex align-items-baseline w-md-75 gap-2">
                                         <i class="oi d-none d-md-inline-flex" data-icon="sell" title="Tags"/>
                                         <field name="category_ids" widget="many2many_tags"
                                             options="{'color_field': 'color', 'no_create_edit': True}"
@@ -201,12 +201,13 @@
                                         <field name="employee_type_id" string="Employee Type" placeholder="Select employee type"
                                                 domain="[('country_id', 'in', [company_country_id, False]), '|', ('company_id', 'in', [company_id, False]), ('company_id', '=', parent_company_id)]"/>
                                         <label for="contract_date_start" string="Contract"/>
-                                        <div class="o_row" name="contract_dates">
+                                        <div class="o_row flex-wrap" name="contract_dates">
                                             <field name="contract_date_start" string="Start Date" placeholder="Not Employed" class="o_hr_narrow_field me-3"/>
                                             <span invisible="not contract_date_start">to</span>
                                             <field name="contract_date_end" string="End Date" placeholder="Indefinite" widget="date_dynamic_min" options="{'min_date_field': 'contract_date_start'}"
                                                 class="o_hr_narrow_field ms-3" invisible="not contract_date_start"/>
-                                            <widget name="button_new_contract"/>
+                                            <!-- on its own line: next to the dates, it leaves them too narrow to be read -->
+                                            <widget name="button_new_contract" class="flex-basis-100" invisible="not id or not contract_date_start or not contract_date_end"/>
                                         </div>
                                         <field name="fixed_term" string="Fixed Term" invisible="1"/> <!-- set by the contract end dialog of the hr_employee_form js class, must be in the view to be saved -->
                                         <label for="wage"/>
@@ -353,14 +354,14 @@
                                             </div>
                                         </div>
 
-                                        <div class="o-row d-flex justify-content-between gap-2 align-items-start" invisible="has_multiple_bank_accounts">
+                                        <div class="o-row d-flex flex-wrap justify-content-between gap-2 align-items-start" invisible="has_multiple_bank_accounts">
                                             <field name="bank_account_ids"
                                                 widget="many2many_tags_salary_bank"
                                                 class="flex-grow-1 min-w-0"
                                                 context="{'default_partner_id': work_contact_id}"
                                                 options="{'color_field': 'color', 'no_quick_create': True, 'on_tag_click': 'open_form'}"/>
                                             <div class="d-flex align-items-start flex-shrink-0" invisible="not bank_account_ids">
-                                                <span class="d-flex w-50">
+                                                <span class="me-2">
                                                     <span invisible="is_trusted_bank_account" class="text-muted">Untrusted</span>
                                                     <span invisible="not is_trusted_bank_account" class="text-success">Trusted</span>
                                                 </span>
@@ -390,9 +391,8 @@
                                         </div>
                                         <field name="birthday_public_display" invisible="not birthday" widget="boolean_toggle"/>
                                         <label for="place_of_birth"/>
-                                        <div class="o_row" name="birth_location">
+                                        <div class="o_row gap-2" name="birth_location">
                                             <field name="place_of_birth" class="oe_inline o_hr_narrow_field" nolabel="1" placeholder="City"/>
-                                            <div class="mx-3 flex-grow-0">─</div>
                                             <field name="country_of_birth" class="oe_inline o_hr_narrow_field" nolabel="1" placeholder="Country"/>
                                         </div>
                                         <field name="sex"/>
@@ -491,10 +491,10 @@
                                         </div>
                                     </group>
                                     <group>
-                                        <field name="departure_description" string="Reason"
-                                               placeholder="Additional information" readonly="1"/>
-                                        <field name="departure_action_date" placeholder="The day after departure"
-                                               string="Archive Employee On" readonly="1"/>
+                                        <field name="departure_description" string="Details" readonly="1"
+                                               invisible="not departure_description"/>
+                                        <field name="departure_action_date" string="Archive Employee On" readonly="1"
+                                               invisible="not departure_action_date"/>
                                     </group>
                                 </group>
                             </page>
@@ -1024,13 +1024,13 @@
         </record>
 
         <record id="action_hr_employee_create_versions" model="ir.actions.server">
-            <field name="name">New Employee Records</field>
+            <field name="name">Change from a Date</field>
             <field name="model_id" ref="hr.model_hr_employee"/>
             <field name="binding_model_id" ref="hr.model_hr_employee"/>
             <field name="binding_view_types">list</field>
             <field name="state">code</field>
             <field name="code">
-action = env.ref('hr.action_open_hr_employee_create_version_wizard').read()[0]
+action = env['ir.actions.act_window']._for_xml_id('hr.action_open_hr_employee_create_version_wizard')
             </field>
         </record>
 

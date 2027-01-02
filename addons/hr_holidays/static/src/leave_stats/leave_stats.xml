@@ -22,6 +22,9 @@
                         ( <t t-out="record_leave.remaining_leaves" class="mx-1"/>
                         <t t-if="record_leave.unit_of_measure == 'day'"> days</t> remaining )
                     </p>
+                    <p t-if="record_leave.leaves_requested" class="text-warning mb-2">
+                        <t t-out="record_leave.leaves_requested"/> to approve
+                    </p>
                 </div>
             </div>
         </div>

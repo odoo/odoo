@@ -157,6 +157,9 @@ class TestAllocations(TestHrHolidaysCommon):
             employee_allocation = allocation.save()
 
         self.assertEqual(employee_allocation.name, "Custom Time Off Test (10.0 day(s))")
+        self.assertEqual(employee_allocation.duration_display, "10 days")
+        employee_allocation.number_of_days = 1
+        self.assertEqual(employee_allocation.duration_display, "1 day")
 
     def test_allocation_request_default_work_entry_type(self):
         company = self.add_company('base.test_company_template2', {'name': 'Antarctic Company', 'country_id': self.env.ref('base.aq').id})

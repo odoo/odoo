@@ -287,6 +287,16 @@ class TestLeaveRequests(TestHrHolidaysCommon):
                 'request_date_to': datetime.today(),
             })
 
+        # an officer also reads which time off is in the way, and what to do
+        with self.assertRaisesRegex(ValidationError, rf"\({self.holidays_type_1.name}\)\nShorten, split or refuse it first."):
+            self.env['hr.leave'].with_user(self.user_hruser_id).create({
+                'name': 'Hol31',
+                'employee_id': self.employee_emp_id,
+                'work_entry_type_id': self.holidays_type_1.id,
+                'request_date_from': date.today(),
+                'request_date_to': date.today(),
+            })
+
     def test_limited_type_not_enough_days(self):
         with freeze_time('2022-01-05'):
             self.env['hr.leave.allocation'].with_user(self.user_hruser_id).create({

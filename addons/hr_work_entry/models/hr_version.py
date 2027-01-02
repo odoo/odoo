@@ -21,7 +21,9 @@ class HrVersion(models.Model):
         [],
         string="Based on",
         groups="hr.group_hr_user",
-        help="Synchronize attendances or planning shifts into time off through automatic rules in order to compute payslips.",
+        help="What the payslips pay: the working schedule and the time off by default, the published shifts with Planning, "
+             "the recorded hours with Attendances. An employee with Attendances and a fixed schedule is paid the schedule: "
+             "the recorded hours only add the differences found by the time rules, such as overtime.",
     )
 
     @api.model
