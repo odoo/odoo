@@ -61,6 +61,15 @@
                         </span>
                     </td>
                     </tr>
+                    <tr t-if="line.discount_amount_formatted">
+                        <td/>
+                        <td>
+                            <i class="o_field_widget text-start o_payment_label">Early Payment Discount</i>
+                        </td>
+                        <td style="text-align:right;">
+                            <span class="oe_form_field oe_form_field_float oe_form_field_monetary" style="margin-left: -10px;" dir="ltr" t-out="line.discount_amount_formatted"/>
+                        </td>
+                    </tr>
                 </t>
             </table>
         </div>
