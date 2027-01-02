@@ -40,6 +40,27 @@ export class Tabs extends Component {
                 this.activeHeaderId.set(this.headerRefs.keys().next().value);
             }
         });
+        // The active tab can be beyond the visible headers. Centered once the scroll buttons are
+        // there, as they shrink the list, unless the user scrolled before they appeared.
+        let isActiveTabCentered = false;
+        onPatched(() => {
+            const headerEl = this.headerRefs.get(this.activeHeaderId())?.();
+            if (isActiveTabCentered || !this.scrollState.hasScrollbar || !headerEl) {
+                return;
+            }
+            isActiveTabCentered = true;
+            const navEl = this.navRef();
+            if (navEl.scrollLeft || navEl.scrollTop) {
+                return;
+            }
+            const header = headerEl.getBoundingClientRect();
+            const nav = navEl.getBoundingClientRect();
+            // not `scrollIntoView`, which also scrolls the ancestors
+            navEl.scrollBy({
+                left: header.left - nav.left - (nav.width - header.width) / 2,
+                top: header.top - nav.top - (nav.height - header.height) / 2,
+            });
+        });
     }
 
     /**

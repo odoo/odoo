@@ -19,6 +19,9 @@ export class MailPollOptionModel extends Record {
     /** @type {boolean} */
     selected_by_self;
     vote_ids = fields.Many("mail.poll.vote", { inverse: "option_id" });
+    sortedVotes = this.computedShallowEqual(() =>
+        [...this.vote_ids].sort((vote1, vote2) => vote1.id - vote2.id)
+    );
     /** @type {number} */
     vote_percentage;
 }

@@ -1,8 +1,8 @@
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
-import { useVisible } from "@mail/utils/common/hooks";
+import { useMouseHover, useVisible } from "@mail/utils/common/hooks";
 
-import { describe, expect, test } from "@odoo/hoot";
-import { tick, waitUntil } from "@odoo/hoot-dom";
+import { advanceTime, describe, expect, freezeTime, test } from "@odoo/hoot";
+import { hover, leave, tick, waitUntil } from "@odoo/hoot-dom";
 import { Component, signal, xml } from "@odoo/owl";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 
@@ -62,4 +62,32 @@ test("useVisible reads the visibility after a scroll the observer did not report
     expect(isVisibleOnScrollEnd).toBe(true);
     await expect(visibility).resolves.toBe(false);
     await waitUntil(() => item.visibleState.isVisible === false);
+});
+
+test("useMouseHover drops a delayed onEnter once the mouse left", async () => {
+    class Item extends Component {
+        static template = xml`<div class="o-item" style="height: 50px" t-ref="this.itemRef"/>`;
+
+        setup() {
+            this.itemRef = signal.ref();
+            useMouseHover(this.itemRef, {
+                delay: 100,
+                onEnter: () => expect.step("enter"),
+                onLeave: () => expect.step("leave"),
+            });
+        }
+    }
+    await mountWithCleanup(Item);
+    freezeTime();
+    await hover(".o-item");
+    await advanceTime(50);
+    await leave();
+    await advanceTime(100);
+    expect.verifySteps(["leave"]);
+    await hover(".o-item");
+    await advanceTime(100);
+    expect.verifySteps(["enter"]);
+    await hover(".o-item");
+    await advanceTime(100);
+    expect.verifySteps([]);
 });

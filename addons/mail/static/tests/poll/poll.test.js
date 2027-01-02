@@ -2,17 +2,23 @@ import {
     click,
     defineMailModels,
     hover,
+    listenStoreFetch,
     openDiscuss,
     start,
     startServer,
     triggerEvents,
+    waitStoreFetch,
 } from "@mail/../tests/mail_test_helpers";
+import { PEEK_DELAY } from "@mail/utils/common/hooks";
 import {
     advanceTime,
+    animationFrame,
     describe,
     expect,
     mockDate,
     mockTouch,
+    pointerDown,
+    pointerUp,
     queryAllValues,
     queryRect,
     test,
@@ -21,7 +27,7 @@ import {
 } from "@odoo/hoot";
 
 import { editTime, getPickerCell } from "@web/../tests/core/datetime/datetime_test_helpers";
-import { Command, contains, onRpc, serverState } from "@web/../tests/web_test_helpers";
+import { Command, contains, getService, onRpc, serverState } from "@web/../tests/web_test_helpers";
 import { OPEN_DELAY, SHOW_AFTER_DELAY } from "@web/core/tooltip/tooltip_plugin";
 
 describe.current.tags("desktop");
@@ -165,7 +171,7 @@ test("full label of a truncated poll option is shown in a tooltip", async () => 
     await hover(`.o-mail-PollOption span:text('${longLabel}')`);
     await advanceTime(OPEN_DELAY);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
-    await contains(".o-mail-Poll a:text('0 votes'):count(1)").click();
+    await contains(".o-mail-Poll-totalVotes:text('0 votes')").click();
     await hover(`.o-mail-PollVotesPanel span:text('${longLabel}')`);
     await advanceTime(OPEN_DELAY);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
@@ -348,4 +354,162 @@ test("deleting a poll closes its voters list", async () => {
         "mail.poll": [{ id: pollId, _DELETE: true }],
     });
     await waitForNone(".modal");
+});
+
+test("remaining time is shown in days, rounded up, above 24 hours", async () => {
+    mockDate("2026-01-01 10:00:00", 0);
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    pyEnv["mail.poll"].create({
+        option_ids: [
+            Command.create({ option_label: "Salad" }),
+            Command.create({ option_label: "Burger" }),
+        ],
+        poll_end_dt: "2026-01-02 10:01:00",
+        poll_question: "Where do we go for the team lunch?",
+        start_message_id: messageId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Poll :text('2 days left')");
+    await advanceTime(60 * 1000);
+    await waitFor(".o-mail-Poll :text('24 hours left')");
+});
+
+test("option vote count previews and opens its voters", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    const pollId = pyEnv["mail.poll"].create({
+        option_ids: [
+            Command.create({ option_label: "Salad" }),
+            Command.create({ option_label: "Burger", number_of_votes: 5 }),
+        ],
+        poll_question: "Where do we go for the team lunch?",
+        start_message_id: messageId,
+    });
+    const [saladId, burgerId] = pyEnv["mail.poll.option"].search([["poll_id", "=", pollId]]);
+    const guestId = pyEnv["mail.guest"].create({ name: "Alice" });
+    pyEnv["mail.poll.vote"].create({ guest_id: guestId, option_id: burgerId });
+    for (const name of ["Bob", "Carol", "Dave", "Eve"]) {
+        const partnerId = pyEnv["res.partner"].create({ name });
+        const userId = pyEnv["res.users"].create({ partner_id: partnerId });
+        pyEnv["mail.poll.vote"].create({ option_id: burgerId, user_id: userId });
+    }
+    const votesLoaded = Promise.withResolvers();
+    listenStoreFetch("/mail/poll_option/votes", {
+        logParams: ["/mail/poll_option/votes"],
+        onRpc: () => votesLoaded.promise,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Poll a:text('View results')").click();
+    const burgerVotes = ".o-mail-PollOption:has(:text('Burger')) .o-mail-PollOptionVoteCount";
+    const saladVotes = ".o-mail-PollOption:has(:text('Salad')) .o-mail-PollOptionVoteCount";
+    const preview = ".o-mail-PollOptionVoteCount-preview";
+    // a vote cast in the meantime is known before the others are loaded
+    const lastVoteId = pyEnv["mail.poll.vote"].search([["option_id", "=", burgerId]]).at(-1);
+    getService("mail.store").insert({
+        "mail.poll.vote": [{ id: lastVoteId, option_id: burgerId }],
+    });
+    await hover(saladVotes);
+    await advanceTime(PEEK_DELAY);
+    await hover(burgerVotes);
+    await advanceTime(PEEK_DELAY);
+    expect(preview).toHaveCount(0);
+    votesLoaded.resolve();
+    await waitStoreFetch([["/mail/poll_option/votes", { poll_option_id: burgerId }]]);
+    await waitFor(`${preview}:text('Alice, Bob, Carol, and 2 others')`);
+    await hover(preview);
+    await waitForNone(preview);
+    await hover(burgerVotes);
+    await advanceTime(PEEK_DELAY);
+    await waitFor(preview);
+    await contains(burgerVotes).click();
+    await waitForNone(preview);
+    await waitFor(".o-mail-PollVotesPanel span:last:text('Eve')");
+    await contains(".modal .btn-close").click();
+    await waitForNone(".o-mail-PollVotesPanel");
+    await contains(saladVotes).click();
+    await waitFor(".o-mail-PollVotesPanel :text('There are no votes for this answer')");
+    await waitStoreFetch([["/mail/poll_option/votes", { poll_option_id: saladId }]]);
+    await contains(".modal .btn-close").click();
+    await waitForNone(".o-mail-PollVotesPanel");
+    // pressed before the preview shows
+    await contains(burgerVotes).click();
+    await waitFor(".o-mail-PollVotesPanel");
+    await advanceTime(PEEK_DELAY);
+    expect(preview).toHaveCount(0);
+    await contains(".modal .btn-close").click();
+    await waitForNone(".o-mail-PollVotesPanel");
+    await hover(burgerVotes);
+    await advanceTime(PEEK_DELAY);
+    await waitFor(preview);
+    getService("mail.store").insert({ "mail.poll": [{ id: pollId, _DELETE: true }] });
+    await waitForNone(preview);
+});
+
+test("failing to load the voters is only reported in the voters list", async () => {
+    expect.errors(1);
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    pyEnv["mail.poll"].create({
+        option_ids: [
+            Command.create({ option_label: "Salad" }),
+            Command.create({ option_label: "Burger", number_of_votes: 1 }),
+        ],
+        poll_question: "Where do we go for the team lunch?",
+        start_message_id: messageId,
+    });
+    let response;
+    listenStoreFetch("/mail/poll_option/votes", {
+        onRpc: () => {
+            expect.step("load voters");
+            return response.promise;
+        },
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Poll a:text('View results')").click();
+    const burgerVotes = ".o-mail-PollOption:has(:text('Burger')) .o-mail-PollOptionVoteCount";
+    response = Promise.withResolvers();
+    await hover(burgerVotes);
+    await advanceTime(PEEK_DELAY);
+    await expect.waitForSteps(["load voters"]);
+    response.reject(new Error("Cannot load the voters"));
+    await animationFrame();
+    expect(".o_error_dialog").toHaveCount(0);
+    // pressing without releasing on the count, e.g. to scroll on a phone
+    response = Promise.withResolvers();
+    await pointerDown(burgerVotes);
+    await expect.waitForSteps(["load voters"]);
+    response.reject(new Error("Cannot load the voters"));
+    await advanceTime(500);
+    expect(".o_error_dialog").toHaveCount(0);
+    await pointerUp(".o-mail-Poll-totalVotes");
+    // the voters list opens while the request of the press is still pending
+    response = Promise.withResolvers();
+    await contains(burgerVotes).click();
+    await waitFor(".o-mail-PollVotesPanel");
+    await expect.waitForSteps(["load voters"]);
+    response.reject(new Error("Cannot load the voters"));
+    await waitFor(".o_error_dialog");
+    expect.verifyErrors([/Cannot load the voters/]);
 });
