@@ -1,6 +1,7 @@
 import { expect, test } from "@odoo/hoot";
 import {
     defineWebsiteModels,
+    setupWebsiteBuilder,
     setupWebsiteBuilderWithSnippet,
 } from "@website/../tests/builder/website_helpers";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
@@ -9,7 +10,7 @@ import {
     unfoldAllOptionsGroups,
     waitForEndOfOperation,
 } from "@html_builder/../tests/helpers";
-import { click, queryOne, animationFrame, edit, waitFor, press } from "@odoo/hoot-dom";
+import { click, dblclick, queryOne, animationFrame, edit, waitFor, press } from "@odoo/hoot-dom";
 
 defineWebsiteModels();
 
@@ -232,6 +233,51 @@ test("reorder social medias", async () => {
     expect(":iframe a:nth-of-type(6)").toHaveAttribute("href", "https://www.tiktok.com/your-page");
     expect(":iframe a:nth-of-type(7)").toHaveAttribute("href", "https://www.discord.com/your-page");
     expect(":iframe a:nth-of-type(8)").toHaveAttribute("href", "https://www.example.com/first");
+});
+
+test("Replacing a social media icon with an image keeps it styled as an icon", async () => {
+    onRpc("ir.attachment", "search_read", () => [
+        {
+            id: 1,
+            name: "logo",
+            mimetype: "image/png",
+            image_src: "/web/static/img/logo2.png",
+            access_token: false,
+            public: true,
+        },
+    ]);
+    await setupSocialMediaSnippet({ social_facebook: "https://fb.com/odoo" });
+    await dblclick(":iframe .s_social_media_facebook i");
+    await contains(".o_select_media_dialog .nav-link:contains(Images)").click();
+    await contains(".o_select_media_dialog .o_button_area[aria-label='logo']").click();
+    await waitFor(":iframe .s_social_media_facebook img");
+    expect(":iframe .s_social_media_facebook img").toHaveClass("social_media_img");
+});
+
+test("Social media icon options apply to the images used as icons", async () => {
+    onRpc("res.company", "read", () => [{ id: 1 }]);
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <div class="s_social_media" data-snippet="s_social_media" data-name="Social Media">
+            <a href="#" class="s_social_media_facebook">
+                <img class="social_media_img rounded shadow-sm" src="/web/static/img/logo2.png"/>
+            </a>
+        </div>
+    `);
+    const imgSelector = ":iframe .s_social_media img";
+    await contains(imgSelector).click();
+    await waitSidebarUpdated();
+    await setDropdownOption("Social Media", "Layout", "Disk", imgSelector, ".rounded-circle");
+
+    await contains(
+        "[data-container-title='Social Media'] [data-label='Size'] input[type='number']"
+    ).edit("70");
+    expect(imgSelector).toHaveStyle("--fa-icon-size: 4.375rem");
+
+    await contains(
+        "[data-container-title='Social Media'] [data-label='Background Color'] button"
+    ).click();
+    await contains(".o_popover button[data-color='o_cc5']").click();
+    expect(imgSelector).toHaveClass("o_cc5");
 });
 
 test("social media snippet should not be user-selectable", async () => {
