@@ -7,9 +7,10 @@ from odoo.exceptions import ValidationError
 class L10nPhDiscountPrivilege(models.Model):
     _name = "l10n_ph.discount.privilege"
     _description = "Philippines Discount Privilege"
-    _order = "name, id"
+    _order = "sequence, id"
     _check_company_auto = True
 
+    sequence = fields.Integer(default=10)
     name = fields.Char(string="Discount Name", required=True)
     discount_type = fields.Selection(
         selection=[
