@@ -677,6 +677,13 @@ class AccountMove(models.Model):
         return not skip
 
     def _l10n_it_edi_get_oss_line_values(self, aml, base_line, vat_tax, n7_tax, n22_tax):
+        base_line['price_unit'] = self.env['account.tax']._adapt_price_unit_to_another_taxes(
+            base_line['price_unit'],
+            base_line['product_id'],
+            base_line['tax_ids'],
+            n7_tax,
+            product_uom=base_line['product_uom_id'],
+        )
         base_line['tax_ids'] = n7_tax
         tax_amount = (base_line['price_unit'] * (1 - (base_line['discount'] / 100.0))) * (vat_tax.amount / 100.0)
 
