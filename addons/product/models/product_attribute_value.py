@@ -52,7 +52,6 @@ class ProductAttributeValue(models.Model):
 
     is_used_on_products = fields.Boolean(
         string="Used on Products", compute='_compute_is_used_on_products')
-    default_extra_price_changed = fields.Boolean(compute='_compute_default_extra_price_changed')
 
     # === COMPUTE METHODS === #
 
@@ -76,21 +75,6 @@ class ProductAttributeValue(models.Model):
     def _compute_is_used_on_products(self):
         for pav in self:
             pav.is_used_on_products = bool(pav.pav_attribute_line_ids.filtered('product_tmpl_id.active'))
-
-    @api.depends('default_extra_price')
-    def _compute_default_extra_price_changed(self):
-        company_domain = self.env['product.template']._check_company_domain(self.env.companies)
-        # `sudo` required to know which products we lack access to
-        ptavs_by_pav = self.env['product.template.attribute.value'].sudo().search_fetch([
-            ('product_attribute_value_id', 'in', self.ids),
-            ('product_tmpl_id', 'any', company_domain),
-        ], ['price_extra', 'product_attribute_value_id']).grouped('product_attribute_value_id')
-        for pav in self:
-            ptavs = ptavs_by_pav.get(pav, [])
-            pav.default_extra_price_changed = (
-                pav.default_extra_price != pav._origin.default_extra_price
-                or any(pav.default_extra_price != ptav.price_extra for ptav in ptavs)
-            )
 
     # === CRUD METHODS === #
 
@@ -151,30 +135,13 @@ class ProductAttributeValue(models.Model):
 
     @api.readonly
     def action_add_to_products(self):
+        list_view = self.env.ref("product.product_template_view_list_add_attribute_value")
         return {
-            'name': _("Add to all products"),
-            'type': 'ir.actions.act_window',
-            'res_model': 'update.product.attribute.value',
-            'view_mode': 'form',
-            'target': 'new',
-            'context': {
-                'default_attribute_value_id': self.id,
-                'default_mode': 'add',
-                'dialog_size': 'medium',
-            },
-        }
-
-    @api.readonly
-    def action_update_prices(self):
-        return {
-            'name': _("Update product extra prices"),
-            'type': 'ir.actions.act_window',
-            'res_model': 'update.product.attribute.value',
-            'view_mode': 'form',
-            'target': 'new',
-            'context': {
-                'default_attribute_value_id': self.id,
-                'default_mode': 'update_extra_price',
-                'dialog_size': 'medium',
-            },
+            "name": self.env._("Add %(value)s to products", value=self.display_name),
+            "type": "ir.actions.act_window",
+            "res_model": "product.template",
+            "views": [(list_view.id, "list")],
+            "domain": [("attribute_line_ids", "not any", [("value_ids", "=", self.id)])],
+            "target": "new",
+            "context": {"attribute_value_id": self.id},
         }

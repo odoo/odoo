@@ -52,6 +52,28 @@
             </field>
     </record>
 
+    <record id="product_template_view_list_add_attribute_value" model="ir.ui.view">
+        <field name="name">product.template.list.add.attribute.value</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button
+                        string="Assign"
+                        type="object"
+                        name="action_add_attribute_value"
+                        class="btn-primary"
+                        display="always"
+                    />
+                    <button string="Discard" special="cancel" display="always"/>
+                </header>
+                <field string="Product Name" name="name"/>
+                <field name="default_code" optional="show"/>
+                <field name="categ_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
     <record id="product_template_only_form_view" model="ir.ui.view">
         <field name="name">product.template.product.form</field>
         <field name="model">product.template</field>

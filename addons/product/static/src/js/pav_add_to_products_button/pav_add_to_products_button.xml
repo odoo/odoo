@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="product.PAVAddToProductsButton">
+        <ViewButton
+            t-if="!this.props.record.isNew"
+            className="'btn-link py-0 px-1'"
+            clickParams="{ type: 'object', name: 'action_add_to_products' }"
+            icon="'add'"
+            record="this.props.record"
+            string.translate="Add to products"
+        />
+    </t>
+</templates>
