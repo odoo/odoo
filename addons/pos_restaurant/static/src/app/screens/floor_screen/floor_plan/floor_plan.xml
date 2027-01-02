@@ -19,13 +19,15 @@
                 </div>
             </t>
             <t t-else="">
-                <div t-ref="this.canvasRef" class="o_fp_canvas_inner position-relative" dir="ltr" t-attf-style="{{this.getCanvasStyles()}}">
-                      <t t-foreach="this.getFloorDecorElements()" t-as="element" t-key="element.uuid">
-                         <t t-call="pos_restaurant.floor_screen_element"/>
-                     </t>
-                     <t t-foreach="this.floorPlanStore.getFloorTables()" t-as="element" t-key="element.uuid">
-                         <t t-call="pos_restaurant.floor_screen_element"/>
-                     </t>
+                <div t-ref="this.sizerRef" class="o_fp_canvas_sizer position-relative overflow-hidden" dir="ltr" t-attf-style="{{this.getSizerStyles()}}">
+                    <div t-ref="this.canvasRef" class="o_fp_canvas_inner position-relative" dir="ltr" t-attf-style="{{this.getCanvasStyles()}}">
+                        <t t-foreach="this.getFloorDecorElements()" t-as="element" t-key="element.uuid">
+                            <t t-call="pos_restaurant.floor_screen_element"/>
+                        </t>
+                        <t t-foreach="this.floorPlanStore.getFloorTables()" t-as="element" t-key="element.uuid">
+                            <t t-call="pos_restaurant.floor_screen_element"/>
+                        </t>
+                    </div>
                 </div>
             </t>
         </div>
@@ -39,12 +41,12 @@
                   t-att-style="kanbanMode ? element.getCssColorStyle() : element.getTableViewCssStyle()"
                   t-attf-id="fpe-{{element.uuid}}" t-attf-data-table_id="{{element.id}}" >
                  <t t-set="tableContentStyle" t-value="kanbanMode ? '' : element.getTableContentStyle()"/>
-                 <div t-out="element.table_number" class="o_fp_table_number label fs-4 fw-bolder" t-att-class="{'opacity-50': element.parent_id}" t-att-style="tableContentStyle"/>
+                 <div t-out="element.table_number" class="o_fp_table_number o_fp_scaled_text label fs-4 fw-bolder" t-att-class="{'opacity-50': element.parent_id}" t-att-style="tableContentStyle"/>
                  <t t-set="tableContentStyle" t-value="kanbanMode ? '' : element.getTableContentStyle()"/>
                  <t t-set="data" t-value="this.getChangeCount(element.id)"/>
-                 <div t-if="data.changes > 0" t-out="this.pos.formatProductQty(data.changes, false)" t-att-style="tableContentStyle" class="order-count text-bg-danger d-flex align-items-center justify-content-center position-absolute top-0 end-0 rounded-3 smaller fw-bolder z-2 badge"/>
+                 <div t-if="data.changes > 0" t-out="this.pos.formatProductQty(data.changes, false)" t-att-style="tableContentStyle" class="order-count o_fp_scaled_text text-bg-danger d-flex align-items-center justify-content-center position-absolute top-0 end-0 rounded-pill smaller fw-bolder z-2 badge"/>
                  <div t-if="this.state.tableTimer[table.id]"
-                    class="table-timer-badge position-absolute bottom-0 mb-1 lh-sm rounded px-1"
+                    class="table-timer-badge o_fp_scaled_text position-absolute bottom-0 mb-1 lh-1 rounded px-1 pt-1"
                     t-attf-class="{{ this.getTimerClasses(table) }}"
                     style="font-size: 0.775rem;">
                     <t t-out="this.state.tableTimer[table.id]"/>
@@ -54,11 +56,11 @@
         <t t-else="">
             <div t-attf-class="o_fp_shape o_fp_decor {{element.shape}}" t-att-style="element.getCssStyle()">
                 <t t-if="element.isText">
-                    <span class="o_fp_text_content" t-out="element.text" t-att-style="element.getTextCssStyle()"/>
+                    <span class="o_fp_text_content o_fp_scaled_text" t-out="element.text" t-att-style="element.getTextCssStyle()"/>
                 </t>
                 <t t-elif="element.allowText and element.text">
                     <div class="h-100 w-100 d-flex align-items-center" >
-                        <span class="o_fp_text_content" t-out="element.text" t-att-style="element.getTextCssStyle()"/>
+                        <span class="o_fp_text_content o_fp_scaled_text" t-out="element.text" t-att-style="element.getTextCssStyle()"/>
                     </div>
                 </t>
          </div>

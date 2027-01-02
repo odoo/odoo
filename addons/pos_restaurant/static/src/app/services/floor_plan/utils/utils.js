@@ -101,3 +101,36 @@ export function applyDefaults(target, defaults) {
     }
     return target;
 }
+
+const FLOOR_PLAN_MIN_SCALE = 0.5;
+const MIN_TABLE_SIZE = 50;
+
+export function computeFloorPlanView(size, container) {
+    const { width, height, contentLeft, contentTop, smallestTableSize } = size;
+    const fitsAsIs = width <= container.width && height <= container.height;
+    if (fitsAsIs || !(container.width > 0 && container.height > 0)) {
+        return { scale: 1, left: 0, top: 0 };
+    }
+    const fit = Math.min(
+        container.width / (width - contentLeft),
+        container.height / (height - contentTop)
+    );
+    const minScale = Math.max(
+        FLOOR_PLAN_MIN_SCALE,
+        smallestTableSize ? MIN_TABLE_SIZE / smallestTableSize : 0
+    );
+    const scale = Math.min(1, Math.max(minScale, fit));
+    // On an axis that overflows, crop the margin, and split what's left of the screen evenly
+    const shift = (contentStart, size, containerSize) => {
+        if (Math.round(size * scale) <= containerSize) {
+            return 0;
+        }
+        const free = containerSize - (size - contentStart) * scale;
+        return Math.round(contentStart - Math.max(0, free) / 2 / scale);
+    };
+    return {
+        scale,
+        left: shift(contentLeft, width, container.width),
+        top: shift(contentTop, height, container.height),
+    };
+}
