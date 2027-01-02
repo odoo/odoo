@@ -79,7 +79,7 @@
                         <field name="name">Subtotal</field>
                         <field name="code">mt_I_subtotal</field>
                         <field name="expression_ids">
-                            <record id="tax_report_line_I_5_tag_column1" model="account.report.expression">
+                            <record id="tax_report_line_I_5_tag_base" model="account.report.expression">
                                 <field name="label">tax_base</field>
                                 <field name="engine">aggregation</field>
                                 <field name="formula">mt_I_1.tax_base + mt_I_2.tax_base + mt_I_3.tax_base + mt_I_4.tax_base</field>
@@ -351,7 +351,7 @@
                         </field>
                     </record>
                     <record id="tax_report_line_IV_6" model="account.report.line">
-                        <field name="name">Exempt without Credit</field>
+                        <field name="name">Services and overheads at 7%</field>
                         <field name="code">mt_IV_6</field>
                         <field name="expression_ids">
                             <record id="tax_report_line_IV_6_tag_column1" model="account.report.expression">
@@ -367,7 +367,7 @@
                         </field>
                     </record>
                     <record id="tax_report_line_IV_7" model="account.report.line">
-                        <field name="name">Exempt without Credit</field>
+                        <field name="name">Services and overheads at 5%</field>
                         <field name="code">mt_IV_7</field>
                         <field name="expression_ids">
                             <record id="tax_report_line_IV_7_tag_column1" model="account.report.expression">
