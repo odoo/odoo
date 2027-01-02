@@ -4,7 +4,7 @@ import { FloatFactorField } from "@web/views/fields/float_factor/float_factor_fi
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { getTimesheetWidget } from "@hr_timesheet/utils/timesheet_uom";
 
-import { Component, useProps } from "@odoo/owl";
+import { Component, t, useProps } from "@odoo/owl";
 
 export class TimesheetUOM extends Component {
     static template = "hr_timesheet.TimesheetUOM";
@@ -14,10 +14,17 @@ export class TimesheetUOM extends Component {
     props = useProps({
         ...standardFieldProps,
         record: standardFieldProps.record.optional(),
+        withLabel: t.boolean().optional(),
     });
 
     get timesheetWidget() {
         return getTimesheetWidget();
+    }
+
+    /** @returns {boolean}  */
+    get showLabel() {
+        const useDaysAsUnit = this.timesheetWidget === "float_toggle";
+        return this.props.withLabel && useDaysAsUnit;
     }
 
     /**
@@ -40,6 +47,7 @@ export class TimesheetUOM extends Component {
 
 export const timesheetUOM = {
     component: TimesheetUOM,
+    extractProps: ({ options }) => ({ withLabel: options.with_label })
 };
 
 registry.category("fields").add("timesheet_uom", timesheetUOM);
