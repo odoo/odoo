@@ -2440,6 +2440,15 @@ class TestUi(TestPointOfSaleHttpCommon):
 
         self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_orderline_merge_with_higher_price_precision', login="pos_user")
 
+    def test_edit_payment_with_required_customer(self):
+        payment_method = self.env['pos.payment.method'].create({
+            'name': 'Customer Account Test',
+            'split_transactions': True,
+        })
+        self.main_pos_config.payment_method_ids |= payment_method
+        self.main_pos_config.with_user(self.pos_admin).open_ui()
+        self.start_pos_tour('test_edit_payment_with_required_customer', login="pos_admin")
+
     def test_receipt_screen_edit_payment_lines(self):
         """ Test that adding a new payment line doesn't duplicate it on the receipt """
         self.main_pos_config.with_user(self.pos_admin).open_ui()

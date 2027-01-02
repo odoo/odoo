@@ -559,6 +559,10 @@ class PosOrder(models.Model):
         values.setdefault('company_id', session.config_id.company_id.id)
         return values
 
+    @api.constrains('partner_id', 'payment_ids')
+    def _check_payment_customer(self):
+        self.payment_ids._check_customer_required()
+
     def write(self, vals):
         for order in self:
             if vals.get('state') and vals['state'] == 'paid' and order.name == '/':

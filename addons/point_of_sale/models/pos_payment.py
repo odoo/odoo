@@ -1,6 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.tools import formatLang, float_is_zero
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class PosPayment(models.Model):
@@ -67,6 +67,19 @@ class PosPayment(models.Model):
         for payment in self:
             if payment.payment_method_id not in payment.session_id.config_id.payment_method_ids:
                 raise ValidationError(_('The payment method selected is not allowed in the config of the POS session.'))
+
+    @api.constrains('payment_method_id', 'pos_order_id')
+    def _check_customer_required(self):
+        for payment in self:
+            if (
+                payment.pos_order_id.state == 'paid'
+                and payment.payment_method_id.split_transactions
+                and not payment.pos_order_id.partner_id
+            ):
+                raise UserError(_(
+                    'Customer is required for %s payment method.',
+                    payment.payment_method_id.name,
+                ))
 
     def _create_payment_moves(self, is_reverse=False):
         result = self.env['account.move']
