@@ -238,7 +238,15 @@ class CalendarAlarm_Manager(models.AbstractModel):
             ('share', '=', False),
         ])
         for user in users:
-            notif = self.with_user(user).with_context(allowed_company_ids=user.sudo().company_ids.ids).get_next_notif()
+            notif = (
+                self.with_user(user)
+                .with_context(
+                    allowed_company_ids=user.sudo().company_ids.ids,
+                    lang=user.lang,
+                    tz=user.tz,
+                )
+                .get_next_notif()
+            )
             user._bus_send("calendar.alarm", notif)
 
     def _format_notification_message(self, event, alarm):

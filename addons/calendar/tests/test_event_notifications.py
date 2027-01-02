@@ -410,6 +410,52 @@ class TestEventNotifications(CalendarMailCommon):
                     'alarm_ids': [fields.Command.set([alarm.id])],
                 })
 
+    def test_bus_notif_attendee_lang_and_tz(self):
+        alarm = self.env["calendar.alarm"].create({
+            "name": "Alarm",
+            "alarm_type": "notification",
+            "interval": "minutes",
+            "duration": 30,
+        })
+        now = datetime(2019, 10, 25, 8, 0)
+        self.env["res.lang"]._activate_lang("fr_FR")
+        self.user_employee_2.tz = "Europe/Brussels"
+        self.user.write({"lang": "fr_FR", "tz": "America/New_York"})
+        attendees = self.user_employee_2 | self.user
+        attendees.partner_id.calendar_last_notif_ack = now
+        organizer_env = self.env(user=self.user_employee_2, context={"lang": "en_US", "tz": "Europe/Brussels"})
+        event = organizer_env["calendar.event"].with_context(no_mail_to_attendees=True).create({
+            "name": "Meeting",
+            "start": now + relativedelta(minutes=50),
+            "stop": now + relativedelta(minutes=55),
+            "partner_ids": [fields.Command.set(attendees.partner_id.ids)],
+        })
+
+        def notifications():
+            return [
+                BusResult(
+                    user,
+                    "calendar.alarm",
+                    [
+                        {
+                            "alarm_id": alarm.id,
+                            "event_id": event.id,
+                            "title": "Meeting",
+                            "message": message,
+                            "timer": 20 * 60,
+                            "notify_at": fields.Datetime.to_string(now + relativedelta(minutes=20)),
+                        },
+                    ],
+                )
+                for user, message in (
+                    (self.user_employee_2, "<br/>10:50 AM - 10:55 AM<br/>Online<br/>"),
+                    (self.user, "<br/>04:50 - 04:55<br/>En ligne<br/>"),
+                )
+            ]
+
+        with self.mock_datetime_and_now(now), self.assertBus(notifications):
+            event.with_context(no_mail_to_attendees=True).write({"alarm_ids": [fields.Command.set(alarm.ids)]})
+
     def test_email_alarm(self):
         now = fields.Datetime.now()
         with self.capture_triggers('calendar.ir_cron_scheduler_alarm') as capt:
