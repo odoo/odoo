@@ -23,7 +23,7 @@ class TestMrpValuationStandard(TestBomPriceCommon):
     _test_user_name = 'Test User'
 
     def _get_production_cost_move_lines(self):
-        return self.env['account.move.line'].search([
+        return self.env['account.move.line'].sudo().search([
             ('account_id', '=', self.account_production.id),
         ], order='date, id')
 
@@ -98,12 +98,12 @@ class TestMrpValuationStandard(TestBomPriceCommon):
         self._assert_incoming_component_value_update_revalues_finished_product(self.category_avco_auto)
         mo = self.env['mrp.production'].search([('bom_id', '=', self.bom_1.id), ('state', '=', 'done')], limit=1)
         component_move = mo.move_raw_ids.filtered(lambda move: move.product_id == self.glass)
-        self.assertRecordValues(component_move.account_move_id.line_ids, [
+        self.assertRecordValues(component_move.sudo().account_move_id.line_ids, [
             {'account_id': self.category_avco_auto.property_stock_valuation_account_id.id, 'debit': 0.0, 'credit': 100.0},
             {'account_id': self.account_production.id, 'debit': 100.0, 'credit': 0.0},
         ])
         finished_move = mo.move_finished_ids.filtered(lambda move: move.product_id == self.dining_table)
-        self.assertRecordValues(finished_move.account_move_id.line_ids, [
+        self.assertRecordValues(finished_move.sudo().account_move_id.line_ids, [
             {'account_id': self.account_production.id, 'debit': 0.0, 'credit': PRICE + 100},
             {'account_id': self.category_avco_auto.property_stock_valuation_account_id.id, 'debit': PRICE + 100, 'credit': 0.0},
         ])
@@ -544,9 +544,9 @@ class TestMrpValuationStandard(TestBomPriceCommon):
             'type': 'phantom',
             'bom_line_ids': [Command.create({'product_id': component.id, 'product_qty': 1})],
         })
-        closing_move = self.env['account.move'].browse(self.env.company.action_close_stock_valuation()['res_id'])
+        closing_move = self._close(auto_post=False)
         closing_move._post()
-        self.assertEqual(self.env['account.stock.valuation.report'].get_report_values()['data']['stock_variation']['value'], 0)
+        self.assertEqual(self.env['account.stock.valuation.report'].sudo().get_report_values()['data']['stock_variation']['value'], 0)
 
         # Receive 1 component at 10 and bill: this debits 10 to stock valuation and adds 10 to inventory value
         self._make_in_move(component, 1, 10)
@@ -592,7 +592,7 @@ class TestMrpValuationStandard(TestBomPriceCommon):
         # No quantities are left in stock and everything is billed/invoiced so initial balance and ending stock should be the same.
         # Particularity here is that bill debited 'stock valuation' whereas invoice credited 'stock valuation kit'.
         # So, variation lines should just be there to compensate this difference.
-        val_data = self.env['account.stock.valuation.report'].get_report_values()['data']
+        val_data = self.env['account.stock.valuation.report'].sudo().get_report_values()['data']
         self.assertEqual((val_data['initial_balance']['value']), val_data['ending_stock']['value'])
         variation_lines = sorted(val_data['stock_variation']['lines'], key=lambda l: (l['credit'], l['debit']))
         self.assertListEqual(variation_lines, [
@@ -601,7 +601,7 @@ class TestMrpValuationStandard(TestBomPriceCommon):
             {'account_id': self.category_avco_auto.property_stock_valuation_account_id.id,    'debit': 0.0, 'credit': 10.0},
         ])
         # We also check that closing lines generated are correct
-        closing_move_2 = self.env['account.move'].browse(self.env.company.action_close_stock_valuation()['res_id'])
+        closing_move_2 = self._close(auto_post=False)
         closing_lines = closing_move_2.line_ids.sorted(lambda l: (l.credit, l.account_id.id == variation_account.id))
         self.assertRecordValues(closing_lines, [
             {'account_id': account_kit.id,                                                    'debit': 10.0, 'credit': 0.0},
@@ -645,5 +645,5 @@ class TestMrpValuationStandard(TestBomPriceCommon):
         # workcenter occupied 10:00 -> 11:30 = 1.5h * 60 = 90 (not 2 * 1h * 60 = 120)
         report = self.env['report.mrp.report_mo_overview'].get_report_values(mo.id)
         self.assertEqual(report['data']['operations']['summary']['mo_cost'], 90)
-        labour_je = self.env['account.move'].search([('ref', '=', '%s - Labour' % mo.name)])
+        labour_je = self.env['account.move'].sudo().search([('ref', '=', '%s - Labour' % mo.name)])
         self.assertEqual(sum(labour_je.line_ids.filtered('debit').mapped('debit')), 90)
