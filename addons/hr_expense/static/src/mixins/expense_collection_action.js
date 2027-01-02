@@ -12,9 +12,10 @@ export const ExpenseCollectionAction = (T) => class ExpenseCollectionAction exte
         super.setup();
 
         onWillStart(async () => {
-            [this.userIsExpenseTeamApprover, this.userHasEmployee] =
+            [this.userIsExpenseTeamApprover, this.userIsExpenseApprover, this.userHasEmployee] =
                 await Promise.all([
                     user.hasGroup("hr_expense.group_hr_expense_team_approver"),
+                    user.hasGroup("hr_expense.group_hr_expense_approver"),
                     rpc(
                         "/web/dataset/call_kw/res.users/read",
                         {
@@ -33,8 +34,8 @@ export const ExpenseCollectionAction = (T) => class ExpenseCollectionAction exte
         // fieldCondition is an array containing [field, value] as a condition: every record.<field> should be equals to <value>
         this.actionMap = {
             'action_submit': {'seq': 995, 'name': 'Submit', 'role': () => true, 'fieldCondition': ['state', 'draft']},
-            'action_approve': {'seq': 996, 'name': 'Approve', 'role': () => this.userIsExpenseTeamApprover, 'fieldCondition': ['state', 'submitted']},
-            'action_refuse': {'seq': 997, 'name': 'Refuse', 'role': () => this.userIsExpenseTeamApprover, 'fieldCondition': ['state', 'submitted']},
+            'action_approve': {'seq': 996, 'name': 'Approve', 'role': () => this.userIsExpenseApprover, 'fieldCondition': ['state', 'submitted']},
+            'action_refuse': {'seq': 997, 'name': 'Refuse', 'role': () => this.userIsExpenseApprover, 'fieldCondition': ['state', 'submitted']},
             'action_pay': {'seq': 998, 'name': 'Pay', 'role': () => true, 'fieldCondition': ['can_pay', true]},
         };
     }

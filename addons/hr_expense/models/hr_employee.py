@@ -43,6 +43,17 @@ class HrEmployee(models.Model):
     def _get_user_m2o_to_empty_on_archived_employees(self):
         return super()._get_user_m2o_to_empty_on_archived_employees() + ['expense_manager_id']
 
+    def _get_approver_fields(self):
+        return super()._get_approver_fields() | {'expense_manager_id': 'hr_expense.group_hr_expense_approver'}
+
+    def write(self, vals):
+        old_approvers = self.env['res.users']
+        if 'expense_manager_id' in vals:
+            old_approvers = self.expense_manager_id - self.env['res.users'].browse(vals['expense_manager_id'])
+        res = super().write(vals)
+        old_approvers.sudo()._clean_expense_approvers()
+        return res
+
 
 class HrEmployeePublic(models.Model):
     _inherit = 'hr.employee.public'

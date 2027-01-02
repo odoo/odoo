@@ -142,7 +142,7 @@
                             invisible="nb_attachment &gt;= 1 or not can_pay"/>
 
                     <button name="action_refuse" string="Refuse" invisible="state not in ('submitted', 'approved')" type="object"
-                            groups="hr_expense.group_hr_expense_team_approver" class="o_expense_refuse_manager" data-hotkey="x"/>
+                            groups="hr_expense.group_hr_expense_approver" class="o_expense_refuse_manager" data-hotkey="x"/>
                     <button name="action_reset" string="Reset" type="object" data-hotkey="r" class="o_expense_reset_manager"
                             invisible="not can_reset or state == 'draft'" groups="hr_expense.group_hr_expense_user"/>
                     <!-- v Once the expense is settled, only the users allowed to pay it can reset it -->
