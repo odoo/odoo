@@ -1809,7 +1809,10 @@ Please change the quantity done or the rounding precision in your settings.""",
         # create procurements for make to order moves
         procurement_requests = []
         move_create_proc = self.browse(move_create_proc)
-        quantities = move_create_proc.with_context(consumed_from_stock_dict=consumed_from_stock_dict)._prepare_procurement_qty()
+        qty_move_create_proc = move_create_proc.with_context(consumed_from_stock_dict=consumed_from_stock_dict)
+        # with_context may return an existing environment holding another, equal dict
+        consumed_from_stock_dict = qty_move_create_proc.env.context['consumed_from_stock_dict']
+        quantities = qty_move_create_proc._prepare_procurement_qty()
         for move, quantity in zip(move_create_proc, quantities):
             values = move._prepare_procurement_values()
             origin = move._prepare_procurement_origin()
