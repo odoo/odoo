@@ -144,6 +144,7 @@ export class CustomerAddress extends Interaction {
         ))
         if (result.redirectUrl) {
             redirect(result.redirectUrl);
+            return new Promise(() => {}); // keep the button locked until the page unloads
         } else {
             // Highlight missing/invalid form values
             this.el.querySelectorAll('.is-invalid').forEach(element => {
