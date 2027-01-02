@@ -1,5 +1,6 @@
+import { usePlugin } from "@odoo/owl";
+import { BootstrapInstance } from "@web/core/utils/bootstrap_plugin";
 import { _t } from "@web/core/l10n/translation";
-import { renderToElement } from "@web/core/utils/render";
 import { rpc } from "@web/core/network/rpc";
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
@@ -9,26 +10,40 @@ import { isEmail } from "@web/core/utils/strings";
 export class WebsiteEventTrackReminder extends Interaction {
     static selector = ".o_wetrack_js_reminder";
 
+    dynamicSelectors = {
+        ...this.dynamicSelectors,
+        _emailReminderModal: () => this.emailReminderModalEl,
+    };
     dynamicContent = {
         ".o_wetrack_js_reminder_on, .o_wetrack_js_reminder_off": {
             "t-on-click.prevent.stop": this.debounced(this.onReminderToggleClick, 500, true),
         },
+        _emailReminderModal: {
+            "t-on-hidden.bs.modal": () => {
+                if (this.favoriteAddedConfirmation) {
+                    this.notification.add(this.favoriteAddedConfirmation, {type: "info"});
+                }
+            },
+        }
     };
 
     setup() {
         this.notification = this.services.notification;
         this.orm = this.services.orm;
+        this.bootstrap = usePlugin(BootstrapInstance);
         this.trackId = parseInt(this.el.dataset.trackId);
         this.reminderOn = this.el.dataset.reminderOn;
+        this.lastFocusedButtonEl = null;
     }
 
-    async onReminderToggleClick() {
+    async onReminderToggleClick(ev) {
         const reminderOnValue = !this.reminderOn;
         await this._toggleReminder(reminderOnValue);
 
         if (reminderOnValue) {
             this._checkEmailReminder();
         }
+        this.lastFocusedButtonEl = reminderOnValue ? ev.target.closest("button") : null;
     }
 
     async _toggleReminder(reminderOnValue) {
@@ -70,30 +85,30 @@ export class WebsiteEventTrackReminder extends Interaction {
         }
         else if (!sessionStorage.getItem("website_event_track.email_reminder_off")) {
             if (!this.emailReminderForm) {
-                this.emailReminderForm = renderToElement("website_event_track.email_reminder_modal", {"track_id": this.trackId});
+                this.emailReminderForm = this.renderAt(
+                    "website_event_track.email_reminder_modal",
+                    { "track_id": this.trackId },
+                    document.body
+                )[0];
                 this.addListener(this.emailReminderForm.querySelector("#o_wetrack_email_reminder_form"), "submit", this.modalEmailReminderSubmit);
-                this.addListener(this.emailReminderForm.querySelectorAll(".o_form_button_cancel"), "click", this.modalEmailReminderCancel);
+                this.addListener(this.emailReminderForm.querySelectorAll(".o_form_button_cancel"), "click", this.hideEmailReminderModal);
                 this.addListener(this.emailReminderForm.querySelector(".o_form_button_dont_ask_again"), "click", () => {
                     sessionStorage.setItem("website_event_track.email_reminder_off", "true");
-                    this.modalEmailReminderCancel();
+                    this.hideEmailReminderModal();
                 });
+                this.emailReminderModalEl = this.emailReminderForm.querySelector(".modal");
             }
-            this.insert(this.emailReminderForm, document.body);
+            this.bootstrap.getOrCreateInstance(window.Modal, this.emailReminderModalEl).show();
+            this.emailReminderModalEl.focus();
         }
         else if (this.favoriteAddedConfirmation) {
             this.notification.add(this.favoriteAddedConfirmation, {type: "info"});
         }
     }
 
-    modalEmailReminderCancel() {
-        this._modalEmailReminderRemove();
-        if (this.favoriteAddedConfirmation) {
-            this.notification.add(this.favoriteAddedConfirmation, {type: "info"});
-        }
-    }
-
-    _modalEmailReminderRemove() {
-        this.emailReminderForm.remove();
+    hideEmailReminderModal() {
+        this.lastFocusedButtonEl?.previousElementSibling.focus();
+        this.bootstrap.getOrCreateInstance(window.Modal, this.emailReminderModalEl).hide();
     }
 
     modalEmailReminderSubmit(ev) {
@@ -109,7 +124,7 @@ export class WebsiteEventTrackReminder extends Interaction {
         else {
             this.notification.add(_t("Invalid data"), {type: "danger", title: _t("Email Error")});
         }
-        this._modalEmailReminderRemove();
+        this.hideEmailReminderModal();
     }
 
     async _sendEmailReminder(emailTo) {

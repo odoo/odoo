@@ -2,15 +2,15 @@
 <templates id="template" xml:space="preserve">
     <t t-name="website_event_track.email_reminder_modal">
         <div id="modal_email_reminder" class="o_wetrack_js_modal_email_reminder text-start fs-6">
-            <div class="modal fade modal_shown show" data-bs-backdrop="static" data-bs-keyboard="false"
-                 tabindex="-1" aria-labelledby="staticBackdropLabel" style="display: block;" aria-modal="true"
+            <div class="modal fade" data-bs-focus="true"
+                 tabindex="-1" aria-labelledby="modal_email_reminder_title" aria-modal="true"
                  role="dialog">
                 <div class="modal-dialog">
                     <form id="o_wetrack_email_reminder_form"
                           class="js_website_submit_form">
                         <div class="modal-content">
                             <div class="modal-header align-items-center">
-                                <h4 class="modal-title">Successfully added to your favorites</h4>
+                                <h2 id="modal_email_reminder_title" class="modal-title h4">Successfully added to your favorites</h2>
                                 <button type="button" class="btn-close o_form_button_cancel" aria-label="Close"/>
                             </div>
                             <div class="modal-body">
