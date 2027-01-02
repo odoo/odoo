@@ -77,12 +77,12 @@
                 <span t-elif="sponsor.partner_id.image_128" t-field="sponsor.partner_id.image_128" class="o_wevent_online_page_avatar"
                     t-options="{'widget': 'image', 'filename-field': 'partner_name'}"/>
             </div>
-            <div class="o_wevent_sponsor pt-3 d-flex flex-row justify-content-between position-relative">
+            <div class="pt-3 d-flex flex-row justify-content-between position-relative overflow-hidden">
                 <div class="d-flex flex-column">
-                    <div class="d-flex align-items-center">
+                    <div class="d-flex flex-wrap align-items-center column-gap-3">
                         <span t-field="sponsor.name" class="h4 mb-0"/>
-                        <span t-if="sponsor.sponsor_type_id.display_ribbon_style and sponsor.sponsor_type_id.display_ribbon_style != 'no_ribbon'"
-                              t-field="sponsor.sponsor_type_id" t-attf-class="o_ribbon ribbon_#{sponsor.sponsor_type_id.display_ribbon_style} badge ms-3 fw-bold"/>
+                        <span t-out="sponsor.sponsor_type_id.name" class="badge text-wrap"
+                              t-attf-style="--badge-bg: #{sponsor.sponsor_type_bg_color}; --badge-color: #{sponsor.sponsor_type_text_color};"/>
                     </div>
                     <span t-field="sponsor.subtitle"
                         t-att-class="'text-muted %s' % '' if sponsor.hour_from and sponsor.hour_to else 'mb-3'"/>
@@ -151,15 +151,14 @@
                         t-att-href="sponsor_other.website_absolute_url"
                         t-att-data-publish="sponsor_other.website_published and 'on' or 'off'">
                         <t t-if="not sponsor_other.website_published" t-call="website.unpublished_badge" is_minimal_badge="True"/>
-                        <div class="d-flex flex-column align-items-center">
+                        <div class="o_wesponsor_aside_logo d-flex flex-column flex-shrink-0 align-items-center">
                             <img t-if="sponsor_other.partner_id.country_id"
-                            class="o_wesponsor_aside_logo mb-1"
+                            class="w-100 mb-1"
                             t-att-src="sponsor_other.partner_id.country_id.image_url"
                             t-att-alt="sponsor_other.partner_id.country_id.name"/>
-                            <span t-if="sponsor_other.sponsor_type_id.display_ribbon_style not in [False, 'no_ribbon']"
-                                t-att-class="'badge text-white ribbon_%s' % sponsor_other.sponsor_type_id.display_ribbon_style"
-                                t-out="sponsor_other.sponsor_type_id.name"/>
-                            <span t-else="" class="badge text-bg-info"
+                            <span t-att-title="sponsor_other.sponsor_type_id.name"
+                                class="badge mw-100 px-1 fw-medium text-truncate"
+                                t-attf-style="--badge-bg: #{sponsor_other.sponsor_type_bg_color}; --badge-color: #{sponsor_other.sponsor_type_text_color};"
                                 t-out="sponsor_other.sponsor_type_id.name"/>
                         </div>
                         <div class="flex-grow-1 overflow-auto px-2">

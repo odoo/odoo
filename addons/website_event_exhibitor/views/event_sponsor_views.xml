@@ -10,7 +10,7 @@
                 <sheet>
                     <group>
                         <field name="name"/>
-                        <field name="display_ribbon_style"/>
+                        <field name="bg_color" widget="color"/>
                         <field name="sequence" groups="base.group_no_one"/>
                     </group>
                 </sheet>
@@ -25,7 +25,7 @@
             <list editable="bottom" string="Event Sponsor Level">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
-                <field name="display_ribbon_style"/>
+                <field name="bg_color" widget="color"/>
             </list>
         </field>
     </record>
@@ -152,6 +152,9 @@
         <field name="model">event.sponsor</field>
         <field name="arch" type="xml">
             <kanban sample="1">
+                <field name="sponsor_type_id"/>
+                <field name="sponsor_type_bg_color"/>
+                <field name="sponsor_type_text_color"/>
                 <templates>
                     <t t-name="card" class="row g-0">
                         <widget name="web_ribbon" title="Published" bg_color="text-bg-success" invisible="not is_published or not active"/>
@@ -160,7 +163,11 @@
                         </aside>
                         <main class="col ms-3">
                             <field name="name" class="fw-bolder fs-5"/>
-                            <strong>Level: <field name="sponsor_type_id"/></strong>
+                            <div>
+                                <span class="badge rounded-pill"
+                                    t-attf-style="background-color: {{record.sponsor_type_bg_color.raw_value}}; color: {{record.sponsor_type_text_color.raw_value}};"
+                                    t-out="record.sponsor_type_id.value"/>
+                            </div>
                             <field name="exhibitor_type" class="text-muted"/>
                             <field name="partner_email" class="text-truncate"/>
                             <field name="url" class="text-truncate"/>

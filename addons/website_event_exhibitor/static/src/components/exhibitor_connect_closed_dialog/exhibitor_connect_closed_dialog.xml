@@ -55,7 +55,8 @@
                         <div class="d-flex flex-column me-2">
                             <div class="mb4">
                                 <h4 class="d-inline" t-out="this.sponsorData.name"/>
-                                <span class="badge text-bg-primary ms-2"
+                                <span class="badge ms-2 text-wrap"
+                                    t-attf-style="--badge-bg: {{this.sponsorData.sponsor_type_bg_color}}; --badge-color: {{this.sponsorData.sponsor_type_text_color}};"
                                     t-out="this.sponsorData.sponsor_type_name"/>
                             </div>
                             <span class="text-muted" t-if="this.sponsorData.subtitle" t-out="this.sponsorData.subtitle"/>

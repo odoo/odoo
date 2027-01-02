@@ -1,67 +1,54 @@
 /*
- * SPONSORS
- */
-
-.o_wevent_event .o_wevent_sponsor {
-    position: relative;
-    display: inline-block;
-    overflow: hidden;
-}
-
-.o_wevent_event .o_ribbon {
-    font: 12px Sans-Serif;
-    color: #404040;
-    padding-top: 2px;
-    padding-bottom: 2px;
-}
-
-.o_wevent_event .ribbon_Gold {
-    background-color: #FDE21B !important;
-    background-image: -webkit-gradient(linear, left top, left bottom, from(#E9CE0C), to(#FDE21B)) !important;
-    background-image: -webkit-linear-gradient(top, #E9CE0C, #FDE21B) !important;
-    background-image: -moz-linear-gradient(top, #E9CE0C, #FDE21B) !important;
-    background-image: -o-linear-gradient(top, #E9CE0C, #FDE21B) !important;
-}
-
-.o_wevent_event .ribbon_Silver {
-    background-color: #CCCCCC !important;
-    background-image: -webkit-gradient(linear, left top, left bottom, from(#BBBBBB), to(#CCCCCC)) !important;
-    background-image: -webkit-linear-gradient(top, #BBBBBB, #CCCCCC) !important;
-    background-image: -moz-linear-gradient(top, #BBBBBB, #CCCCCC) !important;
-    background-image: -o-linear-gradient(top, #BBBBBB, #CCCCCC) !important;
-}
-
-.o_wevent_event .ribbon_Bronze {
-    background-color: #DB9141 !important;
-    background-image: -webkit-gradient(linear, left top, left bottom, from(#C2792A), to(#DB9141)) !important;
-    background-image: -webkit-linear-gradient(top, #C2792A, #DB9141) !important;
-    background-image: -moz-linear-gradient(top, #C2792A, #DB9141) !important;
-    background-image: -o-linear-gradient(top, #C2792A, #DB9141) !important;
-}
-
-/*
  * EVENT TOOL: SPONSOR WIDGET
  */
-.o_wevent_event .o_wevent_sponsor_card {
-    position: relative;
-    width: 100px;
-    height: 100px;
-    border: 1px solid var(--gray-200);
-    background-color: var(--white);
-    margin: 0 -1px -1px 0;
-    cursor: pointer;
+.o_wevent_sponsor_sm {
+    --SponsorCard__width: 5rem;
+}
 
-    &:before {
-        content: "";
-        display: block;
-        position: absolute;
-        inset: 0;
-        background-color: var(--o-bs-black);
-        opacity: 0;
-        transition: opacity .3s;
+.o_wevent_sponsor_lg {
+    --SponsorCard__width: 8rem;
+}
+
+.o_wevent_event .o_wevent_sponsor_card {
+    width: var(--SponsorCard__width, 6rem);
+
+    &:hover {
+        --SponsorCard__logo-shadow: var(--box-shadow-sm);
+        --SponsorCard__name-opacity: 1;
     }
 
-    &:hover:before {
-        opacity:.1;
+    .o_wevent_sponsor_logo {
+        --SponsorCard__logo-padding: var(--event-sponsor-padding-bottom, .5rem);
+        --SponsorCard__logo-radius: var(--event-sponsor-border-radius, var(--border-radius));
+
+        aspect-ratio: 1;
+        padding: var(--SponsorCard__logo-padding);
+        border-width: var(--event-sponsor-border-width, var(--border-width));
+        border-style: var(--event-sponsor-border-style, solid);
+        border-color: var(--event-sponsor-border-color, var(--border-color));
+        border-radius: var(--SponsorCard__logo-radius);
+        box-shadow: var(--SponsorCard__logo-shadow, none);
+        transition: box-shadow .15s;
+
+        /* Room for the badge */
+        &:has(> .badge) {
+            padding-top: max(var(--SponsorCard__logo-padding), 1rem);
+        }
+
+        img {
+            border-radius: max(0px, var(--SponsorCard__logo-radius) - var(--SponsorCard__logo-padding));
+        }
+
+        .badge {
+            --badge-padding-y: .2em;
+
+            width: max-content;
+            max-width: 90%;
+        }
+    }
+
+    .o_wevent_sponsor_name {
+        opacity: var(--SponsorCard__name-opacity, .75);
+        transition: opacity .15s;
     }
 }

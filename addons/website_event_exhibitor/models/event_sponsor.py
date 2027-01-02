@@ -29,7 +29,9 @@ class EventSponsor(models.Model):
     event_id = fields.Many2one('event.event', 'Event', required=True, index=True)
     sponsor_type_id = fields.Many2one(
         'event.sponsor.type', 'Sponsorship Level',
-        default=lambda self: self._default_sponsor_type_id(), required=True, bypass_search_access=True)
+        default=lambda self: self._default_sponsor_type_id(), required=True, index=True, bypass_search_access=True)
+    sponsor_type_bg_color = fields.Char(related='sponsor_type_id.bg_color')
+    sponsor_type_text_color = fields.Char(related='sponsor_type_id.text_color')
     url = fields.Char('Sponsor Website', compute='_compute_url', readonly=False, store=True)
     sequence = fields.Integer('Sequence')
     active = fields.Boolean(default=True, tracking=True)
