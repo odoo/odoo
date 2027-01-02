@@ -1,5 +1,8 @@
 import { useEditor } from "@html_editor/editor";
-import { LocalOverlayContainer } from "@html_editor/local_overlay_container";
+import {
+    LocalOverlayContainer,
+    LocalOverlayContainerPlugin,
+} from "@html_editor/local_overlay_container";
 import { isVisible } from "@html_editor/utils/dom_info";
 import { loadIframe, loadIframeBundles } from "@mail/convert_inline/iframe_utils";
 import {
@@ -10,6 +13,7 @@ import {
     useProps,
     signal,
     proxy,
+    providePlugins,
     t,
     useEffect,
     useScope,
@@ -18,7 +22,6 @@ import { LazyComponent } from "@web/core/lazy_component";
 import { isBrowserSafari } from "@web/core/browser/feature_detection";
 import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
-import { uniqueId } from "@web/core/utils/functions";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { renderToFragment } from "@web/core/utils/render";
 import { closestScrollableY } from "@web/core/utils/scrolling";
@@ -59,9 +62,8 @@ export class MassMailingIframe extends Component {
 
     setup() {
         this.ui = useService("ui");
-        this.overlayRef = signal.ref();
+        providePlugins([LocalOverlayContainerPlugin]);
         this.isRTL = localization.direction === "rtl";
-        this.localOverlayContainerKey = uniqueId("mass_mailing_iframe");
         this.state = proxy({
             showFullscreen: this.props.showFullscreen && !this.ui.isSmall,
             isMobile: false,
@@ -291,10 +293,6 @@ export class MassMailingIframe extends Component {
         if (this.scope.isDestroyed()) {
             return;
         }
-        this.editor.config.localOverlayContainers = {
-            key: this.localOverlayContainerKey,
-            ref: this.overlayRef,
-        };
         this.editor.attachTo(
             this.iframeRef().contentDocument.body.querySelector(IFRAME_VALUE_SELECTOR)
         );
@@ -327,7 +325,6 @@ export class MassMailingIframe extends Component {
     getBuilderProps() {
         const onEditorReady = this.props.config.onEditorReady;
         return {
-            overlayRef: this.overlayRef,
             iframeLoaded: this.iframeLoaded.promise,
             snippetsName: "mass_mailing.email_designer_snippets",
             config: {
@@ -358,7 +355,6 @@ export class MassMailingIframe extends Component {
             getThemeTab: () =>
                 odoo.loader.modules.get("@mass_mailing/builder/tabs/design_tab").DesignTab,
             themeTabDisplayName: _t("Design"),
-            localOverlayContainerKey: this.localOverlayContainerKey,
         };
     }
 
