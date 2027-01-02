@@ -1,6 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import datetime
-from collections import defaultdict
 from zoneinfo import ZoneInfo
 
 from odoo import models
@@ -27,9 +26,7 @@ class HrVersion(models.Model):
             ('date_to', '>=', start_dt.astimezone(datetime.UTC).replace(tzinfo=None)),
             ('l10n_fr_date_to_changed', '=', True),
         ])
-        leaves_per_employee = defaultdict(lambda: self.env['hr.leave'])
-        for leave in all_leaves:
-            leaves_per_employee[leave.employee_id] |= leave
+        leaves_per_employee = all_leaves.grouped('employee_id')
         for version in fr_versions:
             employee = version.employee_id
             company = version.company_id
@@ -37,7 +34,7 @@ class HrVersion(models.Model):
             resource = employee.resource_id
             tz = ZoneInfo(version._get_tz())
 
-            for leave in leaves_per_employee[employee]:
+            for leave in leaves_per_employee.get(employee, self.env['hr.leave']):
                 leave_start_dt = max(start_dt, leave.date_from.astimezone(tz))
                 leave_end_dt_fr = min(end_dt, leave.date_to.astimezone(tz))
 

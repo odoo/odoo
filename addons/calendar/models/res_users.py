@@ -24,13 +24,12 @@ class ResUsers(models.Model):
 
     @api.depends('calendar_user_ids')
     def _compute_calendar_ids(self):
-        calendar_user_records = self.env['calendar.user'].sudo().search([('user_id', 'in', self.ids)])
+        user2calendar = self.env['calendar.user'].sudo().search([('user_id', 'in', self.ids)]).grouped('user_id')
         for user in self:
-            user.calendar_ids = calendar_user_records.filtered(lambda l: l.user_id.id == user.id).calendar_id
-            user.owned_calendar_ids = calendar_user_records.filtered(
-                lambda l: l.user_id.id == user.id and l.access_role == 'owner').calendar_id
-            user.writable_calendar_ids = calendar_user_records.filtered(
-                lambda l: l.user_id.id == user.id and l.access_role in ('owner', 'writer')).calendar_id
+            user_records = user2calendar.get(user, self.env['calendar.user'])
+            user.calendar_ids = user_records.calendar_id
+            user.owned_calendar_ids = user_records.filtered(lambda l: l.access_role == 'owner').calendar_id
+            user.writable_calendar_ids = user_records.filtered(lambda l: l.access_role in ('owner', 'writer')).calendar_id
 
     @api.model
     def _find_or_create_primary_calendar(self):

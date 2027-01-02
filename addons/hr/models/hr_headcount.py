@@ -1,7 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from collections import defaultdict
-
 from odoo import api, fields, models
 
 
@@ -76,11 +74,10 @@ class HrHeadcount(models.Model):
         # Only keep the versions effective during the period (not the amendments before or after it)
         versions = versions.filtered(lambda v: v._is_overlapping_period(self.date_from, self.date_to))
 
-        versions_by_employee_id = defaultdict(lambda: self.env['hr.version'])
+        versions_by_employee_id = versions.grouped(lambda version: version.employee_id.id)
         working_rates = set()
         work_rates_by_version = {}
         for version in versions:
-            versions_by_employee_id[version.employee_id.id] |= version
             hours_per_week = round(version.resource_calendar_id.hours_per_week, 2)
             working_rates.add(hours_per_week)
             work_rates_by_version[version.id] = hours_per_week
