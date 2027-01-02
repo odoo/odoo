@@ -431,7 +431,7 @@ class PosConfig(models.Model):
     def _compute_statistics_for_session(self):
         for config in self:
             session = config.session_ids.filtered(lambda s: s.state != 'closed')
-            session_record = session[0] if session else None
+            session_record = session[0].with_prefetch() if session else None
             if not session_record or not session_record.exists():
                 config.statistics_for_current_session = False
                 continue
