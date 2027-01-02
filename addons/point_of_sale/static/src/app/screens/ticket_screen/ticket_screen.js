@@ -119,13 +119,25 @@ export class TicketScreen extends Component {
             }
         }
     }
-    onPresetSelected(preset) {
+    async onPresetSelected(preset) {
+        const page = this.state.page;
         if (this.state.selectedPreset === preset) {
             this.state.selectedPreset = null;
         } else {
             this.state.selectedPreset = preset;
-            const firstFilteredOrder = this.getFilteredOrderList()[0];
+        }
 
+        if (this.state.filter === "SYNCED") {
+            this.pos.screenState.ticketSCreen.totalCount = 0;
+            this.pos.screenState.ticketSCreen.offsetByDomain = {};
+            await this._fetchSyncedOrdersToPage(page);
+        } else {
+            this.getFilteredOrderList();
+            this.state.page = Math.min(page, Math.max(this.getNbrPages(), 1));
+        }
+
+        if (this.state.selectedPreset) {
+            const firstFilteredOrder = this.getFilteredOrderList()[0];
             if (firstFilteredOrder) {
                 this.onClickOrder(firstFilteredOrder);
             }
@@ -135,12 +147,16 @@ export class TicketScreen extends Component {
         this.pos.printReceipt({ order: order });
     }
     async onFilterSelected(selectedFilter) {
+        const page = this.state.page;
         this.state.filter = selectedFilter;
         this.pos.screenState.ticketSCreen.totalCount = 0;
         this.pos.screenState.ticketSCreen.offsetByDomain = {};
 
         if (this.state.filter == "SYNCED") {
-            await this._fetchSyncedOrders();
+            await this._fetchSyncedOrdersToPage(page);
+        } else {
+            this.getFilteredOrderList();
+            this.state.page = Math.min(page, Math.max(this.getNbrPages(), 1));
         }
     }
     getNumpadButtons() {
@@ -404,6 +420,12 @@ export class TicketScreen extends Component {
 
     async onDeleteOrder(order) {
         await this.pos.onDeleteOrder(order);
+        if (this.state.filter !== "SYNCED") {
+            // Recompute the total before clamping the page. Otherwise deleting the last
+            // order on a page can leave the ticket screen at an empty, out-of-range page.
+            this.getFilteredOrderList();
+            this.state.page = Math.min(this.state.page, Math.max(this.getNbrPages(), 1));
+        }
         this.setSelectedOrder(this.pos.getOrder());
     }
 
@@ -800,28 +822,30 @@ export class TicketScreen extends Component {
     //#region SEARCH SYNCED ORDERS
     _computeSyncedOrdersDomain() {
         let { fieldName, searchTerm } = this.state.search;
-        if (!searchTerm) {
-            return [];
-        }
-        const searchField = this._getSearchFields()[fieldName];
-        if (searchField && searchField.modelFields && searchField.modelFields.length > 0) {
-            if (searchField.formatSearch) {
-                searchTerm = searchField.formatSearch(searchTerm);
-            }
-            const domain = [];
-            for (const modelField of searchField.modelFields) {
-                domain.unshift([modelField, "ilike", `%${searchTerm}%`]);
-                if (domain.length > 1) {
-                    domain.unshift("|");
+        const domain = [];
+
+        if (searchTerm) {
+            const searchField = this._getSearchFields()[fieldName];
+            if (searchField && searchField.modelFields && searchField.modelFields.length > 0) {
+                if (searchField.formatSearch) {
+                    searchTerm = searchField.formatSearch(searchTerm);
+                }
+                for (const modelField of searchField.modelFields) {
+                    domain.unshift([modelField, "ilike", `%${searchTerm}%`]);
+                    if (domain.length > 1) {
+                        domain.unshift("|");
+                    }
                 }
             }
             if (this.state.search.partnerId && this.state.search.fieldName === "PARTNER") {
                 domain.unshift(["partner_id.id", "in", [this.state.search.partnerId]]);
             }
-            return domain;
-        } else {
-            return [];
         }
+
+        if (this.state.selectedPreset) {
+            domain.push(["preset_id", "=", this.state.selectedPreset.id]);
+        }
+        return domain;
     }
     /**
      * Fetches the done orders from the backend that needs to be shown.
@@ -871,6 +895,27 @@ export class TicketScreen extends Component {
             await this.pos.data.loadServerOrders([
                 ["id", "in", Array.from(new Set(idsNotInCacheOrOutdated))],
             ]);
+        }
+    }
+
+    async _fetchSyncedOrdersToPage(page) {
+        await this._fetchSyncedOrders();
+        this.state.page = Math.min(page, Math.max(this.getNbrPages(), 1));
+
+        const screenState = this.pos.screenState.ticketSCreen;
+        const domain = this._computeSyncedOrdersDomain();
+        const domainKey = JSON.stringify(domain);
+        const targetOffset = this.state.page * this.state.nbrByPage;
+
+        while (
+            screenState.offsetByDomain[domainKey] < targetOffset &&
+            screenState.offsetByDomain[domainKey] < screenState.totalCount
+        ) {
+            const offset = screenState.offsetByDomain[domainKey];
+            await this._fetchSyncedOrders();
+            if (screenState.offsetByDomain[domainKey] === offset) {
+                break;
+            }
         }
     }
     //#endregion
