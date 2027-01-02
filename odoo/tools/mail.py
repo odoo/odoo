@@ -580,6 +580,8 @@ def html2plaintext(
     if len(source):
         tree = source[0]
 
+    etree.strip_elements(tree, 'style', with_tail=False)
+
     url_index = []
     linkrefs = itertools.count(1)
     if include_references:
