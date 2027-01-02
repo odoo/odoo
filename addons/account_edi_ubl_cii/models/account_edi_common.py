@@ -2161,7 +2161,6 @@ class AccountEdiCommon(models.AbstractModel):
                 precision_digits=currency.decimal_places,
                 delta_amount=delta_tax_amount_currency,
                 target_factors=target_factors,
-                allow_negative_factors=True,
             )
             for target_factor, amount_to_distribute in zip(target_factors, amounts_to_distribute):
                 tax_data = target_factor['tax_data']
@@ -2176,6 +2175,11 @@ class AccountEdiCommon(models.AbstractModel):
                 'amount_currency': to_update['amount_currency'],
                 'balance': to_update['balance'],
             }))
+        # A tax whose amount was zero has no tax line yet, and a tax whose amount becomes zero doesn't need one anymore.
+        for tax_line_vals in tax_results['tax_lines_to_delete']:
+            line_ids_commands.append(Command.delete(tax_line_vals['record'].id))
+        for tax_line_vals in tax_results['tax_lines_to_add']:
+            line_ids_commands.append(Command.create({**tax_line_vals, 'display_type': 'tax'}))
 
         container = {'records': invoice}
         with (

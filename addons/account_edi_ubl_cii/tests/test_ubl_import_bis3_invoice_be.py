@@ -307,3 +307,41 @@ class TestUblImportBis3InvoiceBE(TestUblBis3Common, TestUblCiiBECommon):
             'amount_tax': 7.16,
             'amount_total': 42.95,
         }])
+
+    def test_import_negative_tax_subtotal(self):
+        """ The tax amounts must be aligned on the file even when the returned goods exceed the bought ones for a tax. """
+        self.env.company.tax_calculation_rounding_method = 'round_per_line'
+        tax_21 = self.percent_tax(21.0, type_tax_use='purchase')
+        tax_6 = self.percent_tax(6.0, type_tax_use='purchase')
+
+        invoice = self._import_invoice_as_attachment_on(test_name='test_import_negative_tax_subtotal')
+
+        # Computed per line, the 6% tax is -1.81 + 0.60 = -1.21 but the file says -20.03 * 6% = -1.20.
+        self.assertRecordValues(invoice.line_ids.filtered('tax_line_id').sorted('amount_currency'), [
+            {'tax_line_id': tax_6.id, 'amount_currency': -1.20},
+            {'tax_line_id': tax_21.id, 'amount_currency': 21.00},
+        ])
+        self.assertRecordValues(invoice, [{
+            'amount_untaxed': 79.97,
+            'amount_tax': 19.80,
+            'amount_total': 99.77,
+        }])
+
+    def test_import_null_computed_tax_subtotal(self):
+        """ The tax amounts must be aligned on the file even when no tax line exists yet because the computed tax is zero. """
+        self.env.company.tax_calculation_rounding_method = 'round_per_line'
+        tax_21 = self.percent_tax(21.0, type_tax_use='purchase')
+        tax_6 = self.percent_tax(6.0, type_tax_use='purchase')
+
+        invoice = self._import_invoice_as_attachment_on(test_name='test_import_null_computed_tax_subtotal')
+
+        # Computed per line, the 21% tax is 2.11 + 2.11 - 4.22 = 0.00 but the file says 0.04 * 21% = 0.01.
+        self.assertRecordValues(invoice.line_ids.filtered('tax_line_id').sorted('amount_currency'), [
+            {'tax_line_id': tax_21.id, 'amount_currency': 0.01, 'balance': 0.01},
+            {'tax_line_id': tax_6.id, 'amount_currency': 6.00, 'balance': 6.00},
+        ])
+        self.assertRecordValues(invoice, [{
+            'amount_untaxed': 100.04,
+            'amount_tax': 6.01,
+            'amount_total': 106.05,
+        }])
