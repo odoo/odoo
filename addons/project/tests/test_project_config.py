@@ -17,9 +17,13 @@ class TestProjectConfig(TestProjectCommon):
         enabled when the 'Project Stage' feature is enabled.
         """
         self.Settings.create({"group_project_stages": True}).execute() # enabling feature
-        menu_ids = set([self.env.ref('project.menu_projects').id, self.env.ref('project.menu_projects_config').id])
-        menu_loaded = set(self.env['ir.ui.menu']._load_menus_blacklist())
-        self.assertTrue(menu_ids.issubset(menu_loaded), "The menu project and menu projects config should be loaded")
+        menus = self.env['ir.ui.menu'].with_user(self.user_projectmanager).load_menus(False)
+        for xmlid in (
+            'project.menu_projects', 'project.menu_projects_group_stage',
+            'project.menu_projects_config', 'project.menu_projects_config_group_stage',
+            'project.menu_project_config_project_stage',
+        ):
+            self.assertIn(self.env.ref(xmlid).id, menus, f"The menu {xmlid} should be loaded")
 
     def test_copy_project_manager_embedded_config_as_default(self):
         """

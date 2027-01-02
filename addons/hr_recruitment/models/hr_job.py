@@ -493,6 +493,15 @@ class HrJob(models.Model):
         return action
 
     @api.model
+    def _action_open_job_positions(self):
+        """ Return the action of the menu "By Job Positions": all the job
+        positions for the recruitment officers, and only those the user
+        interviews for the interviewers. """
+        if self.env.user.has_group('hr_recruitment.group_hr_recruitment_user'):
+            return self.env['ir.actions.act_window']._for_xml_id('hr_recruitment.action_hr_job')
+        return self.env['ir.actions.act_window']._for_xml_id('hr_recruitment.action_hr_job_interviewer')
+
+    @api.model
     def _action_load_recruitment_scenario(self):
 
         admin_user = self.env.ref('base.user_admin')

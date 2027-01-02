@@ -70,6 +70,18 @@ class ResCompany(models.CachedModel):
         'name', 'active', 'sequence', 'currency_id', 'parent_id', 'parent_path', 'partner_id',
     )
 
+    @property
+    def _clear_cache_on_fields(self):
+        # also the fields that the visibility of menus depends on
+        return {
+            *super()._clear_cache_on_fields,
+            *(
+                condition.field_expr.split('.')[0]
+                for domain in self.env['ir.ui.menu']._load_menus_company_domains().values()
+                for condition in Domain(domain).iter_conditions()
+            ),
+        }
+
     def copy(self, default=None):
         raise UserError(self.env._('Duplicating a company is not allowed. Please create a new company instead.'))
 

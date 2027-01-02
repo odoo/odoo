@@ -54,7 +54,7 @@ class LoggerProxy:
 class IrActionsActions(models.Model):
     _name = 'ir.actions.actions'
     _description = 'Action'
-    _clear_cache_name = 'default'  # self.get_bindings() depends on action records
+    _clear_cache_name = 'stable'  # self.get_bindings() and menus depend on action records
     _table = 'ir_actions'
     _order = 'name, id'
     _allow_sudo_commands = False
