@@ -1100,8 +1100,9 @@ def _get_lang(frame, default_lang='') -> str:
             return lang
         # we found the env, in case we fail, just log in debug
         log_level = logging.DEBUG
-    # get from request?
-    if (req := odoo.http.request) and (env := req.env) and (lang := env.lang):
+    # get from request? not for a job, which doesn't run for the user of the request
+    is_job = local_env and local_env.transaction.default_lang
+    if not is_job and (req := odoo.http.request) and (env := req.env) and (lang := env.lang):
         return lang
     # Last resort: attempt to guess the language of the user
     # Pitfall: some operations are performed in sudo mode, and we

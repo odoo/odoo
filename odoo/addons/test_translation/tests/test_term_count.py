@@ -1,9 +1,12 @@
+from types import SimpleNamespace
+from unittest.mock import patch
+
 from markupsafe import Markup
 
 from odoo.tests import common, tagged
 from odoo.tools.misc import mute_logger, file_path
 from odoo.tools.translate import TranslationModuleReader, TranslationRecordReader, code_translations, CodeTranslations, PYTHON_TRANSLATION_COMMENT, JAVASCRIPT_TRANSLATION_COMMENT, translation_file_reader
-from odoo import Command
+from odoo import Command, _
 from odoo.addons.base.models.ir_fields import BOOLEAN_TRANSLATIONS
 
 
@@ -271,6 +274,29 @@ class TestImport(common.TransactionCase):
 
 @tagged('post_install', '-at_install')
 class TestTranslationFlow(common.TransactionCase):
+
+    def test_cron_translates_in_language_of_its_user(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        self.env.user.lang = 'fr_FR'
+        cron = self.env['ir.cron'].create({
+            'name': 'Test translation',
+            'model_id': self.env['ir.model']._get_id('ir.cron'),
+            'user_id': self.env.uid,
+        })
+        translations = []
+
+        def run(self):
+            translations.extend([_('Code, English'), self.env._('Code, English')])
+
+        # Scheduled, then run manually by someone using Odoo in English
+        for request in (None, SimpleNamespace(env=self.env(context={'lang': 'en_US'}))):
+            with (
+                patch('odoo.http.request', request),
+                patch.object(self.env.registry['ir.actions.server'], 'run', run),
+                self.registry_test_mode(),
+            ):
+                cron.method_direct_trigger()
+        self.assertEqual(translations, ['Code, Français'] * 4)
 
     def test_export_pot(self):
         module_name = 'test_translation'
