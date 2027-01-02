@@ -249,6 +249,37 @@ class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
 
         self.assertEqual(payment_values["minor_amount"], amount_without_delivery)
 
+    def test_express_checkout_total_deducts_free_shipping_once(self):
+        """Test that the total of the express checkout form matches the order with free shipping."""
+        self.free_delivery.action_archive()
+        program = (
+            self
+            .env["loyalty.program"]
+            .sudo()
+            .create({
+                "name": "Free Shipping",
+                "program_type": "promo_code",
+                "rule_ids": [Command.create({"code": "FREE", "minimum_amount": 0})],
+                "reward_ids": [Command.create({"reward_type": "shipping"})],
+            })
+        )
+        self.cart._try_apply_code("FREE")
+        self.cart._apply_program_reward(program.reward_ids, program.coupon_ids)
+
+        self.authenticate(None, None, session_extra={"sale_order_id": self.cart.id})
+        result = self.make_jsonrpc_request(
+            self.Controller._express_checkout_delivery_route,
+            {"partial_delivery_address": {"city": "Ramillies", "zip": "1367", "country": "BE"}},
+        )
+
+        # Same sum as in the form
+        form_total = (
+            result["adjusted_minor_amount"]
+            + result["delivery_methods"][0]["minorAmount"]
+            + result["delivery_discount_minor_amount"]
+        )
+        self.assertEqual(form_total, round(self.cart.amount_total * 100))
+
     def test_prevent_unarchive_when_conflicting_active_program_exists_on_same_website(self):
         """Unarchiving a program should fail if another active program already has the same
         rule code on the same website.

@@ -288,7 +288,8 @@ class SaleOrder(models.Model):
         return super()._get_update_prices_lines().filtered(lambda line: not line.is_donation)
 
     def _get_amount_total_excluding_delivery(self):
-        return sum(self._get_non_delivery_lines().mapped("price_total"))
+        delivery_lines = self.order_line - self._get_non_delivery_lines()
+        return self.amount_total - sum(delivery_lines.mapped("price_total"))
 
     def _get_order_tracking_info(self):
         """Return base GA4 tracking payload for cart, payment, and purchase events.
