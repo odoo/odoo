@@ -69,6 +69,20 @@
                         </td>
                     </tr>
                 </t>
+                <tr t-if="this.props.calcData.alternative_products?.length">
+                    <td colspan="2">
+                        <strong>Alternatives</strong>
+                        <ul class="list-unstyled mb-0">
+                            <li t-foreach="this.props.calcData.alternative_products" t-as="alt" t-key="alt.id" class="d-flex justify-content-between gap-3">
+                                <t t-if="alt.is_storable">
+                                    <a href="#" t-on-click.prevent="() => this.openAlternativeForecast(alt.id)" t-out="alt.display_name"/>
+                                    <b t-out="alt.virtual_available" t-att-class="alt.will_be_fulfilled ? 'text-success' : 'text-danger'"/>
+                                </t>
+                                <span t-else="" t-out="alt.display_name"/>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
             </tbody>
         </table>
         <button t-if="!this.props.record.data.is_mto" class="text-start btn btn-link"

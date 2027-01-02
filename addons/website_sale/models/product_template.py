@@ -99,14 +99,8 @@ class ProductTemplate(models.Model):
     )
 
     alternative_product_ids = fields.Many2many(
-        string="Similar Products",
         help="Suggest alternatives to your customer (upsell strategy)."
         " Those products show up on the product page.",
-        comodel_name="product.template",
-        relation="product_alternative_rel",
-        column1="src_id",
-        column2="dest_id",
-        check_company=True,
     )
     accessory_product_ids = fields.Many2many(
         string="Accessories",
