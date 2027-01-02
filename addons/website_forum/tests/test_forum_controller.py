@@ -156,3 +156,188 @@ class TestForumController(TestForumCommon, HttpCase):
         self.assertNotIn(hidden_question.name, [item['name'] for item in items])
         for item in items:
             self.assertTrue(item['url'].startswith(f'{self.base_url()}/fr/forum/'))
+
+    def test_answer_url_redirects_to_localized_question(self):
+        """ Answers have no page of their own: their URL is the question's one,
+        with an anchor on the answer. Former answer URLs (using the answer's own
+        slug) must redirect there in a single hop, keeping the visitor's language
+        (they used to drop it, causing a second redirect to the default one). """
+        lang_fr = self.env['res.lang']._activate_lang('fr_FR')
+        self.base_website.language_ids = self.env.ref('base.lang_en') + lang_fr
+        self.forum.with_context(lang='fr_FR').name = 'Super forum'
+
+        user = self.user_employee_2
+        user.karma = KARMA['post']
+        question = self.env['forum.post'].with_user(user).create({
+            'name': 'Here a good question',
+            'content': 'How?',
+            'forum_id': self.forum.id,
+        })
+        answer = self.env['forum.post'].with_user(user).create({
+            'name': 'Here is an even greater answer',
+            'content': '42',
+            'forum_id': self.forum.id,
+            'parent_id': question.id,
+        })
+        slug = self.env['ir.http']._slug
+        forum_slug = slug(self.forum)
+        forum_slug_fr = slug(self.forum.with_context(lang='fr_FR'))
+        self.assertNotEqual(forum_slug, forum_slug_fr)
+
+        self.assertEqual(
+            answer.website_url,
+            f'/forum/{forum_slug}/{slug(question)}#answer-{answer.id}',
+        )
+
+        for old_url, expected_location in [
+            (
+                f'/forum/{forum_slug}/{slug(answer)}',
+                f'/forum/{forum_slug}/{slug(question)}#answer-{answer.id}',
+            ),
+            (
+                f'/fr/forum/{forum_slug_fr}/{slug(answer)}',
+                f'/fr/forum/{forum_slug_fr}/{slug(question)}#answer-{answer.id}',
+            ),
+        ]:
+            with self.subTest(old_url=old_url):
+                res = self.url_open(old_url, allow_redirects=False)
+                self.assertEqual(res.status_code, 301)
+                self.assertURLEqual(res.headers['Location'], expected_location)
+
+    def test_legacy_question_url_redirects_to_localized_question(self):
+        """ Pre-v14 question URLs (/forum/<forum>/question/<question>) must
+        redirect to the question page in a single hop, keeping the visitor's
+        language (they used to drop it, causing a second redirect to the
+        default one). """
+        lang_fr = self.env['res.lang']._activate_lang('fr_FR')
+        self.base_website.language_ids = self.env.ref('base.lang_en') + lang_fr
+        self.forum.with_context(lang='fr_FR').name = 'Super forum'
+
+        user = self.user_employee_2
+        user.karma = KARMA['post']
+        question = self.env['forum.post'].with_user(user).create({
+            'name': 'Here a good question',
+            'content': 'How?',
+            'forum_id': self.forum.id,
+        })
+        slug = self.env['ir.http']._slug
+        forum_slug = slug(self.forum)
+        forum_slug_fr = slug(self.forum.with_context(lang='fr_FR'))
+        self.assertNotEqual(forum_slug, forum_slug_fr)
+
+        for old_url, expected_location in [
+            (
+                f'/forum/{forum_slug}/question/{slug(question)}',
+                f'/forum/{forum_slug}/{slug(question)}',
+            ),
+            (
+                f'/fr/forum/{forum_slug_fr}/question/{slug(question)}',
+                f'/fr/forum/{forum_slug_fr}/{slug(question)}',
+            ),
+        ]:
+            with self.subTest(old_url=old_url):
+                res = self.url_open(old_url, allow_redirects=False)
+                self.assertEqual(res.status_code, 301)
+                self.assertURLEqual(res.headers['Location'], expected_location)
+
+    def test_question_page_jsonld_answer_urls(self):
+        """ Answers' JSON-LD `url` must point there (with an anchor on the answer), and
+        their `@id` must derive from the question URL like the other `@id` of the page. """
+        user = self.user_employee_2
+        user.karma = KARMA['post']
+        question = self.env['forum.post'].with_user(user).create({
+            'name': 'Here a good question',
+            'content': 'How?',
+            'forum_id': self.forum.id,
+        })
+        answer = self.env['forum.post'].with_user(user).create({
+            'name': 'Here is an even greater answer',
+            'content': '42',
+            'forum_id': self.forum.id,
+            'parent_id': question.id,
+        })
+        slug = self.env['ir.http']._slug
+        question_url = f'{self.base_url()}/forum/{slug(self.forum)}/{slug(question)}'
+
+        for mode, page_type, get_reply, reply_type in [
+            ('questions', 'QAPage', lambda node: node['mainEntity']['suggestedAnswer'][0], 'answer'),
+            ('discussions', 'DiscussionForumPosting', lambda node: node['comment'][0], 'comment'),
+        ]:
+            with self.subTest(mode=mode):
+                self.forum.mode = mode
+                res = self.url_open(question_url)
+                res.raise_for_status()
+                root = html.fromstring(res.content)
+                jsonld = json.loads(root.xpath('//script[@type="application/ld+json"]')[0].text)
+                page_node = next(node for node in jsonld['@graph'] if node['@type'] == page_type)
+                reply = get_reply(page_node)
+                self.assertEqual(reply['url'], f'{question_url}#answer-{answer.id}')
+                self.assertEqual(reply['@id'], f'{question_url}/#{reply_type}-{answer.id}')
+
+    def test_profile_page_post_links(self):
+        """ Links to forum posts from the profile page (answers and votes tabs)
+        must be the canonical URL of the post: answers link to their question
+        page, with an anchor on the answer. They used to link to the answer's
+        own URL with a trailing slash before the anchor, which search engines
+        crawl without the anchor, leading to redirects. """
+        self.user_admin.karma = KARMA['upv']
+        self.user_employee_2.karma = KARMA['post']
+        question = self.env['forum.post'].with_user(self.user_employee_2).create({
+            'name': 'Here a good question',
+            'content': 'How?',
+            'forum_id': self.forum.id,
+        })
+        other_answer, admin_answer = (
+            self.env['forum.post'].with_user(user).create({
+                'name': 'Here is an even greater answer',
+                'content': '42',
+                'forum_id': self.forum.id,
+                'parent_id': question.id,
+            }) for user in (self.user_employee_2, self.user_admin)
+        )
+        self.env['forum.post.vote'].with_user(self.user_admin).create([
+            {'post_id': post.id, 'vote': '1'} for post in (question, other_answer)
+        ])
+
+        self.authenticate('admin', 'admin')
+        res = self.url_open(f'/profile/user/{self.user_admin.id}')
+        res.raise_for_status()
+        hrefs = set(html.fromstring(res.content).xpath('//a[contains(@href, "/forum/")]/@href'))
+
+        question_url = f'/forum/{self.env["ir.http"]._slug(self.forum)}/{self.env["ir.http"]._slug(question)}'
+        expected_urls = {
+            question_url,  # vote on the question
+            f'{question_url}#answer-{other_answer.id}',  # vote on an answer
+            f'{question_url}#answer-{admin_answer.id}',  # own answer
+        }
+        self.assertLessEqual(expected_urls, hrefs)
+        for href in hrefs:
+            self.assertNotIn('/#', href)
+
+    def test_mark_as_offensive_redirects_to_localized_answer(self):
+        """ Marking an answer as offensive must redirect to the answer on its
+        question page, in the moderator's language, in a single hop. """
+        lang_fr = self.env['res.lang']._activate_lang('fr_FR')
+        self.base_website.language_ids = self.env.ref('base.lang_en') + lang_fr
+        self.forum.with_context(lang='fr_FR').name = 'Super forum'
+        self.user_admin.karma = KARMA['moderate']
+
+        slug = self.env['ir.http']._slug
+        forum_slug_fr = slug(self.forum.with_context(lang='fr_FR'))
+        self.assertNotEqual(slug(self.forum), forum_slug_fr)
+
+        self.authenticate('admin', 'admin')
+        res = self.url_open(
+            f'/fr/forum/{forum_slug_fr}/post/{slug(self.answer)}/mark_as_offensive',
+            data={
+                'reason_id': self.env.ref('website_forum.reason_8').id,
+                'csrf_token': self.csrf_token(),
+            },
+            allow_redirects=False,
+        )
+        self.assertEqual(res.status_code, 303)
+        self.assertURLEqual(
+            res.headers['Location'],
+            f'/fr/forum/{forum_slug_fr}/{slug(self.post)}#answer-{self.answer.id}',
+        )
+        self.assertEqual(self.answer.state, 'offensive')
