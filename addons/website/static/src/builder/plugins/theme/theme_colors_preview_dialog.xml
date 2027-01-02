@@ -4,10 +4,25 @@
 <t t-name="website.ThemeColorsPreviewDialog">
     <Dialog title.translate="Colors Preview" footer="false" withBodyPadding="false"
         contentClass="'o_theme_colors_preview_dialog h-100'" bodyClass="'d-flex flex-column'">
+        <div class="form-check form-switch px-5 py-2 mb-0 border-bottom">
+            <input type="checkbox" class="form-check-input" id="o_theme_colors_preview_show_fixes"
+                t-att-checked="this.showFixes()" t-on-change="this.onShowFixesChange"/>
+            <label class="form-check-label" for="o_theme_colors_preview_show_fixes">Suggest quick fixes</label>
+        </div>
         <div t-if="this.hasLowContrast()" class="alert alert-warning d-flex align-items-center gap-2 rounded-0 mb-0" role="alert">
             <i class="oi" data-icon="warning" aria-hidden="true"/>
-            <span>Some texts have low contrast, which many users find hard to read. Hover a flagged text to see its contrast ratio.</span>
+            <span>
+                Some texts are hard to read.
+                <t t-if="this.showFixes()">Click a flag to see why and how to fix it.</t>
+                <t t-else="">Click a flag to see why.</t>
+                Contrast goes from 1:1 (same color) to 21:1 (black on white).
+            </span>
             <a class="alert-link text-decoration-underline text-nowrap ms-auto" href="https://dequeuniversity.com/rules/axe/4.11/color-contrast" target="_blank" rel="noreferrer noopener">Learn more <i class="oi oi-sm" data-icon="open_in_new" role="img" aria-hidden="true"/></a>
+        </div>
+        <div t-if="this.areLinksNeverUnderlined()" class="alert alert-warning d-flex align-items-center gap-2 rounded-0 mb-0" role="alert">
+            <i class="oi" data-icon="warning" aria-hidden="true"/>
+            <span>Links are never underlined: only their color sets them apart. Set the Link Style to underline them at least on hover.</span>
+            <a class="alert-link text-decoration-underline text-nowrap ms-auto" href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color" target="_blank" rel="noreferrer noopener">Learn more <i class="oi oi-sm" data-icon="open_in_new" role="img" aria-hidden="true"/></a>
         </div>
         <iframe class="d-block flex-grow-1 w-100" src="/website/theme_colors_preview" t-on-load="this.onIframeLoad"/>
     </Dialog>

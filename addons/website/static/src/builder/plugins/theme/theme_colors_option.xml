@@ -129,6 +129,7 @@
                                                     enabledTabs="['solid', 'custom']"/>
                                             </BuilderRow>
                                             <BuilderRow label.translate="Headings">
+                                                <t t-set-slot="labelSuffix"><ThemeAccessibilityWarning issues="Object.values(preset.headingWarnings)"/></t>
                                                 <BuilderColorPicker
                                                     action="'customizeWebsiteColor'"
                                                     actionParam="`o-cc${preset.id}-headings`"
@@ -136,6 +137,7 @@
                                                 <t t-set-slot="collapse">
                                                     <t t-foreach="[2, 3, 4, 5, 6]" t-as="j" t-key="j">
                                                         <BuilderRow label="`Headings ${j}`">
+                                                            <t t-set-slot="labelSuffix"><ThemeAccessibilityWarning issues="preset.headingWarnings[j] ? [preset.headingWarnings[j]] : []"/></t>
                                                             <BuilderColorPicker
                                                                 action="'customizeWebsiteColor'"
                                                                 actionParam="`o-cc${preset.id}-h${j}`"

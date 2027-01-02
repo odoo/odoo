@@ -16,16 +16,16 @@
                             <span class="badge o_website_theme_colors_preview_label mb-2" style="--badge-border-color: #cccccc; --badge-bg: white; --badge-color: black;">
                                 Color preset #<t t-out="preset_id"/>
                             </span>
-                            <div t-attf-class="o_colored_level o_cc o_cc#{preset_id} p-4 pb-3 border rounded-1 shadow-sm">
-                                <h4>Title</h4>
-                                <p>This is how text and <a>links</a> will look with this color preset.</p>
+                            <div t-attf-class="o_colored_level o_cc o_cc#{preset_id} p-4 pb-3 border rounded-1 shadow-sm" t-attf-data-contrast-background="o-cc#{preset_id}-bg">
+                                <h4 t-attf-data-contrast-color="o-cc#{preset_id}-h4" t-attf-data-contrast-color-fallback="o-cc#{preset_id}-headings">Title</h4>
+                                <p t-attf-data-contrast-color="o-cc#{preset_id}-text">This is how text and <a t-attf-data-contrast-color="o-cc#{preset_id}-link" data-contrast-role="link">links</a> will look with this color preset.</p>
                                 <p class="mb-0">
-                                    <a class="btn btn-primary mb-2">Primary</a>
-                                    <a class="btn btn-secondary mb-2">Secondary</a>
+                                    <a class="btn btn-primary mb-2" t-attf-data-contrast-color="o-cc#{preset_id}-btn-primary" data-contrast-role="button">Primary</a>
+                                    <a class="btn btn-secondary mb-2" t-attf-data-contrast-color="o-cc#{preset_id}-btn-secondary" data-contrast-role="button">Secondary</a>
                                 </p>
                                 <p class="mb-0">
-                                    <a class="btn btn-outline-primary mb-2">Primary</a>
-                                    <a class="btn btn-outline-secondary mb-2">Secondary</a>
+                                    <a class="btn btn-outline-primary mb-2" t-attf-data-contrast-color="o-cc#{preset_id}-btn-primary" data-contrast-role="outline">Primary</a>
+                                    <a class="btn btn-outline-secondary mb-2" t-attf-data-contrast-color="o-cc#{preset_id}-btn-secondary" data-contrast-role="outline">Secondary</a>
                                 </p>
                             </div>
                         </div>
@@ -71,10 +71,10 @@
                                     </div>
                                 </div>
                                 <div class="d-flex flex-wrap justify-content-end align-self-start gap-2" style="flex: 1;">
-                                    <span class="badge text-bg-success">Success</span>
-                                    <span class="badge text-bg-info">Info</span>
-                                    <span class="badge text-bg-warning">Warning</span>
-                                    <span class="badge text-bg-danger">Error</span>
+                                    <span class="badge text-bg-success" data-contrast-color="success" data-contrast-color-type="theme" data-contrast-role="badge">Success</span>
+                                    <span class="badge text-bg-info" data-contrast-color="info" data-contrast-color-type="theme" data-contrast-role="badge">Info</span>
+                                    <span class="badge text-bg-warning" data-contrast-color="warning" data-contrast-color-type="theme" data-contrast-role="badge">Warning</span>
+                                    <span class="badge text-bg-danger" data-contrast-color="danger" data-contrast-color-type="theme" data-contrast-role="badge">Error</span>
                                 </div>
                             </div>
                         </div>

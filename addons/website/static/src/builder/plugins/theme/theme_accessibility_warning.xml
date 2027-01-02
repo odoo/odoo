@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="website.ThemeAccessibilityWarning">
+    <!-- In the label of a row, which toggles its collapsed options on click. -->
+    <button t-if="this.props.issues.length" type="button"
+        class="o_hb_accessibility_warning o_hb_icon_sup oi bg-transparent border-0 p-0" data-icon="warning"
+        title="Accessibility issue" aria-label="Accessibility issue"
+        t-on-click.stop="(ev) => this.popover.open(ev.currentTarget, { issues: this.props.issues })"/>
+</t>
+
+</templates>

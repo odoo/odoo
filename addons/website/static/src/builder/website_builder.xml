@@ -4,6 +4,14 @@
 <t t-name="website.WebsiteBuilder">
     <Builder t-props="this.builderProps">
         <t t-set-slot="extraActions">
+            <button t-if="!this.props.translation" type="button"
+                t-on-click="() => this.editor.shared.accessibilityChecker.toggle()"
+                class="o_hb_btn btn btn-success-color-active px-1 d-flex align-items-center"
+                t-att-class="{ active: this.editor.shared.accessibilityChecker.isActive() }"
+                t-att-aria-pressed="this.editor.shared.accessibilityChecker.isActive() ? 'true' : 'false'"
+                title="Check accessibility" aria-label="Check accessibility">
+                <span class="oi oi-lg" data-icon="accessibility" role="img" aria-hidden="true"/>
+            </button>
             <div class="o_website_discard_save_buttons d-flex">
                 <button type="button" t-on-click="this.discard"
                     class="o_hb_btn btn" data-action="cancel"

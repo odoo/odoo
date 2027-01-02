@@ -1,5 +1,10 @@
 import { expect, getFixture, test } from "@odoo/hoot";
-import { findLowContrastElements } from "@website/builder/plugins/theme/contrast";
+import {
+    findReadableColor,
+    increaseContrast,
+    measureTextContrasts,
+} from "@website/builder/plugins/theme/contrast";
+import { getContrastRatio } from "@web/core/utils/colors";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { defineWebsiteModels } from "../website_helpers";
 
@@ -15,7 +20,9 @@ async function setupRoot(template) {
 }
 
 function getLowContrastTexts(rootEl) {
-    return findLowContrastElements(rootEl).map(({ el }) => el.textContent.trim());
+    return measureTextContrasts(rootEl)
+        .filter(({ ratio, threshold }) => ratio < threshold)
+        .map(({ el }) => el.textContent.trim());
 }
 
 test("uses the large text threshold", async () => {
@@ -69,7 +76,7 @@ test("skips text over a background image, parallax, video or filter", async () =
             <p style="color: #ffffff;">Over a filter</p>
         </section>
     `);
-    expect(findLowContrastElements(rootEl)).toEqual([]);
+    expect(measureTextContrasts(rootEl)).toEqual([]);
 });
 
 test("skips hidden elements and elements without their own text", async () => {
@@ -79,5 +86,29 @@ test("skips hidden elements and elements without their own text", async () => {
             <div style="color: #4A4E54;"><span style="color: #ffffff;">Readable</span></div>
         </section>
     `);
-    expect(findLowContrastElements(rootEl)).toEqual([]);
+    expect(measureTextContrasts(rootEl).map(({ el }) => el.textContent)).toEqual(["Readable"]);
+});
+
+test("suggests the closest lightness that reaches the contrast", () => {
+    const readableOn = (background) => (color) => getContrastRatio(color, background) >= 4.5;
+    // #999999 on white is 2.85:1, #767676 is 4.54:1 and #777777 is 4.48:1.
+    expect(findReadableColor([153, 153, 153], readableOn([255, 255, 255]))).toEqual([
+        117, 117, 117,
+    ]);
+    // On black, the text gets lighter. The hue and saturation are kept.
+    expect(findReadableColor([128, 0, 0], readableOn([0, 0, 0]))).toEqual([235, 0, 0]);
+    // A passing color is kept.
+    expect(findReadableColor([0, 0, 0], readableOn([255, 255, 255]))).toEqual([0, 0, 0]);
+    // No gray reaches 4.5:1 on both white and #333333.
+    const readableOnBoth = (color) =>
+        readableOn([51, 51, 51])(color) && readableOn([255, 255, 255])(color);
+    expect(findReadableColor([128, 128, 128], readableOnBoth)).toBe(null);
+});
+
+test("increaseContrast mimics the increase-contrast() SCSS function", () => {
+    // Compiled by SCSS: the default links on white and on #F6F5F4.
+    expect(increaseContrast([113, 75, 103], [255, 255, 255])).toEqual([101, 67, 92]);
+    expect(increaseContrast([113, 75, 103], [246, 245, 244])).toEqual([88, 59, 81]);
+    // Already different enough.
+    expect(increaseContrast([0, 0, 0], [255, 255, 255])).toEqual([0, 0, 0]);
 });

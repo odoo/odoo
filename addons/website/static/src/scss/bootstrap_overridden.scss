@@ -259,7 +259,13 @@ $input-border-radius-sm: o-website-value('input-border-radius-sm') !default;
 $input-bg: o-color('input') or $body-bg !default;
 $input-border-color: $border-color !default;
 $input-color: color-contrast($input-bg) !default;
-$input-placeholder-color: mix($input-bg, $input-color) !default;
+// The placeholder is halfway between the background and the text of the
+// input, closer to the text if needed to keep the placeholder readable.
+$-placeholder-weight: 50%;
+@while $-placeholder-weight > 0% and contrast-ratio($input-bg, mix($input-bg, $input-color, $-placeholder-weight)) < $o-frontend-min-contrast-ratio {
+    $-placeholder-weight: $-placeholder-weight - 5%;
+}
+$input-placeholder-color: mix($input-bg, $input-color, $-placeholder-weight) !default;
 
 $input-disabled-bg: mix($input-color, $input-bg, 10%) !default;
 
