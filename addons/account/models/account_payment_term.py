@@ -1,9 +1,11 @@
-from odoo import api, fields, models, _, Command
-from odoo.exceptions import UserError, ValidationError
-from odoo.tools import SQL, format_date, formatLang, frozendict, date_utils
-from odoo.tools.float_utils import float_round
+from datetime import date
 
 from dateutil.relativedelta import relativedelta
+
+from odoo import Command, _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools import SQL, date_utils, format_date, formatLang, frozendict
+from odoo.tools.float_utils import float_round
 
 
 class AccountPaymentTerm(models.Model):
@@ -280,44 +282,117 @@ class AccountPaymentTermLine(models.Model):
             ('percent', 'Percent'),
             ('fixed', 'Fixed')
         ], required=True, default='percent',
-        help="Select here the kind of valuation related to this payment terms line.")
+        help="The kind of valuation for the payment terms line: percent forth the relative, or fixed for the absolute value")
     value_amount = fields.Float(string='Due', digits='Payment Terms',
                                 help="For percent enter a ratio between 0-100.",
                                 compute='_compute_value_amount', store=True, readonly=False)
     delay_type = fields.Selection([
             ('days_after', 'Days after invoice date'),
             ('days_after_end_of_month', 'Days after end of month'),
-            ('days_after_end_of_next_month', 'Days after end of next month'),
+            ('days_after_end_of_next_month', 'Days after end of next month'),  # will be removed in the future release
+            ('months_after_on_the', 'Months after invoice date on the'),  # will replace days_after_end_of_next_month
             ('days_end_of_month_on_the', 'Days end of month on the'),
-        ], required=True, default='days_after')
+        ],
+        help="Form of a delay relative to the invoice date",
+        required=True,
+        default='days_after',
+    )
     display_days_next_month = fields.Boolean(compute='_compute_display_days_next_month')
     days_next_month = fields.Char(
         string='Days on the next month',
+        help="Day of month if applicable",
         readonly=False,
         default='10',
         size=2,
     )
-    nb_days = fields.Integer(string='Days', readonly=False, store=True, compute='_compute_days')
+    nb_days = fields.Integer(
+        string="Days Or Months",
+        help="Number of days or months after reference day, as in \"After N days/months after some form of delay in regards to the invoice day\"",
+        readonly=False,
+        store=True,
+        compute='_compute_days',
+    )
     payment_id = fields.Many2one('account.payment.term', string='Payment Terms', required=True, index=True, ondelete='cascade')
 
     def _get_due_date(self, date_ref):
         self.ensure_one()
-        due_date = fields.Date.from_string(date_ref) or fields.Date.context_today(self)
-        if self.delay_type == 'days_after_end_of_month':
-            return date_utils.end_of(due_date, 'month') + relativedelta(days=self.nb_days)
-        elif self.delay_type == 'days_after_end_of_next_month':
-            return date_utils.end_of(due_date + relativedelta(months=1), 'month') + relativedelta(days=self.nb_days)
-        elif self.delay_type == 'days_end_of_month_on_the':
-            try:
-                days_next_month = int(self.days_next_month)
-            except ValueError:
-                days_next_month = 1
+        date = fields.Date.from_string(date_ref) or fields.Date.context_today(self)
 
-            if days_next_month <= 0:
-                return date_utils.end_of(due_date + relativedelta(days=self.nb_days), 'month')
+        try:
+            day_of_the_month = int(self.days_next_month)
+        except ValueError:
+            day_of_the_month = 1
 
-            return due_date + relativedelta(days=self.nb_days) + relativedelta(months=1, day=days_next_month)
-        return due_date + relativedelta(days=self.nb_days)
+        return self._get_due_date_internal(
+            date,
+            type=self.delay_type,
+            offset=self.nb_days,
+            day_of_the_month=day_of_the_month)
+
+    @staticmethod
+    def _get_due_date_internal(
+        date: date | None,
+        type: str,
+        offset: int,
+        day_of_the_month: int = 10,
+    ) -> date | None:
+        """
+        Compute due date from given (invoice) date.
+
+        :param date: date of the invoice
+        :param type: type of the computation, if not recognized defaults to offset-days after date.
+            Choose from 'days_after_end_of_month', 'days_after_end_of_next_month',
+            'months_after_on_the', 'days_end_of_month_on_the' (last two make use of day_of_the_month).
+        :param offset: integer offset representing days or months depending on type
+        :param day_of_the_month: if type requires it, a day of the month after applying offset
+        :return: computed due date or None if date was None
+        """
+        if date is None:
+            return None
+
+        due_date = date
+
+        if type == 'days_after_end_of_month':
+            return date_utils.end_of(due_date, 'month') + relativedelta(days=offset)
+
+        if type == 'days_after_end_of_next_month':
+            return date_utils.end_of(due_date + relativedelta(months=1), 'month') + relativedelta(days=offset)
+
+        if type == 'months_after_on_the':
+            amount_of_months = offset
+            target_date = due_date
+
+            # case for "0": we choose calendar day before the one with
+            # day_of_the_month equal to 1, in order to maintain continuous
+            # change of the target date relative to the day_of_the_month value
+            if day_of_the_month <= 0:
+                month_correction = -1
+
+                if due_date.day > 1:
+                    month_correction += 1
+
+                target_date += relativedelta(
+                    months=amount_of_months + month_correction)
+                target_date = date_utils.end_of(
+                    target_date,
+                    'month',
+                )
+            elif day_of_the_month < due_date.day:
+                # library takes care of NOT crossing month boundary
+                # if the `day_of_the_month`` is more than days in the target month
+                target_date += relativedelta(months=amount_of_months + 1, day=day_of_the_month)
+            else:
+                target_date += relativedelta(months=amount_of_months, day=day_of_the_month)
+
+            return target_date
+
+        if type == 'days_end_of_month_on_the':
+            if day_of_the_month <= 0:
+                return date_utils.end_of(due_date + relativedelta(days=offset), 'month')
+
+            return due_date + relativedelta(days=offset) + relativedelta(months=1, day=day_of_the_month)
+
+        return due_date + relativedelta(days=offset)
 
     @api.constrains('days_next_month')
     def _check_valid_char_value(self):
@@ -331,7 +406,10 @@ class AccountPaymentTermLine(models.Model):
     @api.depends('delay_type')
     def _compute_display_days_next_month(self):
         for record in self:
-            record.display_days_next_month = record.delay_type == 'days_end_of_month_on_the'
+            record.display_days_next_month = record.delay_type in (
+                'days_end_of_month_on_the',
+                'months_after_on_the',
+            )
 
     @api.constrains('value', 'value_amount')
     def _check_percent(self):
