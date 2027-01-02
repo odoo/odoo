@@ -2,14 +2,54 @@
 
 from odoo.http import request, route
 
-from odoo.addons.mail.controllers.webclient import WebclientController
+from odoo.addons.mail.controllers.discuss.channel import DiscussChannelWebclientController
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.mail.tools.store_handler import store_handler
 
 RECENT_CHANNELS_LIMIT = 5
 
 
-class WebClient(WebclientController):
+class WebClient(DiscussChannelWebclientController):
+    def _process_request_loop(self, store: Store, fetch_params):
+        request.update_context(translation_lang_by_channel_id={})
+        super()._process_request_loop(store, fetch_params)
+        self._store_livechat_translations(
+            store,
+            # sudo: mail.message - the messages are access-checked, a portal user may only have a token
+            request.env.context["messages"].filtered(
+                lambda message: message.sudo().channel_id.channel_type == "livechat",
+            ),
+        )
+
+    def store_get_discuss_channel_messages(self, store: Store, channel_id, *args, translation_lang=None, **kwargs):
+        """Override to add the messages with their translation in the language the visitor picked."""
+        if translation_lang:
+            lang_by_channel_id = request.env.context["translation_lang_by_channel_id"]
+            request.update_context(
+                translation_lang_by_channel_id={**lang_by_channel_id, channel_id: translation_lang},
+            )
+        super().store_get_discuss_channel_messages(store, channel_id, *args, **kwargs)
+
+    def _store_livechat_translations(self, store: Store, messages):
+        """Add the stored translations of the given messages in the language picked in their
+        channel, or in the language of the current user or guest."""
+        # sudo: ir.config_parameter - reading hard-coded config param to check the feature is enabled
+        if not messages or not request.env["ir.config_parameter"].sudo().get_bool(
+            "mail.use_google_translate_api",
+        ):
+            return
+        Translation = request.env["mail.message.translation"]
+        request_lang = Translation._get_request_lang(request.cookies.get("frontend_lang"))
+        default_lang = request_lang and Translation._get_target_lang(request_lang)
+        lang_by_channel_id = request.env.context["translation_lang_by_channel_id"]
+        for channel, channel_messages in messages.grouped("channel_id").items():
+            if target_lang := lang_by_channel_id.get(channel.id, default_lang):
+                store.add(
+                    channel_messages,
+                    "_store_livechat_translation_fields",
+                    fields_params={"target_lang": target_lang, "request_lang": request_lang},
+                )
+
     @route("/web/tests/livechat", type="http", auth="user")
     def test_external_livechat(self, **kwargs):
         return request.render(
@@ -78,6 +118,11 @@ class WebClient(WebclientController):
 
     @classmethod
     def _store_init_livechat_fields(cls, res: Store.FieldList, params):
+        # sudo: ir.config_parameter - reading hard-coded config param to check the feature is enabled
+        res.attr(
+            "hasMessageTranslationFeature",
+            request.env["ir.config_parameter"].sudo().get_bool("mail.use_google_translate_api"),
+        )
         user = request.env.user
         if user and not user._is_public():
             res.one(

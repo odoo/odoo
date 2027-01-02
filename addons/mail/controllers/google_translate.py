@@ -1,6 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import babel
 import requests
 from werkzeug.exceptions import BadRequest
 
@@ -13,28 +12,12 @@ from odoo.addons.mail.controllers.store import StoreController
 from odoo.addons.mail.tools.discuss import Store, mail_route
 from odoo.addons.mail.tools.store_handler import store_handler
 
-# Google Translate lists these languages under another code, and rejects an unlisted region
-# instead of falling back to the language.
-GOOGLE_LANG_CODES = {
-    "fr_CA": "fr-CA",
-    "nb_NO": "no",
-    "pt_AO": "pt-PT",
-    "pt_PT": "pt-PT",
-    "zh_CN": "zh-CN",
-    "zh_HK": "zh-TW",
-    "zh_TW": "zh-TW",
-}
 # Google lists these codes next to another code of the same language, under the same name.
 GOOGLE_LANG_ALIASES = {"iw", "jw", "zh"}
 # Google translates at most this many texts per request.
 GOOGLE_TRANSLATE_BATCH_SIZE = 128
 # The supported languages rarely change: they are fetched once per api key and display language.
 SUPPORTED_LANGUAGES_CACHE = {}
-
-
-def get_google_lang_code(lang):
-    """Return the code Google Translate uses for the ``res.lang`` code ``lang``."""
-    return GOOGLE_LANG_CODES.get(lang, lang.split("_")[0])
 
 
 class GoogleTranslateController(StoreController):
@@ -116,7 +99,8 @@ class GoogleTranslateController(StoreController):
             # sudo: mail.message.translation - create translations of messages readable with standard ACL
             for translation in request.env["mail.message.translation"].sudo().create(vals_list):
                 translation_by_message_id[translation.message_id.id] = translation
-        request_lang = self._get_request_lang()
+        Translation = request.env["mail.message.translation"]
+        request_lang = Translation._get_request_lang(request.cookies.get("frontend_lang"))
         result = {}
         for message in messages:
             translation = translation_by_message_id.get(message.id)
@@ -125,13 +109,9 @@ class GoogleTranslateController(StoreController):
                 continue
             if translation["source_lang"] == target_lang:
                 continue
-            try:
-                lang_name = babel.Locale(translation["source_lang"]).get_display_name(request_lang or "en")
-            except babel.UnknownLocaleError:
-                lang_name = translation["source_lang"]
             result[message.id] = {
                 "body": translation["body"],
-                "lang_name": lang_name,
+                "lang_name": Translation._get_source_lang_name(translation["source_lang"], request_lang),
             }
         return result
 
@@ -149,13 +129,9 @@ class GoogleTranslateController(StoreController):
         store.add_global_values(translationDefaultLang=default_lang, translationLanguages=languages)
 
     def _get_default_target_lang(self):
-        request_lang = self._get_request_lang()
-        return request_lang and get_google_lang_code(request_lang)
-
-    def _get_request_lang(self):
-        if request.env.user._is_public():
-            return request.cookies.get("frontend_lang")
-        return request.env.user.lang
+        Translation = request.env["mail.message.translation"]
+        request_lang = Translation._get_request_lang(request.cookies.get("frontend_lang"))
+        return request_lang and Translation._get_target_lang(request_lang)
 
     def _get_supported_languages(self, display_lang):
         """Return the ``[code, name]`` of the languages Google translates into, named in
