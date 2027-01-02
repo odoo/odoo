@@ -548,7 +548,8 @@ class ResUsers(models.Model):
             WHERE s.id = u.id AND s.share IS DISTINCT FROM u.share
         """, [internal_group_ids])
 
-        # Update res_partner: partner_share IS NOT TRUE if the partner is linked to at least one internal user.
+        # Update res_partner: partner_share IS NOT TRUE if the partner is linked to at least one active internal user,
+        # or to the superuser, which is archived (see ``_compute_partner_share``).
         self.env.cr.execute("""
             WITH _share AS (
                 SELECT p.id, any_value(u.id) IS NULL as partner_share
@@ -556,13 +557,14 @@ class ResUsers(models.Model):
                 LEFT JOIN res_users u
                     ON u.partner_id = p.id
                     AND u.share IS NOT TRUE
+                    AND (u.active OR u.id = %s)
                 GROUP BY p.id
             )
             UPDATE res_partner p
             SET partner_share = s.partner_share
             FROM _share s
             WHERE s.id = p.id AND s.partner_share IS DISTINCT FROM p.partner_share
-        """)
+        """, [SUPERUSER_ID])
 
     @api.depends('company_id')
     def _compute_companies_count(self):

@@ -591,6 +591,24 @@ class TestUsers2(UsersCommonCase):
         groups = self.env['res.groups'].search([('all_user_ids', '=', user.id)])
         self.assertEqual(groups, user.all_group_ids)
 
+    def test_recompute_share_archived_internal_user(self):
+        """Changing which groups are internal keeps the partner of an archived internal user shared."""
+        active, archived = self.env['res.users'].create([
+            {'name': name, 'login': name, 'group_ids': [Command.set(self.env.ref('base.group_user').ids)]}
+            for name in ('active employee', 'former employee')
+        ])
+        archived.active = False
+        partners = active.partner_id | archived.partner_id | self.env.ref('base.partner_root')
+        expected = [False, True, False]
+        self.assertEqual(partners.mapped('partner_share'), expected)
+
+        self.env['res.groups'].create({
+            'name': 'Another internal group',
+            'implied_ids': [Command.link(self.env.ref('base.group_user').id)],
+        })
+        partners.invalidate_recordset(['partner_share'])
+        self.assertEqual(partners.mapped('partner_share'), expected)
+
     def test_implied_groups_on_change(self):
         """Test that a change on a reified fields trigger the onchange of group_ids."""
         group_public = self.env.ref('base.group_public')
