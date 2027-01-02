@@ -75,7 +75,7 @@ class L10n_Kr_EdiDocument(models.Model):
             ('sent', "Sent to NTS"),
             ('success', "NTS Success"),
             ('error', "NTS Error"),
-            ('canceled', "Canceled"),
+            ('canceled', "Cancelled"),
         ],
         string="Status",
         help="Empty: Odoo tried to issue it but Barobill did not confirm it. Sending the invoice again checks it on Barobill first.\n"
@@ -83,7 +83,7 @@ class L10n_Kr_EdiDocument(models.Model):
              "Sent to NTS: waiting to be sent or being sent to the NTS. The NTS can still reject it.\n"
              "NTS Success: accepted by the NTS.\n"
              "NTS Error: rejected by the NTS. The reason is logged in the chatter. Reset the invoice to draft to fix it and issue it again.\n"
-             "Canceled: cancelled on Barobill before it reached the NTS.",
+             "Cancelled: cancelled on Barobill before it reached the NTS.",
         readonly=True,
     )
     nts_send_date = fields.Datetime(string="NTS Submission Date", readonly=True)

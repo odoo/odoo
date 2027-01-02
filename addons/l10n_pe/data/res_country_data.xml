@@ -28,7 +28,7 @@
                            class="o_address_city"
                            invisible="country_enforce_cities and (city_id or city in ['', False])"
                            readonly="type == 'contact' and parent_id"/>
-                    <field name="state_id" class="o_address_state" placeholder="State" options="{'no_open': True, 'no_quick_create': True}"
+                    <field name="state_id" class="o_address_state" placeholder="State/Province" options="{'no_open': True, 'no_quick_create': True}"
                            context="{'default_country_id': country_id}"
                            readonly="type == 'contact' and parent_id"/>
                     <field name="zip" placeholder="ZIP" class="o_address_zip"

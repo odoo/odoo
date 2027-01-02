@@ -134,7 +134,7 @@
                     class="o_field_property_definition_value"
                     t-att-class="this.state.propertyDefinition.type === 'boolean' ? 'o_wrap_field_inline d-flex d-md-contents mb-3' : 'd-contents'">
                     <label t-att-for="this.getUniqueDomID('default')" class="o_form_label align-self-center text-900">
-                        <t t-if="this.state.propertyDefinition.type === 'boolean'">Default State</t>
+                        <t t-if="this.state.propertyDefinition.type === 'boolean'">Default Status</t>
                         <t t-else="">Default Value</t>
                     </label>
                     <div t-att-class="this.state.propertyDefinition.type === 'boolean' ? 'ms-auto ms-md-0' : 'o_outlined'">
@@ -185,7 +185,7 @@
                 <div t-elif="this.state.propertyDefinition.type === 'separator'" class="o_field_property_definition_kanban d-contents mb-3 mb-sm-0">
                     <t t-set="separatorId" t-value="this.getUniqueDomID('separator')"/>
                     <label t-attf-for="{{separatorId}}_open" class="o_form_label align-self-center text-900">
-                        Default State
+                        Default Status
                     </label>
                     <div class="o_field_property_definition_fold o_outlined text-nowrap d-inline-flex w-100 align-items-baseline">
                         <label class="form-check o_radio_item p-0">

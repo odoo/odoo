@@ -15,6 +15,6 @@ class HrExpenseRefuseWizard(models.TransientModel):
 
     def action_refuse(self):
         if any(expense.state not in ['submitted', 'approved'] for expense in self.expense_ids):
-            raise UserError(self.env._("All expenses must be in Submitted or Approved state to perform this action."))
+            raise UserError(self.env._('All expenses must have the status "Submitted" or "Approved" to perform this action.'))
         self.expense_ids._do_refuse(self.reason)
         return {'type': 'ir.actions.act_window_close'}

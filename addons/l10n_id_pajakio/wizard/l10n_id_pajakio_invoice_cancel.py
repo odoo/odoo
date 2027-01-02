@@ -22,7 +22,7 @@ class L10nIdPajakioInvoiceCancel(models.TransientModel):
     def button_request_cancel(self):
         self.ensure_one()
         if not self.reason.strip():
-            raise UserError(self.env._("You must provide a reason for canceling the invoice."))
+            raise UserError(self.env._("You must provide a reason for cancelling the invoice."))
 
         document = self.invoice_id.l10n_id_coretax_document
         if document.l10n_id_pajakio_status != 'approved':
