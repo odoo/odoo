@@ -111,6 +111,29 @@ class TestClLatamDocumentType(AccountTestInvoicingCommon):
 
         self.assertEqual(invoice.state, 'draft')
 
+    def test_demo_data_skips_foreign_moves_without_export_document(self):
+        """ Test that the chilean demo data does not post customer moves of foreign customers
+            that do not use an export document type, as they cannot be posted in Chile.
+        """
+        foreign_partner = self.env['res.partner'].create({
+            'name': 'Foreign Partner',
+            'country_id': self.env.ref('base.us').id,
+            'l10n_cl_sii_taxpayer_type': '4',
+        })
+        domestic_invoice, export_invoice = self.env['account.move'].create([{
+            'move_type': 'out_invoice',
+            'partner_id': foreign_partner.id,
+            'journal_id': self.company_data['default_journal_sale'].id,
+            'l10n_latam_document_type_id': document_type.id,
+            'invoice_date': '2026-01-01',
+            'invoice_line_ids': [Command.create({'name': 'test line', 'price_unit': 100.0})],
+        } for document_type in (self.env.ref('l10n_cl.dc_a_f_dte'), self.env.ref('l10n_cl.dc_fe_dte'))])
+
+        self.env['account.chart.template']._post_load_demo_data('cl')
+
+        self.assertEqual(domestic_invoice.state, 'draft')
+        self.assertEqual(export_invoice.state, 'posted')
+
     def test_invoice_report_other_currency(self):
         """The invoice PDF of a foreign currency invoice must render without l10n_cl_edi."""
         usd = self.setup_other_currency('USD')
