@@ -1,7 +1,7 @@
 <odoo>
     <template inherit_id="account.report_payment_receipt_document" id="report_payment_receipt_document">
         <xpath expr="//table" position="before">
-            <t t-if="o.withholding_line_ids">
+            <t t-if="o.should_withhold_tax and o.withholding_line_ids">
                 <table id="l10n_account_withholding" class="table table-borderless border-bottom pt-2 mb-5">
                     <thead>
                         <tr>
