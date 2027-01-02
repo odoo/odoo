@@ -45,8 +45,16 @@
                                 </t>
                             </SelectMenu>
                             <input type="tel"
+<<<<<<< 5c4ffda08e59547830f0428f955ca4dbc139fe2e
                                 class="form-control form-control-lg"
                                 placeholder="Phone" autocomplete="tel"
+||||||| 4170fd70b28b669b15ec07164df02a473db6c561
+                                class="form-control form-control-lg"
+                                placeholder="Phone"
+=======
+                                class="form-control form-control-lg flex-grow-1"
+                                placeholder="Phone"
+>>>>>>> 235c82402183d0308b3ee973650ba89653e54af5
                                 t-on-input="this.onPhoneInput" />
                         </div>
                         <p t-if="!this.checkPhoneFormat()" class="text-danger">Enter a valid phone number</p>
