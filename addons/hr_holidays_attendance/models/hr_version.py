@@ -22,12 +22,13 @@ class HrVersion(models.Model):
         """Split overlapping intervals and pick the winner by work_entry_type.sequence."""
         return resolve_intervals_by_sequence(intervals)
 
-    def _get_version_work_entries_values(self, date_start, date_stop):
-        """Compute the schedule part with ``super()`` and the worked time of the attendances.
+    def _prepare_work_entry_generation(self, date_start, date_stop):
+        """Load the working time leaves and the attendances of the period, under the key
+        ``hr_holidays_attendance``.
 
         The attendances never replace the schedule: the worked time of a version comes from
         its schedule, and from the working time leaves of the attendances for the attendance
-        based versions. ``super()`` gets two context keys:
+        based versions. The generation reads:
 
         - ``time_on_intervals`` (``{resource_id: Intervals}``, aware UTC): the working time
           leaves, cut out of the absences (:meth:`_get_valid_leave_intervals`);
@@ -37,7 +38,7 @@ class HrVersion(models.Model):
 
         :param datetime date_start: naive or aware (UTC)
         :param datetime date_stop: naive or aware (UTC)
-        :rtype: list[dict]
+        :rtype: dict
         """
         start_dt = date_start.replace(tzinfo=UTC) if not date_start.tzinfo else date_start
         end_dt = date_stop.replace(tzinfo=UTC) if not date_stop.tzinfo else date_stop
@@ -81,24 +82,26 @@ class HrVersion(models.Model):
                     worked_hours_raw[rid][start.date()] += (day_stop - start).total_seconds() / 3600
                     start = day_stop
 
-        return super(HrVersion, self.with_context(
-            time_on_intervals={
+        data = super()._prepare_work_entry_generation(date_start, date_stop)
+        data['hr_holidays_attendance'] = {
+            'time_on_intervals': {
                 rid: Intervals(items, keep_distinct=True)
                 for rid, items in time_on_raw.items()
             },
-            attendance_worked_hours={
+            'attendance_worked_hours': {
                 employee.resource_id.id: worked_hours_raw[employee.resource_id.id] for employee in based_employees
             },
-        ))._get_version_work_entries_values(date_start, date_stop)
+        }
+        return data
 
-    def _get_real_attendances(self, attendances, leaves, worked_leaves):
-        """For the attendance based versions with a schedule (context ``attendance_worked_hours``,
-        the worked hours of each local day), the time rule outputs of the attendances count by
-        duration, not by time: on top of the schedule for the hours worked beyond it, else in
-        place of scheduled hours, removed from the end of the day."""
-        worked_hours = self.env.context.get('attendance_worked_hours', {}).get(self.employee_id.resource_id.id)
+    def _get_real_attendances(self, attendances, leaves, worked_leaves, data):
+        """For the attendance based versions with a schedule (``attendance_worked_hours`` of the
+        generation data, the worked hours of each local day), the time rule outputs of the
+        attendances count by duration, not by time: on top of the schedule for the hours worked
+        beyond it, else in place of scheduled hours, removed from the end of the day."""
+        worked_hours = data['hr_holidays_attendance']['attendance_worked_hours'].get(self.employee_id.resource_id.id)
         if worked_hours is None:
-            return super()._get_real_attendances(attendances, leaves, worked_leaves)
+            return super()._get_real_attendances(attendances, leaves, worked_leaves, data)
         outputs, others = [], []
         for part in self._split_worked_leaves(worked_leaves):
             (outputs if part[2].holiday_id.time_rule_id and part[2].holiday_id.attendance_id else others).append(part)
@@ -172,10 +175,10 @@ class HrVersion(models.Model):
         :meth:`_get_interval_own_leaves`."""
         return super()._get_more_vals_leave_interval(interval, self._get_interval_own_leaves(interval, leaves))
 
-    def _get_interval_leave_work_entry_type(self, interval, leaves, bypassing_codes):
+    def _get_interval_leave_work_entry_type(self, interval, leaves, bypassing_codes, data):
         """Only the own leave of an interval of overlapping worked leaves, see
         :meth:`_get_interval_own_leaves`."""
-        return super()._get_interval_leave_work_entry_type(interval, self._get_interval_own_leaves(interval, leaves), bypassing_codes)
+        return super()._get_interval_leave_work_entry_type(interval, self._get_interval_own_leaves(interval, leaves), bypassing_codes, data)
 
     def _generate_work_entries_postprocess_adapt_to_calendar(self, vals):
         """Values from attendances, from their working time leaves and from fully flexible
@@ -198,9 +201,9 @@ class HrVersion(models.Model):
             vals.append(('attendance_ids', att))
         return vals
 
-    def _get_valid_leave_intervals(self, attendances, interval):
-        """Cut absences where the employee worked (context ``time_on_intervals``) and working
-        time leaves where an attendance won (context ``att_coverage_intervals``).
+    def _get_valid_leave_intervals(self, attendances, interval, data):
+        """Cut absences where the employee worked (``time_on_intervals`` of the generation data,
+        see :meth:`_prepare_work_entry_generation`).
 
         :rtype: list
         """
@@ -208,27 +211,16 @@ class HrVersion(models.Model):
         if not payload:
             return [interval]
 
-        if not super()._get_valid_leave_intervals(attendances, interval):
+        if not super()._get_valid_leave_intervals(attendances, interval, data):
             return []
 
-        count_as = self._get_interval_work_entry_type(interval).count_as
-
-        if count_as == 'absence':
+        if self._get_interval_work_entry_type(interval).count_as == 'absence':
             # worked time wins over absence where they overlap
-            time_on = self.env.context.get('time_on_intervals', {}).get(
+            time_on = data['hr_holidays_attendance']['time_on_intervals'].get(
                 self.employee_id.resource_id.id, Intervals()
             )
             if not time_on:
                 return [interval]
             return list(Intervals([interval], keep_distinct=True) - time_on)
-
-        if count_as == 'working_time':
-            # suppress base's wt-leave output for portions where attendance won the fight
-            att_coverage = self.env.context.get('att_coverage_intervals', {}).get(
-                self.employee_id.resource_id.id, Intervals()
-            )
-            if not att_coverage:
-                return [interval]
-            return list(Intervals([interval], keep_distinct=True) - att_coverage)
 
         return [interval]
