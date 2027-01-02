@@ -3701,3 +3701,42 @@ class TestStockValuation(TestStockValuationCommon):
         out_move_with_comp._action_done()
 
         self.assertEqual(out_move_with_comp.value, -8)
+
+    def test_avco_same_second(self):
+        self._check_avco_receipt_then_delivery(0)
+
+    def test_avco_one_second_apart(self):
+        self._check_avco_receipt_then_delivery(1)
+
+    def _check_avco_receipt_then_delivery(self, delay):
+        product = self.product_avco_auto
+        with freeze_time(Datetime.now() - timedelta(seconds=3)) as clock:
+            opening = self._make_in_move(product, 51, 151.54)
+            # Reserve first so the delivery gets a lower ID than the second receipt,
+            # then validate the delivery after the receipt.
+            delivery = self.env['stock.move'].create({
+                'product_id': product.id,
+                'product_uom_qty': 1,
+                'uom_id': product.uom_id.id,
+                'location_id': self.stock_location.id,
+                'location_dest_id': self.customer_location.id,
+                'picking_type_id': self.picking_type_out.id,
+            })
+            delivery._action_confirm()
+            delivery._action_assign()
+            clock.tick(timedelta(seconds=1))
+            receipt = self._make_in_move(product, 51, 181.54)
+            if delay:
+                clock.tick(timedelta(seconds=delay))
+            delivery.picked = True
+            delivery._action_done()
+            self.assertLess(delivery.id, receipt.id)
+            self.assertEqual(delivery.date - receipt.date, timedelta(seconds=delay))
+            self.assertEqual(product.qty_available, 101)
+            self.assertAlmostEqual(receipt.value, 9258.54, places=2)
+            receipt._set_value()
+            self.env.invalidate_all()
+            expected = opening.value + receipt.value + delivery.value
+            audit = self.env['stock.avco.report'].browse(delivery.id)
+            self.assertAlmostEqual(product.total_value, expected, places=2)
+            self.assertAlmostEqual(audit.added_value, delivery.value, places=2)
