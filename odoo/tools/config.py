@@ -70,7 +70,7 @@ class _OdooOption(optparse.Option):
     config: "configmanager"
 
     TYPES = ['int', 'float', 'string', 'choice', 'bool', 'path', 'comma',
-             'addons_path', 'upgrade_path', 'pre_upgrade_scripts', 'without_demo']
+             'addons_path', 'upgrade_path', 'i18n_path', 'pre_upgrade_scripts', 'without_demo']
 
     @classproperty
     def TYPE_CHECKER(cls):
@@ -84,6 +84,7 @@ class _OdooOption(optparse.Option):
             'comma': cls.config._check_comma,
             'addons_path': cls.config._check_addons_path,
             'upgrade_path': cls.config._check_upgrade_path,
+            'i18n_path': cls.config._check_i18n_path,
             'pre_upgrade_scripts': cls.config._check_scripts,
             'without_demo': cls.config._check_without_demo,
         }
@@ -100,6 +101,7 @@ class _OdooOption(optparse.Option):
             'comma': cls.config._format_list,
             'addons_path': cls.config._format_list,
             'upgrade_path': cls.config._format_list,
+            'i18n_path': cls.config._format_list,
             'pre_upgrade_scripts': cls.config._format_list,
             'without_demo': cls.config._format_without_demo,
         }
@@ -270,6 +272,9 @@ class configmanager:
                          help="specify additional addons paths (separated by commas).")
         group.add_option("--upgrade-path", dest="upgrade_path", type='upgrade_path', metavar='PATH,...', my_default=[],
                          help="specify an additional upgrade path.")
+        group.add_option("--i18n-path", dest="i18n_path", type='i18n_path', metavar='PATH,...', my_default=[],
+                         help="specify additional translation paths (separated by commas), "
+                              "containing <module>/<lang>.po files that override the modules' translations.")
         group.add_option('--pre-upgrade-scripts', dest='pre_upgrade_scripts', type='pre_upgrade_scripts', metavar='PATH,...', my_default=[],
                          help="Run specific upgrade scripts before loading any module when -u is provided.")
         group.add_option("--load", dest="server_wide_modules", type='comma', metavar='MODULE,...', my_default=DEFAULT_SERVER_WIDE_MODULES,
@@ -916,6 +921,17 @@ class configmanager:
             if path not in upgrade_path:
                 upgrade_path.append(path)
         return upgrade_path
+
+    @classmethod
+    def _check_i18n_path(cls, option, opt, value):
+        i18n_path = []
+        for path in map(cls._normalize, cls._check_comma(option, opt, value)):
+            if not os.path.isdir(path):
+                cls._log(logging.WARNING, "option %s, no such directory %r, skipped", opt, path)
+                continue
+            if path not in i18n_path:
+                i18n_path.append(path)
+        return i18n_path
 
     @classmethod
     def _check_scripts(cls, option, opt, value):

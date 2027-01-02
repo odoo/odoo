@@ -86,6 +86,7 @@ class TestConfigManager(TransactionCase):
             'pidfile': '',
             'addons_path': [],
             'upgrade_path': [],
+            'i18n_path': [],
             'pre_upgrade_scripts': [],
             'server_wide_modules': ['base', 'rpc', 'web'],
             'data_dir': DEFAULT_DATADIR,
@@ -208,6 +209,7 @@ class TestConfigManager(TransactionCase):
             'pidfile': '/tmp/pidfile',
             'addons_path': [],  # the path found in the config file is invalid
             'upgrade_path': [],  # the path found in the config file is invalid
+            'i18n_path': [],
             'pre_upgrade_scripts': [],  # the path found in the config file is invalid
             'server_wide_modules': ['web', 'base', 'mail'],
             'data_dir': '/tmp/data-dir',
@@ -391,6 +393,7 @@ class TestConfigManager(TransactionCase):
             'update': {},
             'reinit': [],
             'upgrade_path': [],
+            'i18n_path': [],
             'pre_upgrade_scripts': [],
             'with_demo': True,
             'with_test_data': False,
@@ -511,6 +514,7 @@ class TestConfigManager(TransactionCase):
             'pidfile': '/tmp/pidfile',
             'addons_path': [],
             'upgrade_path': [],
+            'i18n_path': [],
             'pre_upgrade_scripts': [],
             'server_wide_modules': ['web', 'base', 'mail'],
             'data_dir': '/tmp/data-dir',
@@ -643,6 +647,7 @@ class TestConfigManager(TransactionCase):
             'pidfile': '/tmp/pidfile',
             'addons_path': [],
             'upgrade_path': [],
+            'i18n_path': [],
             'pre_upgrade_scripts': [],
             'server_wide_modules': ['web', 'base', 'mail'],
             'skip_auto_install': False,

@@ -206,6 +206,7 @@ def file_path(file_path: str, filter_ext: tuple[str, ...] = ('',), env: Environm
     :raise ValueError: if the file doesn't have one of the supported extensions (`filter_ext`)
     """
     import odoo.addons  # noqa: PLC0415
+    import odoo.i18n  # noqa: PLC0415
     is_abs = os.path.isabs(file_path)
     normalized_path = os.path.normpath(os.path.normcase(file_path))
 
@@ -224,7 +225,7 @@ def file_path(file_path: str, filter_ext: tuple[str, ...] = ('',), env: Environm
     else:
         root_path = os.path.abspath(config.root_path)
         temporary_paths = env.transaction._Transaction__file_open_tmp_paths if env else []
-        addons_paths = [*odoo.addons.__path__, root_path, *temporary_paths]
+        addons_paths = [*odoo.addons.__path__, root_path, *odoo.i18n.__path__, *temporary_paths]
 
     for addons_dir in addons_paths:
         # final path sep required to avoid partial match
