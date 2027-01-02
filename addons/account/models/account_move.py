@@ -6533,7 +6533,10 @@ class AccountMove(models.Model):
         if self._context.get('from_alias'):
             if not attachments_in_invoices:
                 attachments_in_invoices += attachments.filtered(lambda att: att.mimetype in ALLOWED_MIMETYPES)
-            (attachments - attachments_in_invoices).write({'res_model': False, 'res_id': 0})
+            detached = attachments - attachments_in_invoices
+            detached.write({'res_model': False, 'res_id': 0})
+            if self.message_main_attachment_id in detached:
+                self.message_main_attachment_id = False
         return move_per_decodable_attachment
 
     def _creation_subtype(self):

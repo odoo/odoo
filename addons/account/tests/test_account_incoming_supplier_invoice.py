@@ -386,3 +386,4 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon):
 
         self.assertEqual(bill.message_ids.attachment_ids.mapped('name'), [image.name], "Scanned image should be attached to a chatter message")
         self.assertFalse(bill.attachment_ids, "Scanned image should not be attached to the bill itself")
+        self.assertFalse(bill.message_main_attachment_id, "Images from the mail should not be main attachment")
