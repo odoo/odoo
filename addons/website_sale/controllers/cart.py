@@ -42,14 +42,14 @@ class Cart(PaymentPortal):
                 raise NotFound()
             if abandoned_order.state != 'draft':  # abandoned cart already finished
                 values.update({'abandoned_proceed': True})
-            elif revive_method == 'squash' or (revive_method == 'merge' and not request.session.get('sale_order_id')):  # restore old cart or merge with unexistant
+            elif revive_method == 'squash' or (revive_method == 'merge' and not order_sudo):  # restore old cart or merge with unexistant
                 request.session['sale_order_id'] = abandoned_order.id
                 return request.redirect('/shop/cart')
-            elif revive_method == 'merge':
-                abandoned_order._get_lines_to_merge().write({'order_id': request.session['sale_order_id']})
+            elif revive_method == 'merge' and abandoned_order != order_sudo:
+                abandoned_order._get_lines_to_merge().write({'order_id': order_sudo.id})
                 abandoned_order.action_cancel()
                 cart_revived = True
-            elif abandoned_order.id != request.session.get('sale_order_id'):  # abandoned cart found, user have to choose what to do
+            elif abandoned_order != order_sudo:  # abandoned cart found, user have to choose what to do
                 values.update({'id': abandoned_order.id, 'access_token': abandoned_order.access_token})
 
         values.update({
