@@ -88,6 +88,10 @@ export class EventRegistrationPopup extends Component {
         return this.props.event.question_ids.filter((question) => question.once_per_order);
     }
 
+    isFloatingQuestion(question) {
+        return ["name", "email", "phone", "company_name"].includes(question.question_type);
+    }
+
     getFieldKey(questionId, ticketIndex = null) {
         return ticketIndex === null ? `order:${questionId}` : `reg:${ticketIndex}:${questionId}`;
     }

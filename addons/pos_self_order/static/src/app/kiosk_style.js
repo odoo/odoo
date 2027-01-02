@@ -64,7 +64,8 @@ function generateKioskCSS(companyPrimaryColor) {
         }
 
         .o_self_background {
-            background-color: ${mixColors("#ffffff", bgPrimary, 0.85)};
+            --background-color: ${mixColors("#ffffff", bgPrimary, 0.85)};
+            background-color: var(--background-color);
         }
     `;
 }

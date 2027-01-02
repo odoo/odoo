@@ -35,7 +35,7 @@ export function answerTicketSelectQuestion(ticketNumber, question, answer) {
     return [
         {
             content: `Answer question ${question} with ${answer} for ticket ${ticketNumber}`,
-            trigger: `.ticket_question:contains('Ticket #${ticketNumber}') .input-group:contains('${question}') select`,
+            trigger: `.ticket_question:contains('Ticket #${ticketNumber}') .global_question:contains('${question}') select`,
             run: `selectByLabel ${answer}`,
         },
     ];
@@ -55,7 +55,7 @@ export function answerTicketQuestion(ticketNumber, question, answer) {
     return [
         {
             content: `Answer question ${question} with ${answer} for ticket ${ticketNumber}`,
-            trigger: `.ticket_question:contains('Ticket #${ticketNumber}') .input-group:contains('${question}') input`,
+            trigger: `.ticket_question:contains('Ticket #${ticketNumber}') .global_question:contains('${question}') input`,
             run: `edit ${answer}`,
         },
     ];

@@ -123,30 +123,33 @@
                                     <h6 class="mb-0 text-white">General Information</h6>
                                 </div>
                                 <div class="card-body bg-light p-3">
-                                    <div t-foreach="this.eventQuestions().global" t-as="question" t-key="question.id" class="mb-3">
-                                        <label class="form-label fw-semibold mb-1" t-out="question.title"/>
-                                        <span t-if="question.is_mandatory_answer" class="text-danger"> *</span>
-                                        <t t-if="this.isTextInput(question)">
-                                            <t t-set="props" t-value="this.getInputProps(question)"/>
-                                            <input t-att-type="props.type"
-                                                   class="form-control"
-                                                   t-att-value="this.state.globalAnswers?.[question.id] || ''"
-                                                   t-att-class="this.getFieldErrorClass(question)"
-                                                   t-on-blur="() => this.markTouched(this.getFieldKey(question))"
-                                                   t-on-input="(ev) => this.updateGlobalAnswer(question.id, ev.target.value)"
-                                                   t-att-placeholder="props.placeholder"
-                                                   aria-label="question.title"/>
+                                    <div t-foreach="this.eventQuestions().global" t-as="question" t-key="question.id" class="mb-3" t-att-class="{ 'form-floating': this.isUserDataFields(question) }">
+                                        <t t-set="inputId" t-value="`o_self_event_question_${question.id}`"/>
+                                        <t t-set="isFloating" t-value="this.isUserDataFields(question)"/>
+                                        <t t-set="questionLabel">
+                                            <t t-out="question.title"/>
+                                            <span t-if="question.is_mandatory_answer" class="text-danger"> *</span>
                                         </t>
-                                        <t t-elif="question.question_type === 'simple_choice'">
-                                            <select class="form-select"
-                                                    t-on-change="(ev) => this.updateGlobalAnswer(question.id, ev.target.value)"
-                                                    aria-label="question.title">
-                                                <option value="">-- Select --</option>
-                                                <t t-foreach="question.answer_ids" t-as="ans" t-key="ans.id">
-                                                    <option t-att-value="ans.id" t-out="ans.name"/>
-                                                </t>
-                                            </select>
-                                        </t>
+                                        <label t-if="!isFloating" t-att-for="inputId" class="form-label fw-semibold mb-1" t-out="questionLabel"/>
+                                        <input t-if="this.isTextInput(question)"
+                                               t-att-id="inputId"
+                                               t-att-type="this.getInputType(question)"
+                                               class="form-control"
+                                               t-att-value="this.state.globalAnswers?.[question.id] || ''"
+                                               t-att-class="this.getFieldErrorClass(question)"
+                                               t-on-blur="() => this.markTouched(this.getFieldKey(question))"
+                                               t-on-input="(ev) => this.updateGlobalAnswer(question.id, ev.target.value)"
+                                               t-att-placeholder="isFloating and question.title"/>
+                                        <select t-elif="question.question_type === 'simple_choice'"
+                                                t-att-id="inputId"
+                                                class="form-select"
+                                                t-on-change="(ev) => this.updateGlobalAnswer(question.id, ev.target.value)">
+                                            <option value="">-- Select --</option>
+                                            <t t-foreach="question.answer_ids" t-as="ans" t-key="ans.id">
+                                                <option t-att-value="ans.id" t-out="ans.name"/>
+                                            </t>
+                                        </select>
+                                        <label t-if="isFloating" t-att-for="inputId" t-out="questionLabel"/>
                                     </div>
                                 </div>
                             </div>
@@ -160,30 +163,33 @@
                                             </h6>
                                         </div>
                                         <div class="card-body bg-light p-3">
-                                            <div t-foreach="this.eventQuestions().ticket" t-as="question" t-key="question.id + '_' + form.index" class="mb-3">
-                                                <label class="form-label fw-semibold mb-1" t-out="question.title"/>
-                                                <span t-if="question.is_mandatory_answer" class="text-danger"> *</span>
-                                                <t t-if="this.isTextInput(question)">
-                                                    <t t-set="props" t-value="this.getInputProps(question)"/>
-                                                    <input t-att-type="props.type"
-                                                           t-att-placeholder="props.placeholder"
-                                                           class="form-control"
-                                                           t-att-class="this.getFieldErrorClass(question, form)"
-                                                           t-on-blur="() => this.markTouched(this.getFieldKey(question, form))"
-                                                           t-att-value="this.state.ticketDetails?.[`${form.ticketId}_${form.index}`]?.[question.id]?.value || ''"
-                                                           t-on-input="(ev) => this.updateTicketDetail(form.ticketId, form.index, question.id, question.title, ev.target.value)"
-                                                           aria-label="question.title"/>
+                                            <div t-foreach="this.eventQuestions().ticket" t-as="question" t-key="question.id + '_' + form.index" class="mb-3" t-att-class="{ 'form-floating': this.isUserDataFields(question) }">
+                                                <t t-set="inputId" t-value="`o_self_event_question_${form.ticketId}_${form.index}_${question.id}`"/>
+                                                <t t-set="isFloating" t-value="this.isUserDataFields(question)"/>
+                                                <t t-set="questionLabel">
+                                                    <t t-out="question.title"/>
+                                                    <span t-if="question.is_mandatory_answer" class="text-danger"> *</span>
                                                 </t>
-                                                <t t-elif="question.question_type === 'simple_choice'">
-                                                    <select class="form-select"
-                                                            t-on-change="(ev) => this.updateTicketDetail(form.ticketId, form.index, question.id, question.title, ev.target.value)"
-                                                            aria-label="question.title">
-                                                        <option value="">-- Select --</option>
-                                                        <t t-foreach="question.answer_ids" t-as="ans" t-key="ans.id">
-                                                            <option t-att-value="ans.id" t-out="ans.name"/>
-                                                        </t>
-                                                    </select>
-                                                </t>
+                                                <label t-if="!isFloating" t-att-for="inputId" class="form-label fw-semibold mb-1" t-out="questionLabel"/>
+                                                <input t-if="this.isTextInput(question)"
+                                                       t-att-id="inputId"
+                                                       t-att-type="this.getInputType(question)"
+                                                       t-att-placeholder="isFloating and question.title"
+                                                       class="form-control"
+                                                       t-att-class="this.getFieldErrorClass(question, form)"
+                                                       t-on-blur="() => this.markTouched(this.getFieldKey(question, form))"
+                                                       t-att-value="this.state.ticketDetails?.[`${form.ticketId}_${form.index}`]?.[question.id]?.value || ''"
+                                                       t-on-input="(ev) => this.updateTicketDetail(form.ticketId, form.index, question.id, question.title, ev.target.value)"/>
+                                                <select t-elif="question.question_type === 'simple_choice'"
+                                                        t-att-id="inputId"
+                                                        class="form-select"
+                                                        t-on-change="(ev) => this.updateTicketDetail(form.ticketId, form.index, question.id, question.title, ev.target.value)">
+                                                    <option value="">-- Select --</option>
+                                                    <t t-foreach="question.answer_ids" t-as="ans" t-key="ans.id">
+                                                        <option t-att-value="ans.id" t-out="ans.name"/>
+                                                    </t>
+                                                </select>
+                                                <label t-if="isFloating" t-att-for="inputId" t-out="questionLabel"/>
                                             </div>
                                         </div>
                                     </div>

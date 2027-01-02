@@ -39,6 +39,7 @@
             # CSS files make html_editor tests fail
             ('remove', 'pos_self_order/static/src/**/*.scss'),
             ('remove', 'pos_self_order/static/src/**/*.css'),
+            ('remove', 'point_of_sale/static/src/css/floating_label.css'),
 
             # Re-include debug and router files that were removed in point_of_sale.base_app
             # but are required for running unit tests
@@ -108,6 +109,7 @@
             "point_of_sale/static/src/app/components/validation_animation/*",
             "point_of_sale/static/src/app/components/epos_templates.xml",
             "point_of_sale/static/src/css/pos_receipts.css",
+            "point_of_sale/static/src/css/floating_label.css",
             "pos_self_order/static/src/overrides/utils/printer/generate_printer_data.js",
             "point_of_sale/static/src/app/utils/printer/*",
             'point_of_sale/static/src/app/utils/html-to-image.js',
