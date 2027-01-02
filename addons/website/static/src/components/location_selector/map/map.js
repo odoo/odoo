@@ -1,7 +1,6 @@
 /*global L*/
 
-import { useLayoutEffect } from "@web/owl2/utils";
-import { Component, onMounted, onWillUnmount, signal, t, useProps } from "@odoo/owl";
+import { Component, signal, t, useOnChange, useProps } from "@odoo/owl";
 import { renderToString } from "@web/core/utils/render";
 import { isMacOS } from "@web/core/browser/feature_detection";
 import { useThrottleForAnimation } from "@web/core/utils/timing";
@@ -37,60 +36,72 @@ export class Map extends Component {
         const boundWheelHandler = useThrottleForAnimation(this.wheelEventHandler.bind(this));
 
         // Create the map.
-        onMounted(() => {
-            this.leafletMap = L.map(this.mapRef(), {
-                zoom: parseInt(this.props.mapZoom),
-            });
+        useOnChange(
+            () => [this.mapRef()],
+            (mapEl) => {
+                if (!mapEl) {
+                    return;
+                }
+                this.leafletMap = L.map(mapEl, {
+                    zoom: parseInt(this.props.mapZoom),
+                });
 
-            this.leafletMapContainer = this.leafletMap.getContainer();
+                this.leafletMapContainer = this.leafletMap.getContainer();
 
-            this.leafletMap.attributionControl.setPrefix(
-                '<a href="https://leafletjs.com" title="A JavaScript library for interactive maps">Leaflet</a>'
-            );
+                this.leafletMap.attributionControl.setPrefix(
+                    '<a href="https://leafletjs.com" title="A JavaScript library for interactive maps">Leaflet</a>'
+                );
 
-            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-                maxZoom: OSM_MAX_ZOOM,
-                attribution:
-                    "&copy; <a href='http://www.openstreetmap.org/copyright'>OpenStreetMap</a>",
-            }).addTo(this.leafletMap);
+                L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    maxZoom: OSM_MAX_ZOOM,
+                    attribution:
+                        "&copy; <a href='http://www.openstreetmap.org/copyright'>OpenStreetMap</a>",
+                }).addTo(this.leafletMap);
 
-            this.leafletMap.addEventListener("moveend", () => {
-                this.props.setVisibleLocations?.(this.getVisibleMarks(this.leafletMap));
-            });
+                this.leafletMap.addEventListener("moveend", () => {
+                    this.props.setVisibleLocations?.(this.getVisibleMarks(this.leafletMap));
+                });
 
-            if (this.props.pressControlToZoom) {
-                this.mapRef().dataset.zoomDisabledText = isMacOS()
-                    ? _t("Hold ⌘ and scroll to zoom")
-                    : _t("Hold Ctrl and scroll to zoom");
-                this.leafletMap.scrollWheelZoom.disable();
-                this.leafletMapContainer.addEventListener("wheel", boundWheelHandler);
+                if (this.props.pressControlToZoom) {
+                    mapEl.dataset.zoomDisabledText = isMacOS()
+                        ? _t("Hold ⌘ and scroll to zoom")
+                        : _t("Hold Ctrl and scroll to zoom");
+                    this.leafletMap.scrollWheelZoom.disable();
+                    this.leafletMapContainer.addEventListener("wheel", boundWheelHandler);
+                }
+
+                this.resizeObserver = new ResizeObserver(() => {
+                    this.leafletMap.invalidateSize();
+                });
+                this.resizeObserver.observe(this.leafletMapContainer);
+
+                return () => {
+                    this.resizeObserver.disconnect();
+                    this.leafletMapContainer.removeEventListener("wheel", boundWheelHandler);
+                    clearTimeout(this.zoomDisabledWarning);
+                    // `remove` destroys the map and clears all related event listeners
+                    this.leafletMap.remove();
+                };
             }
-
-            this.resizeObserver = new ResizeObserver(() => {
-                this.leafletMap.invalidateSize();
-            });
-            this.resizeObserver.observe(this.leafletMapContainer);
-        });
-
-        onWillUnmount(() => {
-            this.resizeObserver.disconnect();
-            this.leafletMapContainer.removeEventListener("wheel", boundWheelHandler);
-            clearTimeout(this.zoomDisabledWarning);
-            // `remove` destroys the map and clears all related event listeners
-            this.leafletMap.remove();
-        });
+        );
 
         // Update the size of the map.
-        useLayoutEffect(
-            () => {
-                this.leafletMap.invalidateSize();
-            },
-            () => [this.props.locations]
+        useOnChange(
+            () => [this.mapRef(), this.props.locations],
+            (mapEl) => {
+                if (mapEl) {
+                    this.leafletMap.invalidateSize();
+                }
+            }
         );
 
         // Update the markers and center the map on the selected location.
-        useLayoutEffect(
-            (locations, selectedLocationId) => {
+        useOnChange(
+            () => [this.mapRef(), this.props.locations, this.props.selectedLocationId],
+            (mapEl, locations, selectedLocationId) => {
+                if (!mapEl) {
+                    return;
+                }
                 this.addMarkers(locations);
                 const selectedLocation = locations.find((l) => String(l.id) === selectedLocationId);
                 if (selectedLocation) {
@@ -102,8 +113,7 @@ export class Map extends Component {
                 return () => {
                     this.removeMarkers();
                 };
-            },
-            () => [this.props.locations, this.props.selectedLocationId]
+            }
         );
     }
 
