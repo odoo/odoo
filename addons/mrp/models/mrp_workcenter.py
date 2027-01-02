@@ -541,7 +541,7 @@ class MrpWorkcenterProductivity(models.Model):
     date_end = fields.Datetime('End Date')
     duration = fields.Float('Duration', compute='_compute_duration', store=True)
 
-    @api.depends('date_end', 'date_start')
+    @api.depends('date_end', 'date_start', 'loss_id', 'workcenter_id')
     def _compute_duration(self):
         for blocktime in self:
             if blocktime.date_start and blocktime.date_end:

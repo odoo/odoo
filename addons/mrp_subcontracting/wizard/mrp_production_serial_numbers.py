@@ -13,7 +13,7 @@ class MrpProductionSerials(models.TransientModel):
             return super().action_apply()
 
         lots = list(filter(lambda serial_number: len(serial_number.strip()) > 0, self.serial_numbers.split('\n'))) if self.serial_numbers else []
-        existing_lots = self.env['stock.lot'].search([
+        existing_lots = self.env['stock.lot'].with_context(skip_preprocess_gs1=True).search([
             '|', ('company_id', '=', False), ('company_id', '=', self.production_id.company_id.id),
             ('product_id', '=', self.production_id.product_id.id),
             ('name', 'in', lots),
