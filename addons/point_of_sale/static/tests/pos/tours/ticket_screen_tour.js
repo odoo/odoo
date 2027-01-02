@@ -591,6 +591,7 @@ registry.category("web_tour.tours").add("test_lot_refund_lower_qty", {
             ProductScreen.clickNumpad("1"),
             TicketScreen.toRefundTextContains("To Refund: 1"),
             TicketScreen.confirmRefund(),
+            PaymentScreen.isShown(),
             PaymentScreen.clickBack(),
             ProductScreen.isShown(),
             {
@@ -616,6 +617,7 @@ registry.category("web_tour.tours").add("test_lot_refund_lower_qty", {
             TicketScreen.selectOrder("001"),
             ProductScreen.clickNumpad("1"),
             TicketScreen.confirmRefund(),
+            PaymentScreen.isShown(),
             PaymentScreen.clickBack(),
             ProductScreen.isShown(),
             {
@@ -641,6 +643,7 @@ registry.category("web_tour.tours").add("test_refund_line_keep_attributes", {
             TicketScreen.selectOrder("001"),
             ProductScreen.clickNumpad("1"),
             TicketScreen.confirmRefund(),
+            PaymentScreen.isShown(),
             PaymentScreen.clickBack(),
             Order.hasLine({
                 productName: "Donut",

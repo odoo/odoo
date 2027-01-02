@@ -48,6 +48,7 @@ export class PosSession extends models.ServerModel {
             "pos.note",
             "product.tag",
             "ir.module.module",
+            "account.move",
         ];
     }
 

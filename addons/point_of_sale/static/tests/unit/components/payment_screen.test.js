@@ -238,6 +238,21 @@ test("invoice button stays enabled for a refund whose original order was not inv
     expect(invoiceBtn.disabled).toBe(false);
 });
 
+test("refund of an order to invoice that is not synced yet is invoiced", async () => {
+    const store = await setupPosEnv();
+    const originalOrder = await getPaidOrder(store, { invoiced: true });
+    const refundOrder = getRefundOrderFor(store, originalOrder);
+    expect(originalOrder.isSynced).toBe(false);
+
+    await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: refundOrder.uuid },
+    });
+    await animationFrame();
+
+    expect(refundOrder.isToInvoice()).toBe(true);
+    expect(queryOne(".js_invoice").disabled).toBe(true);
+});
+
 test("invoice button is enabled for normal orders", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
