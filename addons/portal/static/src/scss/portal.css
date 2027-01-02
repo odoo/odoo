@@ -522,3 +522,82 @@ img, .media_iframe_video, .o_image {
         }
     }
 }
+
+/* Chatter skeleton, in the same grid cell as the chatter: the chatter is laid
+   out but not visible until the skeleton is removed. */
+.o_portal_chatter:has(> .o_portal_chatter_skeleton) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    > * {
+        grid-area: 1 / 1;
+    }
+
+    > #chatterRoot {
+        visibility: hidden;
+    }
+}
+
+/* Sizes of the chatter, with messages of one line. */
+.o_portal_chatter_skeleton {
+    --skeleton-top: 13px;
+    --skeleton-composer: 90px;
+    --skeleton-messages-top: 53px;
+    --skeleton-message: 53px;
+    --skeleton-gap: 8px;
+
+    padding-top: var(--skeleton-top);
+    opacity: .4;
+
+    &.o_portal_chatter_skeleton_reviews {
+        --skeleton-top: 8px;
+        --skeleton-messages-top: 36px;
+        --skeleton-message: 57px;
+        --skeleton-gap: 32px;
+    }
+
+    @media (max-width: 767.98px) {
+        --skeleton-composer: 94px;
+    }
+}
+
+.o_portal_chatter_skeleton_rating {
+    height: 265px;
+
+    @media (max-width: 991.98px) {
+        height: 289px;
+    }
+}
+
+.o_portal_chatter_skeleton_composer {
+    height: var(--skeleton-composer);
+    padding: 0 1rem 8px 64px;
+}
+
+.o_portal_chatter_skeleton_input {
+    height: calc(var(--skeleton-composer) - 48px);
+    margin-bottom: 12px;
+}
+
+.o_portal_chatter_skeleton_send {
+    display: block;
+    width: 48px;
+    height: 28px;
+}
+
+.o_portal_chatter_skeleton_messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--skeleton-gap);
+    min-height: 109px;
+    padding: var(--skeleton-messages-top) 1rem 20px;
+}
+
+.o_portal_chatter_skeleton_message {
+    height: var(--skeleton-message);
+}
+
+.o_portal_chatter_skeleton_avatar {
+    width: 32px;
+    height: 32px;
+}

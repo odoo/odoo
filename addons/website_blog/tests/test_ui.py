@@ -52,6 +52,25 @@ class TestWebsiteBlogUi(TestWebsiteBlogCommon, odoo.tests.HttpCase):
     def test_blog_post_tags(self):
         self.start_tour(self.env['website'].get_client_action_url('/blog'), 'blog_tags', login='admin')
 
+    def test_blog_comment_highlight(self):
+        self.env.ref('website_blog.opt_blog_post_comment').active = True
+        # The comments must be far below the viewport.
+        self.blog_post.content = '<p style="height: 5000px;">Long post</p>'
+        comment = self.blog_post.message_post(
+            body="Test Comment", message_type='comment', subtype_xmlid='mail.mt_comment',
+        )
+        self.start_tour(f'/mail/message/{comment.id}', 'blog_comment_highlight')
+
+    def test_blog_comment_skeleton(self):
+        self.env.ref('website_blog.opt_blog_post_comment').active = True
+        for _ in range(3):
+            self.blog_post.message_post(
+                body="Test Comment", message_type='comment', subtype_xmlid='mail.mt_comment',
+            )
+        response = self.url_open(self.blog_post.website_url)
+        self.assertEqual(response.text.count('o_portal_chatter_skeleton_message '), 3)
+        self.assertNotIn('o_portal_chatter_skeleton_composer', response.text, "Public users cannot comment")
+
     def test_autocomplete_with_date(self):
         self.env.ref('website_blog.opt_sidebar_blog_index_archives').active = True
         self.env.ref('website_blog.opt_sidebar_blog_index_follow_us').active = False

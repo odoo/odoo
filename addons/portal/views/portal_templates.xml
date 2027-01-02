@@ -714,6 +714,10 @@
             :pid : identifier of the partner signing the token
             :hide_header bool (optional) : hide the chatter header
             :display_rating bool (optional): render the chatter in its reviews layout (see `portal_rating`)
+            :load_when_visible bool (optional): load the chatter only when it is close to the viewport,
+                     instead of at page load (e.g. reviews at the bottom of a website page).
+                     A skeleton keeps its place in the meantime.
+            :message_count int (optional): number of messages of the object, to size the skeleton
 
         NOTE: for standard portal flows, _get_page_view_values should be used to properly setup the template parameters
     -->
@@ -728,7 +732,33 @@
             t-att-data-res_id="object.id"
             t-att-data-pager_step="message_per_page or 10"
             t-att-data-allow_composer="'0' if disable_composer else '1'"
-            t-att-data-two_columns="'true' if two_columns else 'false'">
+            t-att-data-two_columns="'true' if two_columns else 'false'"
+            t-att-data-load_when_visible="load_when_visible and '1'">
+            <t t-if="load_when_visible" t-call="portal.message_thread_skeleton"/>
+        </div>
+    </template>
+
+    <!-- Same layout as `portal.Chatter`, replaced by it once its messages are loaded. -->
+    <template id="message_thread_skeleton">
+        <div t-attf-class="o_portal_chatter_skeleton placeholder-glow #{'o_portal_chatter_skeleton_reviews row mx-0' if display_rating else ''}" aria-hidden="true">
+            <div t-if="display_rating" t-attf-class="o_portal_chatter_skeleton_rating col-lg-4 #{'col-xl-3 ps-0' if two_columns else ''}">
+                <span class="placeholder placeholder-lg w-50 mb-3 rounded"/>
+                <span t-foreach="range(5)" t-as="star" class="placeholder placeholder-sm d-block w-100 mb-3 rounded"/>
+            </div>
+            <div t-elif="not disable_composer and (token or not request.env.user._is_public())" class="o_portal_chatter_skeleton_composer">
+                <div class="o_portal_chatter_skeleton_input border rounded-3"/>
+                <span class="o_portal_chatter_skeleton_send placeholder rounded"/>
+            </div>
+            <div t-attf-class="o_portal_chatter_skeleton_messages #{'col-lg-8 px-0' if display_rating else ''} #{'offset-xl-1' if display_rating and two_columns else ''}">
+                <!-- The reviews are loaded 3 by 3. -->
+                <div t-foreach="range(min(message_count or 0, 3 if display_rating else 10))" t-as="message" class="o_portal_chatter_skeleton_message d-flex gap-2">
+                    <span class="o_portal_chatter_skeleton_avatar placeholder flex-shrink-0 rounded"/>
+                    <div class="flex-grow-1">
+                        <span class="placeholder placeholder-sm d-block w-25 mb-2 rounded"/>
+                        <span class="placeholder placeholder-sm d-block w-75 rounded"/>
+                    </div>
+                </div>
+            </div>
         </div>
     </template>
 
