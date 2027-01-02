@@ -1237,6 +1237,31 @@ class TestTrackingInternals(TestTrackingCommon):
         self.assertFalse(monetary_tracking.new_value_float)
 
     @users('employee')
+    def test_mail_track_properties_unlink(self):
+        """ Tracking finalization is bound to the records that prepared it. If
+        those are unlinked while other records still have values to track, and
+        tracked fields are not cached (properties definitions read on records),
+        it should not crash and still track the remaining records. """
+        self.env = self.env(context={**self.env.context, 'lang': 'en_US'})
+        record_unlinked = self.properties_record_2.with_env(self.env)
+        record = self.properties_record_1.with_env(self.env)
+        record_unlinked.write({'char_field': 'new char value'})
+        record.write({'char_field': 'new char value'})
+        record_unlinked.unlink()
+        self.env.transaction.invalidate_ormcache()
+
+        with self.mock_mail_gateway(), self.mock_mail_app():
+            self.flush_tracking()
+        self.assertMessageFields(self._new_msgs, {
+            'author_id': self.partner_employee,
+            'model': 'mail.test.track.all',
+            'res_id': record.id,
+            'tracking_values': [
+                ('char_field', 'char', False, 'new char value'),
+            ],
+        })
+
+    @users('employee')
     def test_mail_track_selection_invalid(self):
         """ Check that initial invalid selection values are allowed when tracking """
         self.env = self.env(context={**self.env.context, 'lang': 'en_US'})

@@ -403,10 +403,10 @@ class MailThread(models.AbstractModel):
         # post track template if a tracked field changed
         threads._track_discard()
         if not self._track_disabled():
-            fnames = self._track_get_fields()
             for thread in threads:
                 create_values = create_values_list[thread.id]
-                changes = [fname for fname in fnames if create_values.get(fname)]
+                # tracked properties fields depend on the definition of each thread
+                changes = [fname for fname in thread._track_get_fields() if create_values.get(fname)]
                 # based on tracked field to stay consistent with write
                 # we don't consider that a falsy field is a change, to stay consistent with previous implementation,
                 # but we may want to change that behaviour later.
