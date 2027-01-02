@@ -189,6 +189,44 @@ test("Microphone permission warning is hidden while the permission dialog is ope
     await waitForNone(".o_popover");
 });
 
+test("Floating call controls stay visible until the microphone warning is dismissed", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    mockGetMedia();
+    mockPermissionsPrompt();
+    await start();
+    await openDiscuss(channelId);
+    await contains("[title='Start Call']:count(1)").click();
+    await contains(".o-discuss-CallActionList button[title='Share Screen']:count(1)").click();
+    await waitFor(".o-discuss-Call-overlay.o-isFloating:count(1)");
+    await waitFor(".o_popover:text('No microphone permissions'):count(1)");
+    await contains(".o-mail-Composer").hover();
+    expect(".o-discuss-Call-overlay.o-isFloating").toHaveCount(1);
+    await contains(".o_popover [title='Dismiss warning']:count(1)").click();
+    await waitForNone(".o-discuss-Call-overlay");
+});
+
+test("Floating call controls do not stay visible for the microphone warning while deafened", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    mockGetMedia();
+    mockPermissionsPrompt();
+    await start();
+    await openDiscuss(channelId);
+    await contains("[title='Start Call']:count(1)").click();
+    await contains(".o-discuss-CallActionList button[title='Share Screen']:count(1)").click();
+    await waitFor(".o-discuss-Call-overlay.o-isFloating:count(1)");
+    await waitFor(".o_popover:text('No microphone permissions'):count(1)");
+    triggerHotkey("shift+d");
+    await waitFor(".o-discuss-CallActionList button[title='Undeafen']:count(1)");
+    await waitForNone(".o_popover");
+    await contains(".o-mail-Composer").hover();
+    await waitForNone(".o-discuss-Call-overlay");
+    triggerHotkey("shift+d");
+    await waitFor(".o-discuss-Call-overlay.o-isFloating:count(1)");
+    await waitFor(".o_popover:text('No microphone permissions'):count(1)");
+});
+
 test("Pressing Escape key on voice & video wizard does not trigger permission dialog", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
