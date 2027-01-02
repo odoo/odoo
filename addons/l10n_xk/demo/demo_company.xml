@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="base.partner_demo_company_xk" model="res.partner" forcecreate="1">
+        <field name="name">XK Company</field>
+        <field name="vat">330000001</field>
+        <field name="street">Rr. Nënë Tereza 1</field>
+        <field name="city">Prishtinë</field>
+        <field name="country_id" ref="base.xk"/>
+        <field name="zip">10000</field>
+        <field name="phone">+383 38 000 000</field>
+        <field name="email">info@xkcompany.example.com</field>
+        <field name="website">www.xkcompany.example.com</field>
+        <field name="additional_identifiers" eval="{'XK_FN': '810000001'}"/>
+    </record>
+
+    <record id="base.demo_company_xk" model="res.company" forcecreate="1">
+        <field name="name">XK Company</field>
+        <field name="partner_id" ref="base.partner_demo_company_xk"/>
+    </record>
+
+    <function model="res.company" name="_onchange_country_id">
+        <value eval="[ref('base.demo_company_xk')]"/>
+    </function>
+
+    <function model="res.users" name="write">
+        <value eval="[ref('base.user_root'), ref('base.user_admin'), ref('base.user_demo')]"/>
+        <value eval="{'company_ids': [(4, ref('base.demo_company_xk'))]}"/>
+    </function>
+
+    <function model="account.chart.template" name="try_loading">
+        <value eval="[]"/>
+        <value>xk</value>
+        <value model="res.company" eval="obj().env.ref('base.demo_company_xk')"/>
+        <value name="install_demo" eval="True"/>
+    </function>
+</odoo>
