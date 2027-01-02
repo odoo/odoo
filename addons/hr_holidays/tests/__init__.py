@@ -36,6 +36,7 @@ from . import test_time_off_graph_view_tour
 from . import test_multi_contract
 from . import test_time_off_allocation_tour
 from . import test_flexible_resource_calendar
+from . import test_bulk_approve_refuse
 from . import test_calendar_leaves_count
 from . import test_work_entry_holidays
 from . import test_timeoff_overview_my_department_tour

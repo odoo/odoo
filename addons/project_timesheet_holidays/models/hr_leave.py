@@ -111,10 +111,12 @@ class HrLeave(models.Model):
     def action_refuse(self):
         """ Remove the timesheets linked to the refused holidays """
         result = super().action_refuse()
-        timesheets = self.sudo().mapped('timesheet_ids')
+        # Requests that could not be refused keep their timesheets
+        refused = self.filtered(lambda leave: leave.state == 'refuse')
+        timesheets = refused.sudo().mapped('timesheet_ids')
         timesheets.write({'holiday_id': False})
         timesheets.unlink()
-        self._check_missing_global_leave_timesheets()
+        refused._check_missing_global_leave_timesheets()
         return result
 
     def _action_user_cancel(self, reason=None):
