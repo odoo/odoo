@@ -1,8 +1,7 @@
-import { useLayoutEffect } from "@web/owl2/utils";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { Layout } from "@web/search/layout";
-import { Component, proxy } from "@odoo/owl";
+import { Component, proxy, useOnChange } from "@odoo/owl";
 import { KeepLast } from "@web/core/utils/concurrency";
 
 class WebsiteDashboard extends Component {
@@ -20,11 +19,11 @@ class WebsiteDashboard extends Component {
             dashboards: {},
         });
 
-        useLayoutEffect(
+        useOnChange(
+            () => [this.state.website],
             () => {
                 this.fetchData();
-            },
-            () => [this.state.website]
+            }
         );
     }
 
