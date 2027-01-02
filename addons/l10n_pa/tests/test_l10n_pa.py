@@ -47,3 +47,16 @@ class TestL10nPa(AccountTestInvoicingCommon):
                 self.assertEqual(partner.l10n_pa_vat_is_cedula, expected)
         partner.write({'vat': '8-100-678', 'country_id': self.env.ref('base.us').id})
         self.assertFalse(partner.l10n_pa_vat_is_cedula)
+
+    def test_corregimiento_code_matches_district(self):
+        """The DGI code of a corregimiento is the code of its district plus its own number."""
+        corregimientos = self.env['l10n_pa.res.city.corregimiento'].search([])
+        mismatched = corregimientos.filtered(
+            lambda corregimiento: not corregimiento.l10n_pa_code.startswith(f'{corregimiento.city_id.l10n_pa_code}-'),
+        )
+        self.assertFalse(mismatched.mapped('l10n_pa_code'))
+        self.assertEqual(
+            self.env.ref('l10n_pa.correg_pa_4_5_12').city_id,
+            self.env.ref('l10n_pa.city_pa_4_14'),
+            "Volcán belongs to Tierras Altas since the district was split from Bugaba",
+        )
