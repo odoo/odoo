@@ -3,6 +3,7 @@
 from unittest.mock import patch
 
 from odoo.exceptions import ValidationError
+from odoo.fields import Domain
 from odoo.tests import Command, TransactionCase, tagged, Form
 from odoo.tools import BinaryBytes
 
@@ -202,6 +203,34 @@ class TestCompany(TransactionCase):
             install.reset_mock()
             company.write({'country_id': self.env.ref('base.fr').id})
             install.assert_not_called()
+
+    def test_parent_of_many2many_cached(self):
+        Company = self.env['res.company']
+        root = Company.create({'name': 'Root'})
+        branch = Company.create({'name': 'Branch', 'parent_id': root.id})
+        archived = Company.create({'name': 'Archived'})
+        archived.active = False
+        self.env.flush_all()
+
+        Users = self.env['res.users'].with_user(self.env.ref('base.user_admin'))
+
+        def to_sql(domain):
+            # the domain is ('company_ids', 'any!', Query): compare the queries
+            self.assertTrue(domain.is_condition('company_ids', operator='any!'))
+            return domain.value.select()
+
+        expected = to_sql(Domain('company_ids', 'in', [root.id, branch.id]).optimize_full(Users))
+        domain = Domain('company_ids', 'parent_of', [branch.id, archived.id, 999_999_999])
+
+        # archived and missing companies are ignored, like with a search
+        self.assertEqual(to_sql(domain.optimize_full(Users)), expected)
+
+        # with the cache warm, no query is needed
+        Users.env.invalidate_all()
+        Domain('company_ids', 'parent_of', [branch.id]).optimize_full(Users)
+        with self.assertQueryCount(0):
+            result = Domain('company_ids', 'parent_of', [branch.id]).optimize_full(Users)
+        self.assertEqual(to_sql(result), expected)
 
 
 class TestResCompanyForm(TransactionCase):

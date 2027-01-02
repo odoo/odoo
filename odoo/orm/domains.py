@@ -1924,9 +1924,23 @@ def _operator_hierarchy(condition, model):
     coids, other_values = partition(lambda v: isinstance(v, int), value)
     search_domain = _FALSE_DOMAIN
     if field.type == 'many2many':
-        # always search for many2many
-        search_domain |= DomainCondition('id', 'in', coids)
-        coids = []
+        from .models import BaseModel  # noqa: PLC0415
+        if not other_values and comodel.env.registry[comodel._name]._search is BaseModel._search:
+            # filter the ids like a search would, without a query when the
+            # records are probably cached
+            comodel.check_access('read')
+            try:
+                records = comodel.browse(coids)._filtered_access('read')
+                if comodel._active_name and comodel.env.context.get('active_test', True):
+                    records = records.filtered(comodel._active_name)
+                coids = sorted(records._ids)
+            except MissingError:
+                search_domain |= DomainCondition('id', 'in', coids)
+                coids = []
+        else:
+            # search the ids together with the strings
+            search_domain |= DomainCondition('id', 'in', coids)
+            coids = []
     if other_values:
         # search for strings
         search_domain |= Domain.OR(
