@@ -78,6 +78,8 @@ export class Store extends BaseStore {
     /** @type {boolean} */
     hasMessageTranslationFeature;
     hasLinkPreviewFeature = true;
+    /** @type {Set<string>} "model,id" of the avatar cards whose data was already fetched */
+    loadedAvatarCards = new Set();
     // messaging menu
     menu = { counter: 0 };
     chatHub = this.computed(() => this.ChatHub.insert({}));

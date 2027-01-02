@@ -1,7 +1,7 @@
 import { ActionList } from "@mail/core/common/action_list";
 import { ImStatus } from "@mail/core/common/im_status";
 
-import { Component, computed, signal, t, useListener, useProps } from "@odoo/owl";
+import { Component, computed, onWillStart, signal, t, useListener, useProps } from "@odoo/owl";
 
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -26,9 +26,16 @@ export class AvatarCard extends Component {
         this.actionService = useService("action");
         this.store = useService("mail.store");
         this.dialog = useService("dialog");
-        this.store.fetchStoreData("avatar_card", {
-            id: this.props.id,
-            model: this.props.model,
+        onWillStart(async () => {
+            const fetching = this.store.fetchStoreData("avatar_card", {
+                id: this.props.id,
+                model: this.props.model,
+            });
+            const key = `${this.props.model},${this.props.id}`;
+            if (!this.store.loadedAvatarCards.has(key)) {
+                await fetching;
+                this.store.loadedAvatarCards.add(key);
+            }
         });
         this.partnerLocalDateTimeFormatted = computed(() =>
             this.store.localTimeIn(this.partner?.tz)

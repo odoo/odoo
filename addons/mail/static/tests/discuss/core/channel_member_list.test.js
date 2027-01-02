@@ -112,10 +112,33 @@ test("chat with member should be opened after clicking on channel member", async
         ],
         channel_type: "channel",
     });
+    let cardData = Promise.withResolvers();
+    listenStoreFetch("avatar_card", {
+        onRpc: async () => {
+            expect.step("fetching card data");
+            await cardData.promise;
+        },
+    });
     await start();
     await openDiscuss(channelId);
     await click(".o-discuss-ChannelMember:has(:text('Demo')).cursor-pointer");
+    await expect.waitForSteps(["fetching card data"]);
+    await animationFrame();
+    expect(".o_popover").toHaveCount(0, {
+        message: "popover should not be positioned before its content is known",
+    });
+    cardData.resolve();
+    await waitStoreFetch("avatar_card");
     await contains(".o-mail-avatar-card-name:text('Demo')");
+    await click(".o-mail-Thread");
+    await contains(".o_avatar_card", { count: 0 });
+    // Reopen: the card shows while its refresh is pending
+    cardData = Promise.withResolvers();
+    await click(".o-discuss-ChannelMember:has(:text('Demo')).cursor-pointer");
+    await expect.waitForSteps(["fetching card data"]);
+    await contains(".o-mail-avatar-card-name:text('Demo')");
+    cardData.resolve();
+    await waitStoreFetch("avatar_card");
     await click(".o-discuss-ChannelMember:has(:text('Demo')).o-active");
     await click(".o_avatar_card button:text('Send message')");
     await contains(".o-mail-AutoresizeInput[title='Demo']");
