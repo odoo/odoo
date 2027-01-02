@@ -33,9 +33,11 @@ class Cart(PaymentPortal):
             return request.redirect("/web/login")
 
         order_sudo = request.cart
+        cart_revived = False
 
         values = {}
         if id and access_token:
+<<<<<<< 95903fdc06542561191b5f33907c7c13f76d8947
             abandoned_order = request.env["sale.order"].sudo().browse(int(id)).exists()
             if not abandoned_order or not consteq(
                 abandoned_order.access_token, access_token
@@ -50,7 +52,31 @@ class Cart(PaymentPortal):
                 return request.redirect("/shop/cart")
             elif revive_method == "merge":
                 abandoned_order.order_line.write({"order_id": request.session["sale_order_id"]})
+||||||| 8cbf39884b28b9f362c815fbfba4ff26229cde2f
+            abandoned_order = request.env['sale.order'].sudo().browse(int(id)).exists()
+            if not abandoned_order or not consteq(abandoned_order.access_token, access_token):  # wrong token (or SO has been deleted)
+                raise NotFound()
+            if abandoned_order.state != 'draft':  # abandoned cart already finished
+                values.update({'abandoned_proceed': True})
+            elif revive_method == 'squash' or (revive_method == 'merge' and not request.session.get('sale_order_id')):  # restore old cart or merge with unexistant
+                request.session['sale_order_id'] = abandoned_order.id
+                return request.redirect('/shop/cart')
+            elif revive_method == 'merge':
+                abandoned_order.order_line.write({'order_id': request.session['sale_order_id']})
+=======
+            abandoned_order = request.env['sale.order'].sudo().browse(int(id)).exists()
+            if not abandoned_order or not consteq(abandoned_order.access_token, access_token):  # wrong token (or SO has been deleted)
+                raise NotFound()
+            if abandoned_order.state != 'draft':  # abandoned cart already finished
+                values.update({'abandoned_proceed': True})
+            elif revive_method == 'squash' or (revive_method == 'merge' and not request.session.get('sale_order_id')):  # restore old cart or merge with unexistant
+                request.session['sale_order_id'] = abandoned_order.id
+                return request.redirect('/shop/cart')
+            elif revive_method == 'merge':
+                abandoned_order._get_lines_to_merge().write({'order_id': request.session['sale_order_id']})
+>>>>>>> cae61356cdf768cd2c5c512fad9448b875c4829e
                 abandoned_order.action_cancel()
+<<<<<<< 95903fdc06542561191b5f33907c7c13f76d8947
             elif abandoned_order.id != request.session.get(
                 "sale_order_id"
             ):  # abandoned cart found, user have to choose what to do
@@ -58,6 +84,14 @@ class Cart(PaymentPortal):
                     "id": abandoned_order.id,
                     "access_token": abandoned_order.access_token,
                 })
+||||||| 8cbf39884b28b9f362c815fbfba4ff26229cde2f
+            elif abandoned_order.id != request.session.get('sale_order_id'):  # abandoned cart found, user have to choose what to do
+                values.update({'id': abandoned_order.id, 'access_token': abandoned_order.access_token})
+=======
+                cart_revived = True
+            elif abandoned_order.id != request.session.get('sale_order_id'):  # abandoned cart found, user have to choose what to do
+                values.update({'id': abandoned_order.id, 'access_token': abandoned_order.access_token})
+>>>>>>> cae61356cdf768cd2c5c512fad9448b875c4829e
 
         values.update({
             "website_sale_order": order_sudo,
@@ -65,10 +99,20 @@ class Cart(PaymentPortal):
             "suggested_products": [],
         })
         if order_sudo:
+<<<<<<< 95903fdc06542561191b5f33907c7c13f76d8947
             order_sudo.order_line.filtered(
                 lambda sol: sol.product_id and not sol.product_id.active
             ).unlink()
             values["suggested_products"] = order_sudo._cart_accessories()
+||||||| 8cbf39884b28b9f362c815fbfba4ff26229cde2f
+            order_sudo.order_line.filtered(lambda sol: sol.product_id and not sol.product_id.active).unlink()
+            values['suggested_products'] = order_sudo._cart_accessories()
+=======
+            order_sudo.order_line.filtered(lambda sol: sol.product_id and not sol.product_id.active).unlink()
+            if cart_revived:
+                order_sudo._verify_cart_after_update()
+            values['suggested_products'] = order_sudo._cart_accessories()
+>>>>>>> cae61356cdf768cd2c5c512fad9448b875c4829e
             values.update(self._get_express_shop_payment_values(order_sudo))
 
         values.update(request.website._get_checkout_step_values())

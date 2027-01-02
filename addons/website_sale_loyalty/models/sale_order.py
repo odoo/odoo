@@ -203,6 +203,12 @@ class SaleOrder(models.Model):
         """Override of `website_sale` to exclude delivery reward lines."""
         return super()._get_non_delivery_lines() - self._get_free_shipping_lines()
 
+    def _get_lines_to_merge(self):
+        """Override of `website_sale` to exclude reward lines, as they were computed for this cart
+        only and their coupons may be deleted when it is cancelled.
+        """
+        return super()._get_lines_to_merge().filtered(lambda line: not line.is_reward_line)
+
     def _get_free_shipping_lines(self):
         self.ensure_one()
         return self.order_line.filtered(lambda line: line.reward_id.reward_type == "shipping")
