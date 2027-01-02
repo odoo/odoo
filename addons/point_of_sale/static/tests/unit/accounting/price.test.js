@@ -80,3 +80,105 @@ test("Combo prices incl and excl", async () => {
     expect(comboChildLine.comboTotalPrice).toBe(3.75);
     expect(comboChildLine.comboTotalPriceWithoutTax).toBe(3);
 });
+
+test("Tax-included prices keep their own amount under global rounding", async () => {
+    const store = await setupPosEnv();
+    store.company.tax_calculation_rounding_method = "round_globally";
+    const taxGst = store.models["account.tax"].get(2);
+    const taxQst = store.models["account.tax"].get(4);
+    Object.assign(taxGst, { amount: 5, price_include: true });
+    Object.assign(taxQst, { amount: 9.975, include_base_amount: false });
+    const candy = store.models["product.template"].get(16);
+    const taxFree = store.models["product.template"].get(15);
+    const taxedExcl = store.models["product.template"].get(5); // 15% price-excluded
+    for (const [product, price] of [
+        [candy, 0.5],
+        [taxFree, 2],
+        [taxedExcl, 1],
+    ]) {
+        product.list_price = price;
+        product.product_variant_ids[0].lst_price = price;
+    }
+    candy.taxes_id = [taxGst, taxQst];
+    taxFree.taxes_id = [];
+    expectFormattedPrice(candy.displayPriceUnit, "$ 0.50");
+    expect(candy.getTaxDetails().total_included).toBe(0.5);
+    expect(candy.getTaxDetails().total_excluded).toBe(0.44);
+
+    const combo = store.models["product.template"].get(7);
+    combo.list_price = 1;
+    combo.product_variant_ids[0].lst_price = 1;
+    for (const id of [1, 2]) {
+        const group = store.models["product.combo"].get(id);
+        Object.assign(group, { base_price: 0.5, qty_free: 1 });
+        group.combo_item_ids[0].product_id.taxes_id = [taxGst, taxQst];
+    }
+    expect(combo.getComboTaxDetails().total_included).toBe(1);
+    expect(combo.getComboTaxDetails().total_excluded).toBe(0.88);
+
+    const sumLineTaxes = (ord) =>
+        ord.currency.round(
+            ord.lines
+                .flatMap((line) => line.prices.taxes_data)
+                .reduce((sum, tax) => sum + tax.tax_amount, 0)
+        );
+    const order = store.addNewOrder();
+    order.pricelist_id = false;
+    for (const product of [candy, candy, taxFree]) {
+        await store.addLineToOrder({ product_tmpl_id: product, qty: 1 }, order, { merge: false });
+    }
+    expect(order.lines.map((line) => line.displayPrice)).toEqual([0.5, 0.5, 2]);
+    expect(order.displayPrice).toBe(3);
+    order.setOrderPrices();
+    expect(order.amount_total).toBe(3);
+    expect(order.amount_tax).toBe(0.13);
+    expect(sumLineTaxes(order)).toBe(0.13);
+    expect(order.lines.map((line) => line.price_subtotal_incl)).toEqual([0.5, 0.5, 2]);
+    expect(order.lines.map((line) => line.price_subtotal)).toEqual([0.44, 0.44, 2]);
+
+    order.lines[1].setDiscount(10);
+    expect(order.lines[1].displayPrice).toBe(0.45);
+    expect(order.getTotalDiscount()).toBe(0.05);
+
+    store.config.iface_tax_included = "subtotal";
+    expect(order.lines.map((line) => line.displayPrice)).toEqual([0.44, 0.39, 2]);
+
+    // Mixed price-excluded group keeps excluded rounding so lines sum to total
+    store.config.iface_tax_included = "total";
+    const mixedOrder = store.addNewOrder();
+    mixedOrder.pricelist_id = false;
+    for (const product of [candy, taxedExcl]) {
+        await store.addLineToOrder({ product_tmpl_id: product, qty: 1 }, mixedOrder);
+    }
+    expect(mixedOrder.lines.map((line) => line.displayPrice)).toEqual([0.49, 1.15]);
+    expect(mixedOrder.displayPrice).toBe(1.64);
+
+    // Refunded excluded-tax line is grouped separately
+    mixedOrder.lines[1].setQuantity(-1);
+    expect(mixedOrder.lines.map((line) => line.displayPrice)).toEqual([0.5, -1.15]);
+    expect(mixedOrder.displayPrice).toBe(-0.65);
+
+    const refundOrder = store.addNewOrder();
+    refundOrder.pricelist_id = false;
+    await store.addLineToOrder({ product_tmpl_id: candy, qty: -1 }, refundOrder);
+    expect(refundOrder.lines[0].displayPrice).toBe(-0.5);
+    expect(refundOrder.displayPrice).toBe(-0.5);
+
+    // 21% price-included lines and rounded order tax total
+    Object.assign(taxGst, { amount: 21, price_include: true });
+    for (const product of [candy, taxFree]) {
+        product.list_price = 21.53;
+        product.product_variant_ids[0].lst_price = 21.53;
+        product.taxes_id = [taxGst];
+    }
+    const inclOrder = store.addNewOrder();
+    inclOrder.pricelist_id = false;
+    for (const product of [candy, taxFree]) {
+        await store.addLineToOrder({ product_tmpl_id: product, qty: 1 }, inclOrder);
+    }
+    expect(inclOrder.displayPrice).toBe(43.06);
+    expect(inclOrder.priceExcl).toBe(35.59);
+    expect(inclOrder.amountTaxes).toBe(7.47);
+    expect(sumLineTaxes(inclOrder)).toBe(7.47);
+    expect(inclOrder.lines.map((line) => line.displayPrice)).toEqual([21.53, 21.53]);
+});

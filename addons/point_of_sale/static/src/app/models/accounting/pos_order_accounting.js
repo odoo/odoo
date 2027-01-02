@@ -2,6 +2,7 @@ import { Base } from "../related_models";
 import { accountTaxHelpers } from "@account/helpers/account_tax";
 import { logPosMessage } from "../../utils/pretty_console_log";
 import { formatCurrency } from "@web/core/currency";
+import { roundBaseLinesTaxDetailsPerLine } from "../utils/tax_rounding";
 
 const CONSOLE_COLOR = "#4EFF4D";
 
@@ -178,7 +179,7 @@ export class PosOrderAccounting extends Base {
             : this.currency.round(this.prices.taxDetails.total_amount);
     }
     get amountTaxes() {
-        return this.prices.taxDetails.tax_amount_currency;
+        return this.currency.round(this.prices.taxDetails.tax_amount_currency);
     }
     get orderHasZeroRemaining() {
         return this.currency.isZero(this.remainingDue);
@@ -332,6 +333,9 @@ export class PosOrderAccounting extends Base {
             cash_rounding: cashRounding,
         });
         const total = data.total_amount_currency - (data.cash_rounding_base_amount_currency || 0.0);
+
+        // Adjust line prices after computing order totals
+        roundBaseLinesTaxDetailsPerLine(baseLines, company);
 
         data.order_sign = documentSign;
         data.total_amount_no_rounding = total;
