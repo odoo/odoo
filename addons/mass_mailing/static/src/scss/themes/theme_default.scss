@@ -97,6 +97,10 @@ div.col:not([align]) {
         a:not(.btn), .btn.btn-link {
             display: inline-block;
         }
+        @media (max-width: 768px) {
+            // Links look off once stacked under the logo unless centered.
+            text-align: center !important;
+        }
     }
     div .col, div[class*="col-"] {
         align-self: center;
