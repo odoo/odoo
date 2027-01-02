@@ -18,7 +18,8 @@ class StockActionField extends Component {
     props = useProps({
         ...floatFieldProps,
         ...monetaryFieldProps,
-        actionName: t.string(),
+        actionName: t.string().optional(),
+        methodName: t.string().optional(),
         actionContext: t.string().optional(),
         disabled: t.string().optional(),
         muteEmpty: t.boolean().optional(),
@@ -37,7 +38,7 @@ class StockActionField extends Component {
     }
     
     extractProps () {
-        const keysToRemove = ["actionName", "actionContext", "disabled", "muteEmpty"];
+        const keysToRemove = ["actionName", "methodName", "actionContext", "disabled", "muteEmpty"];
         return Object.fromEntries(
          Object.entries(this.props).filter(([prop]) => !keysToRemove.includes(prop))
        );
@@ -54,8 +55,16 @@ class StockActionField extends Component {
         // Get the action name from props.options
         const actionName = this.props.actionName;
         const actionContext = evaluateExpr(this.props.actionContext, this.props.record.evalContext);
+        if (this.props.methodName) {
+            return this.actionPlugin.doActionButton({
+                type: "object",
+                name: this.props.methodName,
+                resModel: this.props.record.resModel,
+                resId: this.props.record.resId,
+                context: { ...this.props.record.context, ...actionContext },
+            });
+        }
 
-        // const action = this.orm.call(this.props.record.resModel, actionName, this.props.record.resId);
         // Use the action service to perform the action
         this.actionPlugin.doAction(actionName, {
             additionalContext: { ...this.props.record.context, ...actionContext },
@@ -85,6 +94,7 @@ const stockActionField = {
         const [{ context, fieldType, options }] = args;
         const action_props = {
             actionName: options.action_name,
+            methodName: options.method_name,
             disabled: options.disabled,
             muteEmpty: options.mute_empty,
             actionContext: context,
