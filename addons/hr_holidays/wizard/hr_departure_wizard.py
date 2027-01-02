@@ -9,9 +9,11 @@ class HrDepartureWizard(models.TransientModel):
     _inherit = 'hr.departure.wizard'
 
     def action_register_departure(self):
+        # the wizard only keeps active employees: read them before they are archived
+        employees = self.employee_ids
         action = super().action_register_departure()
         employee_leaves = self.env['hr.leave'].search([
-            ('employee_id', 'in', self.employee_ids.ids),
+            ('employee_id', 'in', employees.ids),
             ('date_to', '>', self.departure_date),
         ])
 
@@ -43,7 +45,7 @@ class HrDepartureWizard(models.TransientModel):
             leaves_to_delete.with_context(leave_skip_state_check=True).unlink()
 
         employee_allocations = self.env['hr.leave.allocation'].search([
-            ('employee_id', 'in', self.employee_ids.ids),
+            ('employee_id', 'in', employees.ids),
             '|',
                 ('date_to', '=', False),
                 ('date_to', '>', self.departure_date),
