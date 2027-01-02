@@ -372,8 +372,10 @@ class ProductProduct(models.Model):
 
         return product_value_by_product, product_value_by_lot
 
-    def _get_last_in(self, date=None):
+    def _get_last_in(self, date=None, lot=None):
         last_in_domain = Domain([('is_in', '=', True), ('product_id', '=', self.id), ('company_id', '=', self.env.company.id)])
+        if lot:
+            last_in_domain &= Domain([('move_line_ids.lot_id', 'in', lot.id)])
         if date:
             last_in_domain &= Domain([('date', '<=', date)])
         last_in = self.env['stock.move'].search(last_in_domain, order='date desc, id desc', limit=1)
@@ -739,7 +741,7 @@ class ProductProduct(models.Model):
                 products = products - products_with_incremental_recompute
 
             if cost_method == 'fifo':
-                for product in products:
+                for product in products.with_context(allowed_company_ids=self.env.company.ids):
                     qty_available = product._with_valuation_context().qty_available
                     if product.uom_id.compare(qty_available, 0) > 0:
                         product.sudo().with_context(disable_auto_revaluation=True).standard_price = product.total_value / qty_available

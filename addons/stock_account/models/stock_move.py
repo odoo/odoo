@@ -192,7 +192,8 @@ class StockMove(models.Model):
         (moves_in - moves_in_incremental).with_context(std_price_incremental_recompute=False)._set_value()
         moves._create_account_move()
         # Update standard price on outgoing fifo or lot valuated average products
-        moves_out.product_id.filtered(lambda p: p.cost_method == 'fifo' or (p.cost_method == 'average' and p.lot_valuated))._update_standard_price()
+        for company, company_moves in moves_out.grouped('company_id').items():
+            company_moves.product_id.with_company(company).filtered(lambda p: p.cost_method == 'fifo' or (p.cost_method == 'average' and p.lot_valuated))._update_standard_price()
         (moves_in | moves_out).sudo()._create_analytic_move()
         return moves
 
@@ -316,9 +317,9 @@ class StockMove(models.Model):
         """
         products_to_recompute = set()
         lots_to_recompute = set()
-        fifo_qty_processed = defaultdict(float)
 
         for company, moves in self.grouped('company_id').items():
+            fifo_qty_processed = defaultdict(float)
             extra_value_by_product = defaultdict(float)
             extra_qty_by_product = defaultdict(float)
 
