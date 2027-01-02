@@ -246,6 +246,11 @@ export class Colibri {
                     }
                 }
             }
+            if (el.getAttribute("style") === "") {
+                // Do not leave an empty attribute once all the properties are
+                // removed.
+                el.removeAttribute("style");
+            }
         } else {
             if (value === INITIAL_VALUE) {
                 value = initialValue;

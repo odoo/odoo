@@ -198,4 +198,18 @@
     </BuilderContext>
 </t>
 
+<t t-name="website.ThemeAnimationOption">
+    <BuilderContext preview="false">
+        <BuilderRow label.translate="Effect" highlightId="'theme-animation'" tooltip.translate="Animate the content of all the blocks when it appears on the screen. It can be changed on each element.">
+            <BuilderSelect action="'customizeWebsiteVariable'" actionParam="'theme-animation'">
+                <BuilderSelectItem actionValue="'none'">None</BuilderSelectItem>
+                <BuilderSelectItem actionValue="'o_anim_fade_in'">Fade</BuilderSelectItem>
+                <BuilderSelectItem actionValue="'o_anim_fade_in_up'">Fade Up</BuilderSelectItem>
+                <BuilderSelectItem actionValue="'o_anim_zoom_in'">Zoom In</BuilderSelectItem>
+                <BuilderSelectItem actionValue="'o_anim_zoom_out'">Zoom Out</BuilderSelectItem>
+            </BuilderSelect>
+        </BuilderRow>
+    </BuilderContext>
+</t>
+
 </templates>

@@ -421,6 +421,11 @@
             actionParam="{ views: ['website_sale.product_search'] }"
         />
     </BuilderRow>
+    <BuilderRow t-if="this.domState.hasThemeAnimation" label.translate="Theme Animation"
+        tooltip.translate="Use the animation of the Theme tab on this page">
+        <BuilderCheckbox action="'websiteConfig'"
+            actionParam="{ views: ['!website_sale.product_no_theme_animation'] }"/>
+    </BuilderRow>
 </t>
 
 </templates>

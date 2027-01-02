@@ -72,6 +72,8 @@ async function updateShopContent(interaction, {
         const updatedShopPage = createElementWithContent("div", markup(data.html));
         const shopPageEl = document.querySelector('.o_wsale_products_page');
         interaction.services['public.interactions'].stopInteractions(shopPageEl);
+        // Do not replay the theme animation each time the products are updated.
+        shopPageEl.classList.add("o_theme_animation_done");
 
         updateElementContent(
             updatedShopPage,

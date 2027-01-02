@@ -48,6 +48,7 @@ export const OPTION_POSITIONS = {
     LINK: 60,
     INPUT: 70,
     SHADOW: 80,
+    ANIMATION: 85,
     ADVANCED: 90,
 };
 
@@ -170,6 +171,16 @@ export class ThemeTabPlugin extends Plugin {
             withSequence(
                 OPTION_POSITIONS.SHADOW,
                 this.getThemeOptionBlock("theme-shadow", _t("Shadow"), ThemeShadowOption)
+            ),
+            withSequence(
+                OPTION_POSITIONS.ANIMATION,
+                this.getThemeOptionBlock(
+                    "theme-animation",
+                    _t("Animation"),
+                    class ThemeAnimationOption extends BaseOptionComponent {
+                        static template = "website.ThemeAnimationOption";
+                    }
+                )
             ),
             withSequence(
                 OPTION_POSITIONS.ADVANCED,
