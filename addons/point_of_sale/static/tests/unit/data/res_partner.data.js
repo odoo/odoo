@@ -1,7 +1,10 @@
 import { ResPartner as MailResPartner } from "@mail/../tests/mock_server/mock_models/res_partner";
+import { fields } from "@web/../tests/web_test_helpers";
 
 export class ResPartner extends MailResPartner {
     _name = "res.partner";
+
+    additional_identifiers = fields.Json();
 
     _load_pos_data_fields() {
         return [
@@ -24,6 +27,7 @@ export class ResPartner extends MailResPartner {
             "address",
             "invoice_emails",
             "fiscal_position_id",
+            "additional_identifiers",
         ];
     }
 
