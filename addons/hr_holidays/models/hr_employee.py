@@ -385,12 +385,9 @@ class HrEmployee(models.Model):
             '|',
             ('resource_calendar_id', '=', False),
             ('resource_calendar_id', 'in', self.resource_calendar_id.ids),
+            ('job_ids', 'in', [False] + self.job_id.ids),
         ]
 
-        if self.job_id:
-            domain += [
-                ('job_ids', 'in', [False] + self.job_id.ids),
-            ]
         if self.department_id:
             department_ids = self.department_id.ids
             domain += [

@@ -203,6 +203,26 @@ class TestHrLeaveMandatoryDays(TransactionCase):
             'request_date_to': datetime(2021, 11, 5),
         })
 
+    def test_job_position_mandatory_days_without_job(self):
+        """ A mandatory day limited to a job position must not apply to an employee without job position. """
+        cook = self.env['hr.job'].create({
+            'name': 'Cook',
+            'company_id': self.company.id,
+        })
+        self.env['hr.leave.mandatory.day'].create({
+            'name': 'Cooks only',
+            'company_id': self.company.id,
+            'start_date': datetime(2021, 11, 4),
+            'end_date': datetime(2021, 11, 4),
+            'job_ids': [cook.id],
+        })
+
+        self.assertFalse(self.employee_emp.job_id)
+        self.assertNotIn('2021-11-04', self.employee_emp.get_mandatory_days('2021-11-01', '2021-11-30'))
+
+        self.employee_emp.job_id = cook
+        self.assertIn('2021-11-04', self.employee_emp.get_mandatory_days('2021-11-01', '2021-11-30'))
+
     @freeze_time('2021-10-15')
     def test_job_position_mandatory_days(self):
         """
