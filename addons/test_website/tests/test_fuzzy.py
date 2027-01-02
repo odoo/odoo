@@ -142,9 +142,7 @@ class TestAutoComplete(TransactionCase):
         self._autocomplete('module', 4, 'model')
         self._autocomplete('rechord', 3, 'record')
         self._autocomplete('suborder', 1, 'submodel')
-        # Sub-sub-fields are currently not supported.
-        # Adapt expected result if this becomes a feature.
-        self._autocomplete('tagg', 0, "Not found")
+        self._autocomplete('tagg', 1, 'tag')
 
     def test_custom_highlight_handler(self):
         field_meta = {'name': 'notes', 'type': 'notes', 'match': True}
