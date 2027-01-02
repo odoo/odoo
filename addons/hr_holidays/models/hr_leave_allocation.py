@@ -428,7 +428,7 @@ class HrLeaveAllocation(models.Model):
         """
         self.ensure_one()
         if self.accrual_plan_id:
-            return self.accrual_plan_id.sudo().added_value_type
+            return self.accrual_plan_id.sudo().added_value_type or "day"
         return self.work_entry_type_id.unit_of_measure or "day"
 
     @api.depends("work_entry_type_id", "accrual_plan_id")
