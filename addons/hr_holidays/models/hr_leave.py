@@ -1363,6 +1363,7 @@ class HrLeave(models.Model):
             if leave.request_date_from < split_date_from:
                 new_leave_vals.append(leave.with_context(skip_copy_check=True).copy_data({
                     'request_date_to': split_date_from + timedelta(days=-1),
+                    'request_date_to_period': 'pm' if leave.request_date_to >= split_date_from else leave.request_date_to_period,
                     'state': leave.state
                 })[0])
 
@@ -1370,6 +1371,7 @@ class HrLeave(models.Model):
             if leave.request_date_to >= split_date_to:
                 new_leave_vals.append(leave.with_context(skip_copy_check=True).copy_data({
                     'request_date_from': split_date_to,
+                    'request_date_from_period': 'am' if leave.request_date_from < split_date_to else leave.request_date_from_period,
                     'state': leave.state
                 })[0])
 
@@ -1385,6 +1387,8 @@ class HrLeave(models.Model):
                 leave.with_context(leave_skip_state_check=True).write({
                     'request_date_from': vals['request_date_from'],
                     'request_date_to': vals['request_date_to'],
+                    'request_date_from_period': vals['request_date_from_period'],
+                    'request_date_to_period': vals['request_date_to_period'],
                 })
                 if target_leave_vals:
                     new_leaves_vals.extend(target_leave_vals)
