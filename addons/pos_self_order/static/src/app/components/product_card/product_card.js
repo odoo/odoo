@@ -3,6 +3,7 @@ import { ProductTemplate } from "@point_of_sale/app/models/product_template";
 import { ProductProduct } from "@point_of_sale/app/models/product_product";
 import { IntervalPlugin } from "@point_of_sale/app/plugins/interval_plugin";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
+import { useService } from "@web/core/utils/hooks";
 import { flyToCart } from "@pos_self_order/app/utils/ui_animations";
 import { formatProductName } from "@pos_self_order/app/utils";
 import { ProductInfoPopup } from "../product_info_popup/product_info_popup";
@@ -26,6 +27,7 @@ export class ProductCard extends Component {
             (now) => Boolean(this.props.product.getActiveSnooze(now)),
             1000
         );
+        this.ui = useService("ui");
     }
 
     get isProductAvailable() {

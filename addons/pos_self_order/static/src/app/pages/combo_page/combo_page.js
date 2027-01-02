@@ -608,6 +608,9 @@ export class ComboPage extends Component {
             optionalProductQtys[productTemplate.id] =
                 (optionalProductQtys[productTemplate.id] || 0) + this.state.qty;
         }
+        if (!historyState.redirectPage) {
+            this.selfOrder.productTmplIdToFlyToCart = productTemplate.id;
+        }
         this.goBack();
     }
 

@@ -1,4 +1,5 @@
 import { describe, test, expect, click, animationFrame } from "@odoo/hoot";
+import { freezeTime, queryAll, queryOne } from "@odoo/hoot-dom";
 import { findComponent, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { ProductInterface } from "@pos_self_order/app/components/product_interface/product_interface";
 import { ProductPage } from "@pos_self_order/app/pages/product_page/product_page";
@@ -317,4 +318,33 @@ test("multi attributes are optional and can be selected together", async () => {
     await Utils.selectAttributeValue("Attribute Val 2");
 
     expect(comp.getSelectedAttributesValues()).toEqual([201, 202]);
+});
+
+test("adding a product with attributes to the cart flies its card to the cart total", async () => {
+    const store = await setupSelfPosEnv(
+        "mobile",
+        "counter",
+        "each",
+        { use_presets: false, available_preset_ids: [] },
+        true
+    );
+    await Utils.clickOrderNow();
+    queryOne(".o_self_product_card:contains('Desk Organizer')").scrollIntoView();
+    await animationFrame();
+    await Utils.clickProduct("Desk Organizer");
+    await Utils.setupAttribute([
+        { name: "Size", value: "M" },
+        { name: "Fabric", value: "Leather" },
+        { name: "Colour", value: "White" },
+    ]);
+    freezeTime();
+    await Utils.clickBtn("Add to cart");
+    await Utils.page.isProductList();
+    expect(store.productTmplIdToFlyToCart).toBe(null);
+    const flyingCards = queryAll(
+        ".position-fixed > .o_self_product_card:contains('Desk Organizer')",
+        { root: document.body }
+    );
+    expect(flyingCards).toHaveLength(1);
+    flyingCards[0].parentElement.remove();
 });
