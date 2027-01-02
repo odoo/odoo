@@ -1388,3 +1388,227 @@ class TestL10nAccountWithholdingTaxesFlows(TestTaxCommon, AnalyticCommon):
         payment_register_form.currency_id = self.env['res.currency']
 
         self.assertEqual(payment_register.withholding_line_ids.original_base_amount, 1000.0)
+
+    def test_ungrouped_multibill_payment_withholds_per_bill(self):
+        """ Ungrouped multi-bill payments must apply withholding lines to each eligible bill. """
+        withholding_tax = self.percent_tax(
+            -10,
+            type_tax_use='purchase',
+            is_withholding_tax=True,
+            withholding_sequence_id=self.withholding_sequence.id,
+        )
+        bill_with_wh = self._create_invoice_one_line(
+            post=True,
+            move_type='in_invoice',
+            partner_id=self.partner_a,
+            tax_ids=withholding_tax,
+            price_unit=1000.0,
+        )
+        bill_without_wh = self._create_invoice_one_line(
+            post=True,
+            move_type='in_invoice',
+            partner_id=self.partner_a,
+            tax_ids=self.env['account.tax'],
+            price_unit=500.0,
+        )
+
+        wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=(bill_with_wh + bill_without_wh).ids,
+        ).create({'group_payment': False})
+
+        self.assertFalse(wizard.display_withholding)
+        self.assertEqual(wizard.withhold, 'withhold_pay')
+
+        payments = wizard._create_payments()
+        self.assertEqual(len(payments), 2)
+
+        wh_payment = payments.filtered(lambda p: p.withhold == 'withhold_pay')
+        plain_payment = payments.filtered(lambda p: p.withhold == 'payment')
+        self.assertRecordValues(wh_payment, [{
+            'amount': 1000.0,
+            'withholding_amount': 100.0,
+            'withholding_net_amount': 900.0,
+        }])
+        self.assertRecordValues(plain_payment, [{
+            'amount': 500.0,
+            'withholding_amount': 0.0,
+            'withholding_net_amount': 500.0,
+        }])
+        self.assertEqual(bill_with_wh.withholding_residual_amount_currency, 0.0)
+        self.assertEqual(bill_with_wh.amount_residual, 0.0)
+        self.assertEqual(bill_without_wh.amount_residual, 0.0)
+
+    def test_multipartner_payment_withholds_per_partner(self):
+        """ Multi-partner batch payments (can_edit_wizard=False) must still withhold per partner. """
+        withholding_tax = self.percent_tax(
+            -10,
+            type_tax_use='purchase',
+            is_withholding_tax=True,
+            withholding_sequence_id=self.withholding_sequence.id,
+        )
+        bill_a = self._create_invoice_one_line(
+            post=True,
+            move_type='in_invoice',
+            partner_id=self.partner_a,
+            tax_ids=withholding_tax,
+            price_unit=1000.0,
+        )
+        bill_b = self._create_invoice_one_line(
+            post=True,
+            move_type='in_invoice',
+            partner_id=self.partner_b,
+            invoice_payment_term_id=self.pay_terms_a,
+            tax_ids=withholding_tax,
+            price_unit=2000.0,
+        )
+
+        wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=(bill_a + bill_b).ids,
+        ).create({})
+
+        self.assertFalse(wizard.can_edit_wizard)
+        self.assertFalse(wizard.display_withholding)
+
+        payments = wizard._create_payments()
+        self.assertEqual(len(payments), 2)
+        self.assertRecordValues(payments.sorted('partner_id'), [
+            {'partner_id': self.partner_a.id, 'withhold': 'withhold_pay', 'amount': 1000.0, 'withholding_amount': 100.0, 'withholding_net_amount': 900.0},
+            {'partner_id': self.partner_b.id, 'withhold': 'withhold_pay', 'amount': 2000.0, 'withholding_amount': 200.0, 'withholding_net_amount': 1800.0},
+        ])
+        self.assertEqual((bill_a + bill_b).mapped('withholding_residual_amount_currency'), [0.0, 0.0])
+
+    def test_credit_note_nets_withholding_residual(self):
+        """ Reconciling a credit note must reduce the invoice's remaining withholding residual. """
+        withholding_tax = self.percent_tax(
+            -10,
+            type_tax_use='purchase',
+            is_withholding_tax=True,
+            withholding_sequence_id=self.withholding_sequence.id,
+        )
+        bill = self._create_invoice_one_line(
+            post=True,
+            move_type='in_invoice',
+            partner_id=self.partner_a,
+            tax_ids=withholding_tax,
+            price_unit=1000.0,
+        )
+        refund = self._create_invoice_one_line(
+            post=True,
+            move_type='in_refund',
+            partner_id=self.partner_a,
+            tax_ids=withholding_tax,
+            price_unit=400.0,
+        )
+        ((bill + refund).line_ids.filtered(lambda l: l.display_type == 'payment_term')).reconcile()
+
+        self.assertRecordValues(bill, [{
+            'amount_residual': 600.0,
+            'withholding_total_amount_currency': 100.0,
+            'withholding_deducted_amount_currency': 40.0,
+            'withholding_residual_amount_currency': 60.0,
+            'withholding_net_residual_amount_currency': 540.0,
+        }])
+        self.assertRecordValues(refund, [{
+            'amount_residual': 0.0,
+            'withholding_total_amount_currency': 40.0,
+            'withholding_deducted_amount_currency': 40.0,
+            'withholding_residual_amount_currency': 0.0,
+            'withholding_net_residual_amount_currency': 0.0,
+        }])
+
+        wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=bill.ids,
+        ).create({})
+        self.assertRecordValues(wizard, [{
+            'withhold': 'withhold_pay',
+            'amount': 600.0,
+            'withholding_net_amount': 540.0,
+        }])
+        payment = wizard._create_payments()
+        self.assertRecordValues(payment, [{
+            'amount': 600.0,
+            'withholding_amount': 60.0,
+            'withholding_net_amount': 540.0,
+        }])
+        self.assertRecordValues(bill, [{
+            'amount_residual': 0.0,
+            'withholding_deducted_amount_currency': 100.0,
+            'withholding_residual_amount_currency': 0.0,
+        }])
+
+    def test_credit_note_partial_reconciliation_updates_refund_withholding_residual(self):
+        """ Partially or fully applying a credit note must reduce the credit note's own withholding residual. """
+        purchase_wh = self.percent_tax(
+            -10,
+            type_tax_use='purchase',
+            is_withholding_tax=True,
+            withholding_sequence_id=self.withholding_sequence.id,
+        )
+        bill = self._create_invoice_one_line(
+            post=True,
+            move_type='in_invoice',
+            partner_id=self.partner_a,
+            tax_ids=purchase_wh,
+            price_unit=100.0,
+        )
+        vendor_refund = self._create_invoice_one_line(
+            post=True,
+            move_type='in_refund',
+            partner_id=self.partner_a,
+            tax_ids=purchase_wh,
+            price_unit=400.0,
+        )
+        ((bill + vendor_refund).line_ids.filtered(lambda l: l.display_type == 'payment_term')).reconcile()
+
+        self.assertRecordValues(bill, [{
+            'amount_residual': 0.0,
+            'withholding_deducted_amount_currency': 10.0,
+            'withholding_residual_amount_currency': 0.0,
+            'withholding_net_residual_amount_currency': 0.0,
+        }])
+        self.assertRecordValues(vendor_refund, [{
+            'amount_residual': 300.0,
+            'withholding_total_amount_currency': 40.0,
+            'withholding_deducted_amount_currency': 10.0,
+            'withholding_residual_amount_currency': 30.0,
+            'withholding_net_residual_amount_currency': 270.0,
+        }])
+
+        sale_wh = self.percent_tax(
+            -10,
+            type_tax_use='sale',
+            is_withholding_tax=True,
+            withholding_sequence_id=self.withholding_sequence.id,
+        )
+        invoice = self._create_invoice_one_line(
+            post=True,
+            move_type='out_invoice',
+            partner_id=self.partner_a,
+            tax_ids=sale_wh,
+            price_unit=1000.0,
+        )
+        customer_refund = self._create_invoice_one_line(
+            post=True,
+            move_type='out_refund',
+            partner_id=self.partner_a,
+            tax_ids=sale_wh,
+            price_unit=400.0,
+        )
+        ((invoice + customer_refund).line_ids.filtered(lambda l: l.display_type == 'payment_term')).reconcile()
+
+        self.assertRecordValues(invoice, [{
+            'amount_residual': 600.0,
+            'withholding_deducted_amount_currency': 40.0,
+            'withholding_residual_amount_currency': 60.0,
+            'withholding_net_residual_amount_currency': 540.0,
+        }])
+        self.assertRecordValues(customer_refund, [{
+            'amount_residual': 0.0,
+            'withholding_total_amount_currency': 40.0,
+            'withholding_deducted_amount_currency': 40.0,
+            'withholding_residual_amount_currency': 0.0,
+            'withholding_net_residual_amount_currency': 0.0,
+        }])

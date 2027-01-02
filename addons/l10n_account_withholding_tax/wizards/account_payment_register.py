@@ -304,6 +304,75 @@ class AccountPaymentRegister(models.TransientModel):
             payment_vals['withholding_line_ids'].append(Command.create(withholding_line_values))
         return payment_vals
 
+    def _create_payment_vals_from_batch(self, batch_result):
+        """
+        Compute withholding lines per batch when creating ungrouped or multi-partner payments,
+        since the wizard hides and clears `withholding_line_ids` whenever multiple payments will be generated.
+        """
+        # EXTEND 'account'
+        payment_vals = super()._create_payment_vals_from_batch(batch_result)
+        if not self.withhold or self.withhold == 'payment':
+            payment_vals['withhold'] = 'payment'
+            return payment_vals
+
+        batch_moves = batch_result['lines'].move_id
+        withholding_moves = batch_moves.filtered(lambda m: m.withholding_residual_amount_currency)
+        if not withholding_moves:
+            payment_vals['withhold'] = 'payment'
+            return payment_vals
+
+        base_lines = []
+        for move in withholding_moves:
+            move_base_lines, _move_tax_lines = move._get_rounded_base_and_tax_lines()
+            base_lines += move_base_lines
+
+        company = self.company_id or self.env.company
+        withholding_commands = self.env['account.payment.register.withholding.line']._prepare_withholding_lines_commands(
+            base_lines=base_lines,
+            company=company,
+        )
+        if not withholding_commands:
+            payment_vals['withhold'] = 'payment'
+            return payment_vals
+
+        batch_curr = self.env['res.currency'].browse(payment_vals['currency_id'])
+        comp_curr = self.company_currency_id
+        payment_date = payment_vals['date']
+        if self.withhold == 'withhold':
+            payment_vals['amount'] = sum(
+                move.currency_id._convert(
+                    from_amount=move.withholding_residual_amount_currency,
+                    to_currency=batch_curr,
+                    company=company,
+                    date=payment_date,
+                )
+                for move in withholding_moves
+            )
+        else:
+            moves_total_amount = self._get_moves_total_amount_in_currency(batch_moves, batch_curr)
+            factor = abs(payment_vals['amount'] / moves_total_amount) if moves_total_amount else 0.0
+            withholding_sum = 0.0
+            for _op, _id, line_vals in withholding_commands:
+                source_curr = self.env['res.currency'].browse(line_vals['source_currency_id'])
+                if not batch_curr.is_zero(factor - 1.0):
+                    line_vals['source_base_amount_currency'] = source_curr.round(line_vals['source_base_amount_currency'] * factor)
+                    line_vals['source_base_amount'] = comp_curr.round(line_vals['source_base_amount'] * factor)
+                    line_vals['source_tax_amount_currency'] = source_curr.round(line_vals['source_tax_amount_currency'] * factor)
+                    line_vals['source_tax_amount'] = comp_curr.round(line_vals['source_tax_amount'] * factor)
+                withholding_sum += (
+                    line_vals['source_tax_amount_currency']
+                    if source_curr == batch_curr
+                    else source_curr._convert(line_vals['source_tax_amount_currency'], batch_curr, company, payment_date)
+                )
+            if batch_curr.compare_amounts(payment_vals['amount'], withholding_sum) < 0:
+                raise UserError(self.env._("The withholding net amount cannot be negative."))
+
+        payment_vals['withhold'] = self.withhold
+        if self.withholding_outstanding_account_id:
+            payment_vals['outstanding_account_id'] = self.withholding_outstanding_account_id.id
+        payment_vals['withholding_line_ids'] = withholding_commands
+        return payment_vals
+
     # ----------------
     # Business methods
     # ----------------
@@ -318,22 +387,18 @@ class AccountPaymentRegister(models.TransientModel):
             return 0.0
 
         moves = self._get_batches()[0]['lines'].move_id  # Use the move to get the TOTAL amount, including all installment.
-        wizard_curr = self.currency_id
-        comp_curr = self.company_currency_id
+        return self._get_moves_total_amount_in_currency(moves, self.currency_id)
 
+    def _get_moves_total_amount_in_currency(self, moves, target_curr):
+        """ Return the total payment-term amount of `moves` converted to `target_curr`. """
+        comp_curr = self.company_currency_id
         total = 0.0
         for line in moves.line_ids.filtered(lambda batch_line: batch_line.display_type == 'payment_term'):
             currency = line.currency_id
-            if currency == wizard_curr:
-                # Same currency
+            if currency == target_curr:
                 total += line.amount_currency
-            elif currency != comp_curr and wizard_curr == comp_curr:
-                # Foreign currency on source line but the company currency one on the opposite line.
+            elif currency != comp_curr and target_curr == comp_curr:
                 total += currency._convert(line.amount_currency, comp_curr, self.company_id, self.payment_date)
-            elif currency == comp_curr and wizard_curr != comp_curr:
-                # Company currency on source line but a foreign currency one on the opposite line.
-                total += comp_curr._convert(line.balance, wizard_curr, self.company_id, self.payment_date)
             else:
-                # Foreign currency on payment different from the one set on the journal entries.
-                total += comp_curr._convert(line.balance, wizard_curr, self.company_id, self.payment_date)
+                total += comp_curr._convert(line.balance, target_curr, self.company_id, self.payment_date)
         return total
