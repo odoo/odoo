@@ -628,8 +628,8 @@ class SaleOrder(models.Model):
             'combo_item_id': combo_item_id,
         }
 
-        # add no_variant attributes that were not received
-        no_variant_attribute_values |= combination.filtered(
+        # keep only the no_variant values of the resolved combination
+        no_variant_attribute_values = combination.filtered(
             lambda ptav: ptav.attribute_id.create_variant == 'no_variant'
         )
 
