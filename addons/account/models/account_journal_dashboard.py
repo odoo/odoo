@@ -529,14 +529,11 @@ class AccountJournal(models.Model):
                    move.currency_id,
                    date_trunc('month', move.invoice_date)::date AS invoice_month,
                    COALESCE(SUM(move.amount_total_signed), 0) AS total_amount_company,
-                   COALESCE(SUM(
-                       (CASE WHEN move.move_type = 'in_invoice' THEN -1 ELSE 1 END)
-                       * move.amount_total
-                   ), 0) AS total_amount
+                   COALESCE(SUM(move.amount_total_in_currency_signed), 0) AS total_amount
               FROM account_move move
              WHERE move.journal_id = ANY(%(journal_ids)s)
                AND move.state = 'posted'
-               AND move.move_type IN ('out_invoice', 'in_invoice')
+               AND move.move_type IN ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')
                AND move.invoice_date >= %(start_month)s
                AND move.invoice_date < %(end_month)s
                AND move.company_id = ANY(%(company_ids)s)

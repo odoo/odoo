@@ -296,6 +296,27 @@ class TestAccountJournalDashboard(TestAccountJournalDashboardCommon):
         self.assertEqual(sale_graph['values'][-1], 100)
         self.assertEqual(purchase_graph['values'][-1], 200)
 
+    @freeze_time("2026-07-15")
+    def test_monthly_graph_deducts_posted_credit_notes(self):
+        sale = self.company_data['default_journal_sale']
+        purchase = self.company_data['default_journal_purchase'].copy({
+            'currency_id': self.other_currency.id,
+            'default_account_id': self.company_data['default_account_expense'].id,
+        })
+        for journal, move_type in [(sale, 'out_refund'), (purchase, 'in_refund')]:
+            for post, amount in [(True, 30), (False, 50)]:
+                self._create_invoice(
+                    move_type, journal_id=journal, partner_id=self.partner_a, post=post,
+                    currency_id=journal.currency_id or journal.company_id.currency_id,
+                    invoice_line_ids=[Command.create({
+                        'product_id': self.product_a.id, 'price_unit': amount, 'tax_ids': [],
+                    })],
+                )
+        self.env.flush_all()
+        graphs = (sale + purchase)._get_sale_purchase_graph_data()
+        for journal in (sale, purchase):
+            self.assertEqual(graphs[journal.id][0]['values'][-1], -30)
+
     def test_disable_dashboard_graph_skips_sale_purchase_graph(self):
         sale_journal = self.company_data['default_journal_sale']
 
