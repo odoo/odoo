@@ -80,10 +80,14 @@
                                                 <t t-else="">
                                                     <em t-if="this.showSubject" class="d-block text-muted smaller" t-att-class="{ 'mb-2': !this.message.bubbleColor }">Subject: <t t-out="this.maybeHighlight(this.message.subject)"/></em>
                                                     <div class="o-mail-Message-shadowBody overflow-x-auto" t-if="this.message.hasEmailLikeBody" t-ref="this.shadowBody"/>
-                                                    <div t-elif="this.message.showTranslation" class="o-mail-Message-translation">
+                                                    <div t-elif="this.message.showTranslation" class="o-mail-Message-translation overflow-x-auto" t-att-class="this.richBodyAttClass" t-ref="this.richBodyRef" t-on-scroll="this.onScrollRichBody">
                                                         <t t-out="this.message.richTranslationValue"/>
                                                     </div>
-                                                    <div t-elif="this.message.hasTextContent and this.message.richBody and !this.message.linkPreviewSquash" class="o-mail-Message-richBody overflow-x-auto" t-att-class="this.richBodyAttClass" t-ref="this.richBodyRef" t-out="this.maybeHighlight(this.message.richBody)"/>
+                                                    <div t-elif="this.message.hasTextContent and this.message.richBody and !this.message.linkPreviewSquash" class="o-mail-Message-richBody overflow-x-auto" t-att-class="this.richBodyAttClass" t-ref="this.richBodyRef" t-on-scroll="this.onScrollRichBody" t-out="this.maybeHighlight(this.message.richBody)"/>
+                                                    <button t-if="this.state.isBodyOverflowing and !this.messageSearch?.searchTerm()" type="button" class="o-mail-Message-readMore btn btn-link p-0 d-print-none" t-on-click="this.onClickReadMore">
+                                                        <t t-if="this.state.isBodyExpanded">Read Less</t>
+                                                        <t t-else="">Read More</t>
+                                                    </button>
                                                     <p class="o-mail-Message-translatedFrom fst-italic text-muted small" t-if="this.message.showTranslation">
                                                         <t t-if="this.message.translationSource" t-out="this.translatedFromText"/>
                                                     </p>

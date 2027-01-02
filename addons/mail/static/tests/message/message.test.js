@@ -94,6 +94,33 @@ test("Start edition on click edit", async () => {
     await waitForNone(".o-mail-Message .o-mail-Composer-html");
 });
 
+test("long message is collapsed with read more", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    pyEnv["mail.message"].create([
+        {
+            body: Array.from({ length: 20 }, (_, i) => `line ${i}`).join("<br>"),
+            model: "discuss.channel",
+            res_id: channelId,
+            message_type: "comment",
+        },
+        { body: "short", model: "discuss.channel", res_id: channelId, message_type: "comment" },
+    ]);
+    await start();
+    await openDiscuss(channelId);
+    await mailContains(".o-mail-Message-richBody.o_line_clamp", { count: 2 });
+    await click(".o-mail-Message-readMore:text('Read More')");
+    await mailContains(".o-mail-Message-richBody.o_line_clamp", { count: 1 });
+    await click(".o-mail-Message-readMore:text('Read Less')");
+    await mailContains(".o-mail-Message-richBody.o_line_clamp", { count: 2 });
+    await click("button[title='Search Messages']");
+    await contains(".o-mail-SearchMessageInput .o-mail-SearchInput input").edit("15");
+    await mailContains(
+        ".o-mail-SearchMessageResult .o-mail-Message-richBody:not(.o_line_clamp):has(.o-mail-Message-searchHighlight:text('15'))"
+    );
+    await mailContains(".o-mail-SearchMessageResult .o-mail-Message-readMore", { count: 0 });
+});
+
 test("edit a message with styling keeps the styling", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({

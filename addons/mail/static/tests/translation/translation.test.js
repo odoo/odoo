@@ -10,7 +10,7 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 import { expect, test } from "@odoo/hoot";
-import { pointerDown, waitFor, waitForNone } from "@odoo/hoot-dom";
+import { animationFrame, pointerDown, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { advanceTime, mockTouch, mockUserAgent } from "@odoo/hoot-mock";
 import { contains, serverState } from "@web/../tests/web_test_helpers";
 
@@ -85,6 +85,36 @@ test("translation of email message", async () => {
     await mailContains("span:text('Al mal tiempo, buena cara.')", {
         parent: [".o-mail-Message-body > div", { shadowRoot: true }],
     });
+});
+
+test.tags("desktop");
+test("long translation is collapsed with read more", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({});
+    const sentences = (word) =>
+        Array.from({ length: 20 }, (_, i) => `${word} ${i + 1}`).join("<br>");
+    pyEnv["mail.message"].create({
+        body: sentences("Sentence"),
+        message_type: "comment",
+        model: "res.partner",
+        res_id: partnerId,
+        subtype_id: pyEnv["mail.message.subtype"].search([
+            ["subtype_xmlid", "=", "mail.mt_note"],
+        ])[0],
+    });
+    const translation = sentences("વાક્ય");
+    onRpcBefore("/mail/message/translate", ({ message_ids: [messageId] }) => ({
+        [messageId]: { body: translation, lang_name: "English", error: null },
+    }));
+    await start();
+    await openFormView("res.partner", partnerId);
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:contains('Translate')");
+    await waitFor(".o-mail-Message-translation.o_line_clamp:count(1)");
+    await animationFrame();
+    await click(".o-mail-Message-readMore:text('Read More')");
+    await waitFor(".o-mail-Message-readMore:text('Read Less'):count(1)");
 });
 
 test.tags("desktop");
