@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo auto_sequence="1">
+    <record id="tax_report_flat_rate_scheme" model="account.report">
+        <field name="name">Tax Report Flat Rate Scheme</field>
+        <field name="sequence">20</field>
+        <field name="root_report_id" ref="account.generic_tax_report"/>
+        <field name="country_id" ref="base.uk"/>
+        <field name="allow_foreign_vat" eval="True"/>
+        <field name="availability_condition">country</field>
+        <field name="column_ids">
+            <record id="tax_report_flat_rate_scheme_balance" model="account.report.column">
+                <field name="name">Balance</field>
+                <field name="expression_label">balance</field>
+            </record>
+        </field>
+        <field name="line_ids">
+            <record id="frs_value" model="account.report.line">
+                <field name="name">FRS</field>
+                <field name="hierarchy_level">0</field>
+                <field name="children_ids">
+                    <record id="frs_rate" model="account.report.line">
+                        <field name="name">Flat Rate Percentage (including any first-year discount)</field>
+                        <field name="code">UKFRS_RATE</field>
+                        <field name="expression_ids">
+                            <record id="frs_rate_value" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">external</field>
+                                <field name="formula">most_recent</field>
+                                <field name="subformula">editable;rounding=2</field>
+                                <field name="date_scope">from_beginning</field>
+                                <field name="figure_type">percentage</field>
+                            </record>
+                        </field>
+                    </record>
+                </field>
+            </record>
+            <record id="frs_vat_calculations" model="account.report.line">
+                <field name="name">VAT Calculations</field>
+                <field name="aggregation_formula">UKFRS_1.balance + UKFRS_2.balance - UKFRS_4.balance</field>
+                <field name="hierarchy_level">0</field>
+                <field name="children_ids">
+                    <record id="frs_box1" model="account.report.line">
+                        <field name="name">[BOX 1] VAT due on flat rate turnover and other outputs</field>
+                        <field name="code">UKFRS_1</field>
+                        <field name="expression_ids">
+                            <record id="frs_box1_sales_base" model="account.report.expression">
+                                <field name="label">sales_base</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-6</field>
+                            </record>
+                            <record id="frs_box1_sales_vat" model="account.report.expression">
+                                <field name="label">sales_vat</field>
+                                <field name="engine">custom</field>
+                                <field name="formula">_report_custom_engine_l10n_uk_frs_sales_vat</field>
+                            </record>
+                            <record id="frs_box1_turnover" model="account.report.expression">
+                                <field name="label">turnover</field>
+                                <field name="engine">aggregation</field>
+                                <field name="formula">UKFRS_1.sales_base + UKFRS_1.sales_vat</field>
+                            </record>
+                            <!-- Reverse charge and postponed import VAT are due outside of the scheme, on top of the flat rate VAT -->
+                            <record id="frs_box1_vat_due" model="account.report.expression">
+                                <field name="label">vat_due</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-1</field>
+                            </record>
+                            <record id="frs_box1_calculation" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">aggregation</field>
+                                <field name="formula">UKFRS_1.turnover * UKFRS_RATE.balance / 100 + UKFRS_1.vat_due - UKFRS_1.sales_vat</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="frs_box2" model="account.report.line">
+                        <field name="name">[BOX 2] VAT due on acquisitions of goods made in Northern Ireland from EU member states</field>
+                        <field name="code">UKFRS_2</field>
+                        <field name="expression_ids">
+                            <record id="frs_box2_tags" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-2</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="frs_box3" model="account.report.line">
+                        <field name="name">[BOX 3] Total VAT due</field>
+                        <field name="aggregation_formula">UKFRS_1.balance + UKFRS_2.balance</field>
+                    </record>
+                    <record id="frs_box4" model="account.report.line">
+                        <field name="name">[BOX 4] VAT reclaimed on capital goods and reverse charge purchases</field>
+                        <field name="code">UKFRS_4</field>
+                        <field name="expression_ids">
+                            <record id="frs_box4_tags" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">4frs</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="frs_box5" model="account.report.line">
+                        <field name="name">[BOX 5] VAT to pay/reclaim</field>
+                        <field name="aggregation_formula">UKFRS_1.balance + UKFRS_2.balance - UKFRS_4.balance</field>
+                    </record>
+                </field>
+            </record>
+            <record id="frs_sales_and_purchases" model="account.report.line">
+                <field name="name">Sales and Purchases</field>
+                <field name="aggregation_formula">UKFRS_6.balance + UKFRS_7.balance</field>
+                <field name="hierarchy_level">0</field>
+                <field name="children_ids">
+                    <record id="frs_box6" model="account.report.line">
+                        <field name="name">[BOX 6] Flat rate turnover including VAT, and other outputs excluding VAT</field>
+                        <field name="code">UKFRS_6</field>
+                        <field name="expression_ids">
+                            <record id="frs_box6_balance" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">aggregation</field>
+                                <field name="formula">UKFRS_1.turnover + UKFRS_6.purchase</field>
+                            </record>
+                            <record id="frs_box6_purchase" model="account.report.expression">
+                                <field name="label">purchase</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">6rc</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="frs_box7" model="account.report.line">
+                        <field name="name">[BOX 7] Capital goods, reverse charge and EU acquisitions excluding VAT</field>
+                        <field name="code">UKFRS_7</field>
+                        <field name="expression_ids">
+                            <record id="frs_box7_balance" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">aggregation</field>
+                                <field name="formula">UKFRS_7.purchase + UKFRS_9.balance</field>
+                            </record>
+                            <record id="frs_box7_purchase" model="account.report.expression">
+                                <field name="label">purchase</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">7frs</field>
+                            </record>
+                        </field>
+                    </record>
+                </field>
+            </record>
+            <record id="frs_eu_sales_and_purchases" model="account.report.line">
+                <field name="name">EU Sales and Purchases Excluding VAT</field>
+                <field name="aggregation_formula">UKFRS_8.balance + UKFRS_9.balance</field>
+                <field name="hierarchy_level">0</field>
+                <field name="children_ids">
+                    <record id="frs_box8" model="account.report.line">
+                        <field name="name">[BOX 8] Total value of supplies of goods to EU member states</field>
+                        <field name="code">UKFRS_8</field>
+                        <field name="expression_ids">
+                            <record id="frs_box8_tags" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-8</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="frs_box9" model="account.report.line">
+                        <field name="name">[BOX 9] Total value of acquisitions of goods from EU member states</field>
+                        <field name="code">UKFRS_9</field>
+                        <field name="expression_ids">
+                            <record id="frs_box9_tags" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">9</field>
+                            </record>
+                        </field>
+                    </record>
+                </field>
+            </record>
+        </field>
+    </record>
+</odoo>
