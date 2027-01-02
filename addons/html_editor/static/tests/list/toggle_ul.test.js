@@ -136,6 +136,14 @@ describe("Range collapsed", () => {
             });
         });
 
+        test("should create a list inside a block without any content", async () => {
+            await testEditor({
+                contentBefore: "<blockquote>[]</blockquote>",
+                stepFunction: toggleUnorderedList,
+                contentAfter: "<blockquote><ul><li>[]<br></li></ul></blockquote>",
+            });
+        });
+
         test("should create a list inside a blockquote", async () => {
             await testEditor({
                 contentBefore: "<blockquote>ab[]cd</blockquote>",

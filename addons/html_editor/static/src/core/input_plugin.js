@@ -3,6 +3,7 @@ import { getSelection } from "../utils/selection";
 
 /**
  * @typedef {((ev: InputEvent) => void)[]} on_beforeinput_handlers
+ * @typedef {((ev: InputEvent) => void)[]} on_will_commit_input_handlers
  * @typedef {((ev: InputEvent) => void)[]} on_input_handlers
  */
 
@@ -57,6 +58,8 @@ export class InputPlugin extends Plugin {
     }
 
     onInput(ev) {
+        // Changes that must be in the same history commit as the input.
+        this.trigger("on_will_commit_input_handlers", ev);
         this.dependencies.history.commit({ batchable: ev.inputType === "insertText" });
         this.trigger("on_input_handlers", ev);
     }

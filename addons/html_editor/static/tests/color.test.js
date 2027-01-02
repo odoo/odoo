@@ -1425,7 +1425,7 @@ test("should be able to remove color of an icon", async () => {
             '<p><font style="color: rgb(255, 0, 0);">\ufeff<span class="oi" data-icon="local_bar" contenteditable="false">[]\u200b</span>\ufeff</font></p>',
         stepFunction: setColor("", "color"),
         contentAfterEdit:
-            '<p>\ufeff[<span class="oi" data-icon="local_bar" contenteditable="false">\u200b</span>\ufeff]</p>',
+            '<p>[\ufeff<span class="oi" data-icon="local_bar" contenteditable="false">\u200b</span>\ufeff]</p>',
         contentAfter: '<p>[<span class="oi" data-icon="local_bar"></span>]</p>',
     });
 });

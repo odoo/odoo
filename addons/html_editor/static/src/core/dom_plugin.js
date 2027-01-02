@@ -157,6 +157,9 @@ export class DomPlugin extends Plugin {
             return root;
         },
         clipboard_content_processors: this.removeEmptyClassAndStyleAttributes.bind(this),
+        // The removal of a marker is ignored, so a marker must not be shared.
+        serializable_descendants_processors: (descendants) =>
+            descendants.filter(({ node }) => !node[IS_MARKER]),
         properties: [
             {
                 predicate: (node) => isSelfClosingElement(node) || isEditorTab(node),
@@ -309,6 +312,10 @@ export class DomPlugin extends Plugin {
      * @returns { Node[] }
      */
     insert(content) {
+        if (!content) {
+            // E.g. an empty line in a pasted text.
+            return [];
+        }
         // Pre-process
         const fragment = this.processThrough(
             "fragment_to_insert_processors",
@@ -578,6 +585,9 @@ export class DomPlugin extends Plugin {
     onContentInserted(observer) {
         let addedNodes = /** @type {Node[]} */ ([]);
         let removed = /** @type {Set<Node>} */ (new Set());
+        const seen = /** @type {Set<Node>} */ (new Set());
+        // Nodes that were in the document before the insertion.
+        const moved = /** @type {Set<Node>} */ (new Set());
         const shouldKeepNode = (node) => node.isConnected && !this.isSystemNode(node);
         const handlers = this.getResource("on_content_inserted_handlers");
         for (let index = 0; index <= handlers.length; index += 1) {
@@ -585,7 +595,13 @@ export class DomPlugin extends Plugin {
             // each handler (and one more time afterwards).
             for (const mutation of observer.takeRecords()) {
                 if (!isMarkerMutation(mutation)) {
-                    mutation.removedNodes.forEach((node) => removed.add(node));
+                    for (const node of mutation.removedNodes) {
+                        if (!seen.has(node)) {
+                            moved.add(node);
+                        }
+                        removed.add(node);
+                    }
+                    mutation.addedNodes.forEach((node) => seen.add(node));
                     addedNodes.push(...mutation.addedNodes);
                 }
             }
@@ -603,6 +619,9 @@ export class DomPlugin extends Plugin {
         return (
             addedNodes
                 .filter((node) => {
+                    if (moved.has(node)) {
+                        return false;
+                    }
                     const children = childNodes(node);
                     return (
                         // Remove nodes that were simply moved.

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { deleteBackward, insertLineBreak, insertText, undo } from "../_helpers/user_actions";
 import { setupEditor, testEditor } from "../_helpers/editor";
-import { animationFrame } from "@odoo/hoot-mock";
+import { advanceTime, animationFrame } from "@odoo/hoot-mock";
 
 import { click, press, waitFor, queryOne, queryAll, waitForNone } from "@odoo/hoot-dom";
 import { contains } from "@web/../tests/web_test_helpers";
@@ -129,6 +129,20 @@ describe("edit directly in editable", () => {
                     await undo(editor);
                 },
                 contentAfter: '<p>a<a href="https://google.co">google.co[]</a>b</p>',
+            });
+        });
+
+        test("should undo the last change of the label and of the url together", async () => {
+            await testEditor({
+                contentBefore: '<p>a<a href="https://google.com">https://google.com[]</a>b</p>',
+                stepFunction: async (editor) => {
+                    await insertText(editor, "/a");
+                    // Letters typed quickly are undone together.
+                    await advanceTime(1000);
+                    await insertText(editor, "b");
+                    undo(editor);
+                },
+                contentAfter: '<p>a<a href="https://google.com/a">https://google.com/a[]</a>b</p>',
             });
         });
 

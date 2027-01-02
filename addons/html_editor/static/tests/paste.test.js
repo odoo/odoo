@@ -393,6 +393,16 @@ describe("Simple text", () => {
     });
 
     describe("range not collapsed", () => {
+        test("should keep the selected text when there is no text to paste", async () => {
+            await testEditor({
+                contentBefore: "<p>a[b]c</p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "");
+                },
+                contentAfter: "<p>a[b]c</p>",
+            });
+        });
+
         test("should paste a text in a p (1)", async () => {
             await testEditor({
                 contentBefore: "<p>a[bc]d</p>",
@@ -2900,6 +2910,36 @@ describe("Special cases", () => {
                         </li>
                     </ul>
                 `),
+            });
+        });
+
+        test("should paste a text with an empty line inside an li", async () => {
+            await testEditor({
+                contentBefore: "<ul><li>a[]b</li></ul>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "l1\n\nl2");
+                },
+                contentAfter: "<ul><li>al1</li><li><br></li><li>l2[]b</li></ul>",
+            });
+        });
+
+        test("should paste a text with an empty line at the end of a list", async () => {
+            await testEditor({
+                contentBefore: "<ul><li>a[]</li></ul>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "l1\n\nl2");
+                },
+                contentAfter: "<ul><li>al1</li></ul><p>l2[]</p>",
+            });
+        });
+
+        test("should paste a text that starts and ends with a line break in an li", async () => {
+            await testEditor({
+                contentBefore: "<ul><li>a[]</li></ul>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "\nl1\n");
+                },
+                contentAfter: "<ul><li>a</li><li>l1</li><li>[]<br></li></ul>",
             });
         });
 

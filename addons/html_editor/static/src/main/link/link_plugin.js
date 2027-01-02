@@ -1,6 +1,6 @@
 import { Plugin, shared } from "@html_editor/plugin";
 import { closestElement, descendants, selectElements } from "@html_editor/utils/dom_traversal";
-import { mergeAdjacentTextNodes, removeClass, unwrapContents } from "@html_editor/utils/dom";
+import { mergeSurroundingTextNodes, removeClass, unwrapContents } from "@html_editor/utils/dom";
 import { findInSelection, callbacksForCursorUpdate } from "@html_editor/utils/selection";
 import { _t } from "@web/core/l10n/translation";
 import { LinkPopover } from "./link_popover";
@@ -347,10 +347,8 @@ export class LinkPlugin extends Plugin {
             this.onBeforeInputFixFirefoxSelection.bind(this),
             withSequence(20, this.onBeforeInputConvertToLink.bind(this)),
         ],
-        on_input_handlers: [
-            this.onInputDeleteNormalizeLink.bind(this),
-            this.onInputConvertToLink.bind(this),
-        ],
+        on_will_commit_input_handlers: this.onInputDeleteNormalizeLink.bind(this),
+        on_input_handlers: this.onInputConvertToLink.bind(this),
         on_will_delete_handlers: this.updateCurrentLinkSyncState.bind(this),
         on_deleted_handlers: this.onInputDeleteNormalizeLink.bind(this),
         on_will_paste_handlers: this.updateCurrentLinkSyncState.bind(this),
@@ -1399,9 +1397,9 @@ export class LinkPlugin extends Plugin {
             !closestElement(selection.anchorNode, "a") &&
             selection.anchorNode.nodeType === Node.TEXT_NODE
         ) {
-            // Merge adjacent text nodes.
+            // The URL can be in several adjacent text nodes.
             const cursor = this.dependencies.selection.preserveSelection();
-            mergeAdjacentTextNodes(selection.anchorNode.parentNode, cursor);
+            mergeSurroundingTextNodes(selection.anchorNode, cursor);
             cursor.restore();
             selection = this.dependencies.selection.getEditableSelection();
             const textSliced = selection.anchorNode.textContent.slice(0, selection.anchorOffset);
