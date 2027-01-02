@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="res_partner_view_form_inherit_l10n_pa_address" model="ir.ui.view">
+        <field name="name">res.partner.view.form.inherit.l10n_pa_address</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="l10n_pa.res_partner_view_form_inherit_l10n_pa"/>
+        <field name="arch" type="xml">
+            <field name="l10n_pa_corregimiento" position="after">
+                <field name="l10n_pa_poblado"
+                       placeholder="Poblado..."
+                       class="o_address_street"
+                       options="{'no_open': True, 'no_quick_create': True}"
+                       invisible="country_code != 'PA'"
+                       readonly="type == 'contact' and parent_id"/>
+                <field name="l10n_pa_barrio"
+                       placeholder="Barrio..."
+                       class="o_address_street"
+                       options="{'no_open': True, 'no_quick_create': True}"
+                       invisible="country_code != 'PA'"
+                       readonly="type == 'contact' and parent_id"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>
