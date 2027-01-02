@@ -139,6 +139,9 @@ def apply_inheritance_specs(source, specs_tree, inherit_branding=False, pre_loca
         pre_locate(spec)
         to_extract = locate_node(source, spec)
         if to_extract is not None:
+            if inherit_branding and not to_extract.get('data-oe-xpath'):
+                to_extract.addprevious(etree.ProcessingInstruction('apply-inheritance-specs-node-removal', to_extract.tag))
+                to_extract.set('data-oe-no-branding', '1')
             remove_element(to_extract)
             return to_extract
         else:
