@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<templates>
+
+    <t t-name="account.ChartTemplateSelection" t-inherit="web.SelectionField" t-inherit-mode="primary">
+        <xpath expr="//SelectMenu" position="attributes">
+            <attribute name="onInput.bind">this.onSearch</attribute>
+        </xpath>
+        <xpath expr="//SelectMenu" position="inside">
+            <t t-set-slot="choice" t-slot-scope="choice">
+                <t t-set="depth" t-value="this.getDepth(choice.data.value)"/>
+                <div class="text-truncate" t-attf-style="padding-inline-start: {{ depth }}rem">
+                    <span t-if="depth" class="me-1">↳</span>
+                    <t t-out="choice.data.label"/>
+                </div>
+            </t>
+        </xpath>
+    </t>
+
+</templates>
