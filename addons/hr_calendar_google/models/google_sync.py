@@ -23,12 +23,18 @@ class GoogleEventSync(models.AbstractModel):
         """ Extract (Odoo Type, Name) from Google event. """
         props = gevent.workingLocationProperties
         if props.get('type') == 'customLocation':
-            return 'other', props['customLocation'].get('label', self.env._('Custom'))
+            return 'other', props['customLocation'].get('label', 'Custom')  # names are not translatable
         if props.get('type') == 'homeOffice':
-            return 'home', self.env._('Home')
+            return 'home', self._get_default_location_name('hr.home_work_location') or self.env._('Home')
         if props.get('type') == 'officeLocation':
-            return 'office', props['officeLocation'].get('label', self.env._('Office'))
+            default_name = self._get_default_location_name('hr.home_work_office') or self.env._('Office')
+            return 'office', props['officeLocation'].get('label', default_name)
         return None, None
+
+    def _get_default_location_name(self, xml_id):
+        """ Return the name of a default work location, which is the same in all languages. """
+        location = self.env.ref(xml_id, raise_if_not_found=False)
+        return location and location.sudo().name
 
     def _sync_employee_locations(self, gevents, user):
         """ Create missing locations and update the employee record. """

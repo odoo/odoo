@@ -111,3 +111,19 @@ class TestSyncWorkLocationsGoogle(TestSyncGoogle):
             self.assertEqual(self.hr_employee.tuesday_location_id, home_location)
             self.assertEqual(self.hr_employee.wednesday_location_id, custom_location)
             self.assertEqual(self.hr_employee.thursday_location_id, custom_location)
+
+    @patch_api
+    def test_home_location_is_not_duplicated_in_another_language(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        home_event = {
+            **self.work_location_simple_values,
+            'id': 'workingLocation_home',
+            'start': {'date': '2025-04-29', 'dateTime': None},
+            'end': {'date': '2025-04-30', 'dateTime': None},
+            'workingLocationProperties': {'type': 'homeOffice', 'homeOffice': {}},
+        }
+        with self.mock_datetime_and_now("2025-04-28"):
+            self.env['calendar.event'].with_user(self.work_location_user).with_context(lang='fr_FR')._sync_google2odoo(
+                GoogleEvent([home_event]), self.work_location_user.primary_calendar_id,
+            )
+        self.assertEqual(self.hr_employee.tuesday_location_id, self.env.ref('hr.home_work_location'))
