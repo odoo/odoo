@@ -28,7 +28,7 @@ class TestMyUBLPint(AccountTestInvoicingCommon):
             'street': 'that one street, 5',
             'city': 'Main city',
             'phone': '+60123456789',
-            'routing_identifier': '0230:C2584563200',
+            'routing_identifier_override': '0230:C2584563200',
         })
         cls.partner_a.write({
             'vat': 'C2584563201',

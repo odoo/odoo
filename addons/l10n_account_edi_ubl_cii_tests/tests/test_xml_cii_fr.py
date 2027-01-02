@@ -139,8 +139,8 @@ class TestCIIFR(TestUBLCommon):
         })
 
         self.assertRecordValues(partner, [{
-            'routing_scheme': '0225',
-            'routing_endpoint': '334175221',
+            'routing_scheme': '9957',
+            'routing_endpoint': 'FR23334175221',
         }])
 
     def test_export_pdf(self):

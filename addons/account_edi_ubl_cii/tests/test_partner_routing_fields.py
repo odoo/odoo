@@ -50,8 +50,7 @@ class TestPartnerRoutingFields(AccountTestInvoicingCommon):
         partner_1 = self.env['res.partner'].create({
             'name': "A new partner",
             'vat': '12345674',
-            'routing_scheme': '0184',
-            'routing_endpoint': '12345674'
+            'routing_identifier_override': '0184:12345674',
         })
         partner_1.country_id = self.env.ref('base.ba').id
         self.assertEqual(
