@@ -2,6 +2,7 @@ from odoo import _, api, models
 from odoo.tools.misc import formatLang
 
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import FloatFmt
+from odoo.addons.account_edi_ubl_cii.tools.partner_identifiers import ISO_6523_ICD_CODELIST
 
 PDP_CUSTOMIZATION_ID = 'urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr'  # Not accepted by SuperPDP due to missing validator
 
@@ -67,6 +68,9 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         document_id = vals['document_node'].get('cbc:ID', {}).get('_text') or ''
         if self._pdp_is_b2g(customer) and len(document_id) > 20:
             constraints["ubl_21_fr_cpro_len_id"] = self.env._("The invoice number must not exceed 20 characters: %s", document_id)
+
+        if vals.get('payee') and not vals.get('payee_bank'):
+            constraints["ubl_21_fr_payee_bank_required"] = self.env._("The following payee has no bank account: %s", vals['payee'].display_name)
 
         return constraints
 
@@ -181,21 +185,34 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
 
     def _ubl_add_invoice_type_code_node(self, vals):
         # Override account_edi_ubl: [BR-FR-04] Downpayment code for invoice is 386
+        super()._ubl_add_invoice_type_code_node(vals)
+        code = vals['document_node']['cbc:InvoiceTypeCode']['_text']
         invoice = vals['invoice']
-        vals['document_node']['cbc:InvoiceTypeCode'] = {'_text': None}
-        if self._is_document(vals, 'invoice') and invoice._is_downpayment():
-            vals['document_node']['cbc:InvoiceTypeCode']['_text'] = 386
-        else:
-            super()._ubl_add_invoice_type_code_node(vals)
+        if self._is_document(vals, 'invoice'):
+            if invoice._is_downpayment():
+                code = 386
+            elif vals.get('payee_subrogation_note'):
+                code = 393
+        elif self._is_document(vals, 'self_invoice'):
+            if vals.get('payee_subrogation_note'):
+                code = 501
+        vals['document_node']['cbc:InvoiceTypeCode']['_text'] = code
 
     def _ubl_add_credit_note_type_code_node(self, vals):
         # Override account_edi_ubl: [BR-FR-04] Downpayment code for credit note is 503
+        super()._ubl_add_credit_note_type_code_node(vals)
+        code = vals['document_node']['cbc:CreditNoteTypeCode']['_text']
         invoice = vals['invoice']
-        vals['document_node']['cbc:CreditNoteTypeCode'] = {'_text': None}
-        if self._is_document(vals, 'credit_note') and invoice._is_downpayment():
-            vals['document_node']['cbc:CreditNoteTypeCode']['_text'] = 503
-        else:
-            super()._ubl_add_credit_note_type_code_node(vals)
+        if self._is_document(vals, 'credit_note'):
+            if invoice._is_downpayment():
+                code = 503
+            elif vals.get('payee_subrogation_note'):
+                code = 396
+        elif self._is_document(vals, 'self_credit_note'):
+            if vals.get('payee_subrogation_note'):
+                code = 502
+        vals['document_node']['cbc:CreditNoteTypeCode']['_text'] = code
+
 
     def _ubl_add_party_identification_nodes(self, vals):
         super()._ubl_add_party_identification_nodes(vals)
@@ -247,6 +264,62 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
                     'cbc:ID': {'_text': 'TAX'},
                 },
             }]
+
+    def _ubl_add_payee_party_identification_nodes(self, vals):
+        # OVERRIDE account.edi.ubl
+        # BT-60
+        partner = vals['party_vals']['partner']
+        nodes = vals['party_node']['cac:PartyIdentification'] = []
+        metadata = partner._get_all_identifiers_metadata()
+        for identifier in ('OTHER', 'FR_SIRET', 'EAN_GLN', 'DUNS'):  # Other first to override if necessary
+            if value := partner._get_additional_identifier(identifier):
+                nodes.append({
+                    'cbc:ID': {
+                        '_text': value,
+                        'schemeID': metadata[identifier].get('scheme'),
+                    },
+                })
+                break
+
+    def _ubl_add_payee_party_legal_entity_nodes(self, vals):
+        # OVERRIDE account.edi.ubl
+        # BT-61
+        partner = vals['party_vals']['partner']
+        commercial_partner = partner.commercial_partner_id
+
+        if siren := commercial_partner._l10n_fr_pdp_get_siren():
+            scheme = '0002'
+            value = siren
+        else:
+            identifier = commercial_partner._get_preferred_legal_entity_identifier_vals()
+            scheme = identifier.get('scheme')
+            value = identifier.get('value')
+            if scheme not in ISO_6523_ICD_CODELIST:
+                scheme = '0199'
+                value = commercial_partner._get_additional_identifier('LEI')
+
+        if value:
+            vals['party_node']['cac:PartyLegalEntity'] = {
+                'cbc:CompanyID': {
+                    '_text': value,
+                    'schemeID': scheme,
+                },
+            }
+
+    def _get_invoice_export_payee_value(self, invoice):
+        payee = super()._get_invoice_export_payee_value(invoice)
+        if 'x_studio_l10n_fr_payee_id' in self.env['res.partner']._fields:
+            payee = invoice.commercial_partner_id.x_studio_l10n_fr_payee_id
+        return payee
+
+    def _ubl_add_values_payee(self, vals, payee):
+        super()._ubl_add_values_payee(vals, payee)
+        if payee:
+            vals['payee_bank'] = payee.bank_ids[:1]
+            if 'x_studio_l10n_fr_subrogation_note' in payee._fields:
+                vals['payee_subrogation_note'] = payee.x_studio_l10n_fr_subrogation_note
+
+    invoice.partner_bank_id = partner_bank_id
 
     def _ubl_add_line_price_node(self, vals, in_foreign_currency=True):
         # OVERRIDE

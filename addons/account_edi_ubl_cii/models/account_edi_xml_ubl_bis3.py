@@ -72,6 +72,14 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         }
         self._ubl_add_accounting_customer_party_node(sub_vals)
 
+    def _add_invoice_payee_party_nodes(self, document_node, vals):
+        # OVERRIDE
+        sub_vals = {
+            **vals,
+            'document_node': document_node,
+        }
+        self._ubl_add_payee_party_node(sub_vals)
+
     def _add_invoice_delivery_nodes(self, document_node, vals):
         # OVERRIDE
         sub_vals = {

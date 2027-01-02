@@ -57,6 +57,13 @@ class AccountEdiUBLCenEn16931(models.AbstractModel):
 
         return node
 
+    def _ubl_add_payee_party_child_nodes(self, vals):
+        # OVERRIDE account.edi.ubl
+        # [BG-10] EN16931 require payee's identifier (BT-60), name (BT-59) and legal registration identifier (BT-61)
+        self._ubl_add_payee_party_identification_nodes(vals)
+        self._ubl_add_payee_party_name_node(vals)
+        self._ubl_add_payee_party_legal_entity_nodes(vals)
+
     def _ubl_add_line_item_name_description_nodes(self, vals):
         # EXTENDS account.edi.ubl
         super()._ubl_add_line_item_name_description_nodes(vals)

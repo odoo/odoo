@@ -130,6 +130,7 @@ class AccountEdiXmlUBL20(models.AbstractModel):
         self._add_invoice_header_nodes(document_node, vals)
         self._add_invoice_accounting_supplier_party_nodes(document_node, vals)
         self._add_invoice_accounting_customer_party_nodes(document_node, vals)
+        self._add_invoice_payee_party_nodes(document_node, vals)
         self._add_invoice_seller_supplier_party_nodes(document_node, vals)
 
         if vals['document_type'] == 'invoice':
@@ -297,6 +298,9 @@ class AccountEdiXmlUBL20(models.AbstractModel):
         document_node['cac:AccountingCustomerParty'] = {
             'cac:Party': self._get_party_node({**vals, 'partner': vals['customer'], 'role': 'customer'}),
         }
+
+    def _add_invoice_payee_party_nodes(self, document_node, vals):
+        pass
 
     def _add_invoice_seller_supplier_party_nodes(self, document_node, vals):
         pass
