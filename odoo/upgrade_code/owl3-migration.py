@@ -1109,7 +1109,7 @@ MISC_WHITELIST = {
 }
 # serviceName: [PluginClass, ImportPath]
 SERVICES_MAPPING = {
-    "action": ['ActionManagerPlugin', '@web/webclient/actions/action_plugin'],
+    "action": ['ActionPlugin', '@web/webclient/actions/action_plugin'],
     "assetsWatchdog": ['AssetsWatchdogPlugin', '@bus/services/assets_watchdog_plugin'],
     "bus.parameters": ['BusParametersPlugin', '@bus/bus_parameters_plugin'],
     "bus.monitoring_service": ['BusMonitoringPlugin', '@bus/services/bus_monitoring_plugin'],
@@ -1126,8 +1126,8 @@ SERVICES_MAPPING = {
     "multi_tab": ['MultiTabPlugin', '@bus/multi_tab_plugin'],
     "overlay": ['OverlayPlugin', '@web/core/overlay/overlay_plugin'],
     "presence": ['PresencePlugin', '@bus/services/presence_plugin'],
-    "signInfo": ['SignInfoPlugin', '@sign/plugins/sign_info_plugin'],
-    "sortable": ['SortablePlugin', '@web/core/util/sortable_plugin'],
+    "signInfo": ['SignInfoPlugin', '@sign/services/sign_info_plugin'],
+    "sortable": ['SortablePlugin', '@web/core/utils/sortable_plugin'],
     "simple_notification": ['SimpleNotificationPlugin', '@bus/simple_notification_plugin'],
     "ui": ['UIPlugin', '@web/core/ui/ui_plugin'],
     "worker_service": ['WorkerPlugin', '@bus/services/worker_plugin'],
