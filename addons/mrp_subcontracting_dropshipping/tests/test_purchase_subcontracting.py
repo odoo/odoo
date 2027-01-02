@@ -559,6 +559,41 @@ class TestSubcontractingDropshippingFlows(TestMrpSubcontractingCommon, TestStock
         self.assertEqual(len(dropship_po), 1, 'A single PO should be created for the dropshipped component')
         self.assertEqual(dropship_po.order_line.product_id, (self.comp1 | self.comp2comp))
 
+    def test_dropship_po_with_several_subcontracted_products(self):
+        """ Confirm a dropship PO with two subcontracted products: their moves must share
+        one transfer that keeps the subcontractor as contact. The MOs take their
+        subcontractor from it, and need it to resupply comp2 from the warehouse and to
+        dropship comp1 to the subcontractor. """
+        self.comp2_bom.write({
+            'type': 'subcontract',
+            'subcontractor_ids': [Command.link(self.subcontractor_partner1.id)],
+        })
+        self.comp1.route_ids = [Command.link(self.env.ref('stock_dropshipping.route_drop_shipping').id)]
+        dropship_picking_type = self.env['stock.picking.type'].search([
+            ('company_id', '=', self.env.company.id),
+            ('default_location_src_id.usage', '=', 'supplier'),
+            ('default_location_dest_id.usage', '=', 'customer'),
+        ], order='sequence', limit=1)
+        po = self.env['purchase.order'].create({
+            'partner_id': self.subcontractor_partner1.id,
+            'picking_type_id': dropship_picking_type.id,
+            'dest_address_id': self.partner.id,
+            'order_line': [
+                Command.create({'product_id': product.id, 'product_qty': 1.0})
+                for product in self.finished | self.comp2
+            ],
+        })
+        po.button_confirm()
+
+        subcontractor = self.subcontractor_partner1.commercial_partner_id
+        self.assertRecordValues(po.picking_ids, [{'partner_id': self.subcontractor_partner1.id}])
+        self.assertRecordValues(po.picking_ids._get_subcontract_production(), [
+            {'subcontractor_id': subcontractor.id},
+            {'subcontractor_id': subcontractor.id},
+        ])
+        dropship_po = self.env['purchase.order'].search([('partner_id', '=', self.vendor.id)])
+        self.assertEqual(dropship_po.dest_address_id, subcontractor)
+
     def test_avco_dropship_subcontracting_bill_price_difference(self):
         """
         Check that posting a vendor bill after a dropship subcontracting delivery updates the
