@@ -5210,6 +5210,199 @@
         <field name="amount_rate">0.0</field>
     </record>
 
+<!-- SN : Senegal -->
+
+    <record id="sn_work_entry_type_attendance" model="hr.work.entry.type">
+        <field name="name">Work</field>
+        <field name="color">0</field>
+        <field name="display_code">A</field>
+        <field name="code">002.00</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="sn_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="name">Overtime 115%</field>
+        <field name="color">4</field>
+        <field name="display_code">OT</field>
+        <field name="code">040.00</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.sn"/>
+        <field name="amount_rate">1.15</field>
+    </record>
+
+    <record id="l10n_sn_work_entry_type_overtime_140" model="hr.work.entry.type">
+        <field name="name">Overtime 140%</field>
+        <field name="color">4</field>
+        <field name="display_code">O14</field>
+        <field name="code">SNOT140</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.sn"/>
+        <field name="amount_rate">1.4</field>
+    </record>
+
+    <record id="l10n_sn_work_entry_type_overtime_160" model="hr.work.entry.type">
+        <field name="name">Overtime 160% (Night, Weekly Rest or Public Holiday)</field>
+        <field name="color">4</field>
+        <field name="display_code">O16</field>
+        <field name="code">SNOT160</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.sn"/>
+        <field name="amount_rate">1.6</field>
+    </record>
+
+    <record id="l10n_sn_work_entry_type_overtime_200" model="hr.work.entry.type">
+        <field name="name">Overtime 200% (Night of a Weekly Rest or Public Holiday)</field>
+        <field name="color">4</field>
+        <field name="display_code">O20</field>
+        <field name="code">SNOT200</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.sn"/>
+        <field name="amount_rate">2.0</field>
+    </record>
+
+    <record id="l10n_sn_work_entry_type_public_holiday_work" model="hr.work.entry.type">
+        <field name="name">Work on a Paid Public Holiday</field>
+        <field name="color">4</field>
+        <field name="display_code">WPH</field>
+        <field name="code">SNOT100</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.sn"/>
+        <field name="amount_rate">1.0</field>
+    </record>
+
+    <record id="sn_hr_work_entry_type_out_of_contract" model="hr.work.entry.type">
+        <field name="name">Out Of Contract</field>
+        <field name="color">0</field>
+        <field name="display_code">OoC</field>
+        <field name="code">000.00</field>
+        <field name="country_id" ref="base.sn"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="sn_work_entry_type_leave" model="hr.work.entry.type">
+        <field name="name">Generic Time Off</field>
+        <field name="color">3</field>
+        <field name="display_code">GTO</field>
+        <field name="code">LEAVE100</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="sn_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="name">Compensatory Rest</field>
+        <field name="color">3</field>
+        <field name="display_code">CR</field>
+        <field name="code">LEAVE105</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="sn_work_entry_type_home_working" model="hr.work.entry.type">
+        <field name="name">Work from home</field>
+        <field name="color">2</field>
+        <field name="display_code">HW</field>
+        <field name="code">002.08</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="sn_work_entry_type_unpaid_leave" model="hr.work.entry.type">
+        <field name="name">Leave without pay</field>
+        <field name="color">5</field>
+        <field name="display_code">UN</field>
+        <field name="code">158.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.sn"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="sn_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="name">Sick Leave (Full Pay)</field>
+        <field name="color">5</field>
+        <field name="display_code">SL</field>
+        <field name="code">013.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="sn_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="name">Annual Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">AL</field>
+        <field name="code">016.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="sn_work_entry_type_public_holiday" model="hr.work.entry.type">
+        <field name="name">Public Holiday</field>
+        <field name="color">3</field>
+        <field name="display_code">PH</field>
+        <field name="code">006.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="l10n_sn_work_entry_type_sick_leave_half" model="hr.work.entry.type">
+        <field name="name">Sick Leave (Half Pay)</field>
+        <field name="color">5</field>
+        <field name="display_code">SH</field>
+        <field name="code">SNLEAVE100</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.sn"/>
+        <field name="amount_rate">0.5</field>
+    </record>
+
+    <record id="l10n_sn_work_entry_type_sick_leave_unpaid" model="hr.work.entry.type">
+        <field name="name">Sick Leave (Unpaid)</field>
+        <field name="color">5</field>
+        <field name="display_code">SU</field>
+        <field name="code">SNLEAVE101</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.sn"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="l10n_sn_work_entry_type_work_accident" model="hr.work.entry.type">
+        <field name="name">Work Accident (Paid by the CSS)</field>
+        <field name="color">5</field>
+        <field name="display_code">WA</field>
+        <field name="code">SNLEAVE102</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.sn"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="l10n_sn_work_entry_type_maternity_leave" model="hr.work.entry.type">
+        <field name="name">Maternity Leave (Paid by the CSS)</field>
+        <field name="color">5</field>
+        <field name="display_code">ML</field>
+        <field name="code">SNLEAVE110</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.sn"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="l10n_sn_work_entry_type_family_event_leave" model="hr.work.entry.type">
+        <field name="name">Family Event Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">FE</field>
+        <field name="code">SNLEAVE120</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="l10n_sn_work_entry_type_technical_unemployment" model="hr.work.entry.type">
+        <field name="name">Technical Unemployment (Half Pay)</field>
+        <field name="color">5</field>
+        <field name="display_code">TU</field>
+        <field name="code">SNLEAVE130</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.sn"/>
+        <field name="amount_rate">0.5</field>
+    </record>
+
 <!-- TR : Turkey -->
     <record id="tr_work_entry_type_attendance" model="hr.work.entry.type">
         <field name="name">Work</field>
