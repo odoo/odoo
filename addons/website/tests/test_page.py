@@ -183,6 +183,100 @@ class TestPage(common.TransactionCase):
         self.assertEqual(new_page.arch, '<div>website 1 content</div>')
         self.assertEqual(new_page.publish_on, self.page_1.publish_on)
 
+    def test_cow_page_child_pages_follow_copy(self):
+        Page = self.env['website.page']
+        View = self.env['ir.ui.view']
+        website_2 = self.env['website'].create({'name': 'Website 2'})
+
+        def create_child_page(name, website_id):
+            view = View.create({
+                'name': name,
+                'type': 'qweb',
+                'arch': '<div>child content</div>',
+                'key': f'test.{name}',
+                'website_id': website_id,
+            })
+            return Page.create({
+                'view_id': view.id,
+                'url': f'/{name}',
+                'parent_id': self.page_1.id,
+            })
+
+        child_website_1 = create_child_page('child_website_1', 1)
+        child_website_2 = create_child_page('child_website_2', website_2.id)
+        child_generic = create_child_page('child_generic', False)
+
+        # edit through frontend
+        self.page_1.with_context(website_id=1).write({'arch': '<div>website 1 content</div>'})
+
+        new_page = Page.search([('url', '=', '/page_1'), ('website_id', '=', 1)])
+        self.assertTrue(new_page)
+        # Only the child pages of the edited website follow the copy, like the
+        # menus.
+        self.assertEqual(child_website_1.parent_id, new_page)
+        self.assertEqual(child_website_2.parent_id, self.page_1)
+        self.assertEqual(child_generic.parent_id, self.page_1)
+
+        # The breadcrumb shows the name of the copy.
+        new_page.write({'name': 'Renamed page'})
+        self.assertEqual(child_website_1.parent_ids.mapped('name'), ['Renamed page'])
+
+    def test_cow_child_page_follows_parent_copy(self):
+        Page = self.env['website.page']
+        website_2 = self.env['website'].create({'name': 'Website 2'})
+        child_view = self.env['ir.ui.view'].create({
+            'name': 'Child',
+            'type': 'qweb',
+            'arch': '<div>child content</div>',
+            'key': 'test.child',
+        })
+        child = Page.create({
+            'view_id': child_view.id,
+            'url': '/child',
+            'parent_id': self.page_1.id,
+        })
+
+        self.page_1.with_context(website_id=1).write({'arch': '<div>website 1 content</div>'})
+        parent_copy = Page.search([('url', '=', '/page_1'), ('website_id', '=', 1)])
+        # Renaming the copy changes its key, not its URL.
+        parent_copy.write({'name': 'Renamed page'})
+        self.assertNotEqual(parent_copy.key, self.page_1.key)
+
+        # The copy of the child follows the copy of its parent on the same
+        # website only.
+        child.with_context(website_id=1).write({'arch': '<div>website 1 child</div>'})
+        child_copy = Page.search([('url', '=', '/child'), ('website_id', '=', 1)])
+        self.assertEqual(child_copy.parent_id, parent_copy)
+        self.assertEqual(child.parent_id, self.page_1)
+
+        child.with_context(website_id=website_2.id).write({'arch': '<div>website 2 child</div>'})
+        child_copy_2 = Page.search([('url', '=', '/child'), ('website_id', '=', website_2.id)])
+        self.assertEqual(child_copy_2.parent_id, self.page_1)
+
+    def test_cow_child_page_parent_copy_moved_under_child(self):
+        Page = self.env['website.page']
+        child_view = self.env['ir.ui.view'].create({
+            'name': 'Child',
+            'type': 'qweb',
+            'arch': '<div>child content</div>',
+            'key': 'test.child',
+        })
+        child = Page.create({
+            'view_id': child_view.id,
+            'url': '/child',
+            'parent_id': self.page_1.id,
+        })
+        self.page_1.with_context(website_id=1).write({'arch': '<div>website 1 content</div>'})
+        parent_copy = Page.search([('url', '=', '/page_1'), ('website_id', '=', 1)])
+        parent_copy.parent_id = child
+
+        # Following the copy of the parent would create a cycle: the copy of
+        # the child keeps the shared parent.
+        child.with_context(website_id=1).write({'arch': '<div>website 1 child</div>'})
+        child_copy = Page.search([('url', '=', '/child'), ('website_id', '=', 1)])
+        self.assertEqual(child_copy.parent_id, self.page_1)
+        self.assertEqual(parent_copy.parent_id, child_copy)
+
     def test_cow_extension_view(self):
         ''' test cow on extension view itself (like web_editor would do in the frontend) '''
         Menu = self.env['website.menu']
