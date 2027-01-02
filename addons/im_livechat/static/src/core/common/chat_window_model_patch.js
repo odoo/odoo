@@ -11,11 +11,13 @@ const chatWindowPatch = {
         /** @type {PromiseWithResolvers<void>} */
         this.feedbackDoneResolver = null;
     },
-    async _canClose() {
+    /** @type {ChatWindow["_canClose"]} */
+    async _canClose({ back } = {}) {
         if (!this.exists() || this.channel?.channel_type !== "livechat") {
             return super._canClose(...arguments);
         }
         if (
+            back ||
             !this.channel.livechatShouldAskLeaveConfirmation ||
             this.confirmCloseResolver ||
             this.feedbackDoneResolver
@@ -29,9 +31,11 @@ const chatWindowPatch = {
         this.confirmCloseResolver = Promise.withResolvers();
         return this.confirmCloseResolver.promise.finally(() => (this.confirmCloseResolver = null));
     },
-    async _onBeforeClose() {
+    /** @type {ChatWindow["_onBeforeClose"]} */
+    async _onBeforeClose({ back } = {}) {
         const canClose = await super._onBeforeClose(...arguments);
         if (
+            !back &&
             this.exists() &&
             this.channel?.channel_type === "livechat" &&
             this.channel.livechatVisitorMember?.persona?.notEq(this.store.self)

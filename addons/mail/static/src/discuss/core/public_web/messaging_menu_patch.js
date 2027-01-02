@@ -146,7 +146,7 @@ const messagingMenuPatch = {
                 return;
             }
         }
-        channel.open({ focus: true, fromMessagingMenu: true, bypassCompact: true });
+        channel.open({ focus: true, bypassCompact: true });
         this.props.close?.();
     },
 };

@@ -11,6 +11,8 @@ import {
     contains,
     insertText,
     onRpcBefore,
+    patchUiSize,
+    SIZES,
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
@@ -117,6 +119,27 @@ test("Closing folded chat window should open it with feedback", async () => {
     await click("[title='Fold']");
     await click(".o-mail-ChatBubble");
     await click("[title*='Close Chat Window']");
+    await click(".o-livechat-CloseConfirmation-leave");
+    await contains(".o-mail-ChatWindow p", { text: "Did we correctly answer your question?" });
+});
+
+test("Visitor folds and closes the chat window from its header (mobile)", async () => {
+    await startServer();
+    await loadDefaultEmbedConfig();
+    patchUiSize({ size: SIZES.SM });
+    await start({ authenticateAs: false, waitUntilSubscribe: false });
+    await click(".o-livechat-LivechatButton");
+    const subscribed = waitUntilSubscribe();
+    await postLivechatMessage("Hello World!");
+    await subscribed;
+    await waitFor(".o-mail-Thread:not([data-transient]):count(1)");
+    await waitFor(".o-mail-ChatWindow-header button[title='Fold']:count(1)");
+    expect(".o-mail-ChatWindow-header button[title*='Close Chat Window']").toHaveCount(1);
+    expect(".o-mail-ChatWindow-header button[title='Back']").toHaveCount(0);
+    await click(".o-mail-ChatWindow-header button[title='Fold']");
+    await waitForNone(".o-mail-ChatWindow");
+    await click(".o-mail-ChatBubble");
+    await click(".o-mail-ChatWindow-header button[title*='Close Chat Window']");
     await click(".o-livechat-CloseConfirmation-leave");
     await contains(".o-mail-ChatWindow p", { text: "Did we correctly answer your question?" });
 });

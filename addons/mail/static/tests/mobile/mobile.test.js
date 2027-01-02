@@ -4,12 +4,15 @@ import {
 } from "@mail/../tests/mail_shared_tests";
 import {
     SIZES,
+    MENU_ACTIVE_IDS,
+    actionPanel,
     assertChatHub,
     contains as mailContains,
     defineMailModels,
     openDiscuss,
     openFormView,
     openListView,
+    openMessagingMenu,
     patchUiSize,
     setupChatHub,
     start,
@@ -20,6 +23,7 @@ import { LONG_PRESS_DELAY } from "@mail/utils/common/hooks";
 import { describe, expect, test } from "@odoo/hoot";
 import {
     advanceTime,
+    animationFrame,
     pointerDown,
     press,
     queryAllRects,
@@ -29,7 +33,7 @@ import {
 import { mockTouch, mockUserAgent } from "@odoo/hoot-mock";
 
 import { location } from "@web/core/browser/browser";
-import { contains, serverState } from "@web/../tests/web_test_helpers";
+import { Command, contains, serverState } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("mobile");
 defineMailModels();
@@ -42,6 +46,179 @@ test("can leave channel in mobile", async () => {
     await openDiscuss(channelId);
     await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
     await waitFor(".o-dropdown-item:text('Leave Conversation'):count(1)");
+});
+
+test("going back from a chat opened in the systray shows the record underneath", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Lead customer" });
+    const [, salesId] = pyEnv["discuss.channel"].create([{ name: "General" }, { name: "Sales" }]);
+    setupChatHub({ folded: [salesId] });
+    patchUiSize({ size: SIZES.SM });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await waitFor(".o-mail-ChatBubble:count(1)");
+    expect(".o-mail-ChatBubble[name='Sales']").toHaveCount(1);
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
+    await waitFor(".o-mail-MessagingMenu:count(1)");
+    await contains(".o-mail-NotificationItem:has(:text('General')):count(1)").click();
+    await waitFor(".o-mail-ChatWindow:count(1)");
+    await waitForNone(".o-mail-MessagingMenu");
+    await contains(".o-mail-ChatWindow-header [title='Back']:count(1)").click();
+    await waitForNone(".o-mail-ChatWindow");
+    await animationFrame();
+    expect(".o-mail-MessagingMenu").toHaveCount(0);
+    expect(".o-mail-ChatBubble").toHaveCount(1);
+    expect(".o-mail-ChatBubble[name='Sales']").toHaveCount(1);
+    expect(".o_form_view").toHaveCount(1);
+    assertChatHub({ folded: [salesId] });
+});
+
+test("an open panel closes with an arrow while the header goes back with a chevron", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    patchUiSize({ size: SIZES.SM });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
+    await contains(".o-dropdown-item:text('Members'):count(1)").click();
+    await waitFor(`${actionPanel("Members")}:count(1)`);
+    expect(".o-mail-ChatWindow-header [title='Back'] [data-icon='arrow_back_ios_new']").toHaveCount(
+        1
+    );
+    expect(`${actionPanel("Members")} .o-mail-ActionPanel-headerRow button`).toHaveCount(1);
+    expect(`${actionPanel("Members")} .o-mail-ActionPanel-headerRow button`).toHaveAttribute(
+        "title",
+        "Close panel"
+    );
+    await contains(`${actionPanel("Members")} [data-icon='west']:count(1)`).click();
+    await waitForNone(actionPanel("Members"));
+    await waitFor(".o-mail-ChatWindow .o-mail-Thread:count(1)");
+    await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
+    await contains(".o-dropdown-item:text('Members'):count(1)").click();
+    await waitFor(`${actionPanel("Members")}:count(1)`);
+    await contains(".o-mail-ChatWindow-header [title='Back']:count(1)").click();
+    await waitForNone(".o-mail-ChatWindow");
+});
+
+test("going back from a thread shows the channel it was opened from", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const subChannelId = pyEnv["discuss.channel"].create({
+        name: "Moving boxes",
+        parent_channel_id: channelId,
+    });
+    patchUiSize({ size: SIZES.SM });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
+    await contains(".o-dropdown-item:text('Threads'):count(1)").click();
+    await contains(".o-mail-SubChannelPreview:has(:text('Moving boxes')):count(1)").click();
+    await waitFor(".o-mail-ChatWindow-displayName:text('Moving boxes'):count(1)");
+    assertChatHub({ opened: [subChannelId], folded: [channelId] });
+    await contains(".o-mail-ChatWindow-header [title='Back']:count(1)").click();
+    await waitFor(".o-mail-ChatWindow-displayName:text('General'):count(1)");
+    assertChatHub({ opened: [channelId] });
+    await contains(".o-mail-ChatWindow-header [title='Back']:count(1)").click();
+    await waitForNone(".o-mail-ChatWindow");
+    assertChatHub({});
+});
+
+test("going back from a thread does not open its channel when it was folded", async () => {
+    const pyEnv = await startServer();
+    const customerId = pyEnv["res.partner"].create({ name: "Lead customer" });
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["discuss.channel"].create({ name: "Moving boxes", parent_channel_id: channelId });
+    setupChatHub({ folded: [channelId] });
+    patchUiSize({ size: SIZES.SM });
+    await start();
+    await openFormView("res.partner", customerId);
+    await waitFor(".o-mail-ChatBubble[name='General']:count(1)");
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
+    await contains(".o-mail-NotificationItem:has(:text('Moving boxes')):count(1)").click();
+    await waitFor(".o-mail-ChatWindow-displayName:text('Moving boxes'):count(1)");
+    await contains(".o-mail-ChatWindow-header [title='Back']:count(1)").click();
+    await waitForNone(".o-mail-ChatWindow");
+    await animationFrame();
+    expect(".o-mail-ChatWindow").toHaveCount(0);
+    expect(".o-mail-ChatBubble[name='General']").toHaveCount(1);
+    expect(".o_form_view").toHaveCount(1);
+    assertChatHub({ folded: [channelId] });
+});
+
+test("going back unwinds chat windows in the order they covered each other", async () => {
+    const pyEnv = await startServer();
+    const customerId = pyEnv["res.partner"].create({ name: "Lead customer" });
+    const demoPartnerId = pyEnv["res.partner"].create({ name: "Marc Demo" });
+    pyEnv["res.users"].create({ partner_id: demoPartnerId });
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const subChannelId = pyEnv["discuss.channel"].create({
+        name: "Moving boxes",
+        parent_channel_id: channelId,
+    });
+    pyEnv["mail.message"].create({
+        author_id: demoPartnerId,
+        body: "We need about 40 boxes.",
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: subChannelId,
+    });
+    setupChatHub({ opened: [channelId] });
+    patchUiSize({ size: SIZES.SM });
+    await start();
+    await openFormView("res.partner", customerId);
+    await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
+    await contains(".o-dropdown-item:text('Threads'):count(1)").click();
+    await contains(".o-mail-SubChannelPreview:has(:text('Moving boxes')):count(1)").click();
+    await waitFor(".o-mail-ChatWindow-displayName:text('Moving boxes'):count(1)");
+    await contains(".o-mail-Message-avatar:count(1)").click();
+    await contains(".o_avatar_card button:text('Send message'):count(1)").click();
+    await waitFor(".o-mail-ChatWindow-displayName:text('Marc Demo'):count(1)");
+    await contains(".o-mail-ChatWindow-header [title='Back']:count(1)").click();
+    await waitFor(".o-mail-ChatWindow-displayName:text('Moving boxes'):count(1)");
+    assertChatHub({ opened: [subChannelId], folded: [channelId] });
+    await contains(".o-mail-ChatWindow-header [title='Back']:count(1)").click();
+    await waitFor(".o-mail-ChatWindow-displayName:text('General'):count(1)");
+    assertChatHub({ opened: [channelId] });
+    await contains(".o-mail-ChatWindow-header [title='Back']:count(1)").click();
+    await waitForNone(".o-mail-ChatWindow");
+    expect(".o_form_view").toHaveCount(1);
+    assertChatHub({});
+});
+
+test("calls are in the header of the chat window rather than in its menu", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Marc Demo" });
+    pyEnv["res.users"].create({ partner_id: partnerId });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    patchUiSize({ size: SIZES.SM });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-ChatWindow-header .o-mail-ActionList-button:count(2)");
+    expect(".o-mail-ChatWindow-header .o-mail-ActionList-button:eq(0)").toHaveAttribute(
+        "title",
+        "Start Video Call"
+    );
+    expect(".o-mail-ChatWindow-header .o-mail-ActionList-button:eq(1)").toHaveAttribute(
+        "title",
+        "Start Call"
+    );
+    await contains(".o-mail-ChatWindow-moreActions:count(1)").click();
+    await waitFor(".o-dropdown-item:count(9)");
+    expect(".o-dropdown-item:text('Attachments')").toHaveCount(1);
+    expect(".o-dropdown-item:text('Pinned Messages')").toHaveCount(1);
+    expect(".o-dropdown-item:text('Search Messages')").toHaveCount(1);
+    expect(".o-dropdown-item:text('Invite People')").toHaveCount(1);
+    expect(".o-dropdown-item:text('Add to Favorites')").toHaveCount(1);
+    expect(".o-dropdown-item:text('Voice & Video Settings')").toHaveCount(1);
+    expect(".o-dropdown-item:text('Mute Conversation')").toHaveCount(1);
+    expect(".o-dropdown-item:text('View Recordings')").toHaveCount(1);
+    expect(".o-dropdown-item:text('Hide Until New Message')").toHaveCount(1);
 });
 
 test("enter key should create a newline in composer", async () => {

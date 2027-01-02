@@ -1,6 +1,6 @@
 import {
     click,
-    contains,
+    contains as mailContains,
     onRpcBefore,
     openDiscuss,
     openFormView,
@@ -13,9 +13,9 @@ import {
     actionPanel,
 } from "@mail/../tests/mail_test_helpers";
 import { withGuest } from "@mail/../tests/mock_server/mail_mock_server";
-import { test, waitFor, waitForNone } from "@odoo/hoot";
+import { expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
-import { Command, serverState } from "@web/../tests/web_test_helpers";
+import { Command, contains, onRpc, serverState } from "@web/../tests/web_test_helpers";
 import { rpc } from "@web/core/network/rpc";
 import { defineLivechatModels } from "./livechat_test_helpers";
 import { serializeDate, today } from "@web/core/l10n/dates";
@@ -23,11 +23,14 @@ import { serializeDate, today } from "@web/core/l10n/dates";
 defineLivechatModels();
 
 test.tags("mobile");
-test("can fold livechat chat windows in mobile", async () => {
+test("going back does not leave the live chat (mobile)", async () => {
+    onRpc("discuss.channel", "action_unfollow", () => {
+        expect.step("action_unfollow");
+    });
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Visitor" });
     pyEnv["res.users"].create([{ partner_id: partnerId }]);
-    pyEnv["discuss.channel"].create({
+    const channelId = pyEnv["discuss.channel"].create({
         channel_member_ids: [
             Command.create({
                 unpin_dt: false,
@@ -38,13 +41,26 @@ test("can fold livechat chat windows in mobile", async () => {
         ],
         channel_type: "livechat",
     });
+    pyEnv["mail.message"].create({
+        author_id: partnerId,
+        body: "Hello",
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.LIVECHAT);
-    await click(".o-mail-NotificationItem", { text: "Visitor" });
-    await click(".o-mail-ChatWindow-header [title*='Fold']", {
-        parent: [".o-mail-ChatWindow", { text: "Visitor" }],
-    });
-    await waitFor(".o-mail-ChatBubble:count(1)");
+    await contains(".o-mail-NotificationItem:has(:text('Visitor')):count(1)").click();
+    await contains(".o-mail-ChatWindow-header [title='Back']:count(1)").click();
+    await waitForNone(".o-mail-ChatWindow");
+    await openMessagingMenu(MENU_ACTIVE_IDS.LIVECHAT);
+    await contains(".o-mail-NotificationItem:has(:text('Visitor')):count(1)").click();
+    await contains(".o-mail-ChatWindow-moreActions:count(1)").click();
+    expect.verifySteps([]);
+    await contains(".o-dropdown-item:text('Close Conversation'):count(1)").click();
+    await contains(".modal button:text('Close Conversation'):count(1)").click();
+    await waitForNone(".o-mail-ChatWindow");
+    await expect.waitForSteps(["action_unfollow"]);
 });
 
 test.tags("desktop");
@@ -109,7 +125,7 @@ test("Focus should not be stolen when a new livechat open", async () => {
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
     await click(".o-mail-NotificationItem", { text: "general" });
-    await contains(".o-mail-ChatWindow", { text: "general" });
+    await mailContains(".o-mail-ChatWindow", { text: "general" });
     await waitFor(
         ".o-mail-Composer:has([o-we-hint-text='Message #general…']) .o-mail-Composer-html:focus:count(1)"
     );
@@ -124,13 +140,14 @@ test("Focus should not be stolen when a new livechat open", async () => {
             thread_model: "discuss.channel",
         })
     );
-    await contains(".o-mail-ChatWindow", { text: "Visitor 12" });
+    await mailContains(".o-mail-ChatWindow", { text: "Visitor 12" });
     await animationFrame();
     await waitFor(
         ".o-mail-Composer:has([o-we-hint-text='Message #general…']) .o-mail-Composer-html:focus:count(1)"
     );
 });
 
+test.tags("desktop");
 test("do not ask confirmation if other operators are present", async () => {
     const pyEnv = await startServer();
     const guestId = pyEnv["mail.guest"].create({ name: "Visitor #12" });
@@ -201,6 +218,7 @@ test("Show livechats with new message in chat hub even when in discuss app)", as
     await waitFor(".o-mail-ChatWindow-header:contains('Visitor 11'):count(1)");
 });
 
+test.tags("desktop");
 test("livechat: non-member can close immediately", async () => {
     const pyEnv = await startServer();
     const guestId = pyEnv["mail.guest"].create({ name: "Visitor ABC" });
