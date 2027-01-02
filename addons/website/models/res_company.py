@@ -13,12 +13,6 @@ class ResCompany(models.Model):
         for company in self:
             company.website_id = self.env['website'].search([('company_id', '=', company.id)], limit=1)
 
-    @api.model
-    def action_open_website_theme_selector(self):
-        action = self.env["ir.actions.actions"]._for_xml_id("website.theme_install_kanban_action")
-        action['target'] = 'new'
-        return action
-
     @api.constrains('active')
     def _check_active(self):
         super()._check_active()

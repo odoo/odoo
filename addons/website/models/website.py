@@ -2401,18 +2401,6 @@ class Website(models.CachedModel):
                 domain &= Domain.OR(subdomains)
         return domain
 
-    def _search_text_from_html(self, html_fragment):
-        """
-        Returns the plain non-tag text from an html
-
-        :param html_fragment: document from which text must be extracted
-
-        :return text extracted from the html
-        """
-        # lxml requires one single root element
-        tree = etree.fromstring('<p>%s</p>' % html_fragment, etree.XMLParser(recover=True))
-        return ' '.join(tree.itertext())
-
     def _get_search_scopes(self):
         """
         Returns the search scopes that can be selected in the search bar options.
