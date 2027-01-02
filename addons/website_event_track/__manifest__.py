@@ -4,7 +4,7 @@
     'name': 'Advanced Events',
     'category': 'Marketing',
     'summary': 'Sponsors, Tracks, Agenda, Event News',
-    'version': '1.3',
+    'version': '1.4',
     'depends': ['website_event'],
     'data': [
         'data/event_data.xml',
@@ -51,6 +51,10 @@
             'website_event_track/static/src/xml/website_event_track_form_tags_wrapper.xml',
             'website_event_track/static/src/xml/website_event_track_email_reminder.xml',
             'website_event_track/static/src/interactions/*',
+        ],
+        'web.assets_backend': [
+            'website_event_track/static/src/views/fields/event_track_speakers_field/event_track_speakers_field.js',
+            'website_event_track/static/src/views/fields/event_track_speakers_field/event_track_speakers_field.xml'
         ],
         'web.assets_tests': [
             'website_event_track/static/tests/tours/*.js',

@@ -510,7 +510,7 @@ class TestWEventCommon(HttpCaseWithUserDemo, HttpCaseWithUserPortal, MockVisitor
             'is_published': True,
             'wishlisted_by_default': True,
             'user_id': cls.user_admin.id,
-            'partner_id': cls.event_speaker.id,
+            'speaker_ids': [Command.create({'partner_id': cls.event_speaker.id})],
             'description': 'Performance of Raoul Grosbedon.'
         })
         cls.track_1 = cls.env['event.track'].create({
@@ -521,7 +521,7 @@ class TestWEventCommon(HttpCaseWithUserDemo, HttpCaseWithUserPortal, MockVisitor
             'duration': 0.75,
             'is_published': True,
             'user_id': cls.user_admin.id,
-            'partner_id': cls.event_speaker.id,
+            'speaker_ids': [Command.create({'partner_id': cls.event_speaker.id})],
             'description': 'Description of the live.'
         })
         cls.track_2 = cls.env['event.track'].create({
@@ -532,7 +532,7 @@ class TestWEventCommon(HttpCaseWithUserDemo, HttpCaseWithUserPortal, MockVisitor
             'duration': 0.75,
             'is_published': True,
             'user_id': cls.user_admin.id,
-            'partner_id': cls.event_speaker.id,
+            'speaker_ids': [Command.create({'partner_id': cls.event_speaker.id})],
             'description': 'Description of our last day together.'
         })
 

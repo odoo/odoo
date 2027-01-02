@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="website_event_track.EventTrackSpeakersTagsList" t-inherit="web.TagsList" t-inherit-mode="primary">
+        <xpath expr="//BadgeTag" position="attributes">
+            <attribute name="tooltip.translate">Show all speakers</attribute>
+            <attribute name="t-on-click.stop">(ev) => this.togglePopover(ev)</attribute>
+        </xpath>
+    </t>
+
+    <t t-name="website_event_track.EventTrackSpeakersPopover">
+        <div class="d-flex flex-column gap-2 p-2">
+            <t t-foreach="this.props.tags" t-as="tag" t-key="tag.id">
+                <div class="d-flex align-items-center gap-2">
+                    <img class="o_avatar o_m2m_avatar rounded" t-att-src="tag.props.imageUrl" alt=""/>
+                    <span class="text-truncate" t-out="tag.props.tooltip or tag.props.text"/>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

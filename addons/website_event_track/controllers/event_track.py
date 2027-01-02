@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 from werkzeug.exceptions import Forbidden, NotFound
 
 from odoo import _, fields, http, tools
-from odoo.fields import Domain
+from odoo.fields import Command, Domain
 from odoo.http import request
 from odoo.http.stream import content_disposition
 from odoo.tools import BinaryBytes, is_html_empty, plaintext2html
@@ -94,7 +94,7 @@ class EventTrackController(http.Controller):
         if searches.get('search'):
             search_domain = Domain.AND([
                 search_domain,
-                ['|', ('name', 'ilike', searches['search']), ('partner_name', 'ilike', searches['search'])]
+                ['|', ('name', 'ilike', searches['search']), ('speaker_ids.name', 'ilike', searches['search'])]
             ])
 
         # search on tags
@@ -486,27 +486,32 @@ class EventTrackController(http.Controller):
                     })
             else:
                 return json.dumps({'error': 'invalidFormInputs'})
-        # If the speaker email is the same as logged user's, then also uses its partner on track, same as above.
+        # If the speaker email is the same as logged user's, then also uses its partner on the speaker, same as above.
         else:
             valid_speaker_email = tools.email_normalize(post['partner_email'])
             if visitor_partner and valid_speaker_email == visitor_partner.email_normalized:
                 contact = visitor_partner
 
+        # the contact (contact_email and contact_phone) of the speaker is computed from its partner
+        speaker_vals = {
+            'partner_id': contact.id,
+            'name': post['partner_name'],
+            'email': post['partner_email'],
+            'phone': post['partner_phone'],
+            'function': post['partner_function'],
+            'biography': plaintext2html(post['partner_biography']),
+            'image_1920': BinaryBytes(post['image'].read()) if post.get('image') else False,
+        }
+        # empty values are left to the partner of the speaker
+        speaker_vals = {fname: value for fname, value in speaker_vals.items() if value}
+
         track = request.env['event.track'].with_context({'mail_create_nosubscribe': True}).sudo().create({
             'name': post['track_name'],
-            'partner_id': contact.id,
-            'partner_name': post['partner_name'],
-            'partner_email': post['partner_email'],
-            'partner_phone': post['partner_phone'],
-            'partner_function': post['partner_function'],
-            'contact_phone': contact.phone,
-            'contact_email': contact.email,
             'event_id': event.id,
             'tag_ids': [(6, 0, valid_tag_indices)],
             'description': plaintext2html(post['description']),
-            'partner_biography': plaintext2html(post['partner_biography']),
+            'speaker_ids': [Command.create(speaker_vals)] if speaker_vals else [],
             'user_id': False,
-            'image': BinaryBytes(post['image'].read()) if post.get('image') else False,
         })
 
         if request.env.user != self.env.website.user_id:
