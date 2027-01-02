@@ -503,19 +503,37 @@ class TestSaleTimesheetProjectProfitability(TestCommonSaleTimesheet):
             'project_id': self.project_task_rate.id,
             'service_type': 'manual',
         })
+        other_project = self.env['project.project'].create({
+            'name': 'Other Project',
+            'allow_billable': True,
+            'partner_id': self.partner_b.id,
+        })
+        other_product = self.env['product.product'].create({
+            'name': "Service Ordered, create task in other project",
+            'list_price': 20,
+            'type': 'service',
+            'invoice_policy': 'order',
+            'service_tracking': 'task_global_project',
+            'project_id': other_project.id,
+        })
         saleorder_revenue = self.env['sale.order'].with_context(tracking_disable=True)
         saleOrderLine_revenue = self.env['sale.order.line'].with_context(tracking_disable=True)
         sale_order_revenue = saleorder_revenue.create({
             'partner_id': self.partner_b.id,
             'partner_invoice_id': self.partner_b.id,
             'partner_shipping_id': self.partner_b.id,
+            'project_id': other_project.id,
         })
 
-        sale_order_line_revenue = saleOrderLine_revenue.create({
+        sale_order_line_revenue, _other_sale_order_line = saleOrderLine_revenue.create([{
             'product_id': product_profitability_items.id,
             'product_uom_qty': 10,
             'order_id': sale_order_revenue.id,
-        })
+        }, {
+            'product_id': other_product.id,
+            'product_uom_qty': 5,
+            'order_id': sale_order_revenue.id,
+        }])
 
         sequence_per_invoice_type = self.project_task_rate._get_profitability_sequence_per_invoice_type()
         profitability_item_data = {
@@ -542,6 +560,10 @@ class TestSaleTimesheetProjectProfitability(TestCommonSaleTimesheet):
         self.assertDictEqual(
             self.project_task_rate._get_profitability_items(False),
             profitability_item_data
+        )
+        self.assertEqual(
+            self.env['sale.order.line'].search(self.project_task_rate._get_sale_items_domain()),
+            sale_order_line_revenue,
         )
         project_profitability_items.active = False
         self.assertDictEqual(
