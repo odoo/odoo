@@ -787,6 +787,14 @@ class SaleOrder(models.Model):
                 "Your cart is not ready to be paid, please verify previous steps."
             ))
 
+        if self._has_outdated_combo():
+            raise ValidationError(
+                _(
+                    "Some combo products in this order were modified. Please remove them and add them"
+                    " again."
+                )
+            )
+
         if not self.only_services:
             if not self.carrier_id:
                 raise ValidationError(_("No shipping method is selected."))
