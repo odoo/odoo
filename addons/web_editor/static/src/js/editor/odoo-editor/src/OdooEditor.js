@@ -1192,7 +1192,7 @@ export class OdooEditor extends EventTarget {
                     continue;
                 }
                 if (this._collabClientId) {
-                    const fakeNode = document.createElement('fake-el');
+                    const fakeNode = node.ownerDocument.createElement('fake-el');
                     fakeNode.appendChild(node);
                     DOMPurify.sanitize(fakeNode, {
                         IN_PLACE: true,
@@ -1351,7 +1351,7 @@ export class OdooEditor extends EventTarget {
                             continue;
                         }
                         nodeToRemove = this.unserializeNode(mutation.node);
-                        const fakeNode = document.createElement('fake-el');
+                        const fakeNode = nodeToRemove.ownerDocument.createElement('fake-el');
                         fakeNode.appendChild(nodeToRemove);
                         DOMPurify.sanitize(fakeNode, {
                             IN_PLACE: true,
@@ -3460,8 +3460,13 @@ export class OdooEditor extends EventTarget {
         );
     }
     _safeSetAttribute(node, attributeName, attributeValue) {
-        const clone = document.createElement(node.tagName);
-        clone.setAttribute(attributeName, attributeValue);
+        const clone = document.implementation.createHTMLDocument('').createElement(node.tagName);
+        try {
+            clone.setAttribute(attributeName, attributeValue);
+        } catch {
+            // Ignore invalid attributes.
+            return;
+        }
         DOMPurify.sanitize(clone, {
             IN_PLACE: true,
             ADD_TAGS: ["#document-fragment", "fake-el"],
