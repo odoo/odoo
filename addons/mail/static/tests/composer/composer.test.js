@@ -1525,6 +1525,21 @@ test("Canned response can be deleted from the bus", async () => {
     await waitFor(".o-mail-NavigableList-item:has(:text('test')):count(1)");
 });
 
+test("Exact canned response comes before a more recently used prefix match", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["mail.canned.response"].create([
+        { source: "hello", substitution: "Hello!", last_used: "2026-01-01 10:00:00" },
+        { source: "hello-there", substitution: "Hello there!", last_used: "2026-01-02 10:00:00" },
+    ]);
+    await start();
+    await openDiscuss(channelId);
+    await insertTextInComposer(".o-mail-Composer", "::hello");
+    await waitFor(".o-mail-NavigableList-item:count(2)");
+    expect(".o-mail-NavigableList-item:eq(0) strong").toHaveText("hello");
+    expect(".o-mail-NavigableList-active strong").toHaveText("hello");
+});
+
 test("Canned response last used changes on posting", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "Expelliarmus" });
