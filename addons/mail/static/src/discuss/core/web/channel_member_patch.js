@@ -1,5 +1,5 @@
 import { ChannelMember } from "@mail/discuss/core/common/channel_member";
-import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
+import { AvatarCard, avatarCardShowsRoles } from "@mail/core/web/avatar_card/avatar_card";
 
 import { signal } from "@odoo/owl";
 
@@ -37,6 +37,7 @@ patch(ChannelMember.prototype, {
             this.avatarCard.open(ev.currentTarget, {
                 id: memberAtRender.partner_id.id,
                 model: "res.partner",
+                showRoles: avatarCardShowsRoles(this.ancestors),
             });
             this.isAvatarCardOpen.set(true);
         }

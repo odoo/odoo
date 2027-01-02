@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mail.AvatarCardRoles">
+        <div t-if="this.props.user.role_ids.length or this.canEdit" class="o-mail-AvatarCardRoles d-flex flex-wrap align-items-center gap-1 my-1">
+            <span t-foreach="this.props.user.role_ids" t-as="role" t-key="role.id" class="o-mail-AvatarCardRoles-role d-inline-flex align-items-center gap-1 mw-100 rounded-pill border px-2 small" t-att-title="role.name">
+                <span class="text-truncate" t-out="role.name"/>
+                <button t-if="this.canEdit" type="button" class="o-mail-AvatarCardRoles-remove btn btn-link p-0 lh-1 text-reset opacity-50 opacity-100-hover" title="Remove role" aria-label="Remove role" t-on-click.stop="() => this.removeRole(role)">
+                    <i class="oi o-mail-AvatarCardRoles-removeIcon" data-icon="close"/>
+                </button>
+            </span>
+            <Dropdown t-if="this.canEdit" position="'bottom-start'" beforeOpen.bind="this.beforeOpenPicker" menuClass="'o-mail-AvatarCardRoles-picker d-flex flex-column p-1'" navigationOptions="this.navigationOptions">
+                <button type="button" class="o-mail-AvatarCardRoles-add btn btn-link p-0 lh-1 text-reset opacity-50 opacity-100-hover o-dropdown--no-caret" title="Add role" aria-label="Add role">
+                    <i class="oi" data-icon="add"/>
+                </button>
+                <t t-set-slot="content">
+                    <SearchInput classNames="'mb-1'" inputClassNames="'form-control-sm o-navigable'" search="this.search" placeholder.translate="Search roles"/>
+                    <div class="o-mail-AvatarCardRoles-options overflow-auto">
+                        <DropdownItem t-foreach="this.search.results()" t-as="role" t-key="role.id" class="'o-mail-AvatarCardRoles-option d-flex align-items-center gap-2 rounded-2 px-2'" closingMode="'none'" onSelected="() => this.hasRole(role) ? this.removeRole(role) : this.addRole(role)">
+                            <i class="oi oi-fw flex-shrink-0" t-att-class="{ 'invisible': !this.hasRole(role) }" data-icon="check" aria-hidden="true"/>
+                            <span class="text-truncate" t-out="role.name"/>
+                        </DropdownItem>
+                        <div t-if="!this.search.loading() and !this.search.results().length" class="text-muted small px-2 py-1">No roles found</div>
+                    </div>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+</templates>

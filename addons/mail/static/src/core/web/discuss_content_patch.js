@@ -6,10 +6,13 @@ import { patch } from "@web/core/utils/patch";
 patch(DiscussContent.prototype, {
     setup() {
         super.setup(...arguments);
-        usePartnerAvatarCardOnClick(this.threadAvatarRef, () =>
-            this.thread?.channel?.hasCorrespondentAvatar
-                ? this.thread.channel.correspondentPartner
-                : undefined
+        usePartnerAvatarCardOnClick(
+            this.threadAvatarRef,
+            () =>
+                this.thread?.channel?.hasCorrespondentAvatar
+                    ? this.thread.channel.correspondentPartner
+                    : undefined,
+            this.ancestors
         );
     },
     get threadAvatarAttClass() {
