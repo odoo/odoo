@@ -37,7 +37,6 @@ Also:
         'data/bas_y.xml',
         'data/res_currency_data.xml',
         'data/account.account.tag.csv',
-        'views/menuitems.xml',
         'views/report_invoice.xml',
         'views/res_company_views.xml',
     ],
