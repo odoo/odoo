@@ -44,35 +44,33 @@ class RestaurantFloor(models.Model):
         return ['name', 'table_ids', 'sequence', 'pos_config_ids']
 
     @api.ondelete(at_uninstall=False)
-    def _unlink_except_active_pos_session(self):
-        confs = self.mapped('pos_config_ids').filtered(lambda c: c.module_pos_restaurant)
-        opened_session = self.env['pos.session'].search([('config_id', 'in', confs.ids), ('state', '!=', 'closed')])
-        if opened_session and confs:
-            error_msg = _("You cannot remove a floor that is used in a PoS session, close the session(s) first: \n")
-            for floor in self:
-                for session in opened_session:
-                    if floor in session.config_id.floor_ids:
-                        error_msg += _("Floor: %(floor)s - PoS Config: %(config)s \n", floor=floor.name, config=session.config_id.name)
-            raise UserError(error_msg)
+    def _unlink_except_draft_order(self):
+        self._check_no_draft_order(self.pos_config_ids)
 
     def write(self, vals):
         for floor in self:
-            for config in floor.pos_config_ids:
-                if config.current_session_id and (vals.get('pos_config_ids') or vals.get('active')):
-                    raise UserError(
-                        self.env._(
-                            "Please close and validate the following open PoS Session before modifying this floor.\n"
-                            "Open session: %(session_names)s",
-                            session_names=" ".join(config.mapped("name")),
-                        )
-                    )
-
+            if 'active' in vals and not vals['active']:
+                floor._check_no_draft_order(floor.pos_config_ids)
+            elif 'pos_config_ids' in vals:
+                new_ids = floor._fields['pos_config_ids'].convert_to_cache(vals['pos_config_ids'], floor)
+                floor._check_no_draft_order(floor.pos_config_ids.filtered(lambda config: config.id not in new_ids))
         return super().write(vals)
 
-    def deactivate_floor(self, session_id):
-        draft_orders = self.env['pos.order'].search([('session_id', '=', session_id), ('state', '=', 'draft'), ('table_id.floor_id', '=', self.id)])
+    def _check_no_draft_order(self, configs):
+        if not configs.current_session_id:
+            return
+        draft_orders = self.env['pos.order'].search([
+            ('session_id', 'in', configs.current_session_id.ids),
+            ('state', '=', 'draft'),
+            ('table_id.floor_id', 'in', self.ids),
+        ])
         if draft_orders:
-            raise UserError(_("You cannot delete a floor when orders are still in draft for this floor."))
+            raise UserError(_(
+                "You cannot remove %(floors)s while an open order of the session is on one of its tables.",
+                floors=', '.join(draft_orders.table_id.floor_id.mapped('name')),
+            ))
+
+    def deactivate_floor(self):
         for table in self.table_ids:
             table.active = False
         self.active = False

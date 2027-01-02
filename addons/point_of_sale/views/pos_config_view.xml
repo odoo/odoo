@@ -10,7 +10,7 @@
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <field name="active" invisible="1"/> <!-- drives invisible of the Archived web_ribbon widget -->
                     <field name="company_has_template" invisible="1"/> <!-- drives invisible of the missing chart of accounts warning -->
-                    <field name="has_active_session" invisible="1"/> <!-- drives invisible of the opened session warning and readonly of module_pos_hr -->
+                    <field name="current_session_id" invisible="1"/> <!-- drives invisible of the opened session warning -->
                     <field name="module_pos_hr" invisible="1"/> <!-- drives invisible of the employees block -->
 
                     <div class="oe_title" id="title">
@@ -19,7 +19,7 @@
                     </div>
                     <!-- HIDE this div in create_mode (when '+ New Shop' is clicked in the general settings.) -->
                     <div invisible="context.get('pos_config_create_mode', False)">
-                        <div class="o_notification_alert alert alert-warning" invisible="not has_active_session" role="alert">
+                        <div class="o_notification_alert alert alert-warning" invisible="not current_session_id" role="alert">
                             A session is currently opened for this PoS. Some settings can only be changed after the session is closed.
                             <button class="btn" style="padding:0" name="close_ui" type="object">Click here to close the session</button>
                         </div>
@@ -44,7 +44,7 @@
                                             title="Employees can scan their badge or enter a PIN to log in to a PoS session. These credentials are configurable in the *HR Settings* tab of the employee form."
                                             string="Log in with Employees"
                                             help="Allow to log and switch between selected Employees">
-                                        <field name="module_pos_hr" readonly="has_active_session" />
+                                        <field name="module_pos_hr"/>
                                         <div class="content-group mt16" invisible="not module_pos_hr">
                                             <div class="text-warning" id="warning_text_employees">
                                                 Save this page and come back here to set up the feature.

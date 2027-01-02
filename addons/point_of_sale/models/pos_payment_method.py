@@ -284,6 +284,20 @@ class PosPaymentMethod(models.Model):
         for record in self:
             record.custom_image = record.image
 
+    def _check_removable_from_session(self, sessions):
+        if not sessions:
+            return
+        [[used_methods]] = self.env['pos.payment']._read_group([
+            ('session_id', 'in', sessions.ids),
+            ('payment_method_id', 'in', self.ids),
+        ], aggregates=['payment_method_id:recordset'])
+        if blocking_methods := used_methods | self.filtered(lambda pm: pm.type == 'cash'):
+            raise UserError(_(
+                "You cannot remove %(pms)s from %(sessions)s: it is a cash method or already has payments in the open session.",
+                pms=', '.join(blocking_methods.mapped('name')),
+                sessions=', '.join(sessions.mapped('name')),
+            ))
+
     def _get_write_forbidden_fields(self):
         return {'type', 'journal_id', 'outstanding_account_id', 'receivable_account_id', 'currency_ids'}
 
@@ -324,13 +338,7 @@ class PosPaymentMethod(models.Model):
                 removed_ids = [config_id for config_id in payment_method.config_ids.ids if config_id not in new_ids]
                 if not removed_ids:
                     continue
-                blocking_sessions = payment_method.open_session_ids.filtered(lambda s: s.config_id.id in removed_ids)
-                if blocking_sessions:
-                    raise UserError(_(
-                        "You cannot remove '%(pm)s' from %(configs)s while it has an open session.",
-                        pm=payment_method.name,
-                        configs=', '.join(blocking_sessions.config_id.mapped('name')),
-                    ))
+                payment_method._check_removable_from_session(payment_method.open_session_ids.filtered(lambda s: s.config_id.id in removed_ids))
 
         if 'payment_method_type' in vals:
             self._force_payment_method_type_values(vals, vals['payment_method_type'])

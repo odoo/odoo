@@ -9,7 +9,9 @@
             <xpath expr="//form" position="inside">
                 <t groups="point_of_sale.group_pos_manager">
                     <field name="use_kiosk_mode" invisible="1"/> <!-- drives invisible of the settings that do not apply to the kiosk mode -->
-                    <field name="pos_has_active_session" invisible="1"/> <!-- drives invisible of the opened session warning and readonly of the settings it locks -->
+                    <field name="pos_has_active_session" invisible="1"/> <!-- drives readonly of the SMS settings -->
+                    <field name="pos_current_session_id" invisible="1"/> <!-- drives invisible of the opened session warning -->
+                    <field name="pos_has_paid_order_in_session" invisible="1"/> <!-- drives readonly of the rounding settings -->
                     <field name="pos_allowed_pricelist_ids" invisible="1"/> <!-- used in the domain of pos_pricelist_id -->
                     <field name="pos_company_has_template" invisible="1"/> <!-- drives invisible of the chart of accounts warning and required of the accounting settings -->
                     <field name="group_cash_rounding" invisible="1"/> <!-- drives invisible of the cash rounding configuration button -->
@@ -31,7 +33,7 @@
                                 <p>Please create/select a Point of Sale above to show the configuration options.</p>
                             </div>
                         </div>
-                        <div class="o_notification_alert alert alert-warning mt-1 mb-0" invisible="not pos_has_active_session" role="alert">
+                        <div class="o_notification_alert alert alert-warning mt-1 mb-0" invisible="not pos_current_session_id" role="alert">
                             A session is currently opened for this PoS. Some settings can only be changed after the session is closed.
                             <button class="btn-link" style="padding:0" name="pos_close_ui" type="object" context="{'pos_config_id': pos_config_id}">Click here to close the session</button>
                         </div>
@@ -42,7 +44,7 @@
                             <block title="Point of Sale" id="restaurant_section">
                                 <!-- Wrap the warnings in an o_setting_box so that it doesn't show in the search. -->
                                 <setting id="is_restaurant">
-                                    <field name="pos_module_pos_restaurant" readonly="pos_has_active_session"/>
+                                    <field name="pos_module_pos_restaurant"/>
                                     <div class="content-group" id="warning_text_pos_restaurant" invisible="not pos_module_pos_restaurant">
                                         <div class="text-warning mt16 mb4">
                                             Save this page and come back here to set up the feature.
@@ -93,15 +95,15 @@
                                     <field name="pos_auto_validate_electronic_payment"/>
                                 </setting>
                                 <setting string="Total Rounding" invisible="use_kiosk_mode" documentation="/applications/sales/point_of_sale/pricing/cash_rounding.html" help="Define the smallest coinage of the currency used to pay by cash">
-                                    <field name="pos_cash_rounding" readonly="pos_has_active_session"/>
+                                    <field name="pos_cash_rounding" readonly="pos_has_paid_order_in_session"/>
                                     <div class="content-group mt16" invisible="not pos_cash_rounding">
                                         <div class="row mt16">
                                             <label string="Rounding Method" for="pos_rounding_method" class="col-lg-3 o_light_label" />
-                                            <field name="pos_rounding_method" required="pos_cash_rounding" readonly="pos_has_active_session" options="{'no_quick_create': True}" />
+                                            <field name="pos_rounding_method" required="pos_cash_rounding" readonly="pos_has_paid_order_in_session" options="{'no_quick_create': True}" />
                                         </div>
                                         <div class="row mt16">
                                             <div class="col">
-                                                <field name="pos_only_round_cash_method" readonly="pos_has_active_session"/>
+                                                <field name="pos_only_round_cash_method" readonly="pos_has_paid_order_in_session"/>
                                                 <label string="Apply only on cash methods" for="pos_only_round_cash_method" class="o_light_label" />
                                             </div>
                                         </div>
@@ -557,7 +559,7 @@
                                     <div class="content-group">
                                         <div class="mt16">
                                             <label string="Note Models" for="pos_note_ids" class="o_light_label me-2"/>
-                                            <field name="pos_note_ids" widget="many2many_tags" readonly="pos_has_active_session" placeholder="All notes"/>
+                                            <field name="pos_note_ids" widget="many2many_tags" placeholder="All notes"/>
                                         </div>
                                         <div>
                                             <button name="%(point_of_sale.action_pos_note_model)d" icon="east" type="action" string="Notes" class="btn-link"/>

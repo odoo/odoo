@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.addons.pos_restaurant.tests.test_frontend import TestFrontendCommon
@@ -174,3 +174,34 @@ class TestPosRestaurantFlow(TestFrontendCommon):
 
         with self.assertRaises(UserError):
             product.action_archive()
+
+    def test_floor_changes_with_open_session(self):
+        self.pos_config.open_ui()
+        session = self.pos_config.current_session_id
+        new_floor = self.env['restaurant.floor'].create({'name': 'Terrace'})
+
+        self.pos_config.floor_ids = [Command.link(new_floor.id)]
+        self.pos_config.floor_ids = [Command.unlink(self.second_floor.id)]
+        new_floor.action_archive()
+        new_floor.action_unarchive()
+
+        self.env['pos.order'].create({
+            'session_id': session.id,
+            'table_id': self.main_floor_table_5.id,
+            'amount_tax': 0,
+            'amount_total': 0,
+            'amount_paid': 0,
+            'amount_return': 0,
+        })
+
+        for remove_main_floor in (
+            lambda: self.pos_config.write({'floor_ids': [Command.unlink(self.main_floor.id)]}),
+            lambda: self.pos_config.with_context(from_settings_view=True).write({'floor_ids': [Command.link(self.second_floor.id)]}),
+            lambda: self.pos_config.write({'module_pos_restaurant': False}),
+            lambda: self.main_floor.write({'pos_config_ids': [Command.clear()]}),
+            self.main_floor.action_archive,
+            self.main_floor.unlink,
+        ):
+            with self.assertRaisesRegex(UserError, "Main Floor"):
+                remove_main_floor()
+        new_floor.unlink()
