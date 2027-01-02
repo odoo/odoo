@@ -3,7 +3,7 @@
     <t t-name="ImportDataProgress">
         <div t-if="this.props.importProgress.step > 1" class="o_import_data_progress d-flex align-items-center flex-column">
             <div class="o_import_progress_dialog_batch text-center">
-                Batch <span class="o_import_progress_dialog_batch_count"><t t-out="this.props.importProgress.step"/></span> out of <span t-out="this.props.totalSteps"/>...
+                Batch <span class="o_import_progress_dialog_batch_count"><t t-out="this.props.importProgress.step"/></span> out of <span t-out="this.props.importProgress.totalSteps or this.props.totalSteps"/>...
                 <div t-if="this.props.importProgress.value and this.timeLeft() and !this.isInterrupted()" class="o_import_progress_dialog_time_left">
                     <span>Estimated time left:</span>
                     <t t-if="this.timeLeft() >= 1">

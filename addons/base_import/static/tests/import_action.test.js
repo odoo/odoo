@@ -522,6 +522,7 @@ describe("Import view", () => {
                 datetime_format: "",
                 encoding: "",
                 fallback_values: {},
+                files_batch_max_size: 10 * 1024 * 1024,
                 float_decimal_separator: ".",
                 float_thousand_separator: ",",
                 has_headers: true,
@@ -1088,6 +1089,7 @@ describe("Import view", () => {
                     {
                         value: 0,
                         step: 1,
+                        totalSteps: 3,
                     },
                     { message: "progress status has been given to the progress bar" }
                 );
@@ -1167,6 +1169,7 @@ describe("Import view", () => {
                     {
                         value: 0,
                         step: 1,
+                        totalSteps: 3,
                     },
                     { message: "progress status has been given to the progress bar" }
                 );
@@ -1716,6 +1719,179 @@ describe("Import view", () => {
 
         await contains(".o_control_panel_main_buttons button:first-child").click();
         expect.verifySteps(["execute_import"]);
+    });
+
+    test.tags("desktop");
+    test("local files are uploaded when picked", async () => {
+        mockService("http", {
+            post(route, params, readMethod) {
+                if (route === "/base_import/upload_files") {
+                    const names = params.ufile.map((file) => file.name);
+                    expect.step(`upload reset=${params.reset} ${names}`);
+                    return new Response(
+                        JSON.stringify(params.ufile.map(({ name, size }) => ({ name, size })))
+                    );
+                }
+                return super.post(route, params, readMethod);
+            },
+        });
+        onRpc("base_import.import", "parse_preview", ({ args }) =>
+            parsePreview(args[1], {
+                fields: [
+                    ...getFieldsTree(),
+                    { id: "image", name: "image", string: "Image", fields: [], type: "binary" },
+                ],
+                headers: ["Display name", "Image"],
+                matches: { 0: ["display_name"], 1: ["image"] },
+                preview: [["Parent A"], ["a.png"]],
+            })
+        );
+        onRpc("base_import.import", "execute_import", ({ args }) => {
+            expect.step(`execute_import files_batch_max_size=${args[3].files_batch_max_size}`);
+            return { ids: [1], messages: [], nextrow: 0, name: [] };
+        });
+
+        redirect("/odoo/action-2");
+        await mountWebClient();
+        await getService("action").doAction(1);
+        await contains(".o_control_panel_main_buttons .o_import_file").click();
+        await setInputFiles([new File(["fake_file"], "fake_file.csv", { type: "text/plain" })]);
+        await animationFrame();
+
+        await contains(".o_import_data_sidepanel .o_import_file label .btn").click();
+        await setInputFiles([
+            new File(["aaa"], "a.png", { type: "image/png" }),
+            new File(["bbb"], "b.png", { type: "image/png" }),
+        ]);
+        await expect.waitForSteps(["upload reset=1 a.png,b.png"]);
+        await animationFrame();
+        expect(".o_import_data_sidepanel .o_import_file .o_grid_span_2:first").toHaveText(
+            "2 file(s) selected"
+        );
+
+        await contains(".o_control_panel_main_buttons button:contains('Import')").click();
+        await expect.waitForSteps([`execute_import files_batch_max_size=${10 * 1024 * 1024}`]);
+    });
+
+    test.tags("desktop");
+    test("import goes on while the server reports rows left", async () => {
+        // batches are also limited by the size of uploaded files: there may be
+        // more of them than estimated from the number of rows
+        const nextrows = [1, 2, 0];
+        onRpc("base_import.import", "execute_import", ({ args }) => {
+            expect.step(`execute_import skip=${args[3].skip}`);
+            return { ids: [args[3].skip + 1], messages: [], nextrow: nextrows.shift(), name: [] };
+        });
+
+        redirect("/odoo/action-2");
+        await mountWebClient();
+        await getService("action").doAction(1);
+        await contains(".o_control_panel_main_buttons .o_import_file").click();
+        await setInputFiles([new File(["fake_file"], "fake_file.csv", { type: "text/plain" })]);
+        await animationFrame();
+
+        await contains(".o_control_panel_main_buttons button:contains('Import')").click();
+        await expect.waitForSteps([
+            "execute_import skip=0",
+            "execute_import skip=1",
+            "execute_import skip=2",
+        ]);
+    });
+
+    test.tags("desktop");
+    test("import stops when it does not move forward", async () => {
+        onRpc("base_import.import", "execute_import", ({ args }) => {
+            expect.step(`execute_import skip=${args[3].skip}`);
+            return { ids: [1], messages: [], nextrow: 1, name: [] };
+        });
+
+        redirect("/odoo/action-2");
+        await mountWebClient();
+        await getService("action").doAction(1);
+        await contains(".o_control_panel_main_buttons .o_import_file").click();
+        await setInputFiles([new File(["fake_file"], "fake_file.csv", { type: "text/plain" })]);
+        await animationFrame();
+
+        await contains(".o_control_panel_main_buttons button:contains('Import')").click();
+        await expect.waitForSteps(["execute_import skip=0", "execute_import skip=1"]);
+        await animationFrame();
+        expect(".o_import_data_content .alert-danger").toHaveText(
+            "The import stopped at line 2: it does not move forward."
+        );
+    });
+
+    test.tags("desktop");
+    test("the files listed are the ones the server has", async () => {
+        let uploadFails = false;
+        mockService("http", {
+            post(route, params, readMethod) {
+                if (route === "/base_import/upload_files") {
+                    expect.step(`upload ${params.ufile.map((file) => file.name)}`);
+                    if (uploadFails) {
+                        return new Response("<!DOCTYPE html>", {
+                            status: 500,
+                            statusText: "Internal Server Error",
+                        });
+                    }
+                    return new Response(
+                        JSON.stringify(params.ufile.map(({ name, size }) => ({ name, size })))
+                    );
+                }
+                return super.post(route, params, readMethod);
+            },
+        });
+        onRpc("base_import.import", "parse_preview", ({ args }) =>
+            parsePreview(args[1], {
+                fields: [
+                    ...getFieldsTree(),
+                    { id: "image", name: "image", string: "Image", fields: [], type: "binary" },
+                ],
+                headers: ["Display name", "Image"],
+                matches: { 0: ["display_name"], 1: ["image"] },
+                preview: [["Parent A"], ["a.png"]],
+            })
+        );
+        onRpc("base_import.import", "execute_import", () => {
+            expect.step("execute_import");
+            // the last batch is imported, with a warning: the user stays here
+            return {
+                ids: [1],
+                messages: [{ type: "warning", message: "Be careful" }],
+                nextrow: 0,
+                name: [],
+            };
+        });
+        const filesLabel = ".o_import_data_sidepanel .o_import_file .o_grid_span_2:first";
+
+        redirect("/odoo/action-2");
+        await mountWebClient();
+        await getService("action").doAction(1);
+        await contains(".o_control_panel_main_buttons .o_import_file").click();
+        await setInputFiles([new File(["fake_file"], "fake_file.csv", { type: "text/plain" })]);
+        await animationFrame();
+
+        await contains(".o_import_data_sidepanel .o_import_file label .btn").click();
+        await setInputFiles([new File(["aaa"], "a.png", { type: "image/png" })]);
+        await expect.waitForSteps(["upload a.png"]);
+        await animationFrame();
+        expect(filesLabel).toHaveText("1 file(s) selected");
+
+        // a failed upload is rolled back: the server keeps a.png
+        uploadFails = true;
+        await contains(".o_import_data_sidepanel .o_import_file label .btn").click();
+        await setInputFiles([new File(["bbb"], "b.png", { type: "image/png" })]);
+        await expect.waitForSteps(["upload b.png"]);
+        await animationFrame();
+        expect(".o_notification").toHaveText(
+            "The files could not be uploaded. 500 Internal Server Error"
+        );
+        expect(filesLabel).toHaveText("1 file(s) selected");
+
+        // the server removes the uploaded files with the last batch
+        await contains(".o_control_panel_main_buttons button:contains('Import')").click();
+        await expect.waitForSteps(["execute_import"]);
+        await animationFrame();
+        expect(filesLabel).toHaveText("No file selected");
     });
 });
 

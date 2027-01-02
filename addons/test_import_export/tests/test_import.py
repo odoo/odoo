@@ -12,8 +12,9 @@ from openpyxl.cell.rich_text import CellRichText, TextBlock
 from openpyxl.cell.text import InlineFont
 from PIL import Image
 
-from odoo.tests.common import tagged, TransactionCase, can_import, RecordCapturer
+from odoo.tests.common import tagged, HttpCase, TransactionCase, can_import, RecordCapturer
 from odoo.tools import BinaryBytes, mute_logger, DEFAULT_SERVER_DATE_FORMAT, DEFAULT_SERVER_DATETIME_FORMAT
+from odoo.tools.image import ImageProcess
 from odoo.addons.base_import.models.base_import import ImportValidationError
 
 
@@ -1581,6 +1582,231 @@ class TestImageImport(TransactionCase):
         with mute_logger('odoo.addons.base_import.models.base_import'), \
              self.assertRaisesRegex(ImportValidationError, r'Too large image \(above 50\.0Mpx\)'):
             self._import_image(content)
+
+
+def make_png(size):
+    output = io.BytesIO()
+    Image.new('RGB', (size, size), (size % 256, 80, 120)).save(output, 'PNG')
+    return output.getvalue()
+
+
+def image_width(value):
+    content = value.content if hasattr(value, 'content') else base64.b64decode(value)
+    return ImageProcess(content).image.size[0]
+
+
+@tagged('post_install', '-at_install')
+class TestImportUploadedFiles(TransactionCase):
+    """ Binary fields can be imported from files uploaded for the import (see
+    the /base_import/upload_files route): the rows give their names, and the
+    import sets their content on the records it creates. """
+
+    FILES = {'a1.png': make_png(10), 'a2.png': make_png(20), 'b1.png': make_png(30)}
+
+    def _wizard(self, rows, fields, files=FILES):
+        f = io.StringIO()
+        csv.writer(f).writerows([fields, *rows])
+        import_wizard = self.env['base_import.import'].create({
+            'res_model': 'res.partner',
+            'file': BinaryBytes(f.getvalue().encode()),
+            'file_type': 'text/csv',
+        })
+        self.env['ir.attachment'].create([
+            {'name': name, 'raw': content, 'res_model': import_wizard._name, 'res_id': import_wizard.id}
+            for name, content in files.items()
+        ])
+        return import_wizard
+
+    def _import(self, import_wizard, fields, dryrun=False, **options):
+        return import_wizard.execute_import(
+            fields, [], {'has_headers': True, 'separator': ',', 'quoting': '"', **options}, dryrun=dryrun,
+        )
+
+    def _partner(self, name):
+        return self.env['res.partner'].search([('name', '=', name)])
+
+    def test_one2many_files(self):
+        fields = ['name', 'child_ids/name', 'child_ids/image_1920']
+        import_wizard = self._wizard([
+            ['Parent A', 'Child A1', 'a1.png'],
+            ['', 'Child A2', 'a2.png'],
+            ['Parent B', 'Child B1', 'b1.png'],
+            ['', 'Child B2', ''],
+        ], fields)
+        result = self._import(import_wizard, fields)
+        self.assertFalse(result['messages'])
+        self.assertEqual(result['nextrow'], 0)
+        self.assertEqual(self._partner('Child A2').parent_id, self._partner('Parent A'))
+        self.assertEqual(image_width(self._partner('Child A1').image_1920), 10)
+        self.assertEqual(image_width(self._partner('Child A2').image_1920), 20)
+        self.assertEqual(image_width(self._partner('Child B1').image_1920), 30)
+        self.assertFalse(self._partner('Child B2').image_1920)
+        self.assertFalse(import_wizard._get_uploaded_files(), "uploaded files are removed once imported")
+
+    def test_skipped_record(self):
+        fields = ['name', 'type', 'image_1920']
+        import_wizard = self._wizard([
+            ['Rec A', 'contact', 'a1.png'],
+            ['Rec B', 'invalid', 'a2.png'],
+            ['Rec C', 'contact', 'b1.png'],
+        ], fields)
+        result = self._import(import_wizard, fields, import_skip_records=['type'])
+        self.assertFalse(result['messages'])
+        self.assertFalse(self._partner('Rec B'))
+        self.assertEqual(image_width(self._partner('Rec A').image_1920), 10)
+        self.assertEqual(image_width(self._partner('Rec C').image_1920), 30)
+
+    def test_file_not_uploaded(self):
+        fields = ['name', 'image_1920']
+        import_wizard = self._wizard([['Rec A', 'missing.png']], fields)
+        result = self._import(import_wizard, fields)
+        self.assertFalse(result['messages'])
+        self.assertTrue(self._partner('Rec A'))
+        self.assertFalse(self._partner('Rec A').image_1920)
+
+    def test_dryrun(self):
+        """ A test import checks the files, and keeps them for the import. """
+        fields = ['name', 'child_ids/name', 'child_ids/image_1920']
+        import_wizard = self._wizard([['Parent A', 'Child A1', 'a1.png']], fields)
+        result = self._import(import_wizard, fields, dryrun=True)
+        self.assertFalse(result['messages'])
+        self.assertFalse(self._partner('Parent A'))
+        self.assertEqual(len(import_wizard._get_uploaded_files()), 3)
+
+        import_wizard = self._wizard([['Parent B', 'Child B1', 'broken.png']], fields, files={'broken.png': b'not an image'})
+        with mute_logger('odoo.sql_db'):
+            result = self._import(import_wizard, fields, dryrun=True)
+        self.assertFalse(result['ids'])
+        self.assertTrue(result['messages'])
+        self.assertTrue(all(message['type'] == 'error' for message in result['messages']))
+
+    def test_batches(self):
+        """ A batch stops at `limit` rows, or before the record whose files would
+        exceed `files_batch_max_size` bytes; the uploaded files are removed after
+        the last one. """
+        fields = ['name', 'child_ids/name', 'child_ids/image_1920']
+        rows = [
+            ['Parent A', 'Child A1', 'a1.png'],
+            ['', 'Child A2', 'a2.png'],
+            ['Parent B', 'Child B1', 'b1.png'],
+        ]
+        import_wizard = self._wizard(rows, fields)
+        sizes = {attachment.name: attachment.file_size for attachment in import_wizard._get_uploaded_files()}
+
+        # all rows fit in the limit, but not the files of both records
+        max_size = sizes['a1.png'] + sizes['a2.png']
+        result = self._import(import_wizard, fields, limit=10, files_batch_max_size=max_size)
+        self.assertEqual(result['nextrow'], 2)
+        self.assertEqual(self._partner('Parent A').child_ids.mapped('name'), ['Child A1', 'Child A2'])
+        self.assertFalse(self._partner('Parent B'))
+        self.assertEqual(len(import_wizard._get_uploaded_files()), 3)
+
+        result = self._import(import_wizard, fields, limit=10, files_batch_max_size=max_size, skip=2)
+        self.assertEqual(result['nextrow'], 0)
+        self.assertEqual(image_width(self._partner('Child B1').image_1920), 30)
+        self.assertFalse(import_wizard._get_uploaded_files())
+
+        # a record bigger than the maximum size is imported alone
+        import_wizard = self._wizard([['Parent C', 'Child C1', 'b1.png'], ['Parent D', '', '']], fields)
+        result = self._import(import_wizard, fields, files_batch_max_size=1)
+        self.assertEqual(result['nextrow'], 1)
+        self.assertEqual(image_width(self._partner('Child C1').image_1920), 30)
+
+    def test_urls_fetched_for_batch_only(self):
+        fields = ['name', 'image_1920']
+        import_wizard = self._wizard([
+            ['Rec A', 'https://example.com/a.png'],
+            ['Rec B', 'https://example.com/b.png'],
+            ['Rec C', 'https://example.com/c.png'],
+        ], fields, files={})
+        with patch(
+            "odoo.addons.base_import.models.base_import.Base_ImportImport._import_file_by_url",
+            return_value=make_png(10),
+        ) as import_file_by_url:
+            result = self._import(import_wizard, fields, limit=1)
+            self.assertEqual(result['nextrow'], 1)
+            self.assertEqual(import_file_by_url.call_count, 1)
+            result = self._import(import_wizard, fields, limit=1, skip=1)
+            self.assertEqual(import_file_by_url.call_count, 2)
+
+    def test_default_files_batch_max_size(self):
+        """ Without `files_batch_max_size`, batches keep a default size of files. """
+        fields = ['name', 'image_1920']
+        import_wizard = self._wizard([['Rec A', 'a1.png'], ['Rec B', 'a2.png']], fields)
+        with patch('odoo.addons.base_import.models.base_import.DEFAULT_FILES_BATCH_MAX_SIZE', 1):
+            result = self._import(import_wizard, fields)
+        self.assertEqual(result['nextrow'], 1)
+        self.assertTrue(self._partner('Rec A'))
+        self.assertFalse(self._partner('Rec B'))
+
+    def test_same_name(self):
+        """ The newest file wins when several uploaded files have the same name. """
+        fields = ['name', 'image_1920']
+        import_wizard = self._wizard([['Rec A', 'a.png']], fields, files={'a.png': make_png(10)})
+        self.env['ir.attachment'].create({
+            'name': 'a.png', 'raw': make_png(20), 'res_model': import_wizard._name, 'res_id': import_wizard.id,
+        })
+        result = self._import(import_wizard, fields)
+        self.assertFalse(result['messages'])
+        self.assertEqual(image_width(self._partner('Rec A').image_1920), 20)
+
+    def test_binary_columns(self):
+        """ Binary fields are file columns on the record and on its one2many
+        sub-records only, the ones that the import creates. """
+        import_wizard = self.env['base_import.import'].create({'res_model': 'res.partner'})
+        self.assertEqual(import_wizard._get_binary_columns([
+            'image_1920', 'child_ids/image_1920', 'parent_id/image_1920', 'category_id/name',
+        ]), [0, 1])
+
+
+@tagged('post_install', '-at_install')
+class TestUploadFilesRoute(HttpCase):
+
+    def test_upload_files(self):
+        admin = self.env.ref('base.user_admin')
+        import_wizard = self.env['base_import.import'].with_user(admin).create({'res_model': 'res.partner'})
+        big_image = make_png(2500)  # images are not resized
+        self.authenticate('admin', 'admin')
+        response = self.url_open('/base_import/upload_files', {
+            'csrf_token': self.csrf_token(),
+            'id': import_wizard.id,
+            'reset': 1,
+        }, files=[
+            ('ufile', ('big.png', big_image, 'image/png')),
+            ('ufile', ('small.png', make_png(10), 'image/png')),
+        ])
+        self.assertEqual(response.headers['Content-Type'], 'application/json; charset=utf-8')
+        uploaded = {attachment.name: attachment for attachment in import_wizard._get_uploaded_files()}
+        self.assertEqual(response.json(), [
+            {'id': uploaded['big.png'].id, 'name': 'big.png', 'size': len(big_image)},
+            {'id': uploaded['small.png'].id, 'name': 'small.png', 'size': len(make_png(10))},
+        ])
+        self.assertEqual(sorted(uploaded), ['big.png', 'small.png'])
+        self.assertEqual(uploaded['big.png'].raw.content, big_image)
+
+        # without reset, files are added; with reset, they replace the others
+        self.url_open('/base_import/upload_files', {
+            'csrf_token': self.csrf_token(), 'id': import_wizard.id, 'reset': 0,
+        }, files={'ufile': ('other.png', make_png(20), 'image/png')})
+        self.assertEqual(len(import_wizard._get_uploaded_files()), 3)
+        self.url_open('/base_import/upload_files', {
+            'csrf_token': self.csrf_token(), 'id': import_wizard.id, 'reset': 1,
+        }, files={'ufile': ('new.png', make_png(20), 'image/png')})
+        self.assertEqual(import_wizard._get_uploaded_files().mapped('name'), ['new.png'])
+
+    def test_upload_files_requires_access_to_wizard(self):
+        other_wizard = self.env['base_import.import'].with_user(self.env.ref('base.user_root')).create({
+            'res_model': 'res.partner',
+        })
+        self.authenticate('admin', 'admin')
+        for wizard_id in (0, other_wizard.id):
+            with self.subTest(wizard_id=wizard_id):
+                response = self.url_open('/base_import/upload_files', {
+                    'csrf_token': self.csrf_token(),
+                    'id': wizard_id,
+                    'reset': 1,
+                })
+                self.assertEqual(response.status_code, 404)
 
 
 class test_failures(TransactionCase):
