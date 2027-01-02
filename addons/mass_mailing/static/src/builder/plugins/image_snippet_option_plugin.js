@@ -6,6 +6,11 @@ export class MassMailingImageSnippetOptionPlugin extends Plugin {
     static dependencies = ["imageSnippetOption"];
     resources = {
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
+        removable_in_not_editable_selectors: [
+            "img.o_editable_media",
+            // Let the emptied link be cleaned up with its wrapper after removing the logo.
+            ".o_not_editable > a:empty",
+        ],
     };
 
     async onSnippetDropped({ snippetEl, dragState }) {
