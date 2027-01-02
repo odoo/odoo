@@ -20,6 +20,29 @@ class TestExpenses(TestExpenseCommon):
     #############################################
     _test_user_groups = None  # FIXME list needed groups
 
+    def test_expense_approval_without_expense_journal_access(self):
+        company = self.company_data['company']
+        company.expense_journal_id = False
+
+        employee = self.expense_employee
+        approver_user = mail_new_test_user(
+            self.env,
+            name='Expense approver without expense rights',
+            login='expense_approver_without_rights',
+            email='expense_approver_without_rights@example.com',
+            groups='base.group_user',
+            company_ids=[Command.set(self.env.companies.ids)],
+        )
+        employee.sudo().expense_manager_id = approver_user
+        expense = self.create_expenses({'employee_id': employee.id})
+
+        # The assigned approver should be able to approve without accounting rights.
+        expense.with_user(self.expense_user_employee).action_submit()
+        self.assertEqual(expense.state, 'submitted')
+        expense.with_user(approver_user).action_approve()
+        self.assertEqual(expense.state, 'approved')
+        self.assertTrue(expense.account_move_id)
+
     def test_expense_main_flow(self):
         """
         Test the main flows of expense
