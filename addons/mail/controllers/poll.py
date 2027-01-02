@@ -3,7 +3,6 @@ from datetime import timedelta
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.addons.mail.controllers.thread import ThreadController
-from odoo.addons.mail.models.mail_poll import PollValues
 from odoo.addons.mail.tools.discuss import mail_route, Store
 from odoo.fields import Command, Domain
 
@@ -34,7 +33,7 @@ class PollController(ThreadController):
                 raise UserError(self.env._("The end time must be in the future."))
         else:
             end_dt = now + timedelta(minutes=duration)
-        poll_values = PollValues({
+        poll_values = {
             "allow_multiple_options": allow_multiple_options,
             "option_ids": [
                 Command.create({"option_emoji": option.get("emoji"), "option_label": option["label"]})
@@ -42,12 +41,15 @@ class PollController(ThreadController):
             ],
             "poll_end_dt": end_dt,
             "poll_question": question,
-        })
-        message = thread.with_context(mail_create_poll_values=poll_values).message_post(
-            body="", message_type="comment", subtype_xmlid="mail.mt_comment",
+        }
+        # sudo: mail.poll - can create a poll on an accessible thread.
+        message = thread.sudo().message_post(
+            body="",
+            message_type="comment",
+            started_poll_ids=[Command.create(poll_values)],
+            subtype_xmlid="mail.mt_comment",
         )
-        # sudo - mail.poll: can access the poll we just created.
-        poll = message.sudo().started_poll_ids
+        poll = message.started_poll_ids
         self.env.ref("mail.ir_cron_mail_end_polls")._trigger(end_dt)
         Store(*thread._store_target()).add(poll, "_store_poll_fields")
         return poll.id

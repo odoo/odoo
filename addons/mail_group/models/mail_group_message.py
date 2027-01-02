@@ -91,15 +91,15 @@ class MailGroupMessage(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             if not vals.get('mail_message_id'):
-                vals.update({
-                    'res_id': vals.get('mail_group_id'),
-                    'model': 'mail.group',
-                })
+                # sudo: mail.message - can create the message of the group from the fields it mirrors
                 vals['mail_message_id'] = self.env['mail.message'].sudo().create({
-                    field: vals.pop(field)
-                    for field in self.env['mail.message']._fields
-                    if field in vals
-                    and field in self.env['mail.thread']._get_message_create_valid_field_names()
+                    'model': 'mail.group',
+                    'res_id': vals.get('mail_group_id'),
+                    **{
+                        field: vals.pop(field)
+                        for field in ('attachment_ids', 'author_id', 'body', 'email_from', 'subject')
+                        if field in vals
+                    },
                 }).id
         return super().create(vals_list)
 
