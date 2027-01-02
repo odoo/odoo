@@ -1855,18 +1855,29 @@ actual arch.
             node_info['children'] = [child for child in node if child.tag != 'searchpanel']
 
     def _postprocess_tag_kanban(self, node, name_manager, node_info):
-        # Inline the card view if the kanban node references one via the 'card_id' attribute.
-        if card_id := node.get('card_id'):
-            card_arch, _card_view = self._get_view(view_id=int(card_id), view_type='card')
-            node.append(card_arch)
+        self._inline_card(node)
 
     def _postprocess_tag_list(self, node, name_manager, node_info):
         # reuse form view post-processing
         self._postprocess_tag_form(node, name_manager, node_info)
 
     def _postprocess_tag_schedulecard(self, node, name_manager, node_info):
-        card_id = node.get('card_id')
-        if card_id and node.find("templates/t[@t-name='card']") is None:
+        self._inline_card(node)
+
+    def _remove_inline_card_content(self, node):
+        """ Delete the card written directly in the view, so only the ``card_id``
+        card is shown. A <schedulecard> loses its <field> tags too (only that
+        card used them); a kanban or map keeps them (the view itself uses them).
+        """
+        tags = ('card', 'templates', 'field') if node.tag == 'schedulecard' else ('card', 'templates')
+        for child in list(node.iterchildren(*tags)):
+            node.remove(child)
+
+    def _inline_card(self, node):
+        """ If ``card_id`` is set, show that card instead of the one written
+        directly in the view. """
+        if card_id := node.get('card_id'):
+            self._remove_inline_card_content(node)
             card_arch, _card_view = self._get_view(view_id=int(card_id), view_type='card')
             node.append(card_arch)
 
