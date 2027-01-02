@@ -9,4 +9,8 @@ export class EventSlotCalendarMultiSelectionButtons extends MultiSelectionButton
         super.setup();
         this.uiService = useService("ui");
     }
+
+    getTimeRange() {
+        return this.props.reactive.getTimeRange();
+    }
 };

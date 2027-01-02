@@ -1,5 +1,7 @@
 import { CalendarModel } from "@web/views/calendar/calendar_model";
 import { deserializeDateTime, serializeDate } from "@web/core/l10n/dates";
+import { parseTime } from "@web/core/l10n/time";
+import { formatFloatTime } from "@web/views/fields/formatters";
 
 /**
  * Slots are created differently depending on the screen size.
@@ -39,6 +41,30 @@ export class EventSlotCalendarModel extends CalendarModel {
             };
         }
         return res;
+    }
+
+    hasOverlap(date, start, end) {
+        return Object.values(this.records).some((slot) => slot.start < date.set(end) && date.set(start) < slot.end);
+    }
+
+    /** Same rule as '_get_default_start_hour' on 'event.slot', for several dates and without a server call. */
+    getDefaultTimeRange(dates) {
+        const eventStart = this.data.event?.start;
+        const toHours = (datetime, day = datetime) => datetime.diff(day.startOf("day"), "hours").hours;
+        const slots = Object.values(this.records)
+            .filter((slot) => dates.some((date) => slot.start.hasSame(date, "day")))
+            .map((slot) => ({ start: toHours(slot.start), end: toHours(slot.end, slot.start) }))
+            .sort((a, b) => a.start - b.start);
+        let hour = slots.length ? slots[0].start
+            : dates.some((date) => eventStart?.hasSame(date, "day")) ? toHours(eventStart) : 12;
+        for (const slot of slots) {
+            if (slot.start < hour + 1 && slot.end > hour) {  // the suggested hour overlaps this slot: try after it
+                hour = slot.end;
+            }
+        }
+        hour = Math.min(hour, 22);  // The slot must end before midnight
+        const toTime = (hour) => parseTime(formatFloatTime(hour), false);
+        return { start: toTime(hour), end: toTime(hour + 1) };
     }
 
     /**

@@ -16,6 +16,26 @@ class EventSlot(models.Model):
     _description = "Event Slot"
     _order = "event_id, date, start_hour, end_hour, id"
 
+    @api.model
+    def default_get(self, fields):
+        res = super().default_get(fields)
+        if res.get("event_id") and res.get("date") and {"start_hour", "end_hour"} <= set(fields) - res.keys():
+            res["start_hour"] = self._get_default_start_hour(self.env["event.event"].browse(res["event_id"]), res["date"])
+            res["end_hour"] = res["start_hour"] + 1
+        return res
+
+    def _get_default_start_hour(self, event, date):
+        """First free hour from the earliest slot of the day, else the event start on its first day, else 12PM.
+        Same rule as 'getDefaultTimeRange' in the slot calendar."""
+        date = fields.Date.to_date(date)
+        event_start = fields.Datetime.context_timestamp(event._set_tz_context(), event.date_begin)
+        slots = event.event_slot_ids.filtered(lambda slot: slot.date == date).sorted("start_hour")
+        hour = slots[0].start_hour if slots else event_start.hour + event_start.minute / 60 if event_start.date() == date else 12
+        for slot in slots:
+            if slot.start_hour < hour + 1 and slot.end_hour > hour:  # the suggested hour overlaps this slot: try after it
+                hour = slot.end_hour
+        return min(hour, 22)  # the slot must end before midnight
+
     event_id = fields.Many2one("event.event", "Event", required=True, ondelete="cascade", index=True)
     color = fields.Integer("Color", default=0)
     date = fields.Date("Date", required=True)
@@ -67,6 +87,17 @@ class EventSlot(models.Model):
                     event_end_time=format_time(self.env, event_end, time_format="short"),
                     slot_name=slot.display_name,
                 ))
+
+    @api.constrains("event_id", "date", "start_hour", "end_hour")
+    def _check_overlap(self):
+        overlap = self.search(fields.Domain.OR([
+            ("event_id", "=", slot.event_id.id),
+            ("id", "!=", slot.id),
+            ("start_datetime", "<", slot.end_datetime),
+            ("end_datetime", ">", slot.start_datetime),
+        ] for slot in self), limit=1)
+        if overlap:
+            raise ValidationError(self.env._("A slot already exists at this time: %s", overlap.display_name))
 
     @api.depends("date", "date_tz", "start_hour", "end_hour")
     def _compute_datetimes(self):
