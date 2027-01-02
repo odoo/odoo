@@ -1,11 +1,25 @@
 import { Plugin } from "@html_editor/plugin";
+<<<<<<< ea8c422a8af4fec1ae192cac791f6e9afa0808e1
 import { closestElement, descendants, selectElements } from "@html_editor/utils/dom_traversal";
 import { mergeAdjacentTextNodes, removeClass, unwrapContents } from "@html_editor/utils/dom";
+||||||| a2eb3129f1892f546ed2ce8368b72b71dc51b2ec
+import { cleanTrailingBR, mergeAdjacentTextNodes, unwrapContents } from "@html_editor/utils/dom";
+import { childNodes, closestElement, selectElements } from "@html_editor/utils/dom_traversal";
+=======
+import { cleanTrailingBR, mergeAdjacentTextNodes, unwrapContents } from "@html_editor/utils/dom";
+import {
+    childNodes,
+    closestElement,
+    getAdjacentPreviousSiblings,
+    selectElements,
+} from "@html_editor/utils/dom_traversal";
+>>>>>>> 11bcd54554e1d605206ad3d8ffd578b1b37bb77b
 import { findInSelection, callbacksForCursorUpdate } from "@html_editor/utils/selection";
 import { _t } from "@web/core/l10n/translation";
 import { LinkPopover } from "./link_popover";
 import { DIRECTIONS, leftPos, nodeSize, rightPos } from "@html_editor/utils/position";
 import { EMAIL_REGEX, URL_REGEX, cleanZWChars, deduceURLfromText } from "./utils";
+<<<<<<< ea8c422a8af4fec1ae192cac791f6e9afa0808e1
 import {
     isContentEditable,
     isElement,
@@ -16,6 +30,11 @@ import {
     isVisible,
     isZwnbsp,
 } from "@html_editor/utils/dom_info";
+||||||| a2eb3129f1892f546ed2ce8368b72b71dc51b2ec
+import { isVisible, isZwnbsp } from "@html_editor/utils/dom_info";
+=======
+import { isTextNode, isVisible, isZwnbsp } from "@html_editor/utils/dom_info";
+>>>>>>> 11bcd54554e1d605206ad3d8ffd578b1b37bb77b
 import { KeepLast } from "@web/core/utils/concurrency";
 import { rpc } from "@web/core/network/rpc";
 import { memoize } from "@web/core/utils/functions";
@@ -1375,20 +1394,25 @@ export class LinkPlugin extends Plugin {
             !closestElement(selection.anchorNode, "a") &&
             selection.anchorNode.nodeType === Node.TEXT_NODE
         ) {
-            // Merge adjacent text nodes.
-            const cursor = this.dependencies.selection.preserveSelection();
-            mergeAdjacentTextNodes(selection.anchorNode.parentNode, cursor);
-            cursor.restore();
-            selection = this.dependencies.selection.getEditableSelection();
-            const textSliced = selection.anchorNode.textContent.slice(0, selection.anchorOffset);
-            const textNodeSplitted = textSliced.split(/\s/);
-            const potentialUrl = textNodeSplitted.pop();
+            // In Safari, changing the DOM or the selection during beforeinput
+            // cancels the native insertion: only touch them if there is a URL.
+            const textBeforeCaret =
+                getAdjacentPreviousSiblings(selection.anchorNode, isTextNode)
+                    .reverse()
+                    .map((node) => node.textContent)
+                    .join("") + selection.anchorNode.textContent.slice(0, selection.anchorOffset);
+            const potentialUrl = textBeforeCaret.split(/\s/).pop();
             // In case of multiple matches, only the last one will be converted.
             const match = [
                 ...potentialUrl.matchAll(new RegExp(URL_REGEX.source, URL_REGEX.flags + "g")),
             ].pop();
 
             if (match) {
+                // Merge adjacent text nodes.
+                const cursor = this.dependencies.selection.preserveSelection();
+                mergeAdjacentTextNodes(selection.anchorNode.parentNode, cursor);
+                cursor.restore();
+                selection = this.dependencies.selection.getEditableSelection();
                 const nodeForSelectionRestore = selection.anchorNode.splitText(
                     selection.anchorOffset
                 );
