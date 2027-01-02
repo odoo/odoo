@@ -216,6 +216,16 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         wizard.action_send_and_print()
         self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_no_vat_invoice")
 
+    def test_export_invoice_no_siren(self):
+        self.company_data['company'].write({'vat': 'FR23334175221', 'additional_identifiers': False})
+        self.partner_a.write({'vat': 'FR15437982937', 'additional_identifiers': False})
+        invoice = self._create_french_invoice()
+        invoice.action_post()
+
+        wizard = self.create_send_and_print(invoice, sending_methods=['manual'], extra_edis=['ubl_21_fr'])
+        wizard.action_send_and_print()
+        self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_no_siren")
+
     def test_import_downpayments_partner_fr(self):
         downpayment_invoice = self._import_invoice_as_attachment_on('ubl_21_fr_in_downpayment_invoice')
         self.assertEqual(downpayment_invoice.move_type, 'in_invoice')
