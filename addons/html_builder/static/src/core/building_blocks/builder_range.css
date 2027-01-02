@@ -3,6 +3,13 @@
     --o-we-sidebar-content-field-progress-active-color: var(--o-we-color-accent);
     --o-we-sidebar-content-field-progress-color: var(--o-we-fg-darker);
     --o-we-sidebar-content-field-progress-height: 4px;
+    /* The center of the thumb goes from a thumb radius after the start of
+       the track to a thumb radius before its end. */
+    --o-hb-range-thumb-radius: calc(
+        var(--o-we-sidebar-content-field-progress-control-height) / 2);
+
+    /* For the dots of a discrete slider. */
+    position: relative;
 
     .popover & {
         --o-hb-range-thumb-color: var(--o-hb-range-thumb-color-popover, var(--o-we-bg-darkest));
@@ -17,6 +24,19 @@
         }
     }
     .o_hb_rangeInput {
+        /* The track is filled up to the center of the thumb, with the color
+           of the active buttons. It is drawn as a gradient on the track, as
+           Chrome has no pseudo-element for the filled part (Firefox has
+           ::-moz-range-progress), so that it looks the same everywhere. The
+           ratio of the value is set on the input. */
+        --o-hb-range-fill-color: var(--o-hb-btn-secondary-active-bg,
+            color-mix(in srgb, var(--o-we-color-accent) 40%, transparent));
+        --o-hb-range-track-color: var(--o-we-sidebar-content-field-progress-color);
+        --o-hb-range-lower-color: var(--o-hb-range-fill-color);
+        --o-hb-range-upper-color: var(--o-hb-range-track-color);
+        --o-hb-range-fill: calc(var(--o-hb-range-thumb-radius)
+            + var(--o-hb-range-ratio, 0) * (100% - 2 * var(--o-hb-range-thumb-radius)));
+
         height: var(--o-we-sidebar-content-field-height);
         padding: 0 var(--o-we-item-border-width) 0 0;
         background-color: transparent;
@@ -58,14 +78,15 @@
         &::-webkit-slider-runnable-track {
             width: 100%;
             height: var(--o-we-sidebar-content-field-progress-height);
-            /* Unfortunately, Chrome does not support customizing the lower part of the track */
-            background-color: var(--o-we-sidebar-content-field-progress-color);
+            /* Not in a variable: rtlcss would not turn it around for the
+               right-to-left languages, where the track is filled from the
+               right. */
+            background: linear-gradient(to right,
+                var(--o-hb-range-lower-color) 0 var(--o-hb-range-fill),
+                var(--o-hb-range-upper-color) 0);
             border-color: transparent;
             border-radius: 10rem;
             box-shadow: none;
-
-            position: relative;
-            /* z-index: 1000; */
         }
         &::-moz-range-thumb {
             width: var(--o-we-sidebar-content-field-progress-control-height);
@@ -83,44 +104,40 @@
         &::-moz-range-track {
             width: 100%;
             height: var(--o-we-sidebar-content-field-progress-height);
-            background-color: var(--o-we-sidebar-content-field-progress-color);
+            /* Not in a variable: rtlcss would not turn it around for the
+               right-to-left languages, where the track is filled from the
+               right. */
+            background: linear-gradient(to right,
+                var(--o-hb-range-lower-color) 0 var(--o-hb-range-fill),
+                var(--o-hb-range-upper-color) 0);
             border-color: transparent;
             border-radius: 10rem;
             box-shadow: none;
         }
-        &::-moz-range-progress {
-            background-color: var(--o-we-sidebar-content-field-progress-active-color);
-            height: var(--o-we-sidebar-content-field-progress-height);
-            border-color: transparent;
-            border-radius: 10rem;
-        }
 
+        /* The input is turned around, so the upper part is on the left. */
         &.o_we_inverted_range {
-            transform: rotate(180deg);
+            --o-hb-range-lower-color: var(--o-hb-range-track-color);
+            --o-hb-range-upper-color: var(--o-hb-range-fill-color);
 
-            &::-moz-range-track {
-                background-color: var(--o-we-sidebar-content-field-progress-active-color);
-            }
-            &::-moz-range-progress {
-                background-color: var(--o-we-sidebar-content-field-progress-color);
-            }
+            transform: rotate(180deg);
         }
 
         @media (forced-colors: active) {
             @media (prefers-color-scheme: dark) {
                 &::-webkit-slider-runnable-track {
-                    background-color: Field !important;
+                    background: Field !important;
                 }
                 &::-moz-range-track {
-                    background-color: Field !important;
+                    background: Field !important;
                 }
             }
             @media (prefers-color-scheme: light) {
                 &::-webkit-slider-runnable-track {
-                    background-color: ButtonBorder !important;
+                    background: ButtonBorder !important;
                 }
                 &::-moz-range-track {
-                    background-color: ButtonBorder !important;
+                    background: ButtonBorder !important;
                 }
                 &::-webkit-slider-thumb {
                     background-color: FieldText;
@@ -145,5 +162,57 @@
 
     output {
         font-size: var(--o-we-font-size-xs);
+    }
+
+    /* Slider with a limited set of values: one dot per value, over the
+       input, so that the dots are drawn on the track. Being elements, they
+       are snapped to pixels and all get the same size. They are the height
+       of the track, so that they do not overflow it. The first and last dots
+       are at the thumb center, a thumb radius from the ends. The dot under
+       the thumb is hidden, as it would be drawn over it. Logical properties
+       place them from the right in the right-to-left languages, like the
+       thumb. */
+    .o_hb_range_steps {
+        --o-hb-range-dot-size: var(--o-we-sidebar-content-field-progress-height);
+
+        position: absolute;
+        inset: 0 var(--o-hb-range-thumb-radius);
+        pointer-events: none;
+
+        > span {
+            position: absolute;
+            inset-block: 0;
+            width: var(--o-hb-range-dot-size);
+            height: var(--o-hb-range-dot-size);
+            margin-block: auto;
+            margin-inline-start: calc(var(--o-hb-range-dot-size) / -2);
+            border-radius: 50%;
+            background-color: var(--o-we-bg-dark);
+
+            &.o_hb_range_step_lower {
+                background-color: var(--o-we-fg-lighter);
+            }
+            &.o_hb_range_step_current {
+                visibility: hidden;
+            }
+        }
+
+        /* The system colors would draw the dots like the track, which is
+           Field in dark mode and ButtonBorder in light mode. */
+        @media (forced-colors: active) {
+            > span {
+                forced-color-adjust: none;
+                background-color: GrayText;
+
+                &.o_hb_range_step_lower {
+                    background-color: FieldText;
+                }
+            }
+            @media (prefers-color-scheme: light) {
+                > span.o_hb_range_step_lower {
+                    background-color: Canvas;
+                }
+            }
+        }
     }
 }

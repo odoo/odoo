@@ -5,6 +5,7 @@ import {
     editBuilderRangeValue,
 } from "@html_builder/../tests/helpers";
 import { BuilderAction } from "@html_builder/core/builder_action";
+import { undo } from "@html_editor/../tests/_helpers/user_actions";
 import { HistoryPlugin } from "@html_editor/core/history_plugin";
 import { expect, test, describe } from "@odoo/hoot";
 import { advanceTime, animationFrame, click, edit, fill, freezeTime, press } from "@odoo/hoot-dom";
@@ -490,4 +491,96 @@ test("should map range from 0 to 100 scale when empty convertorRatio object is p
     await advanceTime(750);
     expect.verifySteps(["applied -1.84", "applied -1.84"]);
     expect(".o_hb_options_container input[type='number']").toHaveProperty("value", 5);
+});
+
+test("should draw a dot at each value of a discrete slider", async () => {
+    addBuilderAction({
+        customAction: class extends BuilderAction {
+            static id = "customAction";
+            getValue({ editingElement }) {
+                return editingElement.textContent;
+            }
+            apply({ editingElement, value }) {
+                editingElement.textContent = value;
+            }
+        },
+    });
+    addBuilderOption({
+        selector: ".test-options-target",
+        template: xml`
+            <BuilderRange action="'customAction'" min="1" max="5" isDiscrete="true"/>
+            <BuilderRange action="'customAction'" min="1" max="5"/>`,
+    });
+    await setupHTMLBuilder(`<div class="test-options-target">2</div>`);
+    await contains(":iframe .test-options-target").click();
+    expect(".o_hb_range_steps").toHaveCount(1);
+    expect(".o_hb_range_steps span").toHaveCount(5);
+    expect(".o_hb_range_steps span:nth-child(1)").toHaveClass("o_hb_range_step_lower");
+    expect(".o_hb_range_steps span:nth-child(2)").toHaveClass("o_hb_range_step_current");
+    expect(".o_hb_range_steps span:nth-child(3)").not.toHaveClass("o_hb_range_step_lower");
+    expect(".o_hb_range_steps span:nth-child(3)").not.toHaveClass("o_hb_range_step_current");
+});
+
+test("should move the fill and the dots of a discrete slider with the thumb", async () => {
+    addBuilderAction({
+        customAction: class extends BuilderAction {
+            static id = "customAction";
+            getValue({ editingElement }) {
+                return editingElement.textContent;
+            }
+            apply({ editingElement, value }) {
+                editingElement.textContent = value;
+            }
+        },
+    });
+    addBuilderOption({
+        selector: ".test-options-target",
+        template: xml`<BuilderRange action="'customAction'" max="4" isDiscrete="true"/>`,
+    });
+    const { getEditor } = await setupHTMLBuilder(`<div class="test-options-target">1</div>`);
+    freezeTime();
+    await contains(":iframe .test-options-target").click();
+    expect(".o_hb_rangeInput").toHaveStyle({ "--o-hb-range-ratio": "0.25" });
+    expect(".o_hb_range_steps span:nth-child(2)").toHaveClass("o_hb_range_step_current");
+
+    // Before the value is committed
+    await contains(".o_hb_rangeInput").press("ArrowRight");
+    expect(".o_hb_rangeInput").toHaveStyle({ "--o-hb-range-ratio": "0.5" });
+    expect(".o_hb_range_steps span:nth-child(2)").toHaveClass("o_hb_range_step_lower");
+    expect(".o_hb_range_steps span:nth-child(3)").toHaveClass("o_hb_range_step_current");
+
+    await advanceTime(750);
+    expect(":iframe .test-options-target").toHaveInnerHTML("2");
+    expect(".o_hb_range_steps span:nth-child(3)").toHaveClass("o_hb_range_step_current");
+
+    undo(getEditor());
+    await animationFrame();
+    expect(":iframe .test-options-target").toHaveInnerHTML("1");
+    expect(".o_hb_rangeInput").toHaveStyle({ "--o-hb-range-ratio": "0.25" });
+    expect(".o_hb_range_steps span:nth-child(2)").toHaveClass("o_hb_range_step_current");
+});
+
+test("should truncate the number input value when decimals are not allowed", async () => {
+    addBuilderAction({
+        customAction: class extends BuilderAction {
+            static id = "customAction";
+            getValue({ editingElement }) {
+                return editingElement.textContent;
+            }
+            apply({ editingElement, value }) {
+                editingElement.textContent = value;
+            }
+        },
+    });
+    addBuilderOption({
+        selector: ".test-options-target",
+        template: xml`<BuilderRange action="'customAction'" max="5" withNumberInput="true" allowDecimals="false"/>`,
+    });
+    await setupHTMLBuilder(`<div class="test-options-target">1</div>`);
+    await contains(":iframe .test-options-target").click();
+    await contains(".o_hb_options_container input[type='number']").edit("2.7", {
+        instantly: true,
+    });
+    expect(".o_hb_options_container input[type='number']").toHaveValue(2);
+    expect(":iframe .test-options-target").toHaveInnerHTML("2");
 });

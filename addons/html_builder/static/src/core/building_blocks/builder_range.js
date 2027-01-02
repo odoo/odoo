@@ -1,4 +1,4 @@
-import { Component, signal, t, useProps } from "@odoo/owl";
+import { Component, signal, t, useEffect, useProps } from "@odoo/owl";
 import {
     basicContainerBuilderComponentProps,
     useActionInfo,
@@ -25,6 +25,11 @@ export class BuilderRange extends Component {
         saveUnit: t.string().optional(),
         applyWithUnit: t.boolean().optional(true),
         withNumberInput: t.boolean().optional(false),
+        // To forbid decimals in the number input, e.g. for an index.
+        allowDecimals: t.boolean().optional(true),
+        // For a slider with a limited set of values (e.g. classes): a dot is
+        // drawn on the track at each value, to show these values.
+        isDiscrete: t.boolean().optional(false),
         // convertorRatio: controls how values are displayed in input.
         // - Not passed: displays original value
         // - Empty object: displays normalized values from 0-100 range
@@ -41,10 +46,45 @@ export class BuilderRange extends Component {
     textInputBaseProps = useProps(textInputBasePassthroughProps);
 
     inputRefRange = signal.ref(HTMLInputElement);
+    stepsRef = signal.ref(HTMLElement);
 
     setup() {
+        // The browser rounds both edges of each dot to the screen pixels, so
+        // with a fractional zoom (e.g. 125%), the same dot gets more or less
+        // screen pixels depending on its position. Moving the dots from each
+        // other by whole screen pixels makes them all fall at the same place
+        // within a pixel, so they render the same.
+        useEffect(() => {
+            const stepsEl = this.stepsRef();
+            if (!stepsEl) {
+                return;
+            }
+            const placeSteps = () => {
+                const pixelRatio = window.devicePixelRatio;
+                const { width } = stepsEl.getBoundingClientRect();
+                for (const stepEl of stepsEl.children) {
+                    const offset = (width * stepEl.dataset.position) / 100;
+                    const snappedOffset = Math.round(offset * pixelRatio) / pixelRatio;
+                    stepEl.style.insetInlineStart = `${snappedOffset}px`;
+                }
+            };
+            // The window is resized when zooming, which changes the ratio.
+            const observer = new ResizeObserver(placeSteps);
+            observer.observe(stepsEl);
+            window.addEventListener("resize", placeSteps);
+            return () => {
+                observer.disconnect();
+                window.removeEventListener("resize", placeSteps);
+            };
+        });
+
         if (this.props.saveUnit && !this.props.unit) {
             throw new Error("'unit' must be defined to use the 'saveUnit' props");
+        }
+
+        // The dots of a discrete slider are not turned around with the input.
+        if (this.props.isDiscrete && this.props.rangeClass.includes("o_we_inverted_range")) {
+            throw new Error("A discrete slider cannot be inverted");
         }
 
         if (this.props.convertorRatio && !this.props.withNumberInput) {
@@ -149,6 +189,8 @@ export class BuilderRange extends Component {
     }
 
     onInputRange(e) {
+        // Moves the fill of the track along with the thumb.
+        this.state.value = this.parseDisplayValue(e.target.value);
         this.preview(e.target.value);
     }
 
@@ -215,6 +257,31 @@ export class BuilderRange extends Component {
 
     get displayValueNumber() {
         return this.formatRawValue(this.convertToRatio(this.state.value || this.props.min));
+    }
+
+    /**
+     * @returns {number} the position of the value between min (0) and max (1)
+     */
+    getRangeRatio() {
+        const ratio =
+            (parseFloat(this.inputValueRange) - this.props.min) / (this.props.max - this.props.min);
+        return Math.min(1, Math.max(0, ratio)) || 0;
+    }
+
+    /**
+     * @param {number} ratio the position of the value, from getRangeRatio
+     * @returns {{ position: number, isLower: boolean, isCurrent: boolean }[]}
+     * the values of a discrete slider, with their position (in % of the
+     * track) and whether they are before the value or the value itself
+     */
+    getSteps(ratio) {
+        const count = Math.round((this.props.max - this.props.min) / this.props.step);
+        const currentIndex = Math.round(ratio * count);
+        return Array.from({ length: count + 1 }, (_, i) => ({
+            position: (100 * i) / count,
+            isLower: i < currentIndex,
+            isCurrent: i === currentIndex,
+        }));
     }
 
     get className() {
