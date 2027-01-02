@@ -55,7 +55,8 @@ class PurchaseOrderLine(models.Model):
     price_unit_product_uom = fields.Float(
         string='Unit Price Product UoM', min_display_digits='Product Price', compute="_compute_price_unit_product_uom",
         help="The Price of one unit of the product's Unit of Measure", aggregator='avg', store=True)
-    price_unit_discounted = fields.Float('Unit Price (Discounted)', compute='_compute_price_unit_discounted')
+    price_unit_discounted = fields.Float('Unit Price (Discounted)', min_display_digits='Product Price',
+        compute='_compute_price_unit_discounted')
 
     price_subtotal = fields.Monetary(compute='_compute_amount', string='Subtotal', store=True)
     price_subtotal_to_invoice = fields.Monetary(compute='_compute_price_subtotal_to_invoice', string='To Invoice')
