@@ -379,7 +379,14 @@ class HrVersion(models.Model):
                 }
                 self._track_on_employees(tracked_fnames)
 
-        if self.env.context.get('sync_contract_dates') or ("contract_date_start" not in vals and "contract_date_end" not in vals):
+        if self.env.context.get('sync_contract_dates'):
+            return super().write(vals)
+
+        if "contract_date_start" not in vals and "contract_date_end" not in vals:
+            if 'fixed_term' in vals:
+                (self._get_same_contract_versions() - self).with_context(sync_contract_dates=True, skip_employee_tracking=True).write({
+                    'fixed_term': vals['fixed_term'],
+                })
             return super().write(vals)
 
         for versions_by_employee in self.grouped('employee_id').values():
@@ -417,6 +424,8 @@ class HrVersion(models.Model):
                 dates_vals["contract_date_end"] = fields.Date.to_date(vals.get('contract_date_end'))
             else:
                 dates_vals["contract_date_end"] = first_version.contract_date_end
+            if "fixed_term" in vals:
+                dates_vals["fixed_term"] = vals["fixed_term"]
 
             if first_version.contract_date_start:
                 versions_to_sync = employee._get_contract_versions(
@@ -434,6 +443,15 @@ class HrVersion(models.Model):
                 versions.with_context(sync_contract_dates=True, skip_employee_tracking=True).write(dates_vals)
 
         return super(HrVersion, multiple_versions).write(new_vals)
+
+    def _get_same_contract_versions(self):
+        contract_domains = [
+            Domain('employee_id', '=', employee.id) & Domain('contract_date_start', '=', contract_date_start)
+            for employee, contract_date_start in {(v.employee_id, v.contract_date_start) for v in self if v.contract_date_start}
+        ]
+        if not contract_domains:
+            return self.env['hr.version']
+        return self.search(Domain.OR(contract_domains))
 
     @api.model
     def _get_version_update_log_message(self, first_version, last_version):

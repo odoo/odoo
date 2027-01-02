@@ -1,6 +1,6 @@
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { serializeDate } from "@web/core/l10n/dates";
+import { deserializeDate, serializeDate } from "@web/core/l10n/dates";
 import { formView } from "@web/views/form/form_view";
 import { FormController } from "@web/views/form/form_controller";
 import { FormRenderer } from "@web/views/form/form_renderer";
@@ -36,9 +36,9 @@ export class EmployeeFormController extends FormController {
             let ver_ids = await this.orm.read('hr.employee', [record.resId], ['version_ids']);
             ver_ids = ver_ids[0].version_ids;
 
-            // We need to differentiate the fields that are related to the version from those that are only related to the employee, also the contract date limits and the yearly cost should never be copied to different versions
+            // We need to differentiate the fields that are related to the version from those that are only related to the employee, also the contract fields (dates and fixed term) and the yearly cost should never be copied to different versions
             const version_changes = Object.fromEntries(
-                Object.entries(changes).filter(([key]) => (record.fields[key].related?.includes('version_id') && !(['contract_date_start', 'contract_date_end', 'final_yearly_costs'].includes(record.fields[key].name))))
+                Object.entries(changes).filter(([key]) => (record.fields[key].related?.includes('version_id') && !(['contract_date_start', 'contract_date_end', 'fixed_term', 'final_yearly_costs'].includes(record.fields[key].name))))
             );
 
             // If we have version-related changes and we are not on the last version
@@ -132,10 +132,13 @@ export class EmployeeFormController extends FormController {
         }
 
         if (this.pendingNewContract) {
-            const version_id = await this.orm.call("hr.employee", "create_version", [
-                record.resId,
-                this.pendingNewContract,
-            ]);
+            const newContractDateStart = this.pendingNewContract.contract_date_start;
+            const version_id = await this.orm.call(
+                "hr.employee",
+                "create_version",
+                [record.resId, this.pendingNewContract],
+                { context: { from_contract_end_dialog: true } }
+            );
             this.pendingNewContract = null;
 
             await record.model.load({
@@ -144,6 +147,10 @@ export class EmployeeFormController extends FormController {
                     version_id,
                 },
             });
+            const { root } = record.model;
+            if (newContractDateStart && !root.data.contract_date_start) {
+                root.update({ contract_date_start: deserializeDate(newContractDateStart) });
+            }
         }
     }
 }
