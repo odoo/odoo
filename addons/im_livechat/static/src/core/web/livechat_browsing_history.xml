@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="im_livechat.LivechatBrowsingHistory">
+        <div class="o-livechat-BrowsingHistory d-flex flex-column bg-inherit gap-1">
+            <div class="d-flex align-items-center justify-content-between pt-3">
+                <h6 class="mb-0">Recent page views</h6>
+                <button t-if="!this.props.channel.livechat_end_dt" t-on-click="this.requestBrowsingHistory" type="button" title="Refresh recent page views" class="btn btn-sm btn-link" t-att-disabled="this.props.channel.browsingHistoryStatus === 'loading'">
+                    <i class="oi" data-icon="refresh" role="img" aria-hidden="true"/>
+                    Refresh
+                </button>
+            </div>
+            <div t-if="this.props.channel.browsingHistoryStatus === 'loading'" class="d-flex align-items-center gap-2 text-muted small">
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"/>
+                Loading recent page views...
+            </div>
+            <div t-elif="this.props.channel.browsingHistoryStatus === 'error'" class="d-flex align-items-baseline gap-2 text-muted small">
+                <i class="oi text-warning" data-icon="warning" role="img" aria-hidden="true"/>
+                Couldn't load recent page views. The visitor may be offline.
+            </div>
+            <div t-elif="this.props.channel.browsingHistoryStatus === 'unavailable'" class="text-muted small">
+                Recent page views are unavailable after the conversation has ended.
+            </div>
+            <t t-elif="this.props.channel.browsingHistoryStatus === 'ready'">
+                <div t-if="this.pageViews().length === 0" class="text-muted small">
+                    No recent page views available.
+                </div>
+                <t t-else="" t-call="im_livechat.PageViewsList" templateParams="{ pageViews: this.pageViews() }"/>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="im_livechat.PageViewsList">
+        <div class="d-flex flex-column gap-1 ms-2">
+            <div t-foreach="templateParams.pageViews" t-as="visit" t-key="visit_index" class="o-livechat-PageView d-flex align-items-baseline gap-2">
+                <a t-if="visit.url" t-att-href="visit.url" t-att-title="visit.url" target="_blank" rel="noreferrer noopener" class="text-truncate flex-grow-1" t-out="visit.title || visit.url"/>
+                <span t-else="" class="d-flex align-items-baseline gap-1 text-truncate flex-grow-1">
+                    <i class="oi text-warning" data-icon="warning" role="img" aria-label="Unsafe link" data-tooltip="Unsafe link"/>
+                    <span class="text-truncate" t-out="visit.title"/>
+                </span>
+                <span class="small text-muted flex-shrink-0" t-out="visit.visitTime"/>
+            </div>
+        </div>
+    </t>
+</templates>

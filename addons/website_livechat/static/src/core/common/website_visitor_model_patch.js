@@ -9,6 +9,8 @@ const websiteVisitorPatch = {
     setup() {
         super.setup();
         this.last_track_ids = fields.Many("website.track");
+        /** @type {number|undefined} */
+        this.track_count = undefined;
     },
 };
 patch(WebsiteVisitor.prototype, websiteVisitorPatch);
