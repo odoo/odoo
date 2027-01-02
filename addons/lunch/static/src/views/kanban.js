@@ -24,6 +24,10 @@ export class LunchKanbanRenderer extends LunchRendererMixin(KanbanRenderer) {
         LunchDashboard,
         KanbanRecord: LunchKanbanRecord,
     };
+
+    get canOpenRecords() {
+        return true;
+    }
 }
 
 class LunchKanbanController extends KanbanController {

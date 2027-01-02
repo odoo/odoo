@@ -282,6 +282,48 @@ async function toggleMultiCurrencyPopover(el) {
     }
 }
 
+test(`rows have a pointer only if records can be opened`, async () => {
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `<list><field name="foo"/></list>`,
+    });
+    expect(`.o_data_row .o_data_cell.cursor-pointer`).toHaveCount(0);
+});
+
+test(`rows have a pointer if the view declares records as openable`, async () => {
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `<list><field name="foo"/></list>`,
+        canOpenRecords: true,
+    });
+    expect(`.o_data_row .o_data_cell.cursor-pointer`).toHaveCount(4);
+});
+
+test(`rows have no pointer with no_open`, async () => {
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `<list no_open="1"><field name="foo"/></list>`,
+        canOpenRecords: true,
+    });
+    expect(`.o_data_row .o_data_cell.cursor-pointer`).toHaveCount(0);
+});
+
+test.tags("desktop");
+test(`rows have a pointer once a record is selected`, async () => {
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `<list><field name="foo"/></list>`,
+    });
+    expect(`.o_data_row .o_data_cell.cursor-pointer`).toHaveCount(0);
+
+    await contains(`.o_data_row:eq(0) .o_list_record_selector input`).click();
+    expect(`.o_data_row .o_data_cell.cursor-pointer`).toHaveCount(4);
+});
+
 test(`simple readonly list`, async () => {
     await mountView({
         resModel: "foo",

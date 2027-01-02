@@ -6,6 +6,10 @@ export class ImportModuleListRenderer extends ListRenderer {
         return super.hasSelectors && this.props.list.records.every(record => !record._values.is_industry);
     }
 
+    get canOpenRecords() {
+        return true;
+    }
+
     async onCellClicked(record, column, ev) {
         if (record._values.is_industry) {
             const re_action = {

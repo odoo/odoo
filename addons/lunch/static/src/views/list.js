@@ -18,6 +18,10 @@ export class LunchListRenderer extends LunchRendererMixin(ListRenderer) {
         LunchDashboard,
     };
 
+    get canOpenRecords() {
+        return true;
+    }
+
     onCellClicked(record, column) {
         this.openOrderLine(record.resId);
     }

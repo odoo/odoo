@@ -49,6 +49,7 @@ export class SelectCreateDialog extends Component {
             noBreadcrumbs: true,
             noContentHelp,
             selectRecord: (resId) => this.select([resId]),
+            canOpenRecords: true,
             onSelectionChanged: (resIds) => {
                 this.state.resIds = resIds;
             },
