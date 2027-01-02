@@ -1118,10 +1118,11 @@ class StockMoveLine(models.Model):
 
         # If `result_package_id` was either removed or changed, cannot be considered as an entire pack anymore.
         ids_to_update = set(relevant_move_lines.filtered(lambda ml: ml.package_id != ml.result_package_id).ids)
+        move_lines_by_package = relevant_move_lines.picking_id.move_line_ids.grouped('package_id')
         for package, move_lines in relevant_move_lines.grouped('package_id').items():
             pickings = move_lines.picking_id
-            if not pickings._is_single_transfer() or not pickings._check_move_lines_map_quant_package(package):
-                ids_to_update.update(pickings.move_line_ids.filtered(lambda ml: ml.package_id == package).ids)
+            if not pickings._is_single_transfer() or not pickings._check_move_lines_map_quant_package(package, move_lines_by_package):
+                ids_to_update.update(move_lines_by_package.get(package, self.browse()).filtered(lambda ml: ml.picking_id in pickings).ids)
 
         return self.env['stock.move.line'].browse(ids_to_update)
 
