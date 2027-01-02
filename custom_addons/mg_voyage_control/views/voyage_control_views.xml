@@ -1,0 +1,135 @@
+<odoo>
+    <record id="voyage_control_form" model="ir.ui.view">
+        <field name="name">mg.voyage.control.form</field>
+        <field name="model">mg.voyage</field>
+        <field name="inherit_id" ref="mg_voyage.voyage_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes"><attribute name="class">o_mg_voyage_control</attribute></xpath>
+            <xpath expr="//sheet/div[hasclass('oe_title')]" position="replace">
+                <div class="o_mg_voyage_heading">
+                    <span class="o_mg_voyage_eyebrow">MAJESTIC GLOBAL · VOYAGE CONTROL CENTER</span>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <div class="o_mg_voyage_route"><field name="origin_id" readonly="1"/><span class="o_mg_route_separator" aria-hidden="true">→</span><field name="destination_id" readonly="1"/></div>
+                </div>
+            </xpath>
+            <xpath expr="//header/button[@name='action_ready']" position="before">
+                <button name="action_inspect_readiness" type="object" string="Inspect Readiness" icon="fa-shield"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_replan']" position="attributes"><attribute name="invisible">actual_start or state not in ['planned','approved','ready','suspended']</attribute></xpath>
+            <xpath expr="//header/button[@name='action_financial_review']" position="attributes"><attribute name="string">Prepare Administrative Review</attribute></xpath>
+            <xpath expr="//header/button[@name='action_close']" position="attributes"><attribute name="string">Record Administrative Close</attribute></xpath>
+            <xpath expr="//header/button[@name='action_reopen']" position="attributes"><attribute name="string">Reopen Administrative Review</attribute></xpath>
+            <xpath expr="//sheet/group//field[@name='vessel_id' or @name='partner_id' or @name='origin_id' or @name='destination_id' or @name='planned_start' or @name='planned_end' or @name='distance_nm']" position="attributes"><attribute name="readonly">state not in ['draft','planned','rejected']</attribute></xpath>
+            <xpath expr="//field[@name='vessel_id']" position="before"><field name="voyage_type" readonly="state not in ['draft','planned','rejected']"/></xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="fixture_id" options="{'no_create': True}" readonly="state not in ['draft','planned','rejected']"/>
+                <field name="estimate_id" options="{'no_create': True}" readonly="state not in ['draft','planned','rejected']"/>
+            </xpath>
+            <xpath expr="//sheet/group" position="after">
+                <div class="o_mg_voyage_summary">
+                    <div><span>Planned Departure</span><field name="planned_start" readonly="1"/></div>
+                    <div><span>Planned Completion</span><field name="planned_end" readonly="1"/></div>
+                    <div><span>Actual Departure</span><field name="actual_start" readonly="1"/></div>
+                    <div><span>Actual Completion</span><field name="actual_end" readonly="1"/></div>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='leg_ids']" position="replace">
+                <field name="leg_ids" context="{'default_company_id': company_id}">
+                    <list editable="bottom" decoration-info="state == 'sailing'" decoration-success="state == 'completed'" decoration-muted="state == 'cancelled'">
+                        <field name="sequence" widget="handle" readonly="parent.state not in ['draft','planned','rejected'] or state != 'planned'"/>
+                        <field name="company_id" column_invisible="True"/>
+                        <field name="origin_id" readonly="parent.state not in ['draft','planned','rejected'] or state != 'planned'"/>
+                        <field name="destination_id" readonly="parent.state not in ['draft','planned','rejected'] or state != 'planned'"/>
+                        <field name="planned_start" readonly="parent.state not in ['draft','planned','rejected'] or state != 'planned'"/>
+                        <field name="planned_end" readonly="parent.state not in ['draft','planned','rejected'] or state != 'planned'"/>
+                        <field name="distance_nm" readonly="parent.state not in ['draft','planned','rejected'] or state != 'planned'"/>
+                        <field name="state" widget="badge" readonly="1"/>
+                        <field name="actual_start" readonly="1" optional="show"/><field name="actual_end" readonly="1" optional="show"/>
+                        <button name="action_start" type="object" string="Start Leg" icon="fa-play" invisible="state != 'planned' or parent.state != 'in_progress'"/>
+                        <button name="action_complete" type="object" string="Complete Leg" icon="fa-check" invisible="state != 'sailing' or parent.state not in ['in_progress','suspended']"/>
+                        <button name="action_cancel" type="object" string="Cancel Leg" icon="fa-times" invisible="state != 'planned' or parent.state in ['closed','financial_review']"/>
+                    </list>
+                </field>
+            </xpath>
+            <xpath expr="//field[@name='cargo_ids']" position="attributes"><attribute name="readonly">state not in ['draft','planned','rejected']</attribute></xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Port Calls" name="mg_port_calls">
+                    <field name="port_call_ids" context="{'default_company_id': company_id}">
+                        <list editable="bottom" decoration-info="state == 'arrived'" decoration-success="state == 'departed'" decoration-muted="state == 'cancelled'">
+                            <field name="sequence" widget="handle" readonly="parent.state not in ['draft','planned','rejected'] or state != 'planned'"/>
+                            <field name="port_id" readonly="parent.state not in ['draft','planned','rejected'] or state != 'planned'"/>
+                            <field name="terminal_name" optional="show" readonly="parent.state not in ['draft','planned','rejected'] or state != 'planned'"/>
+                            <field name="agent_id" optional="show" readonly="parent.state not in ['draft','planned','rejected'] or state != 'planned'"/>
+                            <field name="planned_start" readonly="parent.state not in ['draft','planned','rejected'] or state != 'planned'"/>
+                            <field name="planned_end" readonly="parent.state not in ['draft','planned','rejected'] or state != 'planned'"/>
+                            <field name="state" widget="badge" readonly="1"/>
+                            <field name="actual_arrival" readonly="1" optional="show"/><field name="actual_departure" readonly="1" optional="show"/>
+                            <button name="action_arrive" type="object" string="Record Arrival" icon="fa-anchor" invisible="state != 'planned' or parent.state != 'in_progress'"/>
+                            <button name="action_depart" type="object" string="Record Departure" icon="fa-ship" invisible="state != 'arrived' or parent.state not in ['in_progress','suspended']"/>
+                            <button name="action_cancel" type="object" string="Cancel Call" icon="fa-times" invisible="state != 'planned' or parent.state in ['closed','financial_review']"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Planning Snapshots" name="mg_planning_snapshots">
+                    <div class="o_mg_voyage_note">These records preserve approved commercial estimates for planning. They do not reserve a budget, recognize revenue or post accounting entries.</div>
+                    <div class="o_mg_voyage_actions">
+                        <button name="action_budget_wizard" type="object" string="Capture Budget Basis" icon="fa-bookmark-o" groups="mg_logistics_core.group_logistics_manager" invisible="state in ['financial_review','closed','cancelled']"/>
+                        <button name="action_forecast_wizard" type="object" string="Capture Forecast" icon="fa-line-chart" groups="mg_logistics_core.group_logistics_manager" invisible="state in ['financial_review','closed','cancelled']"/>
+                    </div>
+                    <separator string="Budget Planning History"/>
+                    <field name="budget_ids" readonly="1"><list create="0" edit="0" delete="0"><field name="name"/><field name="version_number"/><field name="source_estimate_id"/><field name="estimated_revenue"/><field name="estimated_cost"/><field name="currency_id"/><field name="actor_id"/><field name="recorded_at"/></list></field>
+                    <separator string="Forecast History"/>
+                    <field name="forecast_ids" readonly="1"><list create="0" edit="0" delete="0"><field name="name"/><field name="version_number"/><field name="source_estimate_id"/><field name="estimated_revenue"/><field name="estimated_cost"/><field name="currency_id"/><field name="actor_id"/><field name="recorded_at"/></list></field>
+                </page>
+            </xpath>
+            <xpath expr="//page[field[@name='readiness_errors']]" position="replace">
+                <page string="Readiness Evidence" name="mg_readiness_evidence">
+                    <field name="readiness_errors" readonly="1"/>
+                    <div class="o_mg_voyage_note">Readiness records capture configured checks at a stated time. They do not replace the master's legal responsibility or a statutory and technical assessment.</div>
+                    <field name="readiness_ids" readonly="1"><list create="0" edit="0" delete="0" decoration-danger="result == 'blocked'" decoration-success="result == 'passed'"><field name="name"/><field name="stage"/><field name="result" widget="badge"/><field name="actor_id"/><field name="recorded_at"/></list></field>
+                </page>
+            </xpath>
+            <xpath expr="//page[.//field[@name='financial_review_note']]" position="inside">
+                <div class="o_mg_voyage_note">This workflow records an administrative handover. Complete voyage financial closing and reconciliation require the maritime accounting phase.</div>
+                <field name="close_ids" readonly="1"><list create="0" edit="0" delete="0"><field name="name"/><field name="kind"/><field name="actor_id"/><field name="recorded_at"/><field name="note"/></list></field>
+            </xpath>
+            <xpath expr="//field[@name='noon_report_ids']" position="replace">
+                <field name="noon_report_ids" context="{'default_company_id': company_id}">
+                    <list decoration-success="state == 'filed'">
+                        <field name="report_type"/><field name="reported_at"/><field name="revision_number"/>
+                        <field name="state" widget="badge"/><field name="distance_nm"/><field name="fuel_consumed_tonnes"/>
+                        <field name="received_at" optional="show"/><field name="issued_at" optional="hide"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+    <record id="voyage_control_list" model="ir.ui.view">
+        <field name="name">mg.voyage.control.list</field><field name="model">mg.voyage</field><field name="inherit_id" ref="mg_voyage.voyage_list"/>
+        <field name="arch" type="xml"><field name="vessel_id" position="after"><field name="voyage_type" optional="show"/><field name="fixture_id" optional="hide"/></field></field>
+    </record>
+    <record id="voyage_control_search" model="ir.ui.view">
+        <field name="name">mg.voyage.control.search</field><field name="model">mg.voyage</field><field name="inherit_id" ref="mg_voyage.voyage_search"/>
+        <field name="arch" type="xml"><field name="vessel_id" position="after"><field name="voyage_type"/><field name="fixture_id"/><field name="estimate_id"/></field><xpath expr="//search/group" position="inside"><filter name="by_voyage_type" string="Voyage Type" context="{'group_by':'voyage_type'}"/></xpath></field>
+    </record>
+    <record id="voyage_control_kanban" model="ir.ui.view">
+        <field name="name">mg.voyage.control.kanban</field><field name="model">mg.voyage</field>
+        <field name="arch" type="xml"><kanban class="o_mg_voyage_kanban" default_group_by="state" records_draggable="false" quick_create="false"><templates><t t-name="card">
+            <div class="o_mg_voyage_card_heading"><strong><field name="name"/></strong><field name="state" widget="badge"/></div>
+            <div class="o_mg_voyage_card_vessel"><field name="vessel_id"/></div>
+            <field name="voyage_type"/>
+            <div class="o_mg_voyage_card_route"><field name="origin_id"/><span aria-hidden="true">→</span><field name="destination_id"/></div>
+            <div class="o_mg_voyage_card_window"><span>Planned Window</span><field name="planned_start"/><field name="planned_end"/></div>
+            <footer><field name="partner_id"/><field name="company_id" groups="base.group_multi_company"/></footer>
+        </t></templates></kanban></field>
+    </record>
+    <record id="voyage_control_calendar" model="ir.ui.view">
+        <field name="name">mg.voyage.control.calendar</field><field name="model">mg.voyage</field>
+        <field name="arch" type="xml"><calendar string="Voyage Schedule" date_start="planned_start" date_stop="planned_end" color="vessel_id" mode="month" event_open_popup="true"><field name="name"/><field name="vessel_id"/><field name="voyage_type"/><field name="state"/></calendar></field>
+    </record>
+    <record id="voyage_control_graph" model="ir.ui.view"><field name="name">mg.voyage.control.graph</field><field name="model">mg.voyage</field><field name="arch" type="xml"><graph string="Voyage Counts" type="bar"><field name="voyage_type"/><field name="state"/></graph></field></record>
+    <record id="voyage_control_pivot" model="ir.ui.view"><field name="name">mg.voyage.control.pivot</field><field name="model">mg.voyage</field><field name="arch" type="xml"><pivot string="Voyage Counts"><field name="vessel_id" type="row"/><field name="state" type="col"/></pivot></field></record>
+    <record id="action_voyage_control" model="ir.actions.act_window"><field name="name">Voyage Control Center</field><field name="res_model">mg.voyage</field><field name="view_mode">kanban,list,calendar,pivot,graph,form</field><field name="search_view_id" ref="mg_voyage.voyage_search"/></record>
+    <record id="mg_voyage.action_voyages" model="ir.actions.act_window"><field name="name">Voyage Control Center</field><field name="view_mode">kanban,list,calendar,pivot,graph,form</field></record>
+    <record id="mg_voyage.menu_voyages" model="ir.ui.menu"><field name="name">Voyage Control Center</field></record>
+</odoo>

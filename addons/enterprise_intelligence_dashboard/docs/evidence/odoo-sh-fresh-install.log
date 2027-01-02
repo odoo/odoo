@@ -1,0 +1,998 @@
+2026-12-04 17:47:03,003 18291 INFO ? odoo: Odoo version 19.0
+2026-12-04 17:47:03,003 18291 INFO ? odoo: addons paths: _NamespacePath(['/workspace/odoo1/odoo/addons', '/workspace/eid-data/addons/19.0', '/workspace/odoo1', '/workspace/odoo1/addons'])
+2026-12-04 17:47:03,004 18291 INFO ? odoo: database: eid@/workspace/eid-pgdata:default
+2026-12-04 17:47:03,162 18291 ERROR ? odoo.sql_db: bad query: b'CREATE EXTENSION IF NOT EXISTS pg_trgm'
+ERROR: extension "pg_trgm" is not available
+DETAIL:  Could not open extension control file "/workspace/eid-venv/lib/python3.12/site-packages/pgserver/pginstall/share/postgresql/extension/pg_trgm.control": No such file or directory.
+HINT:  The extension must first be installed on the system where PostgreSQL is running.
+
+2026-12-04 17:47:03,162 18291 WARNING ? odoo.service.db: Unable to create PostgreSQL extensions : extension "pg_trgm" is not available
+DETAIL:  Could not open extension control file "/workspace/eid-venv/lib/python3.12/site-packages/pgserver/pginstall/share/postgresql/extension/pg_trgm.control": No such file or directory.
+HINT:  The extension must first be installed on the system where PostgreSQL is running.
+
+2026-12-04 17:47:03,479 18291 WARNING ? py.warnings: /workspace/eid-venv/lib/python3.12/site-packages/PyPDF2/__init__.py:21: DeprecationWarning: PyPDF2 is deprecated. Please move to the pypdf library instead.
+  File "/workspace/odoo1/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo1/odoo/cli/command.py", line 133, in main
+    command().run(args)
+  File "/workspace/odoo1/odoo/cli/server.py", line 127, in run
+    main(args)
+  File "/workspace/odoo1/odoo/cli/server.py", line 118, in main
+    rc = server.start(preload=config['db_name'], stop=stop)
+  File "/workspace/odoo1/odoo/service/server.py", line 1627, in start
+    load_server_wide_modules()
+  File "/workspace/odoo1/odoo/service/server.py", line 1522, in load_server_wide_modules
+    load_openerp_module(m)
+  File "/workspace/odoo1/odoo/modules/module.py", line 506, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/odoo1/odoo/addons/base/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/odoo1/odoo/addons/base/models/__init__.py", line 12, in <module>
+    from . import ir_actions_report
+  File "/workspace/odoo1/odoo/addons/base/models/ir_actions_report.py", line 33, in <module>
+    from odoo.tools.pdf import PdfFileReader, PdfFileWriter, PdfReadError
+  File "/workspace/odoo1/odoo/tools/pdf/__init__.py", line 33, in <module>
+    import PyPDF2.filters  # needed after PyPDF2 2.0.0 and before 2.11.0
+  File "/workspace/eid-venv/lib/python3.12/site-packages/PyPDF2/__init__.py", line 21, in <module>
+    warnings.warn(
+
+2026-12-04 17:47:04,005 18291 INFO ? odoo.service.server: HTTP service (werkzeug) running on localhost:8071
+2026-12-04 17:47:04,069 18291 INFO eid_odoo_sh_verify odoo.tests.common: Importing test framework
+2026-12-04 17:47:04,105 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Initializing database eid_odoo_sh_verify
+2026-12-04 17:47:05,497 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading 1 modules...
+2026-12-04 17:47:05,498 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module base (1/1)
+2026-12-04 17:47:05,524 18291 INFO eid_odoo_sh_verify odoo.registry: module base: creating or updating database tables
+2026-12-04 17:47:05,909 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.module.module.menus_by_module
+2026-12-04 17:47:05,909 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.module.module.reports_by_module
+2026-12-04 17:47:05,909 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.module.module.views_by_module
+2026-12-04 17:47:06,030 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.partner.user_id
+2026-12-04 17:47:06,031 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.partner.commercial_partner_id
+2026-12-04 17:47:06,031 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.partner.complete_name
+2026-12-04 17:47:06,031 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.partner.lang
+2026-12-04 17:47:06,031 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.partner.company_registry
+2026-12-04 17:47:06,031 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.partner.commercial_company_name
+2026-12-04 17:47:06,031 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.partner.properties
+2026-12-04 17:47:06,031 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.partner.partner_share
+2026-12-04 17:47:06,067 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.currency.decimal_places
+2026-12-04 17:47:06,097 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.company.uses_default_logo
+2026-12-04 17:47:06,097 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.company.logo_web
+2026-12-04 17:47:06,100 18291 INFO eid_odoo_sh_verify odoo.models: Computing parent_path for table res_company...
+2026-12-04 17:47:06,134 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.users.signature
+2026-12-04 17:47:06,134 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.users.share
+2026-12-04 17:47:07,751 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/res_bank.xml
+2026-12-04 17:47:07,756 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/res.lang.csv
+2026-12-04 17:47:07,792 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/res_lang_data.xml
+2026-12-04 17:47:07,829 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/res_partner_data.xml
+2026-12-04 17:47:07,881 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/res_currency_data.xml
+2026-12-04 17:47:08,390 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/res_company_data.xml
+2026-12-04 17:47:08,397 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/res_users_data.xml
+2026-12-04 17:47:09,074 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/report_paperformat_data.xml
+2026-12-04 17:47:09,082 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/res_country_data.xml
+2026-12-04 17:47:09,618 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/ir_demo_data.xml
+2026-12-04 17:47:09,634 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/security/base_groups.xml
+2026-12-04 17:47:09,810 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/security/base_security.xml
+2026-12-04 17:47:09,970 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/wizard/wizard_ir_model_menu_create_views.xml
+2026-12-04 17:47:09,984 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/base_menus.xml
+2026-12-04 17:47:10,086 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/decimal_precision_views.xml
+2026-12-04 17:47:10,105 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_config_views.xml
+2026-12-04 17:47:10,112 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/res.country.state.csv
+2026-12-04 17:47:10,523 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_actions_views.xml
+2026-12-04 17:47:10,704 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_asset_views.xml
+2026-12-04 17:47:10,723 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_config_parameter_views.xml
+2026-12-04 17:47:10,742 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_cron_views.xml
+2026-12-04 17:47:10,773 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_cron_trigger_views.xml
+2026-12-04 17:47:10,792 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_filters_views.xml
+2026-12-04 17:47:10,818 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_mail_server_views.xml
+2026-12-04 17:47:10,842 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_model_views.xml
+2026-12-04 17:47:10,991 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_attachment_views.xml
+2026-12-04 17:47:11,015 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_rule_views.xml
+2026-12-04 17:47:11,038 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_sequence_views.xml
+2026-12-04 17:47:11,063 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_ui_menu_views.xml
+2026-12-04 17:47:11,084 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_ui_view_views.xml
+2026-12-04 17:47:11,139 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_default_views.xml
+2026-12-04 17:47:11,163 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/ir_config_parameter_data.xml
+2026-12-04 17:47:11,166 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/ir_cron_data.xml
+2026-12-04 17:47:11,182 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/report/ir_model_report.xml
+2026-12-04 17:47:11,187 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/report/ir_model_templates.xml
+2026-12-04 17:47:11,195 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_logging_views.xml
+2026-12-04 17:47:11,218 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_qweb_widget_templates.xml
+2026-12-04 17:47:11,232 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_module_views.xml
+2026-12-04 17:47:11,291 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/ir_module_category_data.xml
+2026-12-04 17:47:11,339 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/ir_module_module.xml
+2026-12-04 17:47:11,435 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/report/ir_module_reports.xml
+2026-12-04 17:47:11,439 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/report/ir_module_report_templates.xml
+2026-12-04 17:47:11,446 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/wizard/base_module_update_views.xml
+2026-12-04 17:47:11,460 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/wizard/base_language_install_views.xml
+2026-12-04 17:47:11,479 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/wizard/base_import_language_views.xml
+2026-12-04 17:47:11,493 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/wizard/base_module_upgrade_views.xml
+2026-12-04 17:47:11,512 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/wizard/base_module_uninstall_views.xml
+2026-12-04 17:47:11,522 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/wizard/base_export_language_views.xml
+2026-12-04 17:47:11,538 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/wizard/base_partner_merge_views.xml
+2026-12-04 17:47:11,558 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/data/ir_demo_failure_data.xml
+2026-12-04 17:47:11,574 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/ir_profile_views.xml
+2026-12-04 17:47:11,597 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_company_views.xml
+2026-12-04 17:47:11,618 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_lang_views.xml
+2026-12-04 17:47:11,643 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_partner_views.xml
+2026-12-04 17:47:11,763 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_bank_views.xml
+2026-12-04 17:47:11,814 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_country_views.xml
+2026-12-04 17:47:11,854 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_currency_views.xml
+2026-12-04 17:47:11,890 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_groups_views.xml
+2026-12-04 17:47:11,944 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_users_views.xml
+2026-12-04 17:47:12,059 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_users_apikeys_views.xml
+2026-12-04 17:47:12,067 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_device_views.xml
+2026-12-04 17:47:12,095 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_users_identitycheck_views.xml
+2026-12-04 17:47:12,103 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/res_config_settings_views.xml
+2026-12-04 17:47:12,115 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/views/report_paperformat_views.xml
+2026-12-04 17:47:12,155 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base/security/ir.model.access.csv
+2026-12-04 17:47:12,762 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module base loaded in 7.26s, 8457 queries (+8457 other)
+2026-12-04 17:47:12,763 18291 INFO eid_odoo_sh_verify odoo.modules.loading: 1 modules loaded in 7.26s, 8457 queries (+8457 extra)
+2026-12-04 17:47:12,767 18291 INFO eid_odoo_sh_verify odoo.modules.loading: updating modules list
+2026-12-04 17:47:12,768 18291 INFO eid_odoo_sh_verify odoo.addons.base.models.ir_module: ALLOW access to module.update_list on [] to user __system__ #1 via n/a
+2026-12-04 17:47:13,832 18291 INFO eid_odoo_sh_verify odoo.addons.base.models.ir_module: ALLOW access to module.button_install on ['Enterprise Intelligence Command Center'] to user __system__ #1 via n/a
+2026-12-04 17:47:13,960 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading 69 modules...
+2026-12-04 17:47:13,960 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module rpc (2/69)
+2026-12-04 17:47:13,986 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module rpc loaded in 0.03s, 9 queries (+9 other)
+2026-12-04 17:47:13,986 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module uom (3/69)
+2026-12-04 17:47:13,993 18291 INFO eid_odoo_sh_verify odoo.registry: module uom: creating or updating database tables
+2026-12-04 17:47:14,042 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading uom/data/uom_data.xml
+2026-12-04 17:47:14,120 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading uom/security/uom_security.xml
+2026-12-04 17:47:14,124 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading uom/security/ir.model.access.csv
+2026-12-04 17:47:14,135 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading uom/views/uom_uom_views.xml
+2026-12-04 17:47:14,171 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module uom loaded in 0.18s, 230 queries (+230 other)
+2026-12-04 17:47:14,171 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module web (4/69)
+2026-12-04 17:47:14,203 18291 INFO eid_odoo_sh_verify odoo.registry: module web: creating or updating database tables
+2026-12-04 17:47:14,681 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/security/ir.model.access.csv
+2026-12-04 17:47:14,689 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/security/web_security.xml
+2026-12-04 17:47:14,703 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/views/webclient_templates.xml
+2026-12-04 17:47:14,777 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/views/report_templates.xml
+2026-12-04 17:47:14,904 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/views/base_document_layout_views.xml
+2026-12-04 17:47:14,921 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/views/partner_view.xml
+2026-12-04 17:47:14,930 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/views/speedscope_template.xml
+2026-12-04 17:47:14,936 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/views/memory_template.xml
+2026-12-04 17:47:14,942 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/views/speedscope_config_wizard.xml
+2026-12-04 17:47:14,951 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/views/neutralize_views.xml
+2026-12-04 17:47:14,966 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/views/ir_ui_view_views.xml
+2026-12-04 17:47:14,980 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/data/ir_attachment.xml
+2026-12-04 17:47:14,986 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web/data/report_layout.xml
+2026-12-04 17:47:15,079 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module web loaded in 0.91s, 1242 queries (+1242 other)
+2026-12-04 17:47:15,079 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module api_doc (5/69)
+2026-12-04 17:47:15,088 18291 INFO eid_odoo_sh_verify odoo.registry: module api_doc: creating or updating database tables
+2026-12-04 17:47:15,106 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading api_doc/security/res_groups.xml
+2026-12-04 17:47:15,134 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading api_doc/views/docclient.xml
+2026-12-04 17:47:15,159 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module api_doc loaded in 0.08s, 64 queries (+64 other)
+2026-12-04 17:47:15,160 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module auth_totp (6/69)
+2026-12-04 17:47:15,189 18291 INFO eid_odoo_sh_verify odoo.registry: module auth_totp: creating or updating database tables
+2026-12-04 17:47:15,283 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp/security/security.xml
+2026-12-04 17:47:15,307 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp/security/ir.model.access.csv
+2026-12-04 17:47:15,315 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp/data/ir_action_data.xml
+2026-12-04 17:47:15,322 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp/views/res_users_views.xml
+2026-12-04 17:47:15,379 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp/views/templates.xml
+2026-12-04 17:47:15,385 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp/wizard/auth_totp_wizard_views.xml
+2026-12-04 17:47:15,463 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module auth_totp loaded in 0.30s, 218 queries (+218 other)
+2026-12-04 17:47:15,463 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module barcodes (7/69)
+2026-12-04 17:47:15,474 18291 INFO eid_odoo_sh_verify odoo.registry: module barcodes: creating or updating database tables
+2026-12-04 17:47:15,537 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading barcodes/data/barcodes_data.xml
+2026-12-04 17:47:15,545 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading barcodes/views/barcodes_view.xml
+2026-12-04 17:47:15,568 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading barcodes/security/ir.model.access.csv
+2026-12-04 17:47:15,602 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module barcodes loaded in 0.14s, 150 queries (+150 other)
+2026-12-04 17:47:15,603 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module base_import (8/69)
+2026-12-04 17:47:15,645 18291 INFO eid_odoo_sh_verify odoo.registry: module base_import: creating or updating database tables
+2026-12-04 17:47:16,165 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_import/security/base_import_security.xml
+2026-12-04 17:47:16,172 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_import/security/ir.model.access.csv
+2026-12-04 17:47:16,188 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module base_import loaded in 0.59s, 987 queries (+987 other)
+2026-12-04 17:47:16,188 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module base_import_module (9/69)
+2026-12-04 17:47:16,206 18291 INFO eid_odoo_sh_verify odoo.registry: module base_import_module: creating or updating database tables
+2026-12-04 17:47:16,283 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_import_module/security/ir.model.access.csv
+2026-12-04 17:47:16,291 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_import_module/views/base_import_module_view.xml
+2026-12-04 17:47:16,317 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_import_module/views/ir_module_views.xml
+2026-12-04 17:47:16,372 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module base_import_module loaded in 0.18s, 172 queries (+172 other)
+2026-12-04 17:47:16,372 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module base_setup (10/69)
+2026-12-04 17:47:16,384 18291 INFO eid_odoo_sh_verify odoo.registry: module base_setup: creating or updating database tables
+2026-12-04 17:47:16,428 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_setup/data/base_setup_data.xml
+2026-12-04 17:47:16,432 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_setup/views/res_config_settings_views.xml
+2026-12-04 17:47:16,464 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_setup/views/res_partner_views.xml
+2026-12-04 17:47:16,488 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module base_setup loaded in 0.12s, 152 queries (+152 other)
+2026-12-04 17:47:16,488 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module bus (11/69)
+2026-12-04 17:47:16,518 18291 INFO eid_odoo_sh_verify odoo.registry: module bus: creating or updating database tables
+2026-12-04 17:47:16,609 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading bus/security/ir.model.access.csv
+2026-12-04 17:47:16,631 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module bus loaded in 0.14s, 159 queries (+159 other)
+2026-12-04 17:47:16,631 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module http_routing (12/69)
+2026-12-04 17:47:16,635 18291 INFO eid_odoo_sh_verify odoo.registry: module http_routing: creating or updating database tables
+2026-12-04 17:47:16,654 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading http_routing/views/http_routing_template.xml
+2026-12-04 17:47:16,695 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading http_routing/views/res_lang_views.xml
+2026-12-04 17:47:16,724 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module http_routing loaded in 0.09s, 114 queries (+114 other)
+2026-12-04 17:47:16,724 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module onboarding (13/69)
+2026-12-04 17:47:16,733 18291 INFO eid_odoo_sh_verify odoo.registry: module onboarding: creating or updating database tables
+2026-12-04 17:47:16,856 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading onboarding/views/onboarding_templates.xml
+2026-12-04 17:47:16,870 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading onboarding/views/onboarding_views.xml
+2026-12-04 17:47:16,896 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading onboarding/views/onboarding_menus.xml
+2026-12-04 17:47:16,904 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading onboarding/security/ir.model.access.csv
+2026-12-04 17:47:17,082 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module onboarding loaded in 0.36s, 246 queries (+246 other)
+2026-12-04 17:47:17,082 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module resource (14/69)
+2026-12-04 17:47:17,112 18291 INFO eid_odoo_sh_verify odoo.registry: module resource: creating or updating database tables
+2026-12-04 17:47:17,273 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading resource/data/resource_data.xml
+2026-12-04 17:47:17,297 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading resource/security/ir.model.access.csv
+2026-12-04 17:47:17,310 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading resource/security/resource_security.xml
+2026-12-04 17:47:17,335 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading resource/views/resource_resource_views.xml
+2026-12-04 17:47:17,362 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading resource/views/res_company_views.xml
+2026-12-04 17:47:17,371 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading resource/views/resource_calendar_leaves_views.xml
+2026-12-04 17:47:17,397 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading resource/views/resource_calendar_attendance_views.xml
+2026-12-04 17:47:17,408 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading resource/views/resource_calendar_views.xml
+2026-12-04 17:47:17,432 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading resource/views/menuitems.xml
+2026-12-04 17:47:17,464 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module resource loaded in 0.38s, 425 queries (+425 other)
+2026-12-04 17:47:17,464 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module utm (15/69)
+2026-12-04 17:47:17,474 18291 INFO eid_odoo_sh_verify odoo.registry: module utm: creating or updating database tables
+2026-12-04 17:47:17,598 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading utm/data/utm_medium_data.xml
+2026-12-04 17:47:17,627 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading utm/data/utm_source_data.xml
+2026-12-04 17:47:17,646 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading utm/data/utm_stage_data.xml
+2026-12-04 17:47:17,649 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading utm/data/utm_tag_data.xml
+2026-12-04 17:47:17,654 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading utm/views/utm_campaign_views.xml
+2026-12-04 17:47:17,685 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading utm/views/utm_medium_views.xml
+2026-12-04 17:47:17,702 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading utm/views/utm_source_views.xml
+2026-12-04 17:47:17,716 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading utm/views/utm_stage_views.xml
+2026-12-04 17:47:17,732 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading utm/views/utm_tag_views.xml
+2026-12-04 17:47:17,741 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading utm/views/utm_menus.xml
+2026-12-04 17:47:17,768 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading utm/security/ir.model.access.csv
+2026-12-04 17:47:17,798 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module utm loaded in 0.33s, 410 queries (+410 other)
+2026-12-04 17:47:17,798 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module web_tour (16/69)
+2026-12-04 17:47:17,808 18291 INFO eid_odoo_sh_verify odoo.registry: module web_tour: creating or updating database tables
+2026-12-04 17:47:17,812 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.users.tour_enabled
+2026-12-04 17:47:17,897 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web_tour/security/ir.model.access.csv
+2026-12-04 17:47:17,905 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web_tour/views/tour_views.xml
+2026-12-04 17:47:17,950 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module web_tour loaded in 0.15s, 180 queries (+180 other)
+2026-12-04 17:47:17,950 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module auth_passkey (17/69)
+2026-12-04 17:47:18,007 18291 INFO eid_odoo_sh_verify odoo.registry: module auth_passkey: creating or updating database tables
+2026-12-04 17:47:18,093 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_passkey/views/auth_passkey_key_views.xml
+2026-12-04 17:47:18,119 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_passkey/views/auth_passkey_login_templates.xml
+2026-12-04 17:47:18,138 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_passkey/views/res_users_identitycheck_views.xml
+2026-12-04 17:47:18,149 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_passkey/views/res_users_views.xml
+2026-12-04 17:47:18,168 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_passkey/security/ir.model.access.csv
+2026-12-04 17:47:18,177 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_passkey/security/security.xml
+2026-12-04 17:47:18,207 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module auth_passkey loaded in 0.26s, 218 queries (+218 other)
+2026-12-04 17:47:18,207 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module barcodes_gs1_nomenclature (18/69)
+2026-12-04 17:47:18,215 18291 INFO eid_odoo_sh_verify odoo.registry: module barcodes_gs1_nomenclature: creating or updating database tables
+2026-12-04 17:47:18,260 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading barcodes_gs1_nomenclature/data/barcodes_gs1_rules.xml
+2026-12-04 17:47:18,319 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading barcodes_gs1_nomenclature/views/barcodes_view.xml
+2026-12-04 17:47:18,362 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module barcodes_gs1_nomenclature loaded in 0.16s, 197 queries (+197 other)
+2026-12-04 17:47:18,363 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module html_editor (19/69)
+2026-12-04 17:47:18,503 18291 INFO eid_odoo_sh_verify odoo.registry: module html_editor: creating or updating database tables
+2026-12-04 17:47:19,075 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading html_editor/security/ir.model.access.csv
+2026-12-04 17:47:19,098 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module html_editor loaded in 0.74s, 1173 queries (+1173 other)
+2026-12-04 17:47:19,099 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module iap (20/69)
+2026-12-04 17:47:19,104 18291 INFO eid_odoo_sh_verify odoo.registry: module iap: creating or updating database tables
+2026-12-04 17:47:19,186 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading iap/data/services.xml
+2026-12-04 17:47:19,192 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading iap/security/ir.model.access.csv
+2026-12-04 17:47:19,201 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading iap/security/ir_rule.xml
+2026-12-04 17:47:19,209 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading iap/views/iap_views.xml
+2026-12-04 17:47:19,238 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading iap/views/res_config_settings.xml
+2026-12-04 17:47:19,269 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module iap loaded in 0.17s, 185 queries (+185 other)
+2026-12-04 17:47:19,269 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module mail (21/69)
+2026-12-04 17:47:19,347 18291 INFO eid_odoo_sh_verify odoo.registry: module mail: creating or updating database tables
+2026-12-04 17:47:19,748 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.partner_ids
+2026-12-04 17:47:19,749 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.activity_user_id
+2026-12-04 17:47:19,749 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.activity_type_id
+2026-12-04 17:47:19,749 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.template_id
+2026-12-04 17:47:19,749 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.activity_date_deadline_range
+2026-12-04 17:47:19,750 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.activity_summary
+2026-12-04 17:47:19,750 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.followers_type
+2026-12-04 17:47:19,750 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.followers_partner_field_name
+2026-12-04 17:47:19,750 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.mail_post_method
+2026-12-04 17:47:19,750 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.activity_date_deadline_range_type
+2026-12-04 17:47:19,750 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.activity_user_type
+2026-12-04 17:47:19,750 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.activity_user_field_name
+2026-12-04 17:47:19,750 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.activity_note
+2026-12-04 17:47:19,750 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.mail_post_autofollow
+2026-12-04 17:47:19,825 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.users.notification_type
+2026-12-04 17:47:19,909 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.partner.email_normalized
+2026-12-04 17:47:21,501 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/mail_groups.xml
+2026-12-04 17:47:21,526 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/wizard/mail_activity_schedule_views.xml
+2026-12-04 17:47:21,540 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/wizard/mail_blacklist_remove_views.xml
+2026-12-04 17:47:21,547 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/wizard/mail_compose_message_views.xml
+2026-12-04 17:47:21,570 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/wizard/mail_template_preview_views.xml
+2026-12-04 17:47:21,581 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/wizard/mail_followers_edit_views.xml
+2026-12-04 17:47:21,594 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/wizard/mail_template_reset_views.xml
+2026-12-04 17:47:21,605 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/fetchmail_views.xml
+2026-12-04 17:47:21,626 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/ir_cron_views.xml
+2026-12-04 17:47:21,638 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/ir_filters_views.xml
+2026-12-04 17:47:21,661 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/ir_mail_server_views.xml
+2026-12-04 17:47:21,672 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_message_subtype_views.xml
+2026-12-04 17:47:21,694 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_tracking_value_views.xml
+2026-12-04 17:47:21,710 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_notification_views.xml
+2026-12-04 17:47:21,725 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_message_views.xml
+2026-12-04 17:47:21,758 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_message_schedule_views.xml
+2026-12-04 17:47:21,784 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_mail_views.xml
+2026-12-04 17:47:21,811 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_followers_views.xml
+2026-12-04 17:47:21,826 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_ice_server_views.xml
+2026-12-04 17:47:21,847 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/discuss_channel_member_views.xml
+2026-12-04 17:47:21,860 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/discuss_channel_rtc_session_views.xml
+2026-12-04 17:47:21,877 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_link_preview_views.xml
+2026-12-04 17:47:21,899 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/discuss/discuss_gif_favorite_views.xml
+2026-12-04 17:47:21,912 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/discuss_channel_views.xml
+2026-12-04 17:47:21,944 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_canned_response_views.xml
+2026-12-04 17:47:21,969 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/res_role_views.xml
+2026-12-04 17:47:21,986 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_activity_views.xml
+2026-12-04 17:47:22,087 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_activity_plan_views.xml
+2026-12-04 17:47:22,131 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_activity_plan_template_views.xml
+2026-12-04 17:47:22,142 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/res_config_settings_views.xml
+2026-12-04 17:47:22,165 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/ir_config_parameter_data.xml
+2026-12-04 17:47:22,170 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/res_partner_data.xml
+2026-12-04 17:47:22,248 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/mail_message_subtype_data.xml
+2026-12-04 17:47:22,258 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/mail_templates_chatter.xml
+2026-12-04 17:47:22,278 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/mail_templates_email_layouts.xml
+2026-12-04 17:47:22,302 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/mail_templates_mailgateway.xml
+2026-12-04 17:47:22,323 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/discuss_channel_data.xml
+2026-12-04 17:47:22,380 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/mail_activity_type_data.xml
+2026-12-04 17:47:22,396 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/security_notifications_templates.xml
+2026-12-04 17:47:22,402 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/ir_cron_data.xml
+2026-12-04 17:47:22,528 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/ir_actions_client.xml
+2026-12-04 17:47:22,534 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/security/mail_security.xml
+2026-12-04 17:47:22,700 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/security/ir.model.access.csv
+2026-12-04 17:47:22,752 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/discuss_public_templates.xml
+2026-12-04 17:47:22,759 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_alias_domain_views.xml
+2026-12-04 17:47:22,776 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_alias_views.xml
+2026-12-04 17:47:22,797 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_gateway_allowed_views.xml
+2026-12-04 17:47:22,809 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_guest_views.xml
+2026-12-04 17:47:22,822 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_message_reaction_views.xml
+2026-12-04 17:47:22,836 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_templates_public.xml
+2026-12-04 17:47:22,844 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/res_users_views.xml
+2026-12-04 17:47:22,874 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/res_users_settings_views.xml
+2026-12-04 17:47:22,890 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_template_views.xml
+2026-12-04 17:47:22,915 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/ir_actions_server_views.xml
+2026-12-04 17:47:22,935 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/ir_model_views.xml
+2026-12-04 17:47:22,973 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/res_partner_views.xml
+2026-12-04 17:47:23,025 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_blacklist_views.xml
+2026-12-04 17:47:23,043 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_menus.xml
+2026-12-04 17:47:23,210 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/discuss/discuss_menus.xml
+2026-12-04 17:47:23,216 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/discuss/discuss_call_history_views.xml
+2026-12-04 17:47:23,235 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/res_company_views.xml
+2026-12-04 17:47:23,250 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/views/mail_scheduled_message_views.xml
+2026-12-04 17:47:23,261 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/mail_canned_response_data.xml
+2026-12-04 17:47:23,271 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/mail_templates_invite.xml
+2026-12-04 17:47:23,285 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail/data/web_tour_tour.xml
+2026-12-04 17:47:23,343 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module mail loaded in 4.07s, 5123 queries (+5124 other)
+2026-12-04 17:47:23,344 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module web_unsplash (22/69)
+2026-12-04 17:47:23,363 18291 INFO eid_odoo_sh_verify odoo.registry: module web_unsplash: creating or updating database tables
+2026-12-04 17:47:23,410 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading web_unsplash/views/res_config_settings_view.xml
+2026-12-04 17:47:23,448 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module web_unsplash loaded in 0.10s, 101 queries (+101 other)
+2026-12-04 17:47:23,449 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module analytic (23/69)
+2026-12-04 17:47:23,463 18291 INFO eid_odoo_sh_verify odoo.registry: module analytic: creating or updating database tables
+2026-12-04 17:47:23,683 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading analytic/security/analytic_security.xml
+2026-12-04 17:47:23,707 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading analytic/security/ir.model.access.csv
+2026-12-04 17:47:23,723 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading analytic/views/analytic_line_views.xml
+2026-12-04 17:47:23,766 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading analytic/views/analytic_account_views.xml
+2026-12-04 17:47:23,797 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading analytic/views/analytic_plan_views.xml
+2026-12-04 17:47:23,817 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading analytic/views/analytic_distribution_model_views.xml
+2026-12-04 17:47:23,830 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading analytic/data/analytic_data.xml
+2026-12-04 17:47:23,932 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module analytic loaded in 0.48s, 424 queries (+424 other)
+2026-12-04 17:47:23,932 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module auth_signup (24/69)
+2026-12-04 17:47:23,954 18291 INFO eid_odoo_sh_verify odoo.registry: module auth_signup: creating or updating database tables
+2026-12-04 17:47:24,032 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_signup/data/ir_config_parameter_data.xml
+2026-12-04 17:47:24,037 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_signup/data/ir_cron_data.xml
+2026-12-04 17:47:24,062 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_signup/data/mail_template_data.xml
+2026-12-04 17:47:24,155 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_signup/views/res_config_settings_views.xml
+2026-12-04 17:47:24,174 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_signup/views/res_users_views.xml
+2026-12-04 17:47:24,203 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_signup/views/auth_signup_login_templates.xml
+2026-12-04 17:47:24,226 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_signup/views/auth_signup_templates_email.xml
+2026-12-04 17:47:24,236 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_signup/views/webclient_templates.xml
+2026-12-04 17:47:24,288 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module auth_signup loaded in 0.36s, 253 queries (+253 other)
+2026-12-04 17:47:24,288 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module auth_totp_mail (25/69)
+2026-12-04 17:47:24,304 18291 INFO eid_odoo_sh_verify odoo.registry: module auth_totp_mail: creating or updating database tables
+2026-12-04 17:47:24,352 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp_mail/data/ir_action_data.xml
+2026-12-04 17:47:24,386 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp_mail/data/mail_template_data.xml
+2026-12-04 17:47:24,429 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp_mail/data/security_notifications_template.xml
+2026-12-04 17:47:24,436 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp_mail/views/res_config_settings_views.xml
+2026-12-04 17:47:24,454 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp_mail/views/res_users_views.xml
+2026-12-04 17:47:24,474 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp_mail/views/templates.xml
+2026-12-04 17:47:24,501 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module auth_totp_mail loaded in 0.21s, 189 queries (+189 other)
+2026-12-04 17:47:24,501 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module base_install_request (26/69)
+2026-12-04 17:47:24,509 18291 INFO eid_odoo_sh_verify odoo.registry: module base_install_request: creating or updating database tables
+2026-12-04 17:47:24,581 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_install_request/security/ir.model.access.csv
+2026-12-04 17:47:24,591 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_install_request/wizard/base_module_install_request_views.xml
+2026-12-04 17:47:24,610 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_install_request/data/mail_template_data.xml
+2026-12-04 17:47:24,616 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_install_request/data/mail_templates_module_install.xml
+2026-12-04 17:47:24,621 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading base_install_request/views/ir_module_module_views.xml
+2026-12-04 17:47:24,647 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module base_install_request loaded in 0.15s, 154 queries (+154 other)
+2026-12-04 17:47:24,647 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module google_gmail (27/69)
+2026-12-04 17:47:24,665 18291 INFO eid_odoo_sh_verify odoo.registry: module google_gmail: creating or updating database tables
+2026-12-04 17:47:24,730 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading google_gmail/views/fetchmail_server_views.xml
+2026-12-04 17:47:24,746 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading google_gmail/views/ir_mail_server_views.xml
+2026-12-04 17:47:24,758 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading google_gmail/views/res_config_settings_views.xml
+2026-12-04 17:47:24,779 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading google_gmail/views/templates.xml
+2026-12-04 17:47:24,793 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module google_gmail loaded in 0.15s, 153 queries (+153 other)
+2026-12-04 17:47:24,793 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module iap_mail (28/69)
+2026-12-04 17:47:24,799 18291 INFO eid_odoo_sh_verify odoo.registry: module iap_mail: creating or updating database tables
+2026-12-04 17:47:24,830 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading iap_mail/data/mail_templates.xml
+2026-12-04 17:47:24,844 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading iap_mail/views/iap_views.xml
+2026-12-04 17:47:24,865 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module iap_mail loaded in 0.07s, 70 queries (+70 other)
+2026-12-04 17:47:24,865 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module mail_bot (29/69)
+2026-12-04 17:47:24,879 18291 INFO eid_odoo_sh_verify odoo.registry: module mail_bot: creating or updating database tables
+2026-12-04 17:47:24,929 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail_bot/views/res_users_views.xml
+2026-12-04 17:47:24,948 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading mail_bot/data/mailbot_data.xml
+2026-12-04 17:47:24,962 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module mail_bot loaded in 0.10s, 109 queries (+109 other)
+2026-12-04 17:47:24,962 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module microsoft_outlook (30/69)
+2026-12-04 17:47:24,979 18291 INFO eid_odoo_sh_verify odoo.registry: module microsoft_outlook: creating or updating database tables
+2026-12-04 17:47:25,042 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading microsoft_outlook/views/fetchmail_server_views.xml
+2026-12-04 17:47:25,060 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading microsoft_outlook/views/ir_mail_server_views.xml
+2026-12-04 17:47:25,074 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading microsoft_outlook/views/res_config_settings_views.xml
+2026-12-04 17:47:25,097 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading microsoft_outlook/views/templates.xml
+2026-12-04 17:47:25,114 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module microsoft_outlook loaded in 0.15s, 156 queries (+156 other)
+2026-12-04 17:47:25,114 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module phone_validation (31/69)
+2026-12-04 17:47:25,208 18291 INFO eid_odoo_sh_verify odoo.registry: module phone_validation: creating or updating database tables
+2026-12-04 17:47:25,221 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.partner.phone_sanitized
+2026-12-04 17:47:25,931 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading phone_validation/security/ir.model.access.csv
+2026-12-04 17:47:25,940 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading phone_validation/views/phone_blacklist_views.xml
+2026-12-04 17:47:25,968 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading phone_validation/views/res_partner_views.xml
+2026-12-04 17:47:25,979 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading phone_validation/wizard/phone_blacklist_remove_view.xml
+2026-12-04 17:47:25,999 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module phone_validation loaded in 0.89s, 1806 queries (+1806 other)
+2026-12-04 17:47:25,999 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module privacy_lookup (32/69)
+2026-12-04 17:47:26,019 18291 INFO eid_odoo_sh_verify odoo.registry: module privacy_lookup: creating or updating database tables
+2026-12-04 17:47:26,126 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading privacy_lookup/wizard/privacy_lookup_wizard_views.xml
+2026-12-04 17:47:26,178 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading privacy_lookup/views/privacy_log_views.xml
+2026-12-04 17:47:26,200 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading privacy_lookup/security/ir.model.access.csv
+2026-12-04 17:47:26,217 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading privacy_lookup/data/ir_actions_server_data.xml
+2026-12-04 17:47:26,262 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module privacy_lookup loaded in 0.26s, 294 queries (+294 other)
+2026-12-04 17:47:26,263 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module product (33/69)
+2026-12-04 17:47:26,319 18291 INFO eid_odoo_sh_verify odoo.registry: module product: creating or updating database tables
+2026-12-04 17:47:26,968 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/data/product_data.xml
+2026-12-04 17:47:26,998 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/security/product_security.xml
+2026-12-04 17:47:27,080 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/security/ir.model.access.csv
+2026-12-04 17:47:27,101 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/wizard/product_label_layout_views.xml
+2026-12-04 17:47:27,114 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/wizard/update_product_attribute_value_views.xml
+2026-12-04 17:47:27,120 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/product_tag_views.xml
+2026-12-04 17:47:27,134 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/product_views.xml
+2026-12-04 17:47:27,249 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/res_config_settings_views.xml
+2026-12-04 17:47:27,265 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/product_attribute_views.xml
+2026-12-04 17:47:27,302 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/product_attribute_value_views.xml
+2026-12-04 17:47:27,307 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/product_category_views.xml
+2026-12-04 17:47:27,325 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/product_combo_views.xml
+2026-12-04 17:47:27,342 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/product_document_views.xml
+2026-12-04 17:47:27,362 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/product_pricelist_item_views.xml
+2026-12-04 17:47:27,394 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/product_pricelist_views.xml
+2026-12-04 17:47:27,416 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/product_supplierinfo_views.xml
+2026-12-04 17:47:27,439 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/product_template_attribute_line_views.xml
+2026-12-04 17:47:27,445 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/product_template_views.xml
+2026-12-04 17:47:27,503 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/res_country_group_views.xml
+2026-12-04 17:47:27,513 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/res_partner_views.xml
+2026-12-04 17:47:27,527 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/views/uom_views.xml
+2026-12-04 17:47:27,548 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/report/product_reports.xml
+2026-12-04 17:47:27,570 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/report/product_product_templates.xml
+2026-12-04 17:47:27,603 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/report/product_template_templates.xml
+2026-12-04 17:47:27,621 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/report/product_packaging.xml
+2026-12-04 17:47:27,626 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading product/report/product_pricelist_report_templates.xml
+2026-12-04 17:47:27,685 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module product loaded in 1.42s, 1636 queries (+1636 other)
+2026-12-04 17:47:27,685 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module resource_mail (34/69)
+2026-12-04 17:47:27,695 18291 INFO eid_odoo_sh_verify odoo.registry: module resource_mail: creating or updating database tables
+2026-12-04 17:47:27,742 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module resource_mail loaded in 0.06s, 36 queries (+36 other)
+2026-12-04 17:47:27,743 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module sales_team (35/69)
+2026-12-04 17:47:27,758 18291 INFO eid_odoo_sh_verify odoo.registry: module sales_team: creating or updating database tables
+2026-12-04 17:47:27,784 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.users.sale_team_id
+2026-12-04 17:47:27,885 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sales_team/security/sales_team_security.xml
+2026-12-04 17:47:27,934 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sales_team/security/ir.model.access.csv
+2026-12-04 17:47:27,943 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sales_team/data/crm_team_data.xml
+2026-12-04 17:47:27,981 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sales_team/views/crm_tag_views.xml
+2026-12-04 17:47:27,994 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sales_team/views/crm_team_views.xml
+2026-12-04 17:47:28,029 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sales_team/views/crm_team_member_views.xml
+2026-12-04 17:47:28,063 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sales_team/views/mail_activity_views.xml
+2026-12-04 17:47:28,082 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module sales_team loaded in 0.34s, 368 queries (+368 other)
+2026-12-04 17:47:28,083 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module partner_autocomplete (36/69)
+2026-12-04 17:47:28,138 18291 INFO eid_odoo_sh_verify odoo.registry: module partner_autocomplete: creating or updating database tables
+2026-12-04 17:47:28,220 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading partner_autocomplete/views/res_company_views.xml
+2026-12-04 17:47:28,235 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading partner_autocomplete/views/res_config_settings_views.xml
+2026-12-04 17:47:28,248 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading partner_autocomplete/data/iap_service_data.xml
+2026-12-04 17:47:28,262 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module partner_autocomplete loaded in 0.18s, 142 queries (+142 other)
+2026-12-04 17:47:28,262 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module portal (37/69)
+2026-12-04 17:47:28,314 18291 INFO eid_odoo_sh_verify odoo.registry: module portal: creating or updating database tables
+2026-12-04 17:47:28,571 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading portal/security/ir.model.access.csv
+2026-12-04 17:47:28,578 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading portal/data/mail_templates.xml
+2026-12-04 17:47:28,585 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading portal/views/address_templates.xml
+2026-12-04 17:47:28,614 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading portal/views/mail_templates_public.xml
+2026-12-04 17:47:28,621 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading portal/views/portal_templates.xml
+2026-12-04 17:47:28,729 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading portal/views/res_config_settings_views.xml
+2026-12-04 17:47:28,754 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading portal/wizard/portal_share_views.xml
+2026-12-04 17:47:28,769 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading portal/wizard/portal_wizard_views.xml
+2026-12-04 17:47:28,821 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module portal loaded in 0.56s, 612 queries (+612 other)
+2026-12-04 17:47:28,822 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module sms (38/69)
+2026-12-04 17:47:28,927 18291 INFO eid_odoo_sh_verify odoo.registry: module sms: creating or updating database tables
+2026-12-04 17:47:28,935 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.sms_template_id
+2026-12-04 17:47:28,935 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of ir.actions.server.sms_method
+2026-12-04 17:47:29,976 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/data/iap_service_data.xml
+2026-12-04 17:47:29,981 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/data/ir_cron_data.xml
+2026-12-04 17:47:30,006 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/wizard/sms_account_code_views.xml
+2026-12-04 17:47:30,022 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/wizard/sms_account_phone_views.xml
+2026-12-04 17:47:30,029 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/wizard/sms_account_sender_views.xml
+2026-12-04 17:47:30,035 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/wizard/sms_composer_views.xml
+2026-12-04 17:47:30,047 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/wizard/sms_template_preview_views.xml
+2026-12-04 17:47:30,056 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/wizard/sms_template_reset_views.xml
+2026-12-04 17:47:30,065 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/views/ir_actions_server_views.xml
+2026-12-04 17:47:30,081 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/views/mail_notification_views.xml
+2026-12-04 17:47:30,096 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/views/res_config_settings_views.xml
+2026-12-04 17:47:30,113 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/views/res_partner_views.xml
+2026-12-04 17:47:30,134 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/views/iap_account_views.xml
+2026-12-04 17:47:30,147 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/views/sms_sms_views.xml
+2026-12-04 17:47:30,176 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/views/sms_template_views.xml
+2026-12-04 17:47:30,195 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/security/ir.model.access.csv
+2026-12-04 17:47:30,219 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sms/security/sms_security.xml
+2026-12-04 17:47:30,248 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module sms loaded in 1.43s, 2438 queries (+2438 other)
+2026-12-04 17:47:30,248 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module snailmail (39/69)
+2026-12-04 17:47:30,366 18291 INFO eid_odoo_sh_verify odoo.registry: module snailmail: creating or updating database tables
+2026-12-04 17:47:30,596 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading snailmail/data/iap_service_data.xml
+2026-12-04 17:47:30,601 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading snailmail/data/snailmail_data.xml
+2026-12-04 17:47:30,627 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading snailmail/views/report_assets.xml
+2026-12-04 17:47:30,641 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading snailmail/views/snailmail_views.xml
+2026-12-04 17:47:30,662 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading snailmail/security/ir.model.access.csv
+2026-12-04 17:47:30,692 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module snailmail loaded in 0.44s, 478 queries (+478 other)
+2026-12-04 17:47:30,692 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module auth_passkey_portal (40/69)
+2026-12-04 17:47:30,705 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_passkey_portal/views/templates.xml
+2026-12-04 17:47:30,741 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module auth_passkey_portal loaded in 0.05s, 22 queries (+22 other)
+2026-12-04 17:47:30,741 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module auth_totp_portal (41/69)
+2026-12-04 17:47:30,756 18291 INFO eid_odoo_sh_verify odoo.registry: module auth_totp_portal: creating or updating database tables
+2026-12-04 17:47:30,786 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp_portal/security/security.xml
+2026-12-04 17:47:30,800 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading auth_totp_portal/views/templates.xml
+2026-12-04 17:47:30,821 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module auth_totp_portal loaded in 0.08s, 70 queries (+70 other)
+2026-12-04 17:47:30,821 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module digest (42/69)
+2026-12-04 17:47:30,840 18291 INFO eid_odoo_sh_verify odoo.registry: module digest: creating or updating database tables
+2026-12-04 17:47:30,950 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading digest/security/ir.model.access.csv
+2026-12-04 17:47:30,958 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading digest/data/digest_data.xml
+2026-12-04 17:47:30,978 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading digest/data/digest_tips_data.xml
+2026-12-04 17:47:30,996 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading digest/data/ir_cron_data.xml
+2026-12-04 17:47:31,026 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading digest/data/res_config_settings_data.xml
+2026-12-04 17:47:31,033 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading digest/views/digest_views.xml
+2026-12-04 17:47:31,083 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading digest/views/digest_templates.xml
+2026-12-04 17:47:31,089 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading digest/views/res_config_settings_views.xml
+2026-12-04 17:47:31,151 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module digest loaded in 0.33s, 326 queries (+326 other)
+2026-12-04 17:47:31,151 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module payment (43/69)
+2026-12-04 17:47:31,202 18291 INFO eid_odoo_sh_verify odoo.registry: module payment: creating or updating database tables
+2026-12-04 17:47:31,535 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/data/ir_actions_server_data.xml
+2026-12-04 17:47:31,560 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/data/payment_method_data.xml
+2026-12-04 17:47:33,429 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/data/payment_provider_data.xml
+2026-12-04 17:47:33,709 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/data/payment_cron.xml
+2026-12-04 17:47:33,728 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/views/express_checkout_templates.xml
+2026-12-04 17:47:33,734 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/views/payment_form_templates.xml
+2026-12-04 17:47:33,804 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/views/portal_templates.xml
+2026-12-04 17:47:33,841 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/views/payment_provider_views.xml
+2026-12-04 17:47:33,888 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/views/payment_method_views.xml
+2026-12-04 17:47:33,911 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/views/payment_transaction_views.xml
+2026-12-04 17:47:33,943 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/views/payment_token_views.xml
+2026-12-04 17:47:33,963 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/views/res_partner_views.xml
+2026-12-04 17:47:33,977 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/security/ir.model.access.csv
+2026-12-04 17:47:34,600 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/security/payment_security.xml
+2026-12-04 17:47:34,629 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/wizards/payment_capture_wizard_views.xml
+2026-12-04 17:47:34,637 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading payment/wizards/payment_link_wizard_views.xml
+2026-12-04 17:47:34,681 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module payment loaded in 3.53s, 2515 queries (+2515 other)
+2026-12-04 17:47:34,681 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module spreadsheet (44/69)
+2026-12-04 17:47:34,700 18291 INFO eid_odoo_sh_verify odoo.registry: module spreadsheet: creating or updating database tables
+2026-12-04 17:47:34,761 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading spreadsheet/views/public_readonly_spreadsheet_templates.xml
+2026-12-04 17:47:34,781 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module spreadsheet loaded in 0.10s, 93 queries (+93 other)
+2026-12-04 17:47:34,781 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module account (45/69)
+2026-12-04 17:47:34,973 18291 INFO eid_odoo_sh_verify odoo.registry: module account: creating or updating database tables
+2026-12-04 17:47:35,166 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.company.domestic_fiscal_position_id
+2026-12-04 17:47:35,166 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.company.account_fiscal_country_id
+2026-12-04 17:47:35,167 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.company.invoice_terms_html
+2026-12-04 17:47:35,167 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.company.account_storno
+2026-12-04 17:47:37,164 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/security/account_security.xml
+2026-12-04 17:47:37,359 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/security/ir.model.access.csv
+2026-12-04 17:47:37,412 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/data/account_data.xml
+2026-12-04 17:47:37,485 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/data/digest_data.xml
+2026-12-04 17:47:37,492 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_report.xml
+2026-12-04 17:47:37,510 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/data/mail_template_data.xml
+2026-12-04 17:47:37,549 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/data/onboarding_data.xml
+2026-12-04 17:47:37,574 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/data/account_tour.xml
+2026-12-04 17:47:37,578 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/data/ir_sequence.xml
+2026-12-04 17:47:37,582 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/data/res_country_group.xml
+2026-12-04 17:47:37,597 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_payment_view.xml
+2026-12-04 17:47:37,664 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/account_automatic_entry_wizard_views.xml
+2026-12-04 17:47:37,675 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/account_autopost_bills_wizard.xml
+2026-12-04 17:47:37,683 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/account_unreconcile_view.xml
+2026-12-04 17:47:37,693 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/account_move_reversal_view.xml
+2026-12-04 17:47:37,703 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/account_resequence_views.xml
+2026-12-04 17:47:37,716 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/account_payment_register_views.xml
+2026-12-04 17:47:37,729 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_move_views.xml
+2026-12-04 17:47:38,317 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/setup_wizards_view.xml
+2026-12-04 17:47:38,340 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_account_views.xml
+2026-12-04 17:47:38,375 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_group_views.xml
+2026-12-04 17:47:38,389 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_journal_views.xml
+2026-12-04 17:47:38,478 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_account_tag_views.xml
+2026-12-04 17:47:38,496 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_bank_statement_views.xml
+2026-12-04 17:47:38,527 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_reconcile_model_views.xml
+2026-12-04 17:47:38,553 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_tax_views.xml
+2026-12-04 17:47:38,621 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_full_reconcile_views.xml
+2026-12-04 17:47:38,629 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_payment_term_views.xml
+2026-12-04 17:47:38,657 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_payment_method.xml
+2026-12-04 17:47:38,666 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/res_partner_bank_views.xml
+2026-12-04 17:47:38,688 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/report_statement.xml
+2026-12-04 17:47:38,702 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/terms_template.xml
+2026-12-04 17:47:38,715 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/account_validate_move_view.xml
+2026-12-04 17:47:38,735 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/res_company_views.xml
+2026-12-04 17:47:38,763 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/product_view.xml
+2026-12-04 17:47:38,823 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_analytic_plan_views.xml
+2026-12-04 17:47:38,836 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_analytic_account_views.xml
+2026-12-04 17:47:38,854 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_analytic_distribution_model_views.xml
+2026-12-04 17:47:38,872 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_analytic_line_views.xml
+2026-12-04 17:47:38,908 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/report_invoice.xml
+2026-12-04 17:47:38,946 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/report/account_invoice_report_view.xml
+2026-12-04 17:47:38,986 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_cash_rounding_view.xml
+2026-12-04 17:47:39,003 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/ir_actions_views.xml
+2026-12-04 17:47:39,014 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/ir_module_views.xml
+2026-12-04 17:47:39,027 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/base_document_layout_views.xml
+2026-12-04 17:47:39,040 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/res_config_settings_views.xml
+2026-12-04 17:47:39,089 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/partner_view.xml
+2026-12-04 17:47:39,172 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_journal_dashboard_view.xml
+2026-12-04 17:47:39,194 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_portal_templates.xml
+2026-12-04 17:47:39,241 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/report_payment_receipt_templates.xml
+2026-12-04 17:47:39,251 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/data/service_cron.xml
+2026-12-04 17:47:39,281 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_incoterms_view.xml
+2026-12-04 17:47:39,300 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/data/account_incoterms_data.xml
+2026-12-04 17:47:39,319 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/digest_views.xml
+2026-12-04 17:47:39,336 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/account_move_send_wizard.xml
+2026-12-04 17:47:39,345 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/account_move_send_batch_wizard.xml
+2026-12-04 17:47:39,352 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/report/account_hash_integrity_templates.xml
+2026-12-04 17:47:39,360 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/res_currency.xml
+2026-12-04 17:47:39,372 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/res_country_group_view.xml
+2026-12-04 17:47:39,382 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_menuitem.xml
+2026-12-04 17:47:39,549 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/account_secure_entries_wizard.xml
+2026-12-04 17:47:39,563 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/mail_message_views.xml
+2026-12-04 17:47:39,582 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/accrued_orders.xml
+2026-12-04 17:47:39,591 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/bill_preview_template.xml
+2026-12-04 17:47:39,601 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/data/account_reports_data.xml
+2026-12-04 17:47:39,648 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/uom_uom_views.xml
+2026-12-04 17:47:39,659 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/product_views.xml
+2026-12-04 17:47:39,676 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/tests_shared_js_python.xml
+2026-12-04 17:47:39,681 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/account_lock_exception_views.xml
+2026-12-04 17:47:39,690 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/views/report_templates.xml
+2026-12-04 17:47:39,712 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/wizard/account_merge_wizard_views.xml
+2026-12-04 17:47:39,727 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account/data/ir_config_parameter_data.xml
+2026-12-04 17:47:39,953 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module account loaded in 5.17s, 5807 queries (+5807 other)
+2026-12-04 17:47:39,953 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module spreadsheet_dashboard (46/69)
+2026-12-04 17:47:39,970 18291 INFO eid_odoo_sh_verify odoo.registry: module spreadsheet_dashboard: creating or updating database tables
+2026-12-04 17:47:40,131 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading spreadsheet_dashboard/security/security.xml
+2026-12-04 17:47:40,184 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading spreadsheet_dashboard/security/ir.model.access.csv
+2026-12-04 17:47:40,194 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading spreadsheet_dashboard/views/spreadsheet_dashboard_views.xml
+2026-12-04 17:47:40,218 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading spreadsheet_dashboard/views/menu_views.xml
+2026-12-04 17:47:40,244 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading spreadsheet_dashboard/data/dashboard.xml
+2026-12-04 17:47:40,276 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module spreadsheet_dashboard loaded in 0.32s, 316 queries (+316 other)
+2026-12-04 17:47:40,276 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module stock (47/69)
+2026-12-04 17:47:40,411 18291 INFO eid_odoo_sh_verify odoo.registry: module stock: creating or updating database tables
+2026-12-04 17:47:42,285 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/security/stock_security.xml
+2026-12-04 17:47:42,414 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/security/ir.model.access.csv
+2026-12-04 17:47:42,456 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/data/digest_data.xml
+2026-12-04 17:47:42,462 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/data/mail_templates.xml
+2026-12-04 17:47:42,471 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/data/default_barcode_patterns.xml
+2026-12-04 17:47:42,481 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/data/stock_data.xml
+2026-12-04 17:47:42,674 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/data/stock_sequence_data.xml
+2026-12-04 17:47:42,708 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/data/stock_traceability_report_data.xml
+2026-12-04 17:47:42,711 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/report_stock_quantity.xml
+2026-12-04 17:47:42,720 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/report_stock_reception.xml
+2026-12-04 17:47:42,744 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/stock_report_views.xml
+2026-12-04 17:47:42,788 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/report_package_barcode.xml
+2026-12-04 17:47:42,816 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/report_lot_barcode.xml
+2026-12-04 17:47:42,823 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/report_location_barcode.xml
+2026-12-04 17:47:42,832 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/report_stockpicking_operations.xml
+2026-12-04 17:47:42,848 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/report_deliveryslip.xml
+2026-12-04 17:47:42,877 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/report_stockinventory.xml
+2026-12-04 17:47:42,883 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/report_stock_rule.xml
+2026-12-04 17:47:42,908 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/package_templates.xml
+2026-12-04 17:47:42,916 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/packaging_barcode.xml
+2026-12-04 17:47:42,922 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/picking_templates.xml
+2026-12-04 17:47:42,935 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/product_templates.xml
+2026-12-04 17:47:42,959 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/report/report_return_slip.xml
+2026-12-04 17:47:42,971 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/data/mail_template_data.xml
+2026-12-04 17:47:42,979 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_menu_views.xml
+2026-12-04 17:47:43,042 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_picking_return_views.xml
+2026-12-04 17:47:43,056 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_inventory_conflict.xml
+2026-12-04 17:47:43,070 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_backorder_confirmation_views.xml
+2026-12-04 17:47:43,084 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_quantity_history.xml
+2026-12-04 17:47:43,093 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_request_count.xml
+2026-12-04 17:47:43,106 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_replenishment_info.xml
+2026-12-04 17:47:43,136 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_rules_report_views.xml
+2026-12-04 17:47:43,152 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_warn_insufficient_qty_views.xml
+2026-12-04 17:47:43,172 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/product_replenish_views.xml
+2026-12-04 17:47:43,184 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/product_label_layout_views.xml
+2026-12-04 17:47:43,205 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_orderpoint_snooze_views.xml
+2026-12-04 17:47:43,222 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_package_destination_views.xml
+2026-12-04 17:47:43,235 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_inventory_adjustment_name.xml
+2026-12-04 17:47:43,250 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_inventory_warning.xml
+2026-12-04 17:47:43,262 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_label_type.xml
+2026-12-04 17:47:43,269 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_lot_label_layout.xml
+2026-12-04 17:47:43,276 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_quant_relocate.xml
+2026-12-04 17:47:43,284 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/wizard/stock_put_in_pack_views.xml
+2026-12-04 17:47:43,294 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/res_partner_views.xml
+2026-12-04 17:47:43,322 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/product_strategy_views.xml
+2026-12-04 17:47:43,353 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_lot_views.xml
+2026-12-04 17:47:43,392 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_scrap_views.xml
+2026-12-04 17:47:43,429 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_quant_views.xml
+2026-12-04 17:47:43,790 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_warehouse_views.xml
+2026-12-04 17:47:43,814 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_move_line_views.xml
+2026-12-04 17:47:43,872 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_move_views.xml
+2026-12-04 17:47:43,953 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_picking_views.xml
+2026-12-04 17:47:44,157 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_picking_type_views.xml
+2026-12-04 17:47:44,201 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/product_views.xml
+2026-12-04 17:47:44,411 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_location_views.xml
+2026-12-04 17:47:44,478 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_orderpoint_views.xml
+2026-12-04 17:47:44,542 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_storage_category_views.xml
+2026-12-04 17:47:44,570 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/res_config_settings_views.xml
+2026-12-04 17:47:44,602 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/report_stock_traceability.xml
+2026-12-04 17:47:44,611 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_template.xml
+2026-12-04 17:47:44,619 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_rule_views.xml
+2026-12-04 17:47:44,650 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_package_history_views.xml
+2026-12-04 17:47:44,662 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_package_type_view.xml
+2026-12-04 17:47:44,686 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_package_views.xml
+2026-12-04 17:47:44,723 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_forecasted.xml
+2026-12-04 17:47:44,729 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/stock_reference_views.xml
+2026-12-04 17:47:44,751 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock/views/uom_uom_views.xml
+2026-12-04 17:47:44,925 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module stock loaded in 4.65s, 5077 queries (+5077 other)
+2026-12-04 17:47:44,926 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module account_add_gln (48/69)
+2026-12-04 17:47:44,951 18291 INFO eid_odoo_sh_verify odoo.registry: module account_add_gln: creating or updating database tables
+2026-12-04 17:47:45,039 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_add_gln/views/res_partner_views.xml
+2026-12-04 17:47:45,077 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module account_add_gln loaded in 0.15s, 103 queries (+103 other)
+2026-12-04 17:47:45,077 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module account_edi_ubl_cii (49/69)
+2026-12-04 17:47:45,153 18291 INFO eid_odoo_sh_verify odoo.registry: module account_edi_ubl_cii: creating or updating database tables
+2026-12-04 17:47:45,188 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.partner.peppol_endpoint
+2026-12-04 17:47:45,189 18291 INFO eid_odoo_sh_verify odoo.models: Prepare computation of res.partner.peppol_eas
+2026-12-04 17:47:45,373 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_edi_ubl_cii/data/cii_22_templates.xml
+2026-12-04 17:47:45,399 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_edi_ubl_cii/data/ir_config_parameter_data.xml
+2026-12-04 17:47:45,403 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_edi_ubl_cii/views/account_tax_views.xml
+2026-12-04 17:47:45,422 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_edi_ubl_cii/views/account_move_views.xml
+2026-12-04 17:47:45,445 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_edi_ubl_cii/views/res_partner_views.xml
+2026-12-04 17:47:45,465 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_edi_ubl_cii/report/account_edi_ubl_cii_report_templates.xml
+2026-12-04 17:47:45,557 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module account_edi_ubl_cii loaded in 0.48s, 399 queries (+399 other)
+2026-12-04 17:47:45,557 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module account_payment (50/69)
+2026-12-04 17:47:45,606 18291 INFO eid_odoo_sh_verify odoo.registry: module account_payment: creating or updating database tables
+2026-12-04 17:47:45,824 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/data/ir_config_parameter.xml
+2026-12-04 17:47:45,834 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/security/ir.model.access.csv
+2026-12-04 17:47:45,842 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/security/ir_rules.xml
+2026-12-04 17:47:45,849 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/views/account_payment_menus.xml
+2026-12-04 17:47:45,873 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/views/account_portal_templates.xml
+2026-12-04 17:47:45,962 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/views/account_move_views.xml
+2026-12-04 17:47:45,992 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/views/account_journal_views.xml
+2026-12-04 17:47:46,012 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/views/account_payment_views.xml
+2026-12-04 17:47:46,026 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/views/payment_form_templates.xml
+2026-12-04 17:47:46,037 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/views/payment_provider_views.xml
+2026-12-04 17:47:46,049 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/views/payment_transaction_views.xml
+2026-12-04 17:47:46,061 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/wizards/account_payment_register_views.xml
+2026-12-04 17:47:46,072 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/wizards/payment_link_wizard_views.xml
+2026-12-04 17:47:46,087 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/wizards/payment_refund_wizard_views.xml
+2026-12-04 17:47:46,100 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading account_payment/wizards/res_config_settings_views.xml
+2026-12-04 17:47:46,188 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module account_payment loaded in 0.63s, 569 queries (+569 other)
+2026-12-04 17:47:46,188 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module purchase (51/69)
+2026-12-04 17:47:46,261 18291 INFO eid_odoo_sh_verify odoo.registry: module purchase: creating or updating database tables
+2026-12-04 17:47:46,736 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/security/purchase_security.xml
+2026-12-04 17:47:46,850 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/security/ir.model.access.csv
+2026-12-04 17:47:46,870 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/data/digest_data.xml
+2026-12-04 17:47:46,875 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/views/account_move_views.xml
+2026-12-04 17:47:46,906 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/data/purchase_data.xml
+2026-12-04 17:47:46,943 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/data/ir_cron_data.xml
+2026-12-04 17:47:46,969 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/report/purchase_reports.xml
+2026-12-04 17:47:46,977 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/views/purchase_views.xml
+2026-12-04 17:47:47,214 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/views/purchase_bill_line_match_views.xml
+2026-12-04 17:47:47,224 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/views/res_config_settings_views.xml
+2026-12-04 17:47:47,257 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/views/product_views.xml
+2026-12-04 17:47:47,356 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/views/res_partner_views.xml
+2026-12-04 17:47:47,390 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/report/purchase_bill_views.xml
+2026-12-04 17:47:47,401 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/report/purchase_report_views.xml
+2026-12-04 17:47:47,428 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/data/mail_templates.xml
+2026-12-04 17:47:47,436 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/data/mail_template_data.xml
+2026-12-04 17:47:47,451 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/views/portal_templates.xml
+2026-12-04 17:47:47,501 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/report/purchase_order_templates.xml
+2026-12-04 17:47:47,519 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/report/purchase_quotation_templates.xml
+2026-12-04 17:47:47,529 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/views/analytic_account_views.xml
+2026-12-04 17:47:47,541 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/wizard/bill_to_po_wizard_views.xml
+2026-12-04 17:47:47,549 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase/data/purchase_tour.xml
+2026-12-04 17:47:47,607 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module purchase loaded in 1.42s, 1509 queries (+1509 other)
+2026-12-04 17:47:47,607 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module snailmail_account (52/69)
+2026-12-04 17:47:47,658 18291 INFO eid_odoo_sh_verify odoo.registry: module snailmail_account: creating or updating database tables
+2026-12-04 17:47:47,800 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading snailmail_account/views/res_config_settings_views.xml
+2026-12-04 17:47:47,855 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module snailmail_account loaded in 0.25s, 196 queries (+196 other)
+2026-12-04 17:47:47,855 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module spreadsheet_account (53/69)
+2026-12-04 17:47:47,878 18291 INFO eid_odoo_sh_verify odoo.registry: module spreadsheet_account: creating or updating database tables
+2026-12-04 17:47:47,955 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module spreadsheet_account loaded in 0.10s, 58 queries (+58 other)
+2026-12-04 17:47:47,955 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module spreadsheet_dashboard_account (54/69)
+2026-12-04 17:47:47,979 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading spreadsheet_dashboard_account/data/dashboards.xml
+2026-12-04 17:47:48,038 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module spreadsheet_dashboard_account loaded in 0.08s, 38 queries (+38 other)
+2026-12-04 17:47:48,038 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module stock_account (55/69)
+2026-12-04 17:47:48,104 18291 INFO eid_odoo_sh_verify odoo.registry: module stock_account: creating or updating database tables
+2026-12-04 17:47:48,503 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/security/stock_account_security.xml
+2026-12-04 17:47:48,522 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/security/ir.model.access.csv
+2026-12-04 17:47:48,535 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/data/stock_account_data.xml
+2026-12-04 17:47:48,581 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/views/account_account_views.xml
+2026-12-04 17:47:48,602 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/views/stock_account_views.xml
+2026-12-04 17:47:48,613 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/views/res_config_settings_views.xml
+2026-12-04 17:47:48,644 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/views/report_invoice.xml
+2026-12-04 17:47:48,659 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/views/stock_quant_views.xml
+2026-12-04 17:47:48,965 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/views/product_views.xml
+2026-12-04 17:47:49,039 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/views/product_value_views.xml
+2026-12-04 17:47:49,048 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/views/stock_location_views.xml
+2026-12-04 17:47:49,059 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/views/stock_lot_views.xml
+2026-12-04 17:47:49,069 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/views/stock_picking_views.xml
+2026-12-04 17:47:49,084 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/views/stock_move_views.xml
+2026-12-04 17:47:49,115 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/wizard/stock_inventory_adjustment_name_views.xml
+2026-12-04 17:47:49,125 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/report/account_invoice_report_view.xml
+2026-12-04 17:47:49,129 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/report/stock_avco_audit_report_views.xml
+2026-12-04 17:47:49,139 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_account/report/stock_valuation_report.xml
+2026-12-04 17:47:49,184 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module stock_account loaded in 1.15s, 920 queries (+920 other)
+2026-12-04 17:47:49,184 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module stock_sms (56/69)
+2026-12-04 17:47:49,212 18291 INFO eid_odoo_sh_verify odoo.registry: module stock_sms: creating or updating database tables
+2026-12-04 17:47:49,345 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_sms/data/sms_data.xml
+2026-12-04 17:47:49,351 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_sms/views/res_config_settings_views.xml
+2026-12-04 17:47:49,380 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_sms/wizard/confirm_stock_sms_views.xml
+2026-12-04 17:47:49,388 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_sms/security/ir.model.access.csv
+2026-12-04 17:47:49,397 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading stock_sms/security/sms_security.xml
+2026-12-04 17:47:49,444 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module stock_sms loaded in 0.26s, 201 queries (+201 other)
+2026-12-04 17:47:49,444 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module purchase_edi_ubl_bis3 (57/69)
+2026-12-04 17:47:49,475 18291 INFO eid_odoo_sh_verify odoo.registry: module purchase_edi_ubl_bis3: creating or updating database tables
+2026-12-04 17:47:49,589 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module purchase_edi_ubl_bis3 loaded in 0.14s, 126 queries (+126 other)
+2026-12-04 17:47:49,589 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module purchase_stock (58/69)
+2026-12-04 17:47:49,667 18291 INFO eid_odoo_sh_verify odoo.registry: module purchase_stock: creating or updating database tables
+2026-12-04 17:47:50,028 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/security/ir.model.access.csv
+2026-12-04 17:47:50,046 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/data/purchase_stock_data.xml
+2026-12-04 17:47:50,114 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/data/mail_templates.xml
+2026-12-04 17:47:50,120 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/report/vendor_delay_report.xml
+2026-12-04 17:47:50,133 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/views/purchase_views.xml
+2026-12-04 17:47:50,170 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/views/stock_views.xml
+2026-12-04 17:47:50,207 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/views/stock_picking_views.xml
+2026-12-04 17:47:50,225 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/views/stock_rule_views.xml
+2026-12-04 17:47:50,237 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/views/res_config_settings_views.xml
+2026-12-04 17:47:50,290 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/views/res_partner_views.xml
+2026-12-04 17:47:50,308 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/views/stock_lot_views.xml
+2026-12-04 17:47:50,319 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/views/stock_orderpoint_views.xml
+2026-12-04 17:47:50,327 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/views/stock_reference_views.xml
+2026-12-04 17:47:50,336 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/views/product_views.xml
+2026-12-04 17:47:50,357 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/report/purchase_report_views.xml
+2026-12-04 17:47:50,369 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/report/purchase_report_templates.xml
+2026-12-04 17:47:50,385 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/report/report_stock_rule.xml
+2026-12-04 17:47:50,393 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/wizard/stock_replenishment_info.xml
+2026-12-04 17:47:50,412 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading purchase_stock/wizard/product_replenish_views.xml
+2026-12-04 17:47:50,463 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module purchase_stock loaded in 0.87s, 980 queries (+980 other)
+2026-12-04 17:47:50,463 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module sale (59/69)
+2026-12-04 17:47:50,558 18291 INFO eid_odoo_sh_verify odoo.registry: module sale: creating or updating database tables
+2026-12-04 17:47:51,243 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/security/ir.model.access.csv
+2026-12-04 17:47:51,269 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/security/res_groups.xml
+2026-12-04 17:47:51,277 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/security/ir_rules.xml
+2026-12-04 17:47:51,426 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/report/account_invoice_report_views.xml
+2026-12-04 17:47:51,465 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/report/ir_actions_report_templates.xml
+2026-12-04 17:47:51,506 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/report/ir_actions_report.xml
+2026-12-04 17:47:51,517 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/report/sale_report_views.xml
+2026-12-04 17:47:51,573 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/data/ir_cron.xml
+2026-12-04 17:47:51,620 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/data/ir_sequence_data.xml
+2026-12-04 17:47:51,624 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/data/mail_message_subtype_data.xml
+2026-12-04 17:47:51,640 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/data/mail_template_data.xml
+2026-12-04 17:47:51,664 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/data/sale_tour.xml
+2026-12-04 17:47:51,668 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/data/ir_config_parameter.xml
+2026-12-04 17:47:51,677 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/wizard/account_accrued_orders_wizard_views.xml
+2026-12-04 17:47:51,684 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/wizard/mass_cancel_orders_views.xml
+2026-12-04 17:47:51,695 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/wizard/payment_link_wizard_views.xml
+2026-12-04 17:47:51,709 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/wizard/res_config_settings_views.xml
+2026-12-04 17:47:51,770 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/wizard/sale_make_invoice_advance_views.xml
+2026-12-04 17:47:51,782 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/wizard/sale_order_discount_views.xml
+2026-12-04 17:47:51,791 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/sale_order_views.xml
+2026-12-04 17:47:51,971 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/account_views.xml
+2026-12-04 17:47:52,040 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/crm_team_views.xml
+2026-12-04 17:47:52,070 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/mail_activity_views.xml
+2026-12-04 17:47:52,073 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/mail_activity_plan_views.xml
+2026-12-04 17:47:52,077 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/payment_views.xml
+2026-12-04 17:47:52,098 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/product_document_views.xml
+2026-12-04 17:47:52,124 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/product_pricelist_item_views.xml
+2026-12-04 17:47:52,138 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/product_template_views.xml
+2026-12-04 17:47:52,159 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/product_views.xml
+2026-12-04 17:47:52,230 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/res_partner_views.xml
+2026-12-04 17:47:52,276 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/sale_order_line_views.xml
+2026-12-04 17:47:52,293 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/sale_portal_templates.xml
+2026-12-04 17:47:52,354 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/utm_campaign_views.xml
+2026-12-04 17:47:52,371 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale/views/sale_menus.xml
+2026-12-04 17:47:52,589 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module sale loaded in 2.13s, 2503 queries (+2503 other)
+2026-12-04 17:47:52,589 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module spreadsheet_dashboard_stock_account (60/69)
+2026-12-04 17:47:52,607 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading spreadsheet_dashboard_stock_account/data/dashboards.xml
+2026-12-04 17:47:52,663 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module spreadsheet_dashboard_stock_account loaded in 0.07s, 31 queries (+31 other)
+2026-12-04 17:47:52,663 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module sale_edi_ubl (61/69)
+2026-12-04 17:47:52,686 18291 INFO eid_odoo_sh_verify odoo.registry: module sale_edi_ubl: creating or updating database tables
+2026-12-04 17:47:52,781 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module sale_edi_ubl loaded in 0.12s, 88 queries (+88 other)
+2026-12-04 17:47:52,781 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module sale_management (62/69)
+2026-12-04 17:47:52,820 18291 INFO eid_odoo_sh_verify odoo.registry: module sale_management: creating or updating database tables
+2026-12-04 17:47:53,004 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_management/data/digest_data.xml
+2026-12-04 17:47:53,067 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_management/security/ir.model.access.csv
+2026-12-04 17:47:53,079 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_management/security/sale_management_security.xml
+2026-12-04 17:47:53,088 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_management/views/sale_order_template_views.xml
+2026-12-04 17:47:53,117 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_management/views/digest_views.xml
+2026-12-04 17:47:53,131 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_management/views/res_config_settings_views.xml
+2026-12-04 17:47:53,159 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_management/views/sale_order_views.xml
+2026-12-04 17:47:53,177 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_management/views/sale_portal_templates.xml
+2026-12-04 17:47:53,189 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_management/views/sale_management_menus.xml
+2026-12-04 17:47:53,217 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module sale_management loaded in 0.44s, 369 queries (+369 other)
+2026-12-04 17:47:53,217 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module sale_purchase (63/69)
+2026-12-04 17:47:53,248 18291 INFO eid_odoo_sh_verify odoo.registry: module sale_purchase: creating or updating database tables
+2026-12-04 17:47:53,369 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_purchase/data/mail_templates.xml
+2026-12-04 17:47:53,384 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_purchase/views/product_views.xml
+2026-12-04 17:47:53,419 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_purchase/views/sale_order_views.xml
+2026-12-04 17:47:53,438 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_purchase/views/purchase_order_views.xml
+2026-12-04 17:47:53,477 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module sale_purchase loaded in 0.26s, 244 queries (+244 other)
+2026-12-04 17:47:53,477 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module sale_sms (64/69)
+2026-12-04 17:47:53,494 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_sms/security/ir.model.access.csv
+2026-12-04 17:47:53,532 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_sms/security/security.xml
+2026-12-04 17:47:53,552 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module sale_sms loaded in 0.08s, 38 queries (+38 other)
+2026-12-04 17:47:53,552 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module sale_stock (65/69)
+2026-12-04 17:47:53,633 18291 INFO eid_odoo_sh_verify odoo.registry: module sale_stock: creating or updating database tables
+2026-12-04 17:47:53,962 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/security/sale_stock_security.xml
+2026-12-04 17:47:53,977 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/security/ir.model.access.csv
+2026-12-04 17:47:53,992 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/views/sale_order_views.xml
+2026-12-04 17:47:54,067 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/views/sale_order_line_views.xml
+2026-12-04 17:47:54,074 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/views/stock_route_views.xml
+2026-12-04 17:47:54,086 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/views/res_config_settings_views.xml
+2026-12-04 17:47:54,129 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/views/sale_stock_portal_template.xml
+2026-12-04 17:47:54,147 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/views/stock_lot_views.xml
+2026-12-04 17:47:54,158 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/views/res_users_views.xml
+2026-12-04 17:47:54,189 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/views/stock_picking_views.xml
+2026-12-04 17:47:54,212 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/views/stock_reference_views.xml
+2026-12-04 17:47:54,221 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/report/sale_order_report_templates.xml
+2026-12-04 17:47:54,229 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/report/stock_report_deliveryslip.xml
+2026-12-04 17:47:54,236 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/data/mail_templates.xml
+2026-12-04 17:47:54,244 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/data/sale_stock_data.xml
+2026-12-04 17:47:54,250 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_stock/wizard/stock_rules_report_views.xml
+2026-12-04 17:47:54,294 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module sale_stock loaded in 0.74s, 823 queries (+823 other)
+2026-12-04 17:47:54,294 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module spreadsheet_dashboard_sale (66/69)
+2026-12-04 17:47:54,313 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading spreadsheet_dashboard_sale/data/dashboards.xml
+2026-12-04 17:47:54,383 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module spreadsheet_dashboard_sale loaded in 0.09s, 47 queries (+47 other)
+2026-12-04 17:47:54,384 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module enterprise_intelligence_dashboard (67/69)
+2026-12-04 17:47:54,397 18291 INFO eid_odoo_sh_verify odoo.registry: module enterprise_intelligence_dashboard: creating or updating database tables
+2026-12-04 17:47:54,464 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading enterprise_intelligence_dashboard/security/groups.xml
+2026-12-04 17:47:54,513 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading enterprise_intelligence_dashboard/data/dashboards.xml
+2026-12-04 17:47:54,566 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading enterprise_intelligence_dashboard/views/menu.xml
+2026-12-04 17:47:54,590 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module enterprise_intelligence_dashboard loaded in 0.21s, 172 queries (+172 other)
+2026-12-04 17:47:54,590 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module sale_pdf_quote_builder (68/69)
+2026-12-04 17:47:54,614 18291 INFO eid_odoo_sh_verify odoo.registry: module sale_pdf_quote_builder: creating or updating database tables
+2026-12-04 17:47:54,788 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_pdf_quote_builder/data/ir_cron.xml
+2026-12-04 17:47:54,813 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_pdf_quote_builder/data/sale_pdf_form_field.xml
+2026-12-04 17:47:54,819 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_pdf_quote_builder/report/ir_actions_report.xml
+2026-12-04 17:47:54,826 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_pdf_quote_builder/security/ir.model.access.csv
+2026-12-04 17:47:54,843 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_pdf_quote_builder/security/ir_rules.xml
+2026-12-04 17:47:54,851 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_pdf_quote_builder/views/product_document_views.xml
+2026-12-04 17:47:54,872 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_pdf_quote_builder/views/quotation_document_views.xml
+2026-12-04 17:47:54,896 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_pdf_quote_builder/views/sale_order_template_views.xml
+2026-12-04 17:47:54,909 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_pdf_quote_builder/views/sale_order_views.xml
+2026-12-04 17:47:54,930 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_pdf_quote_builder/views/sale_pdf_form_field_views.xml
+2026-12-04 17:47:54,940 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_pdf_quote_builder/views/sale_pdf_quote_builder_menus.xml
+2026-12-04 17:47:54,946 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_pdf_quote_builder/wizards/res_config_settings_views.xml
+2026-12-04 17:47:54,992 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module sale_pdf_quote_builder loaded in 0.40s, 411 queries (+411 other)
+2026-12-04 17:47:54,992 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module sale_purchase_stock (69/69)
+2026-12-04 17:47:55,018 18291 INFO eid_odoo_sh_verify odoo.registry: module sale_purchase_stock: creating or updating database tables
+2026-12-04 17:47:55,105 18291 INFO eid_odoo_sh_verify odoo.modules.loading: loading sale_purchase_stock/views/purchase_order_views.xml
+2026-12-04 17:47:55,174 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Module sale_purchase_stock loaded in 0.18s, 143 queries (+143 other)
+2026-12-04 17:47:55,175 18291 INFO eid_odoo_sh_verify odoo.modules.loading: 69 modules loaded in 41.21s, 45267 queries (+45268 extra)
+2026-12-04 17:47:56,002 18291 INFO eid_odoo_sh_verify odoo.modules.loading: Modules loaded.
+2026-12-04 17:47:57,300 18291 INFO eid_odoo_sh_verify odoo.registry: Registry changed, signaling through the database
+2026-12-04 17:47:57,302 18291 INFO eid_odoo_sh_verify odoo.registry: Registry loaded in 53.295s
+2026-12-04 17:47:57,302 18291 INFO eid_odoo_sh_verify odoo.service.server: Starting post tests
+2026-12-04 17:47:57,970 18291 INFO eid_odoo_sh_verify odoo.addons.auth_signup.models.res_users: Signup email sent for user <eid_executive_test> to <e.e@example.com>
+2026-12-04 17:47:58,105 18291 INFO eid_odoo_sh_verify odoo.addons.auth_signup.models.res_users: Signup email sent for user <eid_unauthorized_manager> to <e.e@example.com>
+2026-12-04 17:47:58,111 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_all_live_sources_scope_to_current_company ...
+2026-12-04 17:47:58,198 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_arabic_template_is_selected_at_request_time ...
+2026-12-04 17:47:58,235 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_confirmed_sales_reconcile_and_exclude_other_company ...
+2026-12-04 17:47:58,503 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_copied_eid_dashboard_preserves_identity_and_role_gate ...
+2026-12-04 17:47:58,627 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_dashboard_manager_cannot_clear_eid_identity_metadata ...
+2026-12-04 17:47:58,642 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_dynamic_markers_resolve_without_mutating_input ...
+2026-12-04 17:47:58,648 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_every_template_resolves_markers_and_has_no_sample_fallback ...
+2026-12-04 17:47:58,715 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_foreign_native_dashboard_remains_unchanged ...
+2026-12-04 17:47:58,771 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_foreign_share_cannot_be_reassigned_to_eid ...
+2026-12-04 17:47:58,786 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_foreign_share_regular_writes_and_serving_remain_native ...
+2026-12-04 17:47:58,800 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_legacy_eid_share_cannot_be_served ...
+2026-12-04 17:47:58,815 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_live_pivots_and_chart_queries_use_valid_native_fields ...
+2026-12-04 17:47:59,043 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_native_dashboard_manager_cannot_bypass_eid_role ...
+2026-12-04 17:47:59,066 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_public_snapshot_share_is_disabled ...
+2026-12-04 17:47:59,071 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_rejects_sample_fallback_configuration ...
+2026-12-04 17:47:59,076 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_rejects_unknown_or_companyless_sources ...
+2026-12-04 17:47:59,083 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_scope_covers_pivots_lists_and_orm_charts ...
+2026-12-04 17:47:59,098 18291 INFO eid_odoo_sh_verify odoo.addons.base.models.ir_attachment: filestore gc 451 checked, 4 removed
+2026-12-04 17:47:59,379 18291 INFO eid_odoo_sh_verify odoo.addons.auth_signup.models.res_users: Signup email sent for user <eid_value_manager> to <e.e@example.com>
+2026-12-04 17:47:59,528 18291 INFO eid_odoo_sh_verify odoo.addons.auth_signup.models.res_users: Signup email sent for user <eid_value_operator> to <e.e@example.com>
+2026-12-04 17:47:59,584 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_stock_value: Starting TestAllocatedStockValue.test_allocations_reconcile_to_native_value_and_aggregate ...
+2026-12-04 17:47:59,619 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_stock_value: Starting TestAllocatedStockValue.test_stock_operator_cannot_read_or_aggregate_cost_allocations ...
+2026-12-04 17:47:59,638 18291 INFO eid_odoo_sh_verify odoo.models: Access Denied by ACLs for operation: read, uid: 8, model: stock.quant, field: eid_available_value
+2026-12-04 17:47:59,646 18291 INFO eid_odoo_sh_verify odoo.models: Access Denied by ACLs for operation: read, uid: 8, model: stock.quant, field: eid_available_value
+2026-12-04 17:47:59,648 18291 INFO eid_odoo_sh_verify odoo.models: Access Denied by ACLs for operation: read, uid: 8, model: stock.quant, field: eid_reserved_value
+2026-12-04 17:47:59,652 18291 INFO eid_odoo_sh_verify odoo.models: Access Denied by ACLs for operation: read, uid: 8, model: stock.quant, field: eid_reserved_value
+2026-12-04 17:47:59,656 18291 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_stock_value: Starting TestAllocatedStockValue.test_zero_and_negative_quantities_preserve_native_policy ...
+2026-12-04 17:47:59,691 18291 INFO eid_odoo_sh_verify odoo.addons.base.models.ir_attachment: filestore gc 2 checked, 2 removed
+2026-12-04 17:47:59,694 18291 INFO eid_odoo_sh_verify odoo.service.server: 20 post-tests in 2.39s, 2184 queries
+2026-12-04 17:47:59,694 18291 INFO eid_odoo_sh_verify odoo.tests.stats: enterprise_intelligence_dashboard: 24 tests 2.31s 2184 queries
+2026-12-04 17:47:59,694 18291 INFO eid_odoo_sh_verify odoo.tests.result: 0 failed, 0 error(s) of 20 tests when loading database 'eid_odoo_sh_verify'
+2026-12-04 17:47:59,694 18291 INFO eid_odoo_sh_verify odoo.service.server: Initiating shutdown
+2026-12-04 17:47:59,694 18291 INFO eid_odoo_sh_verify odoo.service.server: Hit CTRL-C again or send a second signal to force the shutdown.
+2026-12-04 17:48:00,151 18291 INFO eid_odoo_sh_verify odoo.sql_db: ConnectionPool(read/write;used=0/count=0/max=64): Closed 1 connections

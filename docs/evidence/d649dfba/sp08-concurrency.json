@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "database": "mg_mms_sp08_test_ci_maritime",
+  "custom_modules": [
+    "mg_chartering",
+    "mg_general_cargo",
+    "mg_laytime_claims",
+    "mg_logistics_approval",
+    "mg_logistics_core",
+    "mg_maritime_audit",
+    "mg_maritime_core",
+    "mg_maritime_dashboard",
+    "mg_maritime_documents",
+    "mg_maritime_governance",
+    "mg_maritime_security",
+    "mg_maritime_suite",
+    "mg_port_agency",
+    "mg_shipment",
+    "mg_vessel",
+    "mg_vessel_management",
+    "mg_voyage",
+    "mg_voyage_control",
+    "mg_voyage_estimation"
+  ],
+  "custom_source_sha256_before": "e0016a32ca1890245285547799873e47fa35aa08e254b1d2a5b5aa3c1ea8e7cf",
+  "started_at_utc": "2026-12-16T06:56:46.201505+00:00",
+  "scope": "Actual Community19 distinct physical PostgreSQL connections and ordinary actors; synthetic source-only records.",
+  "calculation": {
+    "passed": true,
+    "backend_pids": [
+      1041,
+      1042
+    ],
+    "loser": "LockError",
+    "fresh_retry_same_result": true
+  },
+  "submission": {
+    "passed": true,
+    "backend_pids": [
+      1041,
+      1042
+    ],
+    "loser": "SerializationFailure",
+    "fresh_retry": "UserError",
+    "snapshot_preserved": true
+  },
+  "revision": {
+    "passed": true,
+    "backend_pids": [
+      1041,
+      1042
+    ],
+    "loser": "LockError",
+    "fresh_retry": "UserError",
+    "one_successor": true
+  },
+  "first_voyage_anchor": {
+    "passed": true,
+    "backend_pids": [
+      1041,
+      1042
+    ],
+    "loser": "SerializationFailure",
+    "fresh_retry": "UserError"
+  },
+  "first_port_anchor": {
+    "passed": true,
+    "backend_pids": [
+      1041,
+      1042
+    ],
+    "loser": "SerializationFailure",
+    "fresh_retry": "UserError"
+  },
+  "cleanup": "Synthetic race statements archived; actual evidence retained; ordinary browser fixture cleanup retires accounts/company.",
+  "custom_source_sha256": "e0016a32ca1890245285547799873e47fa35aa08e254b1d2a5b5aa3c1ea8e7cf",
+  "completed_at_utc": "2026-12-16T06:56:46.734293+00:00"
+}

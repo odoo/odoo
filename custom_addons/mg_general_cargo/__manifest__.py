@@ -1,0 +1,15 @@
+{
+    'name': 'MG-MMS General Cargo Operations',
+    'summary': 'General cargo, stowage allocations and immutable tally evidence',
+    'version': '19.0.6.0.0',
+    'author': 'Majestic Global',
+    'license': 'LGPL-3',
+    'category': 'Operations/Maritime',
+    'depends': ['mg_voyage_control', 'stock'],
+    'data': ['security/ir.model.access.csv', 'security/rules.xml',
+             'views/cargo_views.xml', 'views/package_views.xml',
+             'views/tally_views.xml', 'views/survey_views.xml',
+             'views/allocation_views.xml', 'views/menus.xml'],
+    'assets': {'web.assets_backend': ['mg_general_cargo/static/src/scss/general_cargo.scss']},
+    'installable': True,
+}

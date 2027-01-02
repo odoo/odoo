@@ -1,0 +1,17 @@
+<odoo>
+  <record id="group_agency_user" model="res.groups">
+    <field name="name">Port Agency Operations</field>
+    <field name="privilege_id" ref="mg_maritime_governance.privilege_maritime_operations"/>
+    <field name="implied_ids" eval="[Command.link(ref('mg_logistics_core.group_logistics_user'))]"/>
+  </record>
+  <record id="group_agency_manager" model="res.groups">
+    <field name="name">Port Agency Manager</field>
+    <field name="privilege_id" ref="mg_maritime_governance.privilege_maritime_operations"/>
+    <field name="implied_ids" eval="[Command.link(ref('group_agency_user'))]"/>
+  </record>
+  <record id="group_agency_finance" model="res.groups">
+    <field name="name">Agency Financial Review</field>
+    <field name="privilege_id" ref="mg_maritime_governance.privilege_maritime_operations"/>
+    <field name="implied_ids" eval="[Command.link(ref('group_agency_user')), Command.link(ref('account.group_account_readonly'))]"/>
+  </record>
+</odoo>

@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "database": "mg_mms_sp08_preservation_test_r2",
+  "custom_modules": [
+    "mg_chartering",
+    "mg_general_cargo",
+    "mg_laytime_claims",
+    "mg_logistics_approval",
+    "mg_logistics_core",
+    "mg_maritime_audit",
+    "mg_maritime_core",
+    "mg_maritime_dashboard",
+    "mg_maritime_documents",
+    "mg_maritime_governance",
+    "mg_maritime_security",
+    "mg_maritime_suite",
+    "mg_port_agency",
+    "mg_shipment",
+    "mg_vessel",
+    "mg_vessel_management",
+    "mg_voyage",
+    "mg_voyage_control",
+    "mg_voyage_estimation"
+  ],
+  "custom_source_sha256_before": "faec1186c58a6744ccb225889f6876cbbdea036ff011e3cbb13afe17d1f2a361",
+  "started_at_utc": "2026-12-14T21:04:02.703477+00:00",
+  "scope": "Actual Community19 distinct physical PostgreSQL connections and ordinary actors; synthetic source-only records.",
+  "calculation": {
+    "passed": true,
+    "backend_pids": [
+      262,
+      263
+    ],
+    "loser": "LockError",
+    "fresh_retry_same_result": true
+  },
+  "submission": {
+    "passed": true,
+    "backend_pids": [
+      262,
+      263
+    ],
+    "loser": "SerializationFailure",
+    "fresh_retry": "UserError",
+    "snapshot_preserved": true
+  },
+  "revision": {
+    "passed": true,
+    "backend_pids": [
+      262,
+      263
+    ],
+    "loser": "LockError",
+    "fresh_retry": "UserError",
+    "one_successor": true
+  },
+  "first_voyage_anchor": {
+    "passed": true,
+    "backend_pids": [
+      262,
+      263
+    ],
+    "loser": "SerializationFailure",
+    "fresh_retry": "UserError"
+  },
+  "first_port_anchor": {
+    "passed": true,
+    "backend_pids": [
+      262,
+      263
+    ],
+    "loser": "SerializationFailure",
+    "fresh_retry": "UserError"
+  },
+  "cleanup": "Synthetic race statements archived; actual evidence retained; ordinary browser fixture cleanup retires accounts/company.",
+  "custom_source_sha256": "faec1186c58a6744ccb225889f6876cbbdea036ff011e3cbb13afe17d1f2a361",
+  "completed_at_utc": "2026-12-14T21:04:04.727863+00:00"
+}

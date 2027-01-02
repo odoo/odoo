@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Rehearse the exact released SP05 sources upgrading to SP06 in a NEW test DB.
+
+The baseline is extracted from checked Git blob objects, not reconstructed from
+current classes. Real independent SP05 workflows seed operational evidence. The
+upgrade must preserve IDs, live authority, physical clocks, snapshots and bytes.
+No production database, provider or financial transaction is involved.
+"""
+from __future__ import annotations
+import argparse
+import ast
+import base64
+from datetime import datetime, timedelta, timezone
+from hashlib import sha1, sha256
+import json
+import os
+from pathlib import Path, PurePosixPath
+import subprocess
+import sys
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1]
+BASELINE_COMMIT = '35f2b23188355747dbb73a0d744f43df86b1f06b'
+BASELINE_TREE = 'ee836d7bdd8efff9665fdb7ca4a2ec53167e10fd'
+BASELINE_ALL_SOURCE_SHA256 = '941f77e183dec98ef4e3c17f47d3287f323c59c023d91afab8454441dc54c820'
+BASELINE_MARITIME_SHA256 = '3e6dc54ad553cf074f8264a1b450f50ac95fbcf6ee95d583c596a1c9df1eda1b'
+FIELDS = {
+    'mg.vessel': ['name', 'code', 'company_id', 'vessel_type_id', 'dwt', 'operational_state'],
+    'mg.shipment': ['name', 'company_id', 'partner_id', 'origin_id', 'destination_id', 'state', 'reference'],
+    'mg.shipment.line': ['shipment_id', 'company_id', 'name', 'quantity', 'uom_id', 'gross_weight', 'volume'],
+    'mg.voyage': ['name', 'company_id', 'vessel_id', 'voyage_type', 'fixture_id', 'estimate_id',
+        'state', 'planned_start', 'planned_end', 'actual_start', 'actual_end', 'amount', 'currency_id',
+        'approval_revision', 'approval_request_id', 'approval_snapshot', 'approval_snapshot_hash', 'approval_valid',
+        'mg_operations_revision', 'leg_ids', 'cargo_ids', 'port_call_ids', 'readiness_ids', 'budget_ids', 'forecast_ids'],
+    'mg.voyage.cargo': ['voyage_id', 'company_id', 'shipment_id', 'description', 'weight_tonnes', 'volume_m3'],
+    'mg.voyage.leg': ['voyage_id', 'company_id', 'origin_id', 'destination_id', 'planned_start', 'planned_end',
+        'distance_nm', 'state', 'actual_start', 'actual_end'],
+    'mg.voyage.port.call': ['voyage_id', 'company_id', 'port_id', 'sequence', 'planned_start', 'planned_end',
+        'state', 'actual_arrival', 'actual_departure', 'terminal_name'],
+    'mg.voyage.noon.report': ['voyage_id', 'company_id', 'report_type', 'reported_at', 'issued_at',
+        'received_at', 'recorded_at', 'position_reported', 'latitude', 'longitude', 'distance_nm', 'sailing_hours',
+        'fuel_consumed_tonnes', 'remaining_on_board_tonnes', 'remarks', 'source_uuid', 'payload_digest',
+        'state', 'revision_number', 'previous_report_id', 'filed_at', 'filed_by_id', 'filed_evidence'],
+    'mg.voyage.readiness': ['voyage_id', 'vessel_id', 'company_id', 'actor_id', 'recorded_at', 'stage',
+        'result', 'snapshot', 'snapshot_hash'],
+    'mg.voyage.budget': ['voyage_id', 'vessel_id', 'company_id', 'actor_id', 'recorded_at', 'version_number',
+        'source_estimate_id', 'source_request_id', 'snapshot', 'snapshot_hash', 'estimated_revenue', 'estimated_cost'],
+    'mg.voyage.forecast': ['voyage_id', 'vessel_id', 'company_id', 'actor_id', 'recorded_at', 'version_number',
+        'source_estimate_id', 'source_request_id', 'snapshot', 'snapshot_hash', 'estimated_revenue', 'estimated_cost'],
+    'sale.order': ['name', 'company_id', 'partner_id', 'state', 'amount_total', 'order_line', 'mg_charter_fixture_id'],
+    'sale.order.line': ['order_id', 'product_id', 'product_uom_qty', 'price_unit', 'price_total'],
+    'mg.charter.fixture': ['name', 'company_id', 'vessel_ids', 'sale_order_id', 'state', 'fixed_at', 'fixed_by_id',
+        'amount', 'currency_id', 'approval_request_id', 'approval_snapshot', 'approval_snapshot_hash', 'approval_valid'],
+    'mg.voyage.estimate': ['name', 'company_id', 'fixture_id', 'vessel_id', 'state', 'estimate_kind',
+        'voyage_revenue', 'total_expenses', 'operating_result', 'tce', 'approval_request_id',
+        'approval_snapshot', 'approval_snapshot_hash', 'approval_valid'],
+    'mg.approval.request': ['source_model', 'source_id', 'company_id', 'requested_by_id', 'revision',
+        'snapshot', 'snapshot_hash', 'policy_snapshot', 'policy_hash', 'status', 'decision_ids'],
+    'mg.approval.decision': ['request_id', 'company_id', 'actor_id', 'principal_id', 'decision', 'create_date'],
+    'ir.attachment': ['name', 'res_model', 'res_id', 'company_id', 'checksum', 'file_size', 'public', 'access_token'],
+}
+
+
+def closure(addons):
+    manifests = {p.parent.name: ast.literal_eval(p.read_text()) for p in addons.glob('*/__manifest__.py')}
+    seen, visiting, ordered = set(), set(), []
+    def visit(name):
+        if name in visiting: raise RuntimeError('Circular custom addon dependency: ' + name)
+        if name in seen: return
+        if name not in manifests:
+            if name.startswith('mg_'): raise RuntimeError('Missing custom dependency: ' + name)
+            return
+        visiting.add(name)
+        for dep in manifests[name].get('depends', []): visit(dep)
+        visiting.remove(name); seen.add(name); ordered.append(name)
+    visit('mg_maritime_suite')
+    return ordered
+
+
+def fingerprint(addons, modules):
+    digest = sha256()
+    for module in sorted(modules):
+        for p in sorted((addons / module).rglob('*')):
+            if p.is_file() and '__pycache__' not in p.parts and p.suffix not in ('.pyc', '.pyo'):
+                digest.update(('custom_addons/' + str(p.relative_to(addons))).encode() + b'\0' + p.read_bytes() + b'\0')
+    return digest.hexdigest()
+
+
+def extract_baseline(destination):
+    resolved = subprocess.check_output(['git', 'rev-parse', '--verify', BASELINE_COMMIT + '^{commit}'], cwd=ROOT, text=True).strip()
+    tree = subprocess.check_output(['git', 'rev-parse', BASELINE_COMMIT + '^{tree}'], cwd=ROOT, text=True).strip()
+    if resolved != BASELINE_COMMIT or tree != BASELINE_TREE:
+        raise RuntimeError('The exact reviewed SP05 commit/tree is unavailable or changed.')
+    entries = subprocess.check_output(['git', 'ls-tree', '-r', '-z', BASELINE_COMMIT, '--', 'custom_addons'], cwd=ROOT)
+    destination.mkdir(parents=True, exist_ok=False)
+    count = 0
+    for entry in entries.split(b'\0'):
+        if not entry: continue
+        metadata, raw_path = entry.split(b'\t', 1)
+        mode, kind, object_id = metadata.decode().split(); path = PurePosixPath(raw_path.decode())
+        if kind != 'blob' or mode not in ('100644', '100755') or path.is_absolute() or '..' in path.parts or path.parts[0] != 'custom_addons':
+            raise RuntimeError('Unsafe baseline Git object: ' + str(path))
+        content = subprocess.check_output(['git', 'cat-file', 'blob', object_id], cwd=ROOT)
+        if sha1(b'blob ' + str(len(content)).encode() + b'\0' + content).hexdigest() != object_id:
+            raise RuntimeError('Baseline Git blob verification failed: ' + str(path))
+        target = destination.joinpath(*path.parts); target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(content); count += 1
+    addons = destination / 'custom_addons'; old_modules = closure(addons)
+    all_modules = [p.parent.name for p in addons.glob('*/__manifest__.py')]
+    if fingerprint(addons, all_modules) != BASELINE_ALL_SOURCE_SHA256 or fingerprint(addons, old_modules) != BASELINE_MARITIME_SHA256:
+        raise RuntimeError('Baseline SP05 addon bytes do not match the released source fingerprints.')
+    if len(old_modules) != 15 or 'mg_voyage_control' not in old_modules or (addons / 'mg_general_cargo').exists():
+        raise RuntimeError('The baseline must be genuine 15-addon SP05 before general-cargo extensions.')
+    return {'baseline_commit': resolved, 'baseline_tree': tree, 'baseline_custom_source_sha256': BASELINE_ALL_SOURCE_SHA256,
+        'baseline_maritime_source_sha256': BASELINE_MARITIME_SHA256, 'verified_old_custom_source_files': count}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--mode', choices=('run', 'seed', 'verify'), default='run')
+    parser.add_argument('--database'); parser.add_argument('--baseline-addons', type=Path)
+    parser.add_argument('--state', type=Path, default=ROOT / '.runtime/sp06-preservation-state.json')
+    parser.add_argument('--report', type=Path, default=ROOT / '.runtime/sp06-preservation.json')
+    args = parser.parse_args(); database = args.database or 'mg_mms_sp06_preservation_test_' + uuid.uuid4().hex[:10]
+    if not database.startswith('mg_mms_sp06_preservation_test_'):
+        parser.error('Only NEW disposable mg_mms_sp06_preservation_test_* databases are allowed.')
+    args.state.parent.mkdir(parents=True, exist_ok=True); args.report.parent.mkdir(parents=True, exist_ok=True)
+    if args.mode in ('run', 'verify'):
+        args.report.write_text(json.dumps({'passed': False, 'phase': args.mode + '_preflight', 'database': database,
+            'baseline_commit': BASELINE_COMMIT, 'started_at_utc': datetime.now(timezone.utc).isoformat()}, indent=2) + '\n')
+    if args.mode == 'run':
+        import psycopg2
+        conn = psycopg2.connect(host=os.environ.get('MG_DB_HOST', '127.0.0.1'), port=os.environ.get('MG_DB_PORT', '55432'),
+            user=os.environ.get('MG_DB_USER', 'mg_test'), dbname='postgres'); conn.set_session(readonly=True)
+        with conn.cursor() as cr:
+            cr.execute('SELECT 1 FROM pg_database WHERE datname=%s', (database,)); exists = cr.fetchone() is not None
+        conn.rollback(); conn.close()
+        if exists: raise RuntimeError('Refusing to reuse an existing database for old-source installation.')
+        baseline = ROOT / '.runtime' / ('sp05-baseline-' + uuid.uuid4().hex[:10]); source = extract_baseline(baseline)
+        modules = closure(ROOT / 'custom_addons')
+        if 'mg_general_cargo' not in modules: raise RuntimeError('The current suite must install real general cargo.')
+        source.update(target_custom_modules=modules,
+            target_preparation_source_sha256=fingerprint(ROOT / 'custom_addons', modules))
+        command = [sys.executable, str(Path(__file__).resolve()), '--database', database, '--state', str(args.state), '--report', str(args.report)]
+        commands = [
+            ('old_source_install', ['bash', str(ROOT / 'scripts/runtime_odoo.sh'), '--addons-path=' + str(ROOT / 'addons') + ',' + str(baseline / 'custom_addons'),
+                '-i', 'mg_maritime_suite', '--without-demo=True', '--no-http', '--stop-after-init', '--logfile=' + str(ROOT / '.runtime/sp06-preservation-sp05-install.log')]),
+            ('seed', command + ['--mode', 'seed', '--baseline-addons', str(baseline / 'custom_addons')]),
+            ('current_source_upgrade', ['bash', str(ROOT / 'scripts/runtime_odoo.sh'), '-i', 'mg_general_cargo', '-u', ','.join(modules),
+                '--without-demo=True', '--no-http', '--stop-after-init', '--logfile=' + str(ROOT / '.runtime/sp06-preservation-sp06-upgrade.log')]),
+            ('verify', command + ['--mode', 'verify']),
+        ]
+        phase = 'prepare'
+        try:
+            for name in ('sp05-install', 'sp06-upgrade'): (ROOT / '.runtime' / ('sp06-preservation-' + name + '.log')).write_text('')
+            for phase, cmd in commands:
+                if phase == 'current_source_upgrade':
+                    if closure(ROOT / 'custom_addons') != modules:
+                        raise AssertionError('Target module dependencies changed while preparing the old-source fixture.')
+                    # The old-source install/seed never loads target addons.
+                    # Bind the actual target just before it is first loaded,
+                    # and require those exact bytes through upgrade/verification.
+                    source['target_custom_source_sha256'] = fingerprint(ROOT / 'custom_addons', modules)
+                    source['target_upgrade_started_at_utc'] = datetime.now(timezone.utc).isoformat()
+                subprocess.run(cmd, cwd=ROOT, env=dict(os.environ, MG_DB_NAME=database), check=True)
+            if fingerprint(ROOT / 'custom_addons', modules) != source['target_custom_source_sha256']:
+                raise AssertionError('Current addon sources changed during the preservation rehearsal.')
+            result = json.loads(args.report.read_text()); result.update(source)
+            args.report.write_text(json.dumps(result, indent=2) + '\n'); print(json.dumps(result, indent=2)); return 0
+        except Exception as exc:
+            args.report.write_text(json.dumps({'passed': False, 'database': database, 'phase': phase,
+                'error': type(exc).__name__ + ': ' + str(exc), **source}, indent=2) + '\n'); raise
+    if args.mode == 'seed' and (not args.baseline_addons or not args.baseline_addons.is_dir()):
+        parser.error('Seed mode requires the verified extracted SP05 addon directory.')
+    addons = args.baseline_addons if args.mode == 'seed' else ROOT / 'custom_addons'
+    sys.path.insert(0, str(ROOT)); import odoo.init  # noqa:F401
+    from odoo import api, fields, Command, SUPERUSER_ID
+    from odoo.exceptions import AccessError
+    from odoo.modules.registry import Registry
+    from odoo.tools import config
+    config.parse_config(['--addons-path', f'{ROOT / "addons"},{addons}', '--data-dir', str(ROOT / '.runtime/odoo'), '--no-http',
+        '--db_host', os.environ.get('MG_DB_HOST', '127.0.0.1'), '--db_port', os.environ.get('MG_DB_PORT', '55432'),
+        '--db_user', os.environ.get('MG_DB_USER', 'mg_test'), '-d', database])
+    with Registry(database).cursor() as cr:
+        admin = api.Environment(cr, SUPERUSER_ID, {'tracking_disable': True, 'no_reset_password': True})
+        def normalise_relations(records):
+            # X2many IDs represent membership. Native pre-commit caches may
+            # retain insertion order while a fresh registry uses model _order.
+            # Actual clocks, payload strings and scalar values stay exact.
+            for model, rows in records.items():
+                relation_names = {name for name in FIELDS[model]
+                    if admin[model]._fields[name].type in ('one2many', 'many2many')}
+                for row in rows:
+                    for name in relation_names:
+                        row[name] = sorted(row[name])
+            return records
+        def capture(refs):
+            return normalise_relations({model: json.loads(json.dumps(
+                admin[model].browse(ids).read(FIELDS[model]), default=str)) for model, ids in refs.items()})
+        if args.mode == 'seed':
+            if 'mg.voyage.port.call' not in admin or 'mg.cargo.tally' in admin:
+                raise RuntimeError('Seed must use genuine SP05 models before SP06 cargo facts.')
+            token = uuid.uuid4().hex[:10]; company = admin['res.company'].create({'name': 'SP06 PRIOR SP05 TEST ' + token})
+            ctx = dict(admin.context, allowed_company_ids=company.ids); admin = api.Environment(cr, SUPERUSER_ID, ctx)
+            groups = (admin.ref('mg_chartering.group_chartering_manager') | admin.ref('sales_team.group_sale_salesman_all_leads') | admin.ref('mg_vessel_management.group_agreement_manager'))
+            users = admin['res.users'].create([{'name': 'SP06 prior ' + role + ' ' + token, 'login': 'sp06_prior_' + role + '_' + token,
+                'company_id': company.id, 'company_ids': [Command.set(company.ids)], 'group_ids': [Command.set(groups.ids)]} for role in ('maker', 'approver')])
+            maker, approver = users; env = api.Environment(cr, maker.id, ctx)
+            partner = admin['res.partner'].create({'name': 'SP06 retained customer ' + token, 'company_id': company.id})
+            vt = admin['mg.vessel.type'].create({'name': 'SP06 prior cargo vessel type ' + token, 'company_id': company.id, 'block_critical_maintenance': False})
+            vessel = admin['mg.vessel'].create({'name': 'SP06 prior SP05 vessel ' + token, 'code': 'SP06-OLD-' + token,
+                'company_id': company.id, 'vessel_type_id': vt.id, 'dwt': 1000, 'operational_state': 'available'})
+            ports = admin['mg.location'].create([{'name': 'SP06 prior port ' + k + ' ' + token, 'code': 'SP06-OLD-' + k + '-' + token,
+                'company_id': company.id, 'country_id': admin.ref('base.tr').id, 'kind': 'port'} for k in ('O', 'D')])
+            shipment = env['mg.shipment'].create({'company_id': company.id, 'partner_id': partner.id,
+                'origin_id': ports[0].id, 'destination_id': ports[1].id, 'reference': 'SP06-OLD-' + token})
+            line = env['mg.shipment.line'].create({'shipment_id': shipment.id, 'name': 'Genuine prior cargo line', 'quantity': 10,
+                'uom_id': admin.ref('uom.product_uom_unit').id, 'gross_weight': 10000, 'volume': 20})
+            for model in ('mg.voyage', 'mg.charter.fixture', 'mg.voyage.estimate', 'mg.vessel.agreement'):
+                admin['mg.approval.policy'].create({'name': 'SP06 explicit prior ' + model + ' ' + token, 'company_id': company.id,
+                    'model_id': admin['ir.model']._get_id(model), 'minimum_amount': 0, 'quorum': 1, 'approver_ids': [Command.set(approver.ids)]})
+            now = fields.Datetime.now(); start = now - timedelta(days=1); end = now + timedelta(days=2)
+            voyage = env['mg.voyage'].create({'company_id': company.id, 'partner_id': partner.id, 'vessel_id': vessel.id,
+                'voyage_type': 'laden', 'origin_id': ports[0].id, 'destination_id': ports[1].id,
+                'planned_start': start, 'planned_end': end, 'amount': 100, 'currency_id': company.currency_id.id})
+            leg = env['mg.voyage.leg'].create({'voyage_id': voyage.id, 'origin_id': ports[0].id, 'destination_id': ports[1].id,
+                'planned_start': start, 'planned_end': end, 'distance_nm': 240})
+            cargo = env['mg.voyage.cargo'].create({'voyage_id': voyage.id, 'shipment_id': shipment.id,
+                'description': 'Genuine prior SP05 allocation', 'weight_tonnes': 10, 'volume_m3': 20})
+            call = env['mg.voyage.port.call'].create({'voyage_id': voyage.id, 'port_id': ports[1].id,
+                'planned_start': end - timedelta(hours=2), 'planned_end': end, 'terminal_name': 'Retained prior terminal'})
+            voyage.action_plan(); voyage.action_submit(); voyage.with_user(approver).action_approve(); voyage.action_ready(); voyage.action_start()
+            leg.action_start(); leg.action_complete(); call.action_arrive(); call.action_depart()
+            report = env['mg.voyage.noon.report'].create({'voyage_id': voyage.id, 'report_type': 'noon', 'reported_at': fields.Datetime.now(),
+                'position_reported': True, 'latitude': 1.25, 'longitude': 2.5, 'distance_nm': 50, 'sailing_hours': 6,
+                'fuel_consumed_tonnes': 1, 'remaining_on_board_tonnes': 40, 'remarks': 'Genuine filed prior SP05 report'})
+            content = b'SP06 preserved filed SP05 report bytes ' + token.encode()
+            attachment = env['ir.attachment'].create({'name': 'SP06 prior filed report ' + token + '.txt', 'company_id': company.id,
+                'res_model': report._name, 'res_id': report.id, 'datas': base64.b64encode(content)})
+            report.action_file(); voyage._require_approved()
+            product = admin['product.product'].create({'name': 'SP06 prior freight service ' + token, 'type': 'service', 'invoice_policy': 'order', 'taxes_id': [Command.clear()]})
+            quote = env['sale.order'].create({'company_id': company.id, 'partner_id': partner.id,
+                'order_line': [Command.create({'product_id': product.id, 'product_uom_qty': 10, 'price_unit': 50, 'tax_ids': [Command.clear()]})]})
+            agreement_category = admin['mg.reference.type'].create({'name': 'Prior agreement cost ' + token,
+                'code': 'SP06-OLD-AG-' + token, 'kind': 'cost', 'company_id': company.id})
+            agreement = env['mg.vessel.agreement'].create({'name': 'Prior activated agreement ' + token,
+                'reference': 'SP06-AG-' + token, 'company_id': company.id, 'partner_id': partner.id,
+                'currency_id': company.currency_id.id, 'amount': 100, 'agreement_type': 'managed',
+                'vessel_ids': [Command.set(vessel.ids)], 'effective_from': fields.Date.today() - timedelta(days=365),
+                'effective_until': fields.Date.today() + timedelta(days=365)})
+            env['mg.vessel.agreement.party'].create({'agreement_id': agreement.id, 'company_id': company.id,
+                'vessel_id': vessel.id, 'role': 'legal_owner', 'partner_id': partner.id})
+            env['mg.vessel.responsibility'].create({'agreement_id': agreement.id, 'company_id': company.id,
+                'vessel_id': vessel.id, 'cost_category_id': agreement_category.id, 'responsible_partner_id': partner.id,
+                'cost_bearer_id': partner.id, 'payer_id': partner.id, 'revenue_beneficiary_id': partner.id})
+            agreement.action_submit(); agreement.with_user(approver).action_approve(); agreement.action_activate()
+            fixture = env['mg.charter.fixture'].create({'company_id': company.id, 'sale_order_id': quote.id, 'agreement_id': agreement.id,
+                'vessel_ids': [Command.set(vessel.ids)], 'laycan_from': fields.Date.today(), 'laycan_to': fields.Date.today() + timedelta(days=1), 'cargo_tonnes': 10})
+            fixture.action_submit(); fixture.with_user(approver).action_approve(); fixture.action_fix()
+            category = admin['mg.reference.type'].create({'name': 'SP06 prior voyage cost ' + token, 'code': 'SP06-OLD-COST-' + token, 'kind': 'cost', 'company_id': company.id})
+            policy = env['mg.voyage.tce.policy'].create({'name': 'SP06 prior total-days method ' + token, 'company_id': company.id,
+                'effective_from': fields.Date.today() - timedelta(days=1),
+                'definition': 'Synthetic prior-release total-days method', 'denominator': 'total_days', 'include_bunker': True,
+                'cost_category_ids': [Command.set(category.ids)]})
+            estimate = env['mg.voyage.estimate'].create({'company_id': company.id, 'currency_id': company.currency_id.id, 'fixture_id': fixture.id,
+                'vessel_id': vessel.id, 'tce_policy_id': policy.id, 'estimate_date': fields.Date.today(), 'laden_distance_nm': 240,
+                'laden_speed_knots': 10, 'loading_days': 1, 'cargo_tonnes': 10})
+            env['mg.voyage.estimate.line'].create([{'estimate_id': estimate.id, 'description': 'Preserved freight', 'line_type': 'revenue',
+                'revenue_kind': 'freight', 'quantity_basis': 'tonnes', 'quantity': 1, 'unit_price': 50, 'currency_id': company.currency_id.id},
+                {'estimate_id': estimate.id, 'description': 'Preserved port expense', 'line_type': 'voyage_cost', 'cost_category_id': category.id,
+                'quantity_basis': 'fixed', 'quantity': 1, 'unit_price': 100, 'currency_id': company.currency_id.id}])
+            estimate.action_submit(); estimate.with_user(approver).action_approve(); estimate._require_approved()
+            planning = env['mg.voyage'].create({'company_id': company.id, 'vessel_id': vessel.id, 'voyage_type': 'commercial',
+                'fixture_id': fixture.id, 'estimate_id': estimate.id, 'origin_id': ports[0].id, 'destination_id': ports[1].id,
+                'planned_start': end + timedelta(days=1), 'planned_end': end + timedelta(days=3), 'amount': 100, 'currency_id': company.currency_id.id})
+            budget = env['mg.voyage.budget'].browse(planning.action_capture_budget(estimate.id, 'Genuine prior approved-estimate baseline')['res_id'])
+            forecast = env['mg.voyage.forecast'].browse(planning.action_capture_forecast(estimate.id, 'Genuine prior approved-estimate forecast')['res_id'])
+            requests = voyage.approval_request_id | fixture.approval_request_id | estimate.approval_request_id
+            refs = {'mg.vessel': vessel.ids, 'mg.shipment': shipment.ids, 'mg.shipment.line': line.ids,
+                'mg.voyage': (voyage | planning).ids, 'mg.voyage.cargo': cargo.ids, 'mg.voyage.leg': leg.ids,
+                'mg.voyage.port.call': call.ids, 'mg.voyage.noon.report': report.ids,
+                'mg.voyage.readiness': voyage.readiness_ids.ids, 'mg.voyage.budget': budget.ids, 'mg.voyage.forecast': forecast.ids,
+                'sale.order': quote.ids, 'sale.order.line': quote.order_line.ids, 'mg.charter.fixture': fixture.ids,
+                'mg.voyage.estimate': estimate.ids, 'mg.approval.request': requests.ids,
+                'mg.approval.decision': requests.decision_ids.ids, 'ir.attachment': attachment.ids}
+            external = admin['ir.model.data'].create({'module': 'sp06_upgrade_fixture', 'name': 'vessel_' + token, 'model': 'mg.vessel', 'res_id': vessel.id, 'noupdate': True})
+            if not voyage.approval_valid or report.state != 'filed' or leg.state != 'completed' or call.state != 'departed':
+                raise AssertionError('The prior source did not produce real SP05 execution and filed evidence.')
+            state = {'database': database, 'company_id': company.id, 'maker_id': maker.id, 'refs': refs, 'before': capture(refs),
+                'vessel_id': vessel.id, 'voyage_id': voyage.id, 'report_id': report.id, 'attachment_id': attachment.id,
+                'report_bytes_sha256': sha256(content).hexdigest(), 'xml_id': external.complete_name,
+                'prepared_at_utc': datetime.now(timezone.utc).isoformat()}
+            cr.commit(); args.state.write_text(json.dumps(state, indent=2) + '\n'); args.state.chmod(0o600)
+            print(json.dumps({'database': database, 'seeded_genuine_sp05_workflows': True})); return 0
+        state = json.loads(args.state.read_text())
+        if state['database'] != database: raise RuntimeError('Preserved source snapshot belongs to another database.')
+        state['before'] = normalise_relations(state['before'])
+        after = capture(state['refs'])
+        if after != state['before']:
+            differences = [{'model': model, 'id': old['id'], 'field': key,
+                'before': old[key], 'after': new.get(key)}
+                for model in state['before']
+                for old, new in zip(state['before'][model], after[model])
+                for key in old if old[key] != new.get(key)]
+            (ROOT / '.runtime/sp06-preservation-diff.json').write_text(
+                json.dumps(differences, indent=2) + '\n')
+            raise AssertionError('Source IDs, physical clocks, authority, snapshots or private metadata changed across upgrade.')
+        voyage = admin['mg.voyage'].browse(state['voyage_id']); report = admin['mg.voyage.noon.report'].browse(state['report_id'])
+        attachment = admin['ir.attachment'].browse(state['attachment_id']); voyage._require_approved()
+        if voyage.state != 'in_progress' or not voyage.actual_start or not voyage.approval_valid or report.state != 'filed':
+            raise AssertionError('Executing identity, live approval or filed report status changed.')
+        if sha256(attachment.raw).hexdigest() != state['report_bytes_sha256'] or attachment.public or attachment.access_token:
+            raise AssertionError('Filed private report bytes or private binding changed.')
+        actor = api.Environment(cr, state['maker_id'], dict(admin.context, allowed_company_ids=[state['company_id']]))
+        try:
+            with cr.savepoint(): actor['ir.attachment'].browse(attachment.id).write({'datas': base64.b64encode(b'Forbidden rewrite')})
+        except AccessError: pass
+        else: raise AssertionError('The upgraded source allowed rewriting previously filed report bytes.')
+        if admin.ref(state['xml_id']).id != state['vessel_id']: raise AssertionError('The prior vessel XML ID no longer resolves.')
+        shipment = admin['mg.shipment'].browse(state['refs']['mg.shipment'])
+        if any(shipment.mapped('maritime_cargo')): raise AssertionError('The upgrade fabricated maritime cargo classification.')
+        for cargo in admin['mg.voyage.cargo'].browse(state['refs']['mg.voyage.cargo']):
+            if cargo.shipment_line_id or cargo.hold_id or cargo.hatch_id or cargo.planned_package_count or cargo.stowage_reference:
+                raise AssertionError('The upgrade invented managed stowage details for old allocations.')
+        for model in ('mg.cargo.package', 'mg.cargo.tally', 'mg.cargo.survey'):
+            if admin[model].search_count([('company_id', '=', state['company_id'])]):
+                raise AssertionError('The upgrade manufactured cargo package/tally/survey history.')
+        if admin['account.move'].search_count([('company_id', '=', state['company_id'])]) or admin['account.payment'].search_count([('company_id', '=', state['company_id'])]):
+            raise AssertionError('The operational upgrade generated unexpected financial transactions.')
+        result = {'passed': True, 'database': database, 'completed_at_utc': datetime.now(timezone.utc).isoformat(),
+            'scope': 'Exact released SP05 native workflows upgraded to SP06 in an isolated Community19 fixture database',
+            'models_and_ids': state['refs'], 'original_ids_values_approval_and_physical_clocks_preserved': True,
+            'live_executing_voyage_authority_preserved': True, 'filed_report_payload_and_private_bytes_preserved': True,
+            'filed_bytes_remain_immutable': True, 'readiness_and_approved_estimate_planning_snapshots_preserved': True,
+            'legacy_cargo_classification_and_stowage_not_fabricated': True, 'no_cargo_tallies_packages_or_surveys_fabricated': True,
+            'no_financial_transactions_created': True, 'fixture_database_retained': True,
+            'edition_boundary': 'Community19 common code only; Enterprise/Odoo.sh and production migration acceptance remain separate gates.'}
+        args.report.write_text(json.dumps(result, indent=2) + '\n'); print(json.dumps(result, indent=2)); cr.rollback(); return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

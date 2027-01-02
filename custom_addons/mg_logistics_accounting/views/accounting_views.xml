@@ -1,0 +1,110 @@
+<odoo>
+    <record id="view_move_logistics" model="ir.ui.view">
+        <field name="name">account.move.logistics</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page name="mg_logistics" string="Logistics">
+                    <group>
+                        <field name="mg_shipment_id" readonly="state != 'draft'"/>
+                        <field name="mg_voyage_id" readonly="state != 'draft'"/>
+                        <field name="mg_trip_id" readonly="state != 'draft'"/>
+                    </group>
+                    <p>These values supply missing dimensions on income and expense journal items when posting. Existing line allocations are preserved.</p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_sale_order_logistics" model="ir.ui.view">
+        <field name="name">sale.order.logistics</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page name="mg_logistics" string="Logistics"><group>
+                    <field name="mg_shipment_id"/>
+                    <field name="mg_voyage_id"/>
+                    <field name="mg_trip_id"/>
+                </group></page>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_purchase_order_logistics" model="ir.ui.view">
+        <field name="name">purchase.order.logistics</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page name="mg_logistics" string="Logistics"><group>
+                    <field name="mg_shipment_id"/>
+                    <field name="mg_voyage_id"/>
+                    <field name="mg_trip_id"/>
+                </group><p>Logistics dimensions are copied to each vendor bill line, including bills consolidated from several purchase orders.</p></page>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_profitability_list" model="ir.ui.view">
+        <field name="name">account.move.line.logistics.profitability.list</field>
+        <field name="model">account.move.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/><field name="move_id"/><field name="name"/>
+                <field name="account_id"/><field name="company_id"/>
+                <field name="mg_shipment_id"/><field name="mg_voyage_id"/><field name="mg_trip_id"/>
+                <field name="analytic_distribution" widget="analytic_distribution" optional="hide"/>
+                <field name="company_currency_id" column_invisible="True"/>
+                <field name="mg_revenue" sum="Revenue"/>
+                <field name="mg_cost" sum="Cost"/>
+                <field name="mg_margin" sum="Margin"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_profitability_pivot" model="ir.ui.view">
+        <field name="name">account.move.line.logistics.profitability.pivot</field>
+        <field name="model">account.move.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Posted Logistics Profitability">
+                <field name="mg_shipment_id" type="row"/>
+                <field name="mg_revenue" type="measure"/>
+                <field name="mg_cost" type="measure"/>
+                <field name="mg_margin" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_profitability_graph" model="ir.ui.view">
+        <field name="name">account.move.line.logistics.profitability.graph</field>
+        <field name="model">account.move.line</field>
+        <field name="arch" type="xml">
+            <graph string="Posted Logistics Margin" type="bar">
+                <field name="mg_shipment_id"/>
+                <field name="mg_margin" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_profitability_selection" model="ir.ui.view">
+        <field name="name">mg.logistics.profitability.form</field>
+        <field name="model">mg.logistics.profitability</field>
+        <field name="arch" type="xml">
+            <form string="Posted Logistics Profitability">
+                <group>
+                    <field name="company_id"/>
+                    <field name="currency_id"/>
+                    <field name="date_from"/><field name="date_to"/>
+                    <field name="shipment_id" domain="[('company_id', '=', company_id)]"/>
+                    <field name="voyage_id" domain="[('company_id', '=', company_id)]"/>
+                    <field name="trip_id" domain="[('company_id', '=', company_id)]"/>
+                </group>
+                <p>Posted income and expense journal items, in the selected company's accounting currency. Dimensions describe the same journal item and must not be added together across reports.</p>
+                <footer><button name="action_open_report" type="object" string="Open Report" class="btn-primary"/><button special="cancel" string="Cancel"/></footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_profitability" model="ir.actions.act_window">
+        <field name="name">Posted Profitability</field>
+        <field name="res_model">mg.logistics.profitability</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_profitability" name="Posted Profitability" parent="mg_logistics_core.menu_mg_root" action="action_profitability" sequence="75" groups="account.group_account_readonly"/>
+</odoo>

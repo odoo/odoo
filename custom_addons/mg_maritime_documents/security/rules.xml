@@ -1,0 +1,8 @@
+<odoo>
+  <record id="document_company" model="ir.rule"><field name="name">Controlled documents: legal entities</field><field name="model_id" ref="model_mg_maritime_document"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+  <record id="document_scope" model="ir.rule"><field name="name">Controlled documents: complete original source scope</field><field name="model_id" ref="model_mg_maritime_document"/><field name="domain_force">user._mg_document_domain('source', company_ids)</field></record>
+  <record id="authority_company" model="ir.rule"><field name="name">Issuing authority: legal entities</field><field name="model_id" ref="model_mg_maritime_document_type"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+  <record id="request_scope" model="ir.rule"><field name="name">Controlled document approval request scope</field><field name="model_id" ref="mg_logistics_approval.model_mg_approval_request"/><field name="domain_force">user._mg_document_domain('request', company_ids)</field></record>
+  <record id="decision_scope" model="ir.rule"><field name="name">Controlled document approval decision scope</field><field name="model_id" ref="mg_logistics_approval.model_mg_approval_decision"/><field name="domain_force">user._mg_document_domain('decision', company_ids)</field></record>
+  <record id="shipment_document_scope" model="ir.rule"><field name="name">Controlled shipment projection source scope</field><field name="model_id" ref="mg_shipment.model_mg_shipment_document"/><field name="domain_force">user._mg_document_domain('shipment_document', company_ids)</field></record>
+</odoo>

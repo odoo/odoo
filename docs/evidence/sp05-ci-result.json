@@ -1,0 +1,911 @@
+{
+  "application_commit": "35f2b23188355747dbb73a0d744f43df86b1f06b",
+  "prior_application_commit": "7699b8dc7de580bfff7d0e8d2247c50919ac4b4c",
+  "pull_request": "https://github.com/yalnajjar2/odoo1/pull/8",
+  "passed": true,
+  "status": "completed",
+  "canonical_maritime_source_sha256": "3e6dc54ad553cf074f8264a1b450f50ac95fbcf6ee95d583c596a1c9df1eda1b",
+  "mixed_source_sha256": "941f77e183dec98ef4e3c17f47d3287f323c59c023d91afab8454441dc54c820",
+  "remote_mixed_hash_matches_final_local_evidence": true,
+  "workflows": [
+    {
+      "run_id": 48679809500,
+      "name": "MG-MMS SP05 voyage operations validation",
+      "url": "https://github.com/yalnajjar2/odoo1/actions/runs/48679809500",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 149627513398,
+          "name": "Odoo19 voyage operations and legacy regression",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48679809500,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Install native test dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Prepare development Python runtime",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Clean installation, critical tests and upgrade",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Independent vessel and report replay races",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "State target-platform acceptance boundary",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            }
+          ],
+          "url": "https://github.com/yalnajjar2/odoo1/actions/runs/48679809500/job/149627513398"
+        }
+      ],
+      "test_summaries": [
+        {
+          "job_id": 149627513398,
+          "phase": "install",
+          "failed": 0,
+          "errors": 0,
+          "methods": 311
+        },
+        {
+          "job_id": 149627513398,
+          "phase": "upgrade",
+          "failed": 0,
+          "errors": 0,
+          "methods": 311
+        }
+      ],
+      "custom_source_sha256": "941f77e183dec98ef4e3c17f47d3287f323c59c023d91afab8454441dc54c820",
+      "source_hash_scope": "Actual20-addon maritime and legacy combined closure; matches final local mixed regression",
+      "custom_modules": [
+        "mg_logistics_core",
+        "mg_logistics_approval",
+        "mg_vessel",
+        "mg_shipment",
+        "mg_voyage",
+        "mg_maritime_core",
+        "mg_maritime_governance",
+        "mg_maritime_dashboard",
+        "mg_maritime_security",
+        "mg_maritime_audit",
+        "mg_vessel_management",
+        "mg_chartering",
+        "mg_voyage_estimation",
+        "mg_voyage_control",
+        "mg_maritime_suite",
+        "mg_container",
+        "mg_land_transport",
+        "mg_logistics_accounting",
+        "mg_logistics_integration",
+        "mg_logistics_suite"
+      ],
+      "test_modules": [
+        "mg_vessel",
+        "mg_shipment",
+        "mg_voyage",
+        "mg_maritime_core",
+        "mg_maritime_governance",
+        "mg_maritime_dashboard",
+        "mg_maritime_security",
+        "mg_maritime_audit",
+        "mg_vessel_management",
+        "mg_chartering",
+        "mg_voyage_estimation",
+        "mg_voyage_control",
+        "mg_maritime_suite",
+        "mg_container",
+        "mg_land_transport",
+        "mg_logistics_accounting",
+        "mg_logistics_integration",
+        "mg_logistics_suite"
+      ],
+      "additional_evidence": {
+        "passed": true,
+        "planning": {
+          "backend_pids": [
+            649,
+            651
+          ],
+          "concurrent_reservation_blocked": true,
+          "fresh_retry_rejected_overlap": true,
+          "half_open_adjacent_interval_accepted": true
+        },
+        "execution": {
+          "backend_pids": [
+            649,
+            651
+          ],
+          "concurrent_actual_departure_blocked": true,
+          "fresh_retry_rejected_while_other_voyage_executing": true,
+          "delayed_past_planned_end_still_exclusive": true,
+          "first_departure_preserved": true,
+          "second_candidate_remains_ready_without_departure": true
+        },
+        "report_replay": {
+          "backend_pids": [
+            649,
+            651
+          ],
+          "report_id": 41,
+          "concurrent_report_ingestion_blocked": true,
+          "exact_retry_returns_original_id": true,
+          "single_uuid_record": true,
+          "exact_replay_does_not_append_operations": true,
+          "voyage_approval_request_and_snapshot_preserved": true,
+          "original_digest_receipt_and_filing_preserved": true,
+          "different_payload_rejected": true,
+          "different_source_voyage_rejected": true
+        },
+        "cleanup": {
+          "synthetic_company_users_vessels_and_policy_archived": true,
+          "voyage_report_readiness_and_approval_history_retained": true,
+          "no_invoice_journal_entry_or_payment_created": true
+        },
+        "voyage_race_source_sha256": "3e6dc54ad553cf074f8264a1b450f50ac95fbcf6ee95d583c596a1c9df1eda1b",
+        "successful_extra_evidence_reports": 1
+      }
+    },
+    {
+      "run_id": 48679809321,
+      "name": "MG-MMS SP02 governance validation",
+      "url": "https://github.com/yalnajjar2/odoo1/actions/runs/48679809321",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 149627507654,
+          "name": "Odoo19 common governance and legacy regression",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48679809321,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Install native test dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Prepare development Python runtime",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Clean installation, critical tests and upgrade",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Independent database connection races",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "State target-platform acceptance boundary",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            }
+          ],
+          "url": "https://github.com/yalnajjar2/odoo1/actions/runs/48679809321/job/149627507654"
+        }
+      ],
+      "test_summaries": [
+        {
+          "job_id": 149627507654,
+          "phase": "install",
+          "failed": 0,
+          "errors": 0,
+          "methods": 311
+        },
+        {
+          "job_id": 149627507654,
+          "phase": "upgrade",
+          "failed": 0,
+          "errors": 0,
+          "methods": 311
+        }
+      ],
+      "custom_source_sha256": "941f77e183dec98ef4e3c17f47d3287f323c59c023d91afab8454441dc54c820",
+      "source_hash_scope": "Actual20-addon maritime and legacy combined closure; matches final local mixed regression",
+      "custom_modules": [
+        "mg_logistics_core",
+        "mg_logistics_approval",
+        "mg_vessel",
+        "mg_shipment",
+        "mg_voyage",
+        "mg_maritime_core",
+        "mg_maritime_governance",
+        "mg_maritime_dashboard",
+        "mg_maritime_security",
+        "mg_maritime_audit",
+        "mg_vessel_management",
+        "mg_chartering",
+        "mg_voyage_estimation",
+        "mg_voyage_control",
+        "mg_maritime_suite",
+        "mg_container",
+        "mg_land_transport",
+        "mg_logistics_accounting",
+        "mg_logistics_integration",
+        "mg_logistics_suite"
+      ],
+      "test_modules": [
+        "mg_vessel",
+        "mg_shipment",
+        "mg_voyage",
+        "mg_maritime_core",
+        "mg_maritime_governance",
+        "mg_maritime_dashboard",
+        "mg_maritime_security",
+        "mg_maritime_audit",
+        "mg_vessel_management",
+        "mg_chartering",
+        "mg_voyage_estimation",
+        "mg_voyage_control",
+        "mg_maritime_suite",
+        "mg_container",
+        "mg_land_transport",
+        "mg_logistics_accounting",
+        "mg_logistics_integration",
+        "mg_logistics_suite"
+      ],
+      "additional_evidence": {
+        "passed": true,
+        "concurrent_vote_blocked": true,
+        "independent_retry_reached_quorum": true,
+        "duplicate_vote_rejected": true,
+        "cleanup": {
+          "fixture_company_archived": 107,
+          "users_archived": true,
+          "approval_and_audit_history_preserved": true,
+          "voyages_cancelled": true
+        },
+        "different_vessels_and_policy_rows": true,
+        "concurrent_submission_blocked_on_shared_company": true,
+        "independent_retry_selected_high_policy": true,
+        "successful_extra_evidence_reports": 2
+      }
+    },
+    {
+      "run_id": 48679809259,
+      "name": "MG-MMS SP04 chartering and estimation validation",
+      "url": "https://github.com/yalnajjar2/odoo1/actions/runs/48679809259",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 149627372337,
+          "name": "Odoo19 chartering, estimation and legacy regression",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48679809259,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Install native test dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Prepare development Python runtime",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Clean installation, critical tests and upgrade",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Concurrent estimate scenario allocation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "State target-platform acceptance boundary",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            }
+          ],
+          "url": "https://github.com/yalnajjar2/odoo1/actions/runs/48679809259/job/149627372337"
+        }
+      ],
+      "test_summaries": [
+        {
+          "job_id": 149627372337,
+          "phase": "install",
+          "failed": 0,
+          "errors": 0,
+          "methods": 311
+        },
+        {
+          "job_id": 149627372337,
+          "phase": "upgrade",
+          "failed": 0,
+          "errors": 0,
+          "methods": 311
+        }
+      ],
+      "custom_source_sha256": "941f77e183dec98ef4e3c17f47d3287f323c59c023d91afab8454441dc54c820",
+      "source_hash_scope": "Actual20-addon maritime and legacy combined closure; matches final local mixed regression",
+      "custom_modules": [
+        "mg_logistics_core",
+        "mg_logistics_approval",
+        "mg_vessel",
+        "mg_shipment",
+        "mg_voyage",
+        "mg_maritime_core",
+        "mg_maritime_governance",
+        "mg_maritime_dashboard",
+        "mg_maritime_security",
+        "mg_maritime_audit",
+        "mg_vessel_management",
+        "mg_chartering",
+        "mg_voyage_estimation",
+        "mg_voyage_control",
+        "mg_maritime_suite",
+        "mg_container",
+        "mg_land_transport",
+        "mg_logistics_accounting",
+        "mg_logistics_integration",
+        "mg_logistics_suite"
+      ],
+      "test_modules": [
+        "mg_vessel",
+        "mg_shipment",
+        "mg_voyage",
+        "mg_maritime_core",
+        "mg_maritime_governance",
+        "mg_maritime_dashboard",
+        "mg_maritime_security",
+        "mg_maritime_audit",
+        "mg_vessel_management",
+        "mg_chartering",
+        "mg_voyage_estimation",
+        "mg_voyage_control",
+        "mg_maritime_suite",
+        "mg_container",
+        "mg_land_transport",
+        "mg_logistics_accounting",
+        "mg_logistics_integration",
+        "mg_logistics_suite"
+      ],
+      "additional_evidence": {
+        "passed": true,
+        "concurrent_scenario_blocked": true,
+        "retry_allocated_revision3": true,
+        "version_numbers_preserved": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "cancelled_version_not_reused": true,
+        "original_inputs_preserved": true,
+        "cleanup": {
+          "company_user_vessel_and_studies_archived": true,
+          "source_quotation_fixture_and_revision_history_retained": true,
+          "no_invoice_or_payment_created": true
+        },
+        "successful_extra_evidence_reports": 1
+      }
+    },
+    {
+      "run_id": 48679809220,
+      "name": "MG-MMS SP03 vessel management validation",
+      "url": "https://github.com/yalnajjar2/odoo1/actions/runs/48679809220",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 149627508951,
+          "name": "Odoo19 vessel agreements and legacy regression",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48679809220,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Install native test dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Prepare development Python runtime",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Clean installation, critical tests and upgrade",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Concurrent contract amendment allocation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "State target-platform acceptance boundary",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            }
+          ],
+          "url": "https://github.com/yalnajjar2/odoo1/actions/runs/48679809220/job/149627508951"
+        }
+      ],
+      "test_summaries": [
+        {
+          "job_id": 149627508951,
+          "phase": "install",
+          "failed": 0,
+          "errors": 0,
+          "methods": 311
+        },
+        {
+          "job_id": 149627508951,
+          "phase": "upgrade",
+          "failed": 0,
+          "errors": 0,
+          "methods": 311
+        }
+      ],
+      "custom_source_sha256": "941f77e183dec98ef4e3c17f47d3287f323c59c023d91afab8454441dc54c820",
+      "source_hash_scope": "Actual20-addon maritime and legacy combined closure; matches final local mixed regression",
+      "custom_modules": [
+        "mg_logistics_core",
+        "mg_logistics_approval",
+        "mg_vessel",
+        "mg_shipment",
+        "mg_voyage",
+        "mg_maritime_core",
+        "mg_maritime_governance",
+        "mg_maritime_dashboard",
+        "mg_maritime_security",
+        "mg_maritime_audit",
+        "mg_vessel_management",
+        "mg_chartering",
+        "mg_voyage_estimation",
+        "mg_voyage_control",
+        "mg_maritime_suite",
+        "mg_container",
+        "mg_land_transport",
+        "mg_logistics_accounting",
+        "mg_logistics_integration",
+        "mg_logistics_suite"
+      ],
+      "test_modules": [
+        "mg_vessel",
+        "mg_shipment",
+        "mg_voyage",
+        "mg_maritime_core",
+        "mg_maritime_governance",
+        "mg_maritime_dashboard",
+        "mg_maritime_security",
+        "mg_maritime_audit",
+        "mg_vessel_management",
+        "mg_chartering",
+        "mg_voyage_estimation",
+        "mg_voyage_control",
+        "mg_maritime_suite",
+        "mg_container",
+        "mg_land_transport",
+        "mg_logistics_accounting",
+        "mg_logistics_integration",
+        "mg_logistics_suite"
+      ],
+      "additional_evidence": {
+        "passed": true,
+        "concurrent_amendment_blocked": true,
+        "retry_detected_outstanding_amendment": true,
+        "version_numbers_preserved": [
+          1,
+          2,
+          3
+        ],
+        "cancelled_version_not_reused": true,
+        "cleanup": {
+          "company_archived": true,
+          "users_and_vessel_archived": true,
+          "draft_amendments_cancelled": true,
+          "activated_agreement_and_history_retained": true
+        },
+        "successful_extra_evidence_reports": 1
+      }
+    },
+    {
+      "run_id": 48679809178,
+      "name": "MG-MMS foundation validation",
+      "url": "https://github.com/yalnajjar2/odoo1/actions/runs/48679809178",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 149627372319,
+          "name": "Odoo 19 Community foundation and regression (not Enterprise certification)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48679809178,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Check actual Odoo source series",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Install native build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Create development Python environment",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Install, test and upgrade maritime foundation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Preserve committed legacy IDs across additive suite installation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Record Enterprise and Odoo.sh acceptance boundary",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            }
+          ],
+          "url": "https://github.com/yalnajjar2/odoo1/actions/runs/48679809178/job/149627372319"
+        }
+      ],
+      "test_summaries": [
+        {
+          "job_id": 149627372319,
+          "phase": "install",
+          "failed": 0,
+          "errors": 0,
+          "methods": 62
+        },
+        {
+          "job_id": 149627372319,
+          "phase": "upgrade",
+          "failed": 0,
+          "errors": 0,
+          "methods": 62
+        }
+      ],
+      "custom_source_sha256": null,
+      "source_hash_scope": "Foundation workflow does not print an addon source fingerprint",
+      "additional_evidence": {
+        "passed": true,
+        "legacy_only_before": true,
+        "existing_values_preserved": true,
+        "new_foundation_models_available": true,
+        "fixture_database_retained": true,
+        "successful_extra_evidence_reports": 1
+      }
+    }
+  ],
+  "prior_attempt_tooling_failure": {
+    "commit": "7699b8dc7de580bfff7d0e8d2247c50919ac4b4c",
+    "run_id": 48678957969,
+    "job_id": 149624388411,
+    "error": "Expected the documented 14-addon maritime closure; found 15",
+    "classification": "Historical SP04 validation-tooling gate, before Odoo tests; corrected on final commit."
+  },
+  "checked_at_utc": "2026-12-11T00:22:26.907978+00:00",
+  "edition_boundary": "Actual Odoo19 Community common-code CI; Enterprise/Odoo.sh, owner UAT, legal/financial policy approval and production release remain separate gates."
+}

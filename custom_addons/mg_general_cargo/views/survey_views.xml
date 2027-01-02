@@ -1,0 +1,159 @@
+<odoo>
+    <record id="cargo_survey_form" model="ir.ui.view">
+        <field name="name">mg.cargo.survey.form</field>
+        <field name="model">mg.cargo.survey</field>
+        <field name="arch" type="xml">
+            <form string="Cargo Survey and Securing Record" class="o_mg_cargo_control">
+                <header>
+                    <button name="action_file" type="object" string="File Survey Record" class="oe_highlight" invisible="state != 'draft' or voyage_state not in ['in_progress','suspended','completed']" confirm="File this survey record? Its observations and bound evidence will become immutable."/>
+                    <button name="action_correction" type="object" string="Prepare Correction" icon="fa-code-fork" invisible="state != 'filed' or voyage_state in ['financial_review','closed','cancelled']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,filed"/>
+                    <field name="voyage_state" invisible="1"/>
+                </header>
+                <sheet>
+                    <div class="o_mg_cargo_heading">
+                        <span class="o_mg_cargo_eyebrow">MAJESTIC GLOBAL · SURVEY AND CARGO SECURING</span>
+                        <h1>
+                            <field name="name" readonly="1" required="0"/>
+                        </h1>
+                        <div class="o_mg_cargo_version">
+                            <span>Revision</span>
+                            <field name="revision_number" readonly="1"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Operational Source">
+                            <field name="cargo_id" readonly="id" options="{'no_create': True}"/>
+                            <field name="voyage_id" readonly="1"/>
+                            <field name="port_call_id" readonly="state != 'draft' or previous_id" domain="[('voyage_id','=',voyage_id)]" options="{'no_create': True}"/>
+                            <field name="vessel_id" readonly="1"/>
+                            <field name="shipment_id" readonly="1"/>
+                            <field name="company_id" readonly="1"/>
+                        </group>
+                        <group string="Survey Observation">
+                            <field name="survey_type" readonly="state != 'draft' or previous_id"/>
+                            <field name="reference" readonly="state != 'draft'"/>
+                            <field name="surveyor_id" readonly="state != 'draft'"/>
+                            <field name="occurred_at" readonly="state != 'draft' or previous_id"/>
+                            <field name="weight_tonnes" readonly="state != 'draft'"/>
+                            <field name="package_count" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <div class="o_mg_cargo_note">Record cargo condition, damage, shortage or securing observations with their source reference. This record preserves evidence and does not certify ship stability, structural strength or a legal claim.</div>
+                    <notebook>
+                        <page string="Survey Findings">
+                            <field name="description" readonly="state != 'draft'" nolabel="1"/>
+                        </page>
+                        <page string="Evidence Files">
+                            <div class="o_mg_cargo_note">Save the draft before attaching stored evidence. Filing keeps the observations and files permanent; use a linked correction to revise the findings.</div>
+                            <field name="attachment_ids" invisible="not id" readonly="state != 'draft' or voyage_state in ['financial_review','closed','cancelled']" nolabel="1" context="{'default_res_model':'mg.cargo.survey', 'default_res_id':id, 'default_company_id':company_id, 'default_type':'binary'}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="datas" widget="binary" filename="name" string="Evidence File"/>
+                                    <field name="mimetype" readonly="1"/>
+                                    <field name="create_date" readonly="1"/>
+                                </list>
+                                <form string="Cargo Survey Evidence">
+                                    <group>
+                                        <field name="name"/>
+                                        <field name="datas" widget="binary" filename="name" string="Evidence File"/>
+                                        <field name="type" invisible="1"/>
+                                        <field name="res_model" invisible="1"/>
+                                        <field name="res_id" invisible="1"/>
+                                        <field name="company_id" invisible="1"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Version and Filing">
+                            <group>
+                                <group>
+                                    <field name="previous_id" readonly="1"/>
+                                    <field name="correction_reason" readonly="1" invisible="not previous_id"/>
+                                    <field name="recorded_at" readonly="1"/>
+                                    <field name="received_at" readonly="1" required="0"/>
+                                </group>
+                                <group>
+                                    <field name="filed_at" readonly="1"/>
+                                    <field name="filed_by_id" readonly="1"/>
+                                    <field name="snapshot_hash" readonly="1"/>
+                                </group>
+                            </group>
+                            <field name="snapshot" widget="json" readonly="1" invisible="state != 'filed'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="cargo_survey_list" model="ir.ui.view">
+        <field name="name">mg.cargo.survey.list</field>
+        <field name="model">mg.cargo.survey</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'filed'">
+                <field name="name"/>
+                <field name="voyage_id"/>
+                <field name="port_call_id" optional="hide"/>
+                <field name="cargo_id"/>
+                <field name="survey_type"/>
+                <field name="reference"/>
+                <field name="occurred_at"/>
+                <field name="revision_number"/>
+                <field name="state" widget="badge"/>
+                <field name="surveyor_id" optional="show"/>
+                <field name="filed_by_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="cargo_survey_search" model="ir.ui.view">
+        <field name="name">mg.cargo.survey.search</field>
+        <field name="model">mg.cargo.survey</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="cargo_id"/>
+                <field name="port_call_id"/>
+                <field name="voyage_id"/>
+                <field name="vessel_id"/>
+                <field name="shipment_id"/>
+                <field name="survey_type"/>
+                <field name="surveyor_id"/>
+                <filter name="draft" string="Draft Survey Records" domain="[('state','=','draft')]"/>
+                <filter name="filed" string="Filed Survey Records" domain="[('state','=','filed')]"/>
+                <filter name="event_date" string="Event Time" date="occurred_at"/>
+                <group>
+                    <filter name="by_voyage" string="Voyage" context="{'group_by':'voyage_id'}"/>
+                    <filter name="by_cargo" string="Cargo Allocation" context="{'group_by':'cargo_id'}"/>
+                    <filter name="by_type" string="Survey Type" context="{'group_by':'survey_type'}"/>
+                    <filter name="by_status" string="Status" context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_cargo_surveys" model="ir.actions.act_window">
+        <field name="name">Cargo Survey and Securing Records</field>
+        <field name="res_model">mg.cargo.survey</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="cargo_survey_list"/>
+        <field name="search_view_id" ref="cargo_survey_search"/>
+    </record>
+    <record id="cargo_survey_correction_form" model="ir.ui.view">
+        <field name="name">mg.cargo.survey.correction.form</field>
+        <field name="model">mg.cargo.survey.correction</field>
+        <field name="arch" type="xml">
+            <form string="Prepare Survey Correction">
+                <group>
+                    <field name="survey_id" readonly="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="reason" placeholder="Describe why the recorded findings need correction."/>
+                </group>
+                <footer>
+                    <button name="action_create" type="object" string="Create Correction Draft" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
