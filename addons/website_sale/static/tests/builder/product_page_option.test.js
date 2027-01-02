@@ -157,3 +157,33 @@ test("Product page options", async () => {
     await contains("button#o_wsale_image_layout").click();
     await expect.waitForSteps(["theme_customize_data", "theme_customize_data_get"]);
 });
+
+test("Tags option is hidden when the product fields are not editable", async () => {
+    // For a restricted editor, the product fields are only branded (data-oe-*)
+    // when they can write on the product, e.g. not for a salesman.
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <main>
+            <div class="o_wsale_product_page">
+                <section id="product_detail">
+                    <h1>Template</h1>
+                    <div class="js_product">
+                        <ul class="variant_attribute"></ul>
+                        <input data-product-id="13"/>
+                    </div>
+                </section>
+                <div class="outside_detail">Outside</div>
+            </div>
+        </main>`);
+
+    await contains(":iframe #product_detail h1").click();
+    await waitSidebarUpdated();
+    expect("[data-label='Media']").toHaveCount(1);
+    expect("[data-label='Tags']").toHaveCount(0);
+
+    // Clicking outside of #product_detail unfolds the template option.
+    await contains(":iframe .outside_detail").click();
+    await waitSidebarUpdated();
+    expect("[data-label='Media']").toHaveCount(0);
+    expect("[data-label='Ribbon']").toHaveCount(1);
+    expect("[data-label='Tags']").toHaveCount(0);
+});
