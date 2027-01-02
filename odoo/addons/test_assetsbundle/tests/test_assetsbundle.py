@@ -2,6 +2,7 @@
 
 from collections import Counter
 import os
+import subprocess
 import time
 from unittest import skip
 from unittest.mock import Mock, patch
@@ -12,6 +13,7 @@ import unittest
 
 import odoo.modules
 from odoo import api
+from odoo.addons.base.models import assetsbundle
 from odoo.addons.base.models.assetsbundle import AssetsBundle, XMLAssetError, ANY_UNIQUE
 from odoo.addons.base.models.ir_asset import AssetPaths
 from odoo.addons.base.models.ir_attachment import IrAttachment
@@ -668,6 +670,41 @@ class TestJavascriptAssetsBundle(FileTouchable):
     <body>
     </body>
 </html>"""))
+
+
+@tagged('at_install', '-post_install')
+class TestSwc(TransactionCase):
+    def _minify(self, *sources):
+        return AssetsBundle('test_assetsbundle.swc', [
+            {'url': f'/{index}.js', 'filename': None, 'content': source}
+            for index, source in enumerate(sources)
+        ], env=self.env).js().raw.decode()
+
+    def test_file_rejected_by_swc(self):
+        self.patch(assetsbundle, 'find_swc', lambda: '/swc')
+        self.patch(subprocess, 'run', Mock(return_value=Mock(stdout='[null, "var b=2;"]')))
+        minified = self._minify('var first = 1;', 'var second = 2;')
+        self.assertIn('var first=1;', minified)
+        self.assertIn('var b=2;', minified)
+
+    def test_swc_failure(self):
+        self.patch(assetsbundle, 'find_swc', lambda: '/swc')
+        self.patch(subprocess, 'run', Mock(side_effect=subprocess.CalledProcessError(1, 'node')))
+        with self.assertLogs(assetsbundle.__name__, 'WARNING'):
+            self.assertIn('var first=1;', self._minify('var first = 1;'))
+
+    def test_swc_keeps_class_names(self):
+        if not assetsbundle.find_swc():
+            self.skipTest("swc is not installed")
+        minified = self._minify("""(function () {
+            const longVariable = window.base;
+            class Declared extends longVariable {}
+            const Assigned = class extends longVariable {};
+            window.result = [Declared, Assigned];
+        })();""")
+        self.assertNotIn('longVariable', minified)
+        self.assertRegex(minified, r'class Declared\b')
+        self.assertRegex(minified, r'\bAssigned=class\b')
 
 
 @tagged('at_install', '-post_install')

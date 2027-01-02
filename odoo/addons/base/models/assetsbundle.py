@@ -4,6 +4,7 @@ import io
 import logging
 import os
 import re
+import subprocess
 import textwrap
 import uuid
 from collections import OrderedDict, defaultdict
@@ -36,6 +37,18 @@ class AssetNotFound(AssetError):
 
 class XMLAssetError(Exception):
     pass
+
+
+@functools.cache
+def find_swc():
+    """Return the path of ``@swc/core``, None if it is not installed."""
+    try:
+        npm_root = subprocess.check_output(['npm', 'root', '-g'], encoding='utf-8', timeout=30).strip()
+        return os.path.realpath(f'{npm_root}/@swc/core', strict=True)
+    except (OSError, subprocess.SubprocessError):
+        _logger.info("Install swc to get smaller javascript bundles: npm install -g @swc/core")
+        return None
+
 
 class AssetsBundle(object):
     rx_css_import = re.compile(r"""(@import(?:"[^"]*"|'[^']*'|[^;{"'])+;?)""", re.M)
@@ -373,13 +386,35 @@ class AssetsBundle(object):
                 """)
 
             if is_minified:
-                content_bundle = ';\n'.join(asset.minify() for asset in self.javascripts)
-                content_bundle += template_bundle
+                content_bundle = self.run_swc_or_rjsmin() + template_bundle
                 js_attachment = self.save_attachment(extension, content_bundle)
             else:
                 js_attachment = self.js_with_sourcemap(template_bundle=template_bundle)
 
         return js_attachment[0]
+
+    def run_swc_or_rjsmin(self):
+        """Minify the JS files with swc, or with rjsmin if swc fails."""
+        # Files shared by several bundles are minified once per transaction.
+        cache = self.env.cr.cache.setdefault('assets_js_transpiled', {})
+        assets = [asset for asset in self.javascripts if asset.cache_key not in cache]
+        contents = [None] * len(assets)
+        swc = find_swc()
+        if swc and assets:
+            try:
+                process = subprocess.run(
+                    ['node', file_path('base/data/swc_minify.js'), swc],
+                    input=json.dumps([asset.content for asset in assets]),
+                    stdout=PIPE, encoding='utf-8', check=True, timeout=30,
+                    # Keep the memory of node below limit_memory_hard.
+                    env={**os.environ, 'MALLOC_ARENA_MAX': '2'},
+                )
+                contents = json.loads(process.stdout)
+            except (OSError, subprocess.SubprocessError, ValueError):
+                _logger.warning("swc failed on bundle %s, falling back to rjsmin", self.name, exc_info=True)
+        for asset, content in zip(assets, contents):
+            cache[asset.cache_key] = asset.with_header(content) if content else asset.minify()
+        return ';\n'.join(cache[asset.cache_key] for asset in self.javascripts)
 
     def js_with_sourcemap(self, template_bundle=None):
         """Create the ir.attachment representing the not-minified content of the bundleJS
@@ -881,18 +916,12 @@ class JavascriptAsset(WebAsset):
             return self._converted_content
         return content
 
+    @property
+    def cache_key(self):
+        return self._filename or self.id, self.last_modified
+
     def minify(self):
-        cache = self.bundle.env.cr.cache.setdefault('assets_js_transpiled', {})
-        cache_key = None
-        if self._filename and self.last_modified:
-            cache_key = (self._filename, self.last_modified)
-            content = cache.get(cache_key)
-            if content is not None:
-                return content
-        content = self.with_header(rjsmin(self.content))
-        if cache_key:
-            cache[cache_key] = content
-        return content
+        return self.with_header(rjsmin(self.content))
 
     def _fetch_content(self):
         try:
