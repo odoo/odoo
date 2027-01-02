@@ -29,7 +29,7 @@
                                 <button class="btn btn-link text-white border-1 rounded-0 pe-1 me-2" type="submit" aria-label="Search" title="Search">
                                     <i class="oi border-1" data-icon="search" role="img" aria-hidden="true"></i>
                                 </button>
-                                <input type="text" class="form-control border-0 rounded-0 bg-transparent text-white ms-auto" name="search" placeholder="Search users"/>
+                                <input type="text" class="form-control border-0 rounded-0 bg-transparent text-white ms-auto" name="search" t-att-value="search" placeholder="Search users"/>
                                 <input type="hidden" name="group_by" t-att-value="group_by"/>
                             </div>
                         </form>
@@ -59,7 +59,8 @@
                                 <div class="dropdown-menu dropdown-menu-end w-100">
                                     <form class="px-3" t-attf-action="/profile/users" role="search" method="get">
                                         <div class="input-group">
-                                            <input type="text" class="form-control" name="search" placeholder="Search users"/>
+                                            <input type="text" class="form-control" name="search" t-att-value="search" placeholder="Search users"/>
+                                            <input type="hidden" name="group_by" t-att-value="group_by"/>
                                             <button class="btn btn-primary" type="submit" aria-label="Search" title="Search">
                                                 <i class="oi" data-icon="search" role="img" aria-hidden="true"/>
                                             </button>
