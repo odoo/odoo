@@ -78,7 +78,9 @@ TRANSLATED_ELEMENTS = {
     'abbr', 'b', 'bdi', 'bdo', 'br', 'cite', 'code', 'data', 'del', 'dfn', 'em',
     'font', 'i', 'ins', 'kbd', 'keygen', 'mark', 'math', 'meter', 'output',
     'progress', 'q', 'ruby', 's', 'samp', 'small', 'span', 'strong', 'sub',
-    'sup', 'time', 'u', 'var', 'wbr', 'text',
+    'sup', 'time', 'u', 'var', 'wbr',
+    # SVG
+    'tspan',
     # for `a`, see `is_translatable_link`
 }
 
@@ -193,6 +195,30 @@ def translate_format_string_expression(term, callback):
     if translated_value:
         return FORMAT_REGEX.sub(lambda g: expressions.get(g.group(0)[2:-2], 'None'), translated_value)
 
+
+def local_name(node):
+    """ Return the tag of ``node`` without its namespace (e.g. an SVG element
+        with a ``xmlns`` declaration), or ``None`` for a comment or a processing
+        instruction.
+    """
+    # etree.QName() raises an error on some tags accepted by the HTML parser,
+    # e.g. <o:p> or <john@example.com>
+    return node.tag.rpartition('}')[2] if isinstance(node.tag, str) else None
+
+
+def is_in_svg(node):
+    """ Return whether ``node`` is an element of an inline SVG, except in a
+        <foreignObject>, which contains HTML.
+    """
+    for elem in (node, *node.iterancestors()):
+        name = local_name(elem)
+        if name == 'svg':
+            return True
+        if name in ('foreignObject', 'foreignobject'):  # lowercased by the HTML parser
+            return False
+    return False
+
+
 def translate_xml_node(node, callback, parse, serialize):
     """ Return the translation of the given XML/HTML node.
 
@@ -209,7 +235,7 @@ def translate_xml_node(node, callback, parse, serialize):
     def translatable(node):
         """ Return whether the given node can be translated as a whole. """
         return (
-            (node.tag in TRANSLATED_ELEMENTS or (node.tag == 'a' and is_translatable_link(node)))
+            (local_name(node) in TRANSLATED_ELEMENTS or (local_name(node) == 'a' and is_translatable_link(node)))
             and "o_not_translate_inline" not in node.attrib.get("class", "").split()
             # Nodes with directives are not translatable. Directives usually
             # start with `t-`, but this prefix is optional for `groups` (see
@@ -262,14 +288,21 @@ def translate_xml_node(node, callback, parse, serialize):
             # check for some text to translate at the given position
             if hastext(node, pos):
                 # move all translatable children nodes from the given position
-                # into a <div> element
-                div = etree.Element('div')
+                # into a <div> element, in the default namespace of the node
+                # (e.g. an SVG with a xmlns declaration), so that the term is
+                # serialized without namespace prefixes
+                namespace = node.tag.rpartition('}')[0][1:]
+                if namespace:
+                    div = etree.Element(f'{{{namespace}}}div', nsmap={None: namespace})
+                else:
+                    div = etree.Element('div')
                 div.text = (node[pos-1].tail if pos else node.text) or ''
                 while pos < len(node) and translatable(node[pos]):
                     div.append(node[pos])
 
                 # translate the content of the <div> element as a whole
-                content = serialize(div)[5:-6]
+                content = serialize(div)
+                content = content[content.index('>') + 1:content.rindex('<')]
                 original = content.strip()
                 translated = callback(original)
                 if translated:
@@ -280,6 +313,14 @@ def translate_xml_node(node, callback, parse, serialize):
                     # so that 'result_elem' can be checked by translatable and hastext
                     result_elem.tag = 'span'
                     if translatable(result_elem) and hastext(result_elem):
+                        if is_in_svg(node):
+                            # HTML elements are invalid in an SVG: e.g. the <span>
+                            # wrapping a term in translation mode becomes a <tspan>
+                            for elem in result_elem.iterdescendants('span'):
+                                elem.tag = 'tspan'
+                        if namespace:
+                            for elem in result_elem.iterdescendants():
+                                elem.tag = f'{{{namespace}}}{elem.tag}'
                         div = result_elem
                         if pos:
                             node[pos - 1].tail = div.text
