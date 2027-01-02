@@ -158,6 +158,80 @@ class TestPacking(TestPackingCommon):
         for p in so.picking_ids:
             self.assertEqual(p.carrier_tracking_ref, "666")
 
+    def _create_done_delivery(self):
+        self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 1.0)
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': self.warehouse.out_type_id.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'carrier_id': self.test_carrier.id,
+            'move_ids': [Command.create({
+                'name': self.productA.name,
+                'product_id': self.productA.id,
+                'product_uom_qty': 1.0,
+                'location_id': self.stock_location.id,
+                'location_dest_id': self.customer_location.id,
+            })],
+        })
+        picking.action_confirm()
+        picking.move_ids.quantity = 1.0
+        picking.move_ids.picked = True
+        picking.button_validate()
+        return picking
+
+    def _create_done_return(self, picking):
+        wizard = Form(self.env['stock.return.picking'].with_context(active_id=picking.id, active_model='stock.picking')).save()
+        wizard.product_return_moves.quantity = 1.0
+        return_picking = self.env['stock.picking'].browse(wizard.action_create_returns()['res_id'])
+        return_picking.move_ids.quantity = 1.0
+        return_picking.move_ids.picked = True
+        return_picking.button_validate()
+        return return_picking
+
+    def _send_to_shipper(self, picking, tracking_number):
+        with patch(
+            'odoo.addons.stock_delivery.models.delivery_carrier.DeliveryCarrier.fixed_send_shipping',
+            return_value=[{'exact_price': 0, 'tracking_number': tracking_number}]
+        ):
+            picking.send_to_shipper()
+
+    def test_return_tracking_not_propagated_to_origin(self):
+        delivery = self._create_done_delivery()
+        self._send_to_shipper(delivery, "OUT1")
+        return_picking = self._create_done_return(delivery)
+        return_picking.carrier_id = self.test_carrier
+        self._send_to_shipper(return_picking, "RET1")
+
+        self.assertEqual(delivery.carrier_tracking_ref, "OUT1")
+        self.assertEqual(return_picking.carrier_tracking_ref, "RET1")
+
+    def test_delivery_after_return_tracking_not_propagated(self):
+        """A delivery chained after a return (e.g. an RMA replacement) must not
+        add its tracking number to the return or to the originally returned delivery."""
+        delivery = self._create_done_delivery()
+        self._send_to_shipper(delivery, "OUT1")
+        return_picking = self._create_done_return(delivery)
+        replacement = self.env['stock.picking'].create({
+            'picking_type_id': self.warehouse.out_type_id.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'carrier_id': self.test_carrier.id,
+            'move_ids': [Command.create({
+                'name': self.productA.name,
+                'product_id': self.productA.id,
+                'product_uom_qty': 1.0,
+                'location_id': self.stock_location.id,
+                'location_dest_id': self.customer_location.id,
+                'move_orig_ids': [Command.link(return_picking.move_ids.id)],
+            })],
+        })
+        replacement.action_confirm()
+        self._send_to_shipper(replacement, "RMA1")
+
+        self.assertEqual(delivery.carrier_tracking_ref, "OUT1")
+        self.assertFalse(return_picking.carrier_tracking_ref)
+        self.assertEqual(replacement.carrier_tracking_ref, "RMA1")
+
     def test_batch_picking_delivery(self):
         """
             Check that when Put in Pack is called for batch pickings (i.e. faked with multi-record action
