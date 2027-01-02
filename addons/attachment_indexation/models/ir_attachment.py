@@ -253,8 +253,17 @@ class IrAttachment(models.Model):
         except Exception:  # noqa: BLE001
             return ""
 
+    def _get_datas_related_values(self, data, mimetype):
+        values = super()._get_datas_related_values(data, mimetype)
+        if self.env.context.get('skip_attachment_indexation'):
+            # Keep the existing index content instead of clearing it (index_content=False).
+            del values['index_content']
+        return values
+
     @api.model
     def _index(self, bin_data, mimetype, checksum=None):
+        if self.env.context.get('skip_attachment_indexation'):
+            return False
         if checksum:
             cached_content = index_content_cache.get(checksum)
             if cached_content:
