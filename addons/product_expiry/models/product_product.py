@@ -2,7 +2,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import datetime
 
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class ProductProduct(models.Model):
@@ -57,3 +58,15 @@ class ProductTemplate(models.Model):
         if 'tracking' in vals and not vals['tracking']:
             vals['use_expiration_date'] = False
         return super().write(vals)
+
+    @api.constrains('expiration_time', 'use_time', 'removal_time', 'alert_time')
+    def _check_expiration_times(self):
+        today = fields.Datetime.today()
+        for template in self:
+            try:
+                expiration_date = today + datetime.timedelta(days=template.expiration_time)
+                other_days = (template.use_time, template.removal_time, template.alert_time)
+                expiration_date - datetime.timedelta(days=max(other_days))
+                expiration_date - datetime.timedelta(days=min(other_days))
+            except OverflowError:
+                raise ValidationError(self.env._("The expiration days are out of range."))

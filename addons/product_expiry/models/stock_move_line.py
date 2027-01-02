@@ -3,6 +3,7 @@
 import datetime
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class StockMoveLine(models.Model):
@@ -26,7 +27,7 @@ class StockMoveLine(models.Model):
                 if move_line.product_id.use_expiration_date:
                     if not move_line.expiration_date:
                         from_date = move_line.picking_id.scheduled_date or fields.Datetime.today()
-                        move_line.expiration_date = from_date + datetime.timedelta(days=move_line.product_id.expiration_time)
+                        move_line.expiration_date = move_line._shift_expiry_date(from_date, move_line.product_id.expiration_time)
                 else:
                     move_line.expiration_date = False
 
@@ -37,9 +38,19 @@ class StockMoveLine(models.Model):
                 move_line.removal_date = move_line.lot_id.removal_date
             elif move_line.picking_type_use_create_lots:
                 if move_line.product_id.use_expiration_date and move_line.expiration_date:
-                    move_line.removal_date = move_line.expiration_date - datetime.timedelta(days=move_line.product_id.removal_time)
+                    move_line.removal_date = move_line._shift_expiry_date(move_line.expiration_date, -move_line.product_id.removal_time)
                 else:
                     move_line.removal_date = False
+
+    def _shift_expiry_date(self, base_date, days):
+        self.ensure_one()
+        try:
+            return base_date + datetime.timedelta(days=days or 0)
+        except OverflowError:
+            raise UserError(self.env._(
+                "The expiration date on %(product)s is invalid or too far in the future.",
+                product=self.product_id.display_name,
+            ))
 
     def _prepare_new_lot_vals(self):
         vals = super()._prepare_new_lot_vals()

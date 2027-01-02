@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 
 from odoo import fields, Command
+from odoo.exceptions import UserError
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.stock.tests.common import TestStockCommon
 from odoo.tests import tagged, Form
@@ -687,6 +688,23 @@ class TestStockLot(TestStockCommon):
         delivery.action_confirm()
 
         self.assertAlmostEqual(delivery.move_line_ids[0].expiration_date, expiration_date, delta=delta)
+
+    def test_expiration_date_overflow(self):
+        self.apple_product.expiration_time = 2900000
+        picking = self.PickingObj.create({
+            'picking_type_id': self.picking_type_in.id,
+            'location_id': self.supplier_location.id,
+            'location_dest_id': self.stock_location.id,
+            'scheduled_date': datetime(2100, 1, 1),
+            'move_ids': [Command.create({
+                'product_id': self.apple_product.id,
+                'product_uom_qty': 1,
+                'location_id': self.supplier_location.id,
+                'location_dest_id': self.stock_location.id,
+            })],
+        })
+        with self.assertRaises(UserError):
+            picking.action_confirm()
 
     def test_compute_display_name(self):
         apple_lot1 = self.LotObj.create({
