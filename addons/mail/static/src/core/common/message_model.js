@@ -327,7 +327,11 @@ export class Message extends Record {
     }
 
     get isHighlightedFromMention() {
-        return this.isSelfMentioned && Boolean(this.thread?.channel);
+        if (!this.isSelfMentioned) {
+            return false;
+        }
+        // In chatter, only highlight messages that others send to the current user.
+        return Boolean(this.thread?.channel) || (!this.isNote && !this.isSelfAuthored);
     }
 
     isSelfAuthored = this.computed(() =>
