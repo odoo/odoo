@@ -141,10 +141,17 @@
             'web/static/src/core/errors/error_handlers.js',
             'web/static/src/core/dialog/dialog.scss',
             'point_of_sale/static/src/backend/views/**/*',
+<<<<<<< bbef9edcff1d9e95ac571b66ec5814bffbb62993
 
             'point_of_sale/static/src/customer_display/**/*',
             ('remove', 'point_of_sale/static/src/customer_display/root.js'),
             ('remove', 'point_of_sale/static/src/customer_display/styles.scss'),
+||||||| 9f433f34502aa8fcb7558121e2877bb81cef075d
+            'point_of_sale/static/src/backend/connect_web_serial_scale/*',
+=======
+            'point_of_sale/static/src/backend/connect_web_serial_scale/*',
+            'point_of_sale/static/src/backend/pos_open_ui_button/*',
+>>>>>>> 8d10e41d7357d2612d1e1f17a1e9e6edf0df496b
         ],
         'web.assets_unit_tests': [
             'point_of_sale/static/tests/unit/**/*',
