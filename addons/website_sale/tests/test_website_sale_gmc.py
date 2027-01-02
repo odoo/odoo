@@ -1,8 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import datetime, timedelta
+from unittest.mock import patch
+
+from freezegun import freeze_time
 from lxml import etree
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 from odoo.fields import Command
 from odoo.tests import HttpCase, tagged
@@ -194,6 +197,46 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
             self.blue_sofa_item['link'],
             'website_sale_gmc_check_advertised_prices_blue_sofa_tax_included',
         )
+
+    def test_gmc_main_image_cache_invalidation(self):
+        product = self.red_sofa
+        template = product.product_tmpl_id
+
+        def image_link():
+            self.env.invalidate_all()
+            self.update_items()
+            return self.red_sofa_item['image_link']
+
+        template.image_1920 = self._create_image('red')
+        initial_link = image_link()
+        initial_write_date = product.write_date
+        self.assertTrue(initial_link)
+        self.assertEqual(
+            urlsplit(initial_link).path, f'/web/image/product.product/{product.id}/image_1920'
+        )
+
+        changed_at = datetime.now() + timedelta(days=7)
+        with freeze_time(changed_at), patch.object(self.env.cr, 'now', return_value=changed_at):
+            template.list_price += 1
+            self.assertEqual(image_link(), initial_link)
+            self.assertGreater(product.write_date, initial_write_date)
+            product.default_code = 'UPDATED-SOFA'
+            self.assertEqual(image_link(), initial_link)
+
+        template.image_1920 = self._create_image('blue')
+        template_link = image_link()
+        self.assertNotEqual(template_link, initial_link)
+        product.image_variant_1920 = self._create_image('green')
+        variant_link = image_link()
+        self.assertNotEqual(variant_link, template_link)
+        template.image_1920 = self._create_image('red')
+        self.assertEqual(image_link(), variant_link)
+        product.image_variant_1920 = self._create_image('blue')
+        self.assertEqual(image_link(), template_link)
+        product.image_variant_1920 = False
+        self.assertEqual(image_link(), initial_link)
+        template.image_1920 = False
+        self.assertFalse(image_link())
 
     def test_gmc_items_additional_images_limit_to_10(self):
         image = self._create_image('blue')
