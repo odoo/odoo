@@ -290,6 +290,9 @@ class TestAPIKeys(common.HttpCase):
                 'res.users.apikeys.description', 'create', [{'name': 'Name of the key'}]
             ])
 
+        # test NUL byte
+        self.assertFalse(auth.dispatch('authenticate', [self.env.cr.dbname, 'byl', k + '\0', {}]))
+
     def test_delete(self):
         env = self.env(user=self._user)
         env['res.users.apikeys.description'].create({'name': 'b',}).make_key()
