@@ -28,6 +28,7 @@ class StockPicking(models.Model):
     is_return_picking = fields.Boolean(compute='_compute_return_picking')
     return_label_ids = fields.One2many('ir.attachment', compute='_compute_return_label')
     destination_country_code = fields.Char(related='partner_id.country_id.code', string="Destination Country")
+    integration_level = fields.Selection(related='carrier_id.integration_level')
 
     def button_validate(self):
         res = super().button_validate()
