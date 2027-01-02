@@ -960,6 +960,15 @@ class StockMoveLine(models.Model):
         returns: dictionary {product_id+name+description+uom: {product, name, description, quantity, uom_id}, ...}
         """
         aggregated_move_lines = {}
+<<<<<<< f6e6da8746e2d0b84b4406e6b586418fcce2fac2
+||||||| ad70c6a4d468c4cb506cf479942e1ee2498a88ac
+
+        # Loops to get backorders, backorders' backorders, and so and so...
+=======
+        quantity_by_move = defaultdict(lambda: defaultdict(float))
+
+        # Loops to get backorders, backorders' backorders, and so and so...
+>>>>>>> 512a5f0924c7136fb777d8e9d9765efd1ea9fa8a
         backorders = self.env['stock.picking']
         orig_move = self.move_id
         while orig_move.move_orig_ids:
@@ -983,6 +992,7 @@ class StockMoveLine(models.Model):
             quantity = move_line.uom_id._compute_quantity(move_line.quantity, uom)
             packaging_quantity = uom._compute_quantity(quantity, move_line.move_id.packaging_uom_id)
             if line_key not in aggregated_move_lines:
+<<<<<<< f6e6da8746e2d0b84b4406e6b586418fcce2fac2
                 qty_ordered = None
                 packaging_qty_ordered = None
                 if not kwargs.get('strict'):
@@ -994,22 +1004,62 @@ class StockMoveLine(models.Model):
                         )
                         qty_ordered = sum(following_move_lines.move_id.mapped('product_uom_qty'))
                     packaging_qty_ordered = uom._compute_quantity(qty_ordered, move_line.move_id.packaging_uom_id)
+||||||| ad70c6a4d468c4cb506cf479942e1ee2498a88ac
+                qty_ordered = None
+                packaging_qty_ordered = None
+                if not kwargs.get('strict'):
+                    qty_ordered = move_line.move_id.product_uom_qty
+                    if backorders:
+                        # Filters on the aggregation key (product, description and uom) to add the
+                        # quantities delayed to backorders to retrieve the original ordered qty.
+                        following_move_lines = backorders.move_line_ids.filtered(
+                            lambda ml: line_key.startswith(self._get_aggregated_properties(move=ml.move_id)['line_key'])
+                        )
+                        qty_ordered += sum(following_move_lines.move_id.mapped('product_uom_qty'))
+                    # Remove the done quantities of the other move lines of the stock move
+                    previous_move_lines = move_line.move_id.move_line_ids.filtered(
+                        lambda ml: line_key.startswith(self._get_aggregated_properties(move=ml.move_id)['line_key']) and ml.id != move_line.id
+                    )
+                    qty_ordered = uom.round(qty_ordered - sum(m.uom_id._compute_quantity(m.quantity, uom) for m in previous_move_lines))
+                    packaging_qty_ordered = uom._compute_quantity(qty_ordered, move_line.move_id.packaging_uom_id)
+=======
+>>>>>>> 512a5f0924c7136fb777d8e9d9765efd1ea9fa8a
                 aggregated_move_lines[line_key] = {
                     **aggregated_properties,
                     'quantity': quantity,
                     'packaging_quantity': packaging_quantity,
-                    'qty_ordered': qty_ordered if qty_ordered is not None else quantity,
-                    'packaging_qty_ordered': packaging_qty_ordered if packaging_qty_ordered is not None else packaging_quantity,
                     'product': move_line.product_id,
                 }
             else:
                 aggregated_move_lines[line_key]['quantity'] = uom.round(aggregated_move_lines[line_key]['quantity'] + quantity)
                 aggregated_move_lines[line_key]['packaging_quantity'] = move_line.move_id.packaging_uom_id.round(aggregated_move_lines[line_key]['packaging_quantity'] + packaging_quantity)
+            quantity_by_move[line_key][move_line.move_id] += quantity
+
+        if kwargs.get('strict'):
+            for aggregated_line in aggregated_move_lines.values():
+                aggregated_line['qty_ordered'] = aggregated_line['quantity']
+                aggregated_line['packaging_qty_ordered'] = aggregated_line['packaging_quantity']
+            return aggregated_move_lines
+
+        for line_key, move_quantities in quantity_by_move.items():
+            aggregated_line = aggregated_move_lines[line_key]
+            qty_ordered = 0
+            for move, quantity in move_quantities.items():
+                # Demand of the move, minus the part of its quantity shown elsewhere.
+                qty_ordered += move.product_uom_qty - (move.quantity - quantity)
+            if backorders:
+                # Filters on the aggregation key (product, description and uom) to add the
+                # quantities delayed to backorders to retrieve the original ordered qty.
+                following_move_lines = backorders.move_line_ids.filtered(
+                    lambda ml: line_key.startswith(self._get_aggregated_properties(move=ml.move_id)['line_key'])
+                )
+                qty_ordered += sum(following_move_lines.move_id.mapped('product_uom_qty'))
+            uom = aggregated_line['uom_id']
+            aggregated_line['qty_ordered'] = uom.round(qty_ordered)
+            aggregated_line['packaging_qty_ordered'] = uom._compute_quantity(aggregated_line['qty_ordered'], aggregated_line['packaging_uom_id'])
 
         # Does the same for empty move line to retrieve the ordered qty. for partially done moves
         # (as they are splitted when the transfer is done and empty moves don't have move lines).
-        if kwargs.get('strict'):
-            return aggregated_move_lines
         pickings = (self.picking_id | backorders)
         for empty_move in pickings.move_ids:
             to_bypass = False
