@@ -15,6 +15,7 @@ Activates:
 
 - Chart of accounts
 - Taxes
+- Mushak 6.3 tax invoice
 """,
     'depends': [
         'account',
@@ -23,6 +24,10 @@ Activates:
     'auto_install': ['account'],
     'data': [
         'data/account.account.tag.csv',
+        'report/account_move_reports.xml',
+        'report/account_move_templates.xml',
+        'views/account_move_views.xml',
+        'views/account_tax_views.xml',
         'views/menu_items.xml',
     ],
     'demo': [
