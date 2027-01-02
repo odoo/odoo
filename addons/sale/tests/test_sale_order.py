@@ -57,6 +57,27 @@ class TestSaleOrder(SaleCommon):
             self.sale_order, self.env["sale.order"].search([("is_unfulfilled", "=", True)])
         )
 
+    def test_is_unfulfilled_excludes_combo_products(self):
+        """Check that a combo line, which is never delivered itself, does not keep an order with
+        fully delivered combo items unfulfilled."""
+        combo = self.env["product.combo"].create({
+            "name": "Test Combo",
+            "combo_item_ids": [Command.create({"product_id": self.product.id})],
+        })
+        combo_product = self._create_product(type="combo", combo_ids=[Command.link(combo.id)])
+        order = self._create_so(order_line=[Command.create({"product_id": combo_product.id})])
+        item_line = self.env["sale.order.line"].create({
+            "order_id": order.id,
+            "product_id": self.product.id,
+            "combo_item_id": combo.combo_item_ids.id,
+            "linked_line_id": order.order_line.id,
+        })
+        order.action_confirm()
+        self.assertIn(order, self.env["sale.order"].search([("is_unfulfilled", "=", True)]))
+        # deliver all combo items
+        item_line.qty_delivered = item_line.product_uom_qty
+        self.assertNotIn(order, self.env["sale.order"].search([("is_unfulfilled", "=", True)]))
+
     def test_computes_auto_fill(self):
         free_product, dummy_product = self.env["product.product"].create([
             {"name": "Free product", "list_price": 0.0},
