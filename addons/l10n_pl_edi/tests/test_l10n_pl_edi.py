@@ -967,7 +967,7 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
                 'tax_ids': self.env['account.chart.template'].ref('vz_kraj_23').ids,
             },
             {
-                'name': '[ZERO] Transport',
+                'name': '[ZERO] Transport\nusl.',
                 'price_unit': 0.0,
                 'price_total': 0.0,
                 'tax_ids': self.env['account.chart.template'].ref('vz_kraj_zw').ids,
@@ -1048,15 +1048,88 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
         self.assertFalse(bad_invoice.invoice_line_ids, "Bad invoice should have no lines")
         self.assertTrue(any("Simulated error" in body for body in bad_invoice.message_ids.mapped('body')))
 
+    def test_import_invoice_uom_mapping_and_amounts(self):
+        uom = self.env.ref
+        self._assert_import_invoice('invoice_with_uom_mapping.xml', [
+            {
+                'name': 'Kable',
+                'product_uom_id': uom('uom.product_uom_kgm').id,
+                'quantity': 2.5,
+                'price_unit': 10.0,
+                'discount': 0.0,
+                'price_subtotal': 25.0,
+            },
+            {
+                'name': 'Kabel',
+                'product_uom_id': uom('uom.product_uom_meter').id,
+                'quantity': 25.0,
+                'price_unit': 0.0125,
+                'discount': 0.0,
+                'price_subtotal': 0.31,
+            },
+            {
+                'name': 'Sztuki',
+                'product_uom_id': uom('uom.product_uom_unit').id,
+                'quantity': 3.0,
+                'price_unit': 4.0,
+                'discount': 0.0,
+                'price_subtotal': 12.0,
+            },
+            {
+                'name': 'Opakowania\nop.',
+                'product_uom_id': uom('uom.product_uom_unit').id,
+                'quantity': 2.0,
+                'price_unit': 15.0,
+                'discount': 0.0,
+                'price_subtotal': 30.0,
+            },
+            {
+                'name': 'Nieznane\nxyz',
+                'product_uom_id': uom('uom.product_uom_unit').id,
+                'quantity': 1.0,
+                'price_unit': 100.0,
+                'discount': 0.0,
+                'price_subtotal': 100.0,
+            },
+            {
+                'name': 'Nierealne',
+                'product_uom_id': uom('uom.product_uom_unit').id,
+                'quantity': 0.01,
+                'price_unit': 0.0,
+                'discount': 0.0,
+                'price_subtotal': 0.0,
+            },
+            {
+                # P_10 is the discount of the whole line: 600 - 60 = 540
+                'name': 'Serwis',
+                'product_uom_id': uom('uom.product_uom_hour').id,
+                'quantity': 4.0,
+                'price_unit': 150.0,
+                'discount': 10.0,
+                'price_subtotal': 540.0,
+            },
+            {
+                # 0.380 * 219.40 = 83.372 but P_11 is 83.40: the price is adapted, the quantity is kept
+                'name': 'Opłata mocowa\nMWh',
+                'product_uom_id': uom('uom.product_uom_unit').id,
+                'quantity': 0.38,
+                'price_unit': 83.4 / 0.38,
+                'discount': 0.0,
+                'price_subtotal': 83.4,
+            },
+        ])
+
     def test_import_invoice_discount_is_correctly_set(self):
         self._assert_import_invoice('invoice_with_discount.xml', [
             {
-                "price_unit": 41.37,
-                "price_subtotal": 103.43
+                "price_unit": 59.097142857142856,
+                "discount": 30.0,
+                "price_subtotal": 103.42,
             },
             {
-                "price_unit": 118.3,
-                "price_subtotal": 1064.7
+                "price_unit": 169.0,
+                "discount": 30.0,
+                "price_subtotal": 1064.7,
             }
         ])
 
