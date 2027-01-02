@@ -114,6 +114,19 @@ class TestAccountExpensesStates(TestAccountExpenseCommon, MailCase):
             {'state': 'approved', 'account_move_id': False},
         ])
 
+    def test_expense_archived_unarchived_on_reverse(self):
+        """ An archived expense stays linked to its entry, and is unarchived when the entry is reversed """
+        self.expenses_company.action_submit()
+        self.expenses_company.action_approve()
+        self.post_expenses(self.expenses_company)
+        self.expenses_company.action_archive()
+
+        move = self.expenses_company.account_move_id
+        self.assertEqual(move.expense_ids, self.expenses_company, "Archived expenses should still be linked to their move")
+
+        move._reverse_moves(default_values_list=[{'invoice_date': fields.Date.context_today(move)}], cancel=True)
+        self.assertRecordValues(self.expenses_company, [{'state': 'approved', 'account_move_id': False, 'active': True}])
+
     def test_expense_state_synchro_2_employee_specific_flow_1(self):
         """ Posted -> Reset move to draft (Set state back to approved)"""
         self.expenses_employee.action_submit()
