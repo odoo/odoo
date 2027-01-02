@@ -34,47 +34,19 @@ class TestConfiguratorCommon(odoo.tests.HttpCase):
                         {"id": 4, "label": "abortion clinic"},
                         {"id": 5, "label": "abrasives supplier"},
                         {"id": 6, "label": "abundant life church"}]}
-            elif 'api/olg/1/chat' in endpoint:
+            elif 'api/olg/1/categories' in endpoint:
                 return {
                     'status': 'success',
-                    'content': '''
-                    {
-                    "categories": [
-                        {
-                        "name": "New Arrivals",
-                        "description": "Fresh styles just dropped—grab them before they’re gone!"
-                        },
-                        {
-                        "name": "Best Sellers",
-                        "description": "Shop the crowd favorites everyone’s raving about."
-                        },
-                        {
-                        "name": "Limited Editions",
-                        "description": "Exclusive finds you won’t see again. Act fast!"
-                        },
-                        {
-                        "name": "Eco-Friendly Picks",
-                        "description": "Sustainable choices that look good and feel better."
-                        },
-                        {
-                        "name": "Gifts & Bundles",
-                        "description": "Perfectly curated sets for every occasion."
-                        },
-                        {
-                        "name": "Under $50",
-                        "description": "Amazing deals that won’t break the bank."
-                        },
-                        {
-                        "name": "Seasonal Favorites",
-                        "description": "Style your season with trending must-haves."
-                        },
-                        {
-                        "name": "Final Sale",
-                        "description": "Last chance to score these unbeatable deals!"
-                        }
-                    ]
-                    }
-                '''
+                    'categories': [
+                        {"name": "New Arrivals", "description": "Fresh styles just dropped—grab them before they’re gone!"},
+                        {"name": "Best Sellers", "description": "Shop the crowd favorites everyone’s raving about."},
+                        {"name": "Limited Editions", "description": "Exclusive finds you won’t see again. Act fast!"},
+                        {"name": "Eco-Friendly Picks", "description": "Sustainable choices that look good and feel better."},
+                        {"name": "Gifts & Bundles", "description": "Perfectly curated sets for every occasion."},
+                        {"name": "Under $50", "description": "Amazing deals that won’t break the bank."},
+                        {"name": "Seasonal Favorites", "description": "Style your season with trending must-haves."},
+                        {"name": "Final Sale", "description": "Last chance to score these unbeatable deals!"},
+                    ],
                 }
             elif '/api/website/2/configurator/recommended_themes' in endpoint:
                 return []
