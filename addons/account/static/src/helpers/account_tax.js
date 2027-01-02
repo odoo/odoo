@@ -2514,6 +2514,20 @@ export const accountTaxHelpers = {
                 const amount_to_distribute = amounts_to_distribute[i];
                 const tax_details = base_line.tax_details;
                 tax_details[`delta_total_excluded${delta_suffix}`] += amount_to_distribute;
+
+                // Set base to the untaxed amount for the taxes computed on it.
+                const taxes_data = tax_details.taxes_data;
+                if (taxes_data.length) {
+                    const first_batch_ids = taxes_data[0].batch.map((tax) => tax.id);
+                    const untaxed_amount =
+                        tax_details[`total_excluded${delta_suffix}`] +
+                        tax_details[`delta_total_excluded${delta_suffix}`];
+                    for (const tax_data of taxes_data) {
+                        if (first_batch_ids.includes(tax_data.tax.id)) {
+                            tax_data[`base_amount${delta_suffix}`] = untaxed_amount;
+                        }
+                    }
+                }
             }
         }
 

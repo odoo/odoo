@@ -3928,6 +3928,15 @@ class AccountTax(models.Model):
                 tax_details = base_line['tax_details']
                 tax_details[f'delta_total_excluded{delta_suffix}'] += amount_to_distribute
 
+                # Set base to the untaxed amount for the taxes computed on it.
+                taxes_data = tax_details['taxes_data']
+                if taxes_data:
+                    first_batch = taxes_data[0]['batch']
+                    untaxed_amount = tax_details[f'total_excluded{delta_suffix}'] + tax_details[f'delta_total_excluded{delta_suffix}']
+                    for tax_data in taxes_data:
+                        if tax_data['tax'] in first_batch:
+                            tax_data[f'base_amount{delta_suffix}'] = untaxed_amount
+
         for base_line in new_base_lines:
             base_line['price_unit'] += base_line['tax_details']['delta_total_excluded_currency']
 
