@@ -20,10 +20,12 @@ class PosOrder(models.Model):
         """ We need to make sure that the account.edi CRON does not run on TicketBai Invoices,
         because we plan to manually trigger it in our custom function above so that we can
         synchronously wait for the process to finish. """
-        journal = self.config_id.l10n_es_simplified_invoice_journal_id \
-            if self.is_l10n_es_simplified_invoice else self.config_id.invoice_journal_id
+        journals = self.env['account.journal']
+        for order in self:
+            journals |= order.config_id.l10n_es_simplified_invoice_journal_id \
+                if order.is_l10n_es_simplified_invoice else order.config_id.invoice_journal_id
 
-        if 'es_tbai' in journal.edi_format_ids.mapped('code'):
+        if 'es_tbai' in journals.edi_format_ids.mapped('code'):
             return super(PosOrder, self.with_context(skip_account_edi_cron_trigger=True))._generate_pos_order_invoice()
         else:
             return super()._generate_pos_order_invoice()

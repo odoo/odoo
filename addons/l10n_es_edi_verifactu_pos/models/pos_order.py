@@ -306,10 +306,11 @@ class PosOrder(models.Model):
     def _generate_pos_order_invoice(self):
         # Extend 'point_of_sale'
         res = super()._generate_pos_order_invoice()
-        if not self.config_id.l10n_es_edi_verifactu_required:
-            return res
 
         for order in self:
+            if not order.config_id.l10n_es_edi_verifactu_required:
+                continue
+
             new_documents = False
 
             waiting_documents = order.l10n_es_edi_verifactu_document_ids._filter_waiting()
