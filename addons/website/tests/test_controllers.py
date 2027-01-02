@@ -203,9 +203,7 @@ class TestControllers(tests.HttpCase):
                 # expected output
                 self.assertEqual(qs.get('gl', ['']), [expected_output[1]])
 
-                # Verify that the returned result contains the expected
-                # suggestion "test suggestion"
-                self.assertIn('test suggestion', result)
+                self.assertEqual(result, ['test suggestion'])
 
     def test_06_website_action(self):
         """
@@ -254,7 +252,6 @@ class TestControllers(tests.HttpCase):
 
         with MockRequest(self.env, website=self.env.ref('base.default_website')):
             result = Website().get_media_elements(models)
-            parsed_result = json.loads(result)
 
             expected_media = [
                 ("img", "/static/image1.jpg"),
@@ -263,7 +260,7 @@ class TestControllers(tests.HttpCase):
                 ("video", "//www.youtube.com/embed/abc"),
                 ("video", "//player.vimeo.com/video/123"),
             ]
-            actual_media = [(media["type"], media["src"]) for media in parsed_result]
+            actual_media = [(media["type"], media["src"]) for media in result]
 
             self.assertEqual(
                 expected_media,
@@ -271,7 +268,7 @@ class TestControllers(tests.HttpCase):
                 "XPath should filter out dynamic images, include only static images and videos",
             )
             self.assertEqual(
-                [media["description"] for media in parsed_result if media["type"] == "video"],
+                [media["description"] for media in result if media["type"] == "video"],
                 ["", "Vimeo"],
                 "Video descriptions should be read from data-video-description",
             )

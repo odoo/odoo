@@ -1,7 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import json
-
 from odoo.exceptions import ValidationError
 from odoo.http import request, route
 
@@ -24,10 +22,10 @@ class WebsiteSaleForm(WebsiteForm):
         try:
             data = self.extract_data(model_record, kwargs)
         except ValidationError as e:
-            return json.dumps({"error_fields": e.args[0]})
+            return request.make_json_response({"error_fields": e.args[0]})
 
         if not (order_sudo := request.cart):
-            return json.dumps({"error": "No order found; please add a product to your cart."})
+            return request.make_json_response({"error": "No order found; please add a product to your cart."})
 
         if data["record"]:
             order_sudo.write(data["record"])
@@ -38,7 +36,7 @@ class WebsiteSaleForm(WebsiteForm):
         if data["attachments"]:
             self.insert_attachment(model_record, order_sudo.id, data["attachments"])
 
-        return json.dumps({"id": order_sudo.id})
+        return request.make_json_response({"id": order_sudo.id})
 
     def extract_data(self, model_sudo, values):
         parent_name = values.pop("parent_name", None)

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import json
-
 from odoo import _, Command
 from odoo.addons.website.controllers.form import WebsiteForm
 from odoo.http import request
@@ -15,12 +13,12 @@ class WebsiteNewsletterForm(WebsiteForm):
         if model_name == 'mailing.contact':
             list_ids = kwargs.get('list_ids')
             if not list_ids:
-                return json.dumps({'error': _('Mailing List(s) not found!')})
+                return request.make_json_response({'error': _('Mailing List(s) not found!')})
             list_ids = [int(x) for x in list_ids.split(',')]
             private_list_ids = request.env['mailing.list'].sudo().search([
                 ('id', 'in', list_ids), ('is_public', '=', False)])
             if private_list_ids:
-                return json.dumps({
+                return request.make_json_response({
                     'error': _('You cannot subscribe to the following list anymore : %s',
                                ', '.join(private_list_ids.mapped('name')))
                 })

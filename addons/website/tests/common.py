@@ -1,7 +1,20 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from contextlib import contextmanager
+
 from odoo.fields import Command
+from odoo.http.requestlib import Request
 from odoo.tests import HttpCase
+
+from odoo.addons.http_routing.tests.common import MockRequest
+
+
+@contextmanager
+def mock_website_request(*args, **kwargs):
+    """Use the real JSON response helper when calling Website controllers directly."""
+    with MockRequest(*args, **kwargs) as request:
+        request.make_json_response = Request(request.httprequest).make_json_response
+        yield request
 
 
 class HttpCaseWithWebsiteUser(HttpCase):

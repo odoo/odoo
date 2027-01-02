@@ -82,7 +82,7 @@ class WebsiteEventBoothController(WebsiteEventController):
 
         error_code = self._check_booth_registration_values(booths, kwargs['contact_email'])
         if error_code:
-            return json.dumps({'error': error_code})
+            return request.make_json_response({'error': error_code})
 
         booth_values = self._prepare_booth_registration_values(event, kwargs)
         booths.action_confirm(booth_values)
@@ -159,7 +159,7 @@ class WebsiteEventBoothController(WebsiteEventController):
         }
 
     def _prepare_booth_registration_success_values(self, event_name, booth_values):
-        return json.dumps({
+        return request.make_json_response({
             'success': True,
             'event_name': event_name,
             'contact': {
