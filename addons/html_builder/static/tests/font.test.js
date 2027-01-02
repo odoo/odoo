@@ -1,5 +1,7 @@
 import { setupHTMLBuilder } from "@html_builder/../tests/helpers";
 import { describe, expect, test } from "@odoo/hoot";
+import { patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { assets } from "@web/core/assets";
 
 describe.current.tags("desktop");
 
@@ -21,4 +23,22 @@ test("an uploaded font whose name contains a comma is a single font", async () =
         ["Inter", "cloud", -1],
         ["demo,font", "uploaded", 0],
     ]);
+});
+
+test("the fonts are listed even if Google is not reachable", async () => {
+    const { getEditor } = await setupHTMLBuilder("<p>Test</p>", {
+        styleContent: `:root {
+            --number-of-fonts: 2;
+            --font-number-1: 'Lobster';
+            --font-number-2: 'Pacifico';
+            --google-fonts: 'Lobster', 'Pacifico';
+        }`,
+    });
+    patchWithCleanup(assets, {
+        loadCSS: (url) =>
+            url.includes("Lobster") ? Promise.reject(new Error("Failed")) : new Promise(() => {}),
+    });
+
+    const { _fonts } = await getEditor().shared.builderFont.getFontsData();
+    expect(_fonts.map((font) => font.string)).toEqual(["Lobster", "Pacifico"]);
 });

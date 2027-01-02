@@ -3,7 +3,7 @@ import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { Cache } from "@web/core/utils/cache";
-import { loadCSS } from "@web/core/assets";
+import { loadBundle, loadCSS } from "@web/core/assets";
 import { BuilderFontSizeSelector } from "./font_size_selector";
 import { withSequence } from "@html_editor/utils/resource";
 
@@ -104,7 +104,10 @@ export class BuilderFontPlugin extends Plugin {
             const fontURL = `/web/content/${encodeURIComponent(attachmentId)}`;
             fontsToLoad.push(fontURL);
         }
-        const proms = fontsToLoad.map(async (fontURL) => loadCSS(fontURL));
+        Promise.allSettled([
+            loadBundle("website.assets_builder_fonts"),
+            ...fontsToLoad.map((fontURL) => loadCSS(fontURL)),
+        ]);
 
         const _fonts = [];
         const themeFontsNb =
@@ -144,7 +147,6 @@ export class BuilderFontPlugin extends Plugin {
                 string: fontName,
             });
         }
-        await Promise.all(proms);
         return {
             allFonts,
             googleFonts,

@@ -17,3 +17,6 @@ class TestWebsiteWebsiteBuilderAssetsBundle(HttpCase):
         for file in self.bundle.files:
             filename = file["filename"]
             self.assertFalse(filename.endswith("edit.scss"), msg="website.website_builder_assets must not contain *.edit.scss files. Remove " + filename)
+
+    def test_website_builder_assets_bundle_no_import(self):
+        self.assertNotIn("@import", self.bundle.css().raw.decode())

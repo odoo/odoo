@@ -1,5 +1,5 @@
 import { Component, onMounted, onWillUnmount, onWillRender, useRef, useState } from "@odoo/owl";
-import { loadBundle, loadCSS } from "@web/core/assets";
+import { loadBundle } from "@web/core/assets";
 import { isBrowserFirefox } from "@web/core/browser/feature_detection";
 import { Dialog } from "@web/core/dialog/dialog";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_service";
@@ -105,7 +105,12 @@ export class AddSnippetDialog extends Component {
                 `link[type="text/css"][href*="/${bundleName}."]`
             );
             if (cssLinkEl) {
-                return loadCSS(cssLinkEl.getAttribute("href"), loadOptions);
+                return new Promise((resolve) => {
+                    const linkEl = cssLinkEl.cloneNode();
+                    linkEl.addEventListener("load", resolve);
+                    linkEl.addEventListener("error", resolve);
+                    loadOptions.targetDoc.head.append(linkEl);
+                });
             }
             return loadBundle(bundleName, loadOptions);
         };
