@@ -285,6 +285,7 @@ class Account_Edi_Proxy_ClientUser(models.Model):
         })
         if 'is_in_extractable_state' in move._fields:
             move.is_in_extractable_state = False
+        attachment.write({'res_model': 'account.move', 'res_id': move.id})
 
         try:
             if not move._extend_with_attachments(files_data, new=True):
@@ -309,7 +310,6 @@ class Account_Edi_Proxy_ClientUser(models.Model):
                 ),
                 attachment_ids=attachment.ids,
             )
-        attachment.write({'res_model': 'account.move', 'res_id': move.id})
         return {'uuid': uuid, 'move': move}
 
     def _peppol_get_duplicate_message_uuids(self, message_uuids):
