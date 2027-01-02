@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo import Command
+from dateutil.relativedelta import relativedelta
+
+from odoo import Command, fields
 from odoo.tests import tagged
 
 from odoo.addons.account.tests.common import TestTaxCommon
@@ -556,3 +558,50 @@ class TestL10nAccountWithholdingTaxesAmounts(TestTaxCommon):
             },
             soft_checking=True,
         )
+
+    def test_base_kept_on_date_change(self):
+        wth_tax_affecting = self.percent_tax(-2, include_base_amount=True, is_withholding_tax_on_payment=True, withholding_sequence_id=self.withholding_sequence.id)
+
+        invoice_1 = self._create_invoice_one_line(
+            price_unit=100000,
+            date='2026-12-29',
+            partner_id=self.partner_a.id,
+            post=True,
+            tax_ids=wth_tax_affecting
+        )
+
+        wizard = self.env['account.payment.register']\
+            .with_context(active_model='account.move', active_ids=invoice_1.ids)\
+            .create({'amount': 50000})
+        payment = wizard._create_payments()
+
+        line = payment.withholding_line_ids
+        self.assertEqual((line.base_amount, line.amount), (50000, 1000))
+
+        payment.action_draft()
+        payment.date = fields.Date.today() - relativedelta(days=1)
+        self.assertEqual((line.base_amount, line.amount), (50000, 1000))
+
+    def test_base_kept_with_additional_normal_tax(self):
+        wth_tax_affecting = self.percent_tax(-2, include_base_amount=True, is_withholding_tax_on_payment=True, withholding_sequence_id=self.withholding_sequence.id)
+        vat_tax_affecting_affected = self.percent_tax(18, include_base_amount=True, is_base_affected=False)
+
+        invoice_2 = self._create_invoice_one_line(
+            price_unit=100000,
+            date='2026-12-29',
+            partner_id=self.partner_a.id,
+            post=True,
+            tax_ids=wth_tax_affecting + vat_tax_affecting_affected
+        )
+
+        wizard = self.env['account.payment.register']\
+            .with_context(active_model='account.move', active_ids=invoice_2.ids)\
+            .create({'amount': 60000})
+        payment = wizard._create_payments()
+
+        line = payment.withholding_line_ids
+        self.assertEqual((line.base_amount, line.amount), (50847.46, 1016.95))
+
+        payment.action_draft()
+        payment.date = fields.Date.today() - relativedelta(days=1)
+        self.assertEqual((line.base_amount, line.amount), (50847.46, 1016.95))
