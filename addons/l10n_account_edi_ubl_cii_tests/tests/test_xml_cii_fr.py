@@ -468,16 +468,16 @@ class TestCIIFR(TestUBLCommon):
             'invoice_lines': [
                 {'price_unit': 95.24, 'price_subtotal': 95.24, 'quantity': 1, 'discount': 0, 'tax_ids': self.tax_5_purchase.ids},
                 {'price_unit': 100, 'price_subtotal': 100, 'quantity': 1, 'discount': 0, 'tax_ids': self.tax_5_purchase.ids},
-                {'price_unit': 171.43 + 19.05, 'price_subtotal': 171.43, 'quantity': 1, 'discount': 10.001049979000426, 'tax_ids': self.tax_5_purchase.ids},
+                {'price_unit': 171.43 + 19.0477778, 'price_subtotal': 171.43, 'quantity': 1, 'discount': 10.000000010499916, 'tax_ids': self.tax_5_purchase.ids},
                 {'price_unit': 200, 'price_subtotal': 180, 'quantity': 1, 'discount': 10.0, 'tax_ids': self.tax_5_purchase.ids},
             ]
         }
         self._assert_imported_invoice_from_file(
             subfolder='tests/test_files/from_odoo',
             filename='facturx_out_invoice_tax_incl.xml',
-            # Discount of line 3: when exporting the invoice, we compute the price tax excluded = 200/1.05 ~= 190.48
-            # then, when computing the discount amount: 190.48 * 0.1 ~= 19.05 => price net amount = 171.43
-            # Thus, at import: price_unit = 171.43 + 19.05, and discount = 100 * (1 - 171.43 / 190.48) = 10.001049979
+            # Discount of line 3: when exporting the invoice, we compute the price tax excluded = 171.43/0.9 ~= 190.477778
+            # then, when computing the discount amount: 190.477778 * 0.1 ~= 19.0477778 => price net amount = 171.43
+            # Thus, at import: price_unit = 171.43 + 19.0477778, and discount = 100 * (1 - 171.43 / 190.4777778) ~= 10.0
             move_type='in_invoice',
             invoice_vals=invoice_vals,
         )

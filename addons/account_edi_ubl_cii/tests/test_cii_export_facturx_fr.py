@@ -74,9 +74,7 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         self._assert_invoice_ubl_file(invoice, 'test_invoice_multiple_taxes')
 
     def test_invoice_price_amount_rounding_precision(self):
-        """
-        Ensures amounts are correctly rounded (max 2 decimals)
-        """
+        """ Test that the amounts are rounded to 2 decimals while the unit prices keep their decimals. """
         invoice = self._create_invoice(
             partner_id=self.partner_fr,
             partner_bank_id=self.recipient_bank,

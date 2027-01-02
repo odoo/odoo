@@ -1014,8 +1014,7 @@ comment-->1000.0</TaxExclusiveAmount></xpath>"""
             'partner_id': self.partner_a.id,
             'move_type': 'out_invoice',
             'invoice_line_ids': [
-                # 103.00 * 9.75% = 10.0425 of discount per unit: the net price unit (92.9575) is exported rounded to 2 decimals.
-                # The line total is 31 * 92.9575 = 2881.68, not 31 * 92.96 = 2881.76.
+                # 103.00 * 9.75% = 10.0425 of discount per unit: the line total is 31 * 92.9575 = 2881.68, not 31 * 92.96 = 2881.76.
                 Command.create({
                     'product_id': self.product_a.id,
                     'quantity': 31,
@@ -1023,9 +1022,7 @@ comment-->1000.0</TaxExclusiveAmount></xpath>"""
                     'discount': 9.75,
                     'tax_ids': [Command.set(tax_sale.ids)],
                 }),
-                # No discount: the net price unit (86.956522) is exported rounded to 2 decimals.
-                # The line total is 3 * 86.956522 = 260.87, not 3 * 86.96 = 260.88. As there is no discount on the line,
-                # the difference is managed by a rounding line.
+                # No discount: the line total is 3 * 86.956522 = 260.87, not 3 * 86.96 = 260.88.
                 Command.create({
                     'product_id': self.product_a.id,
                     'quantity': 3,
@@ -1044,6 +1041,6 @@ comment-->1000.0</TaxExclusiveAmount></xpath>"""
         bill = self._import_invoice_as_attachment_on(attachment=xml_attachment, journal=self.company_data['default_journal_purchase'])
         self.assertRecordValues(bill.invoice_line_ids, [
             {'quantity': 31.0, 'price_unit': 103.0, 'discount': 9.750078296273102, 'price_subtotal': 2881.68},
-            {'quantity': 3.0, 'price_unit': 86.95666666666666, 'discount': 0.0, 'price_subtotal': 260.87},
+            {'quantity': 3.0, 'price_unit': 86.9565216667, 'discount': 0.0, 'price_subtotal': 260.87},
         ])
         self.assertRecordValues(bill, [{'amount_untaxed': invoice.amount_untaxed, 'amount_total': invoice.amount_total}])
