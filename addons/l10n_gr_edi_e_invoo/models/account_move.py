@@ -1,15 +1,29 @@
+import logging
+
 from lxml import etree
+import requests
 
 from odoo import api, fields, models
-from odoo.addons.l10n_gr_edi import utils
-from odoo.exceptions import RedirectWarning, UserError
-from odoo.tools import cleanup_xml_node, float_repr
+from odoo.exceptions import UserError
+from odoo.tools import LazyTranslate, cleanup_xml_node, float_repr
 from odoo.tools.image import image_data_uri
+
+from odoo.addons.l10n_gr_edi import utils
+from odoo.addons.l10n_gr_edi_e_invoo.exceptions import EInvooAuthenticationError, EInvooRequestError
+
+_logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
 
 
 E_INVOO_PROVIDER_NAME = 'Methodoos ΙΚΕ'
 E_INVOO_PROVIDER_WEBSITE = 'https://e-invoo.com'
 E_INVOO_SOFTWARE_LICENSE = '2026_04_137Methodoos_001_e-invoo_V1_30042026'
+
+E_INVOO_API_URL = 'https://e-invoo.com/aade/api'
+E_INVOO_TEST_API_URL = 'https://test.e-invoo.com/aade/api'
+E_INVOO_TIMEOUT = (5, 30)
+
+E_INVOO_TOKEN_NOT_SET = _lt("The YPAHES Provider API token is not configured.")
 
 
 class AccountMove(models.Model):
@@ -83,6 +97,17 @@ class AccountMove(models.Model):
                         date=fields.Date.to_string(greece_today),
                     ),
                 }
+        if self.is_sale_document(include_receipts=True) and not self.company_id.sudo().l10n_gr_edi_methodoos_api_token:
+            errors['l10n_gr_edi_missing_methodoos_token'] = {
+                'message': str(E_INVOO_TOKEN_NOT_SET),
+                'action_text': self.env._("View Settings"),
+                'action': {
+                    'name': self.env._("Settings"),
+                    'type': 'ir.actions.act_url',
+                    'target': 'self',
+                    'url': '/odoo/settings#l10n_gr_edi_aade_settings',
+                },
+            }
         return errors
 
     def _l10n_gr_edi_get_provider_invoice_id(self):
@@ -91,7 +116,7 @@ class AccountMove(models.Model):
         database_uuid = self.env['ir.config_parameter'].sudo().get_str('database.uuid')
         return f'{database_uuid}-{self.id}'
 
-    def _l10n_gr_edi_prepare_invoice_proxy_request(self, invoice_datetime):
+    def _l10n_gr_edi_prepare_invoice_request(self, invoice_datetime):
         self.ensure_one()
 
         xml_vals = self._l10n_gr_edi_get_invoices_xml_vals()
@@ -134,7 +159,7 @@ class AccountMove(models.Model):
                 'state': 'invoice_pending',
             })
 
-        request_values = self._l10n_gr_edi_prepare_invoice_proxy_request(document.datetime)
+        request_values = self._l10n_gr_edi_prepare_invoice_request(document.datetime)
         if document.attachment_id:
             request_values['xml'] = document.attachment_id.sudo().raw.decode('utf-8')
         else:
@@ -149,7 +174,7 @@ class AccountMove(models.Model):
 
         return document, request_values
 
-    def _l10n_gr_edi_handle_invoice_proxy_result(self, document, result):
+    def _l10n_gr_edi_handle_invoice_result(self, document, result):
         unknown_result_message = self.env._(
             "The electronic invoice submission result could not be confirmed. "
             "Retry the submission to retrieve the existing result."
@@ -270,19 +295,112 @@ class AccountMove(models.Model):
 
         return values
 
-    def l10n_gr_edi_try_send_invoices(self):
-        # EXTENDS 'l10n_gr_edi'
-        bridge_module = self.env['ir.module.module']._get('l10n_gr_edi_e_invoo_bridge')
-        if bridge_module.state != 'installed':
-            raise RedirectWarning(
-                message=self.env._(
-                    "Please also activate the '%(module_name)s' module to be able to send invoices to myDATA.",
-                    module_name=bridge_module.display_name,
-                ),
-                action=bridge_module._get_records_action(),
-                button_text=self.env._("Go to module"),
-            )
+    def _l10n_gr_edi_format_e_invoo_response(self, response):
+        result = {
+            'upstream_status': response.status_code,
+            'response': None,
+        }
 
+        if not response.content:
+            return result
+        try:
+            result['response'] = response.json()
+        except ValueError:
+            pass
+
+        return result
+
+    def _l10n_gr_edi_post_e_invoo(self, api_token, endpoint, test_env, json=None, files=None):
+        base_url = self._l10n_gr_edi_get_api_url(test_env)
+        try:
+            response = requests.post(
+                f'{base_url}/{endpoint}',
+                headers={
+                    'Authorization': f'Bearer {api_token}',
+                    'Accept': 'application/json',
+                },
+                timeout=E_INVOO_TIMEOUT,
+                allow_redirects=False,
+                json=json,
+                files=files,
+            )
+        except requests.RequestException as error:
+            _logger.warning("e-invoo request to %s failed - %s", endpoint, error)
+            raise EInvooRequestError from error
+
+        result = self._l10n_gr_edi_format_e_invoo_response(response)
+        provider_response = result.get('response')
+        if (
+            isinstance(provider_response, dict)
+            and provider_response.get('success') is False
+            and 'invalid api token' in (error_message := provider_response.get('error') or '').lower()
+        ):
+            _logger.warning("e-invoo rejected the API token on %s - %s", endpoint, error_message)
+            raise EInvooAuthenticationError
+
+        return result
+
+    def _l10n_gr_edi_issue_invoice(self, api_token, test_env, request_values):
+        form_values = {
+            'send_action': 'post_invoices',
+            'xml': request_values['xml'],
+            'invoice_name': request_values['invoice_name'],
+            'invoice_amount_total': request_values['invoice_amount_total'],
+            'invoice_datetime': request_values['invoice_datetime'],
+            'move_id': request_values['invoice_id'],
+        }
+        if invoice_currency := request_values.get('invoice_currency'):
+            form_values['invoice_currency'] = invoice_currency
+        if issue_date := request_values.get('issue_date'):
+            form_values['issue_date'] = issue_date
+
+        return self._l10n_gr_edi_post_e_invoo(
+            api_token,
+            endpoint='send_invoice',
+            test_env=test_env,
+            files={key: (None, str(value)) for key, value in form_values.items()},
+        )
+
+    def _l10n_gr_edi_send_invoices(self):
+        # OVERRIDE 'l10n_gr_edi'
+        """Send customer invoices individually through Methodoos."""
+        for company, invoices in self.grouped('company_id').items():
+            api_token = company.sudo().l10n_gr_edi_methodoos_api_token
+            if not api_token:
+                error_message = str(E_INVOO_TOKEN_NOT_SET)
+                for invoice in invoices:
+                    self.env['l10n_gr_edi.document']._l10n_gr_edi_create_error_document(invoice, {'error': error_message})
+                continue
+
+            for invoice in invoices:
+                invoice.lock_for_update()
+
+                submission = invoice._l10n_gr_edi_prepare_invoice_submission()
+                if not submission:
+                    continue
+
+                document, request_values = submission
+                try:
+                    result = invoice._l10n_gr_edi_issue_invoice(
+                        api_token,
+                        test_env=company.l10n_gr_edi_test_env,
+                        request_values=request_values,
+                    )
+                except EInvooAuthenticationError as e:
+                    document.write({
+                        'state': 'invoice_error',
+                        'message': str(e),
+                    })
+                except EInvooRequestError as e:
+                    document.message = str(e)
+                else:
+                    invoice._l10n_gr_edi_handle_invoice_result(document, result)
+
+                if self._can_commit():
+                    self.env.cr.commit()
+
+    def l10n_gr_edi_try_send_invoices(self):
+        # OVERRIDE 'l10n_gr_edi'
         valid_move_ids = []
         for move in self.filtered('l10n_gr_edi_enable_send_invoices'):
             if error := move._l10n_gr_edi_get_pre_error_dict():
@@ -294,3 +412,8 @@ class AccountMove(models.Model):
 
         if moves_to_send:
             moves_to_send._l10n_gr_edi_send_invoices()
+
+    def _l10n_gr_edi_get_api_url(self, test_env):
+        if test_env:
+            return self.env['ir.config_parameter'].sudo().get_str('l10n_gr_edi_ypahes.e_invoicing_test_api_url', E_INVOO_TEST_API_URL)
+        return self.env['ir.config_parameter'].sudo().get_str('l10n_gr_edi_ypahes.e_invoicing_api_url', E_INVOO_API_URL)
