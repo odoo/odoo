@@ -1,0 +1,226 @@
+.o_add_snippets_preview {
+    overflow: hidden;
+
+    > body {
+        overflow-x: hidden;
+        overflow-y: auto;
+        width: calc(100% / 3.33);
+        height: 100%;
+        background-color: unset;
+        scrollbar-gutter: stable both-edges;
+    }
+    .o_snippets_preview_row {
+        position: absolute; /* Needed for RTL */
+        transform: scale(0.3);
+        transform-origin: top left;
+        width: 333%;
+        height: 100%;
+
+        .o_snippet_preview_wrap {
+            --SnippetViewer-zoom: 1;
+            /* The dialog of the mailings has no spacers: use the default values */
+            --SnippetViewer-spacer-x: var(--o-bs-spacer-5, 3rem);
+            --SnippetViewer-spacer-bottom: var(--o-bs-spacer-3, 1rem);
+
+            min-height: 100px;
+            box-shadow: 0 0 6rem rgba(0, 0, 0, 0.16);
+            margin: 0 calc(var(--SnippetViewer-spacer-x) * .5 / var(--SnippetViewer-zoom)) calc(var(--SnippetViewer-spacer-bottom) * 4 / var(--SnippetViewer-zoom));
+            background-color: var(--body-bg);
+            cursor: pointer;
+
+            @media (forced-colors: active) {
+                &:focus-visible {
+                    --o-forced-colors-active-outline-width: 6px;
+                    --o-forced-colors-active-outline-offset: 10px;
+                }
+            }
+
+            [data-snippet="s_carousel"],
+            [data-snippet="s_carousel_intro"],
+            [data-snippet="s_carousel_cards"],
+            [data-snippet="s_quotes_carousel_minimal"],
+            [data-snippet="s_quotes_carousel"],
+            [data-snippet="s_quotes_carousel_compact"] {
+                .carousel, .carousel-inner {
+                    min-height: 100%;
+                }
+                .carousel-inner {
+                    display: flex;
+                    align-items: center;
+                }
+                .carousel-inner > .carousel-item {
+                    height: fit-content;
+                }
+                display: flex;
+                flex-direction: column;
+            }
+            [data-snippet="s_three_columns"] .figure-img[style*="height:50vh"] {
+                /* In Travel theme. */
+                height: 500px !important;
+            }
+            [data-snippet="s_numbers_charts"] .s_chart {
+                display: none;
+            }
+            .o_full_screen_height, .o_half_screen_height, .o_three_quarter_height {
+                height: unset !important;
+                min-height: unset !important;
+            }
+            .o_full_screen_height {
+                aspect-ratio: 4 / 3;
+            }
+            .o_three_quarter_height {
+                aspect-ratio: 6 / 3;
+            }
+            /* This is kept for compatibility */
+            .o_half_screen_height {
+                aspect-ratio: 8 / 3;
+            }
+            [inert="inert"] > [data-snippet] {
+                isolation: isolate;
+
+                &.s_popup {
+                    min-height: 660px;
+
+                    > .modal {
+                        --black-50: rgba(0, 0, 0, 0.25) !important;
+                        display: block;
+                        opacity: 1;
+                        position: absolute;
+
+                        .modal-dialog {
+                            transform: none;
+                        }
+                        .modal-content {
+                            box-shadow: 0rem 3.5rem 12rem rgba(0, 0, 0, 0.6);
+                        }
+                    }
+                }
+
+                /* Force visibility on root snippets if desktop/mobile invisible
+                   and on conditionally visible elements */
+                &.o_snippet_desktop_invisible, &.o_snippet_mobile_invisible, &.o_conditional_hidden, & .o_conditional_hidden {
+                    display: block !important;
+
+                    &.d-lg-flex, &.d-md-flex, &.o_half_screen_height, &.o_three_quarter_height, &.o_full_screen_height {
+                        display: flex !important;
+                    }
+                }
+            }
+            &[data-label]:not([data-label=""])::before {
+                content: attr(data-label);
+                position: absolute;
+                top: 0;
+                right: 0;
+                z-index: 1;
+                transform-origin: top right;
+                transform: scale(calc(3.4 / var(--SnippetViewer-zoom)));
+                font-family: var(--o-we-font-family);
+                font-size: var(--o-we-sidebar-font-size);
+                background-color: var(--o-we-toolbar-color-accent);
+                color: white;
+                padding: 6px 12px;
+                border-bottom-left-radius: 5px;
+            }
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                outline: 6px solid transparent;
+                pointer-events: none;
+                z-index: 1;
+            }
+            &:hover, &:focus-visible {
+                box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.2);
+                &::after {
+                    outline: calc(6px / var(--SnippetViewer-zoom)) solid var(--o-we-handles-accent-color);
+                }
+            }
+            &.o_snippet_preview_install {
+                .s_dialog_preview_image {
+                    filter: saturate(0) blur(5px);
+                }
+                &:hover, &:focus-within {
+                    .s_dialog_preview_image {
+                        opacity: 1;
+                        filter: saturate(0) brightness(0.6) blur(5px);
+                    }
+                     > .o_snippet_preview_install_btn {
+                        opacity: 1;
+                     }
+                }
+
+                &:focus-within > .o_snippet_preview_install_btn {
+                    outline: 6px solid var(--o-we-handles-accent-color);
+                }
+
+                > .o_snippet_preview_install_btn {
+                    z-index: 1;
+                    position: absolute;
+                    bottom: 0;
+                    inset-inline: 0;
+                    opacity: 0;
+                    transform: scale(calc(3.33 / var(--SnippetViewer-zoom)));
+                    width: max-content;
+                    font-size: 14px;
+                    font-family: var(--o-we-font-family);
+                    background-color: var(--o-we-color-info);
+                    transition: 0.3s;
+                }
+            }
+            .s_dialog_preview_image {
+                display: flex;
+                flex-direction: column;
+                img {
+                    max-width: 100%;
+                }
+            }
+
+            .o_animate {
+                visibility: visible;
+                animation-name: none;
+            }
+        }
+
+        .o_custom_snippet_edit {
+            > * {
+                font-size: 50px;
+                font-family: var(--o-we-font-family);
+            }
+            .btn:hover {
+                color: rgba(0, 0, 0, 0.8);
+            }
+        }
+    }
+
+    &.o_add_snippets_preview_dark {
+        .o_custom_snippet_edit {
+            --body-color: white;
+
+            color: white;
+        }
+    }
+
+    @media (max-width: 767.98px) { /* media-breakpoint-down(md) */
+        > body {
+            width: 100%;
+        }
+        .o_snippets_preview_row {
+            .o_custom_snippet_edit > * {
+                font-size: x-large;
+            }
+
+            .o_snippet_preview_wrap {
+                --SnippetViewer-zoom: 2;
+
+                &.o_snippet_preview_install > .o_snippet_preview_install_btn {
+                    transform-origin: top;
+                }
+            }
+        }
+    }
+}
+
+iframe.o_is_mobile_preview {
+    zoom: 2;
+    width: 100%;
+}

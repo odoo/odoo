@@ -55,7 +55,7 @@
             'web/static/lib/bootstrap/scss/_maps.scss',
             'html_editor/static/src/scss/css_variables.scss',
             'html_builder/static/src/scss/css_variables.css',
-            'html_builder/static/src/snippets/snippet_viewer.scss',
+            'html_builder/static/src/snippets/snippet_viewer.css',
         ],
         'web.assets_unit_tests': [
             'html_builder/static/tests/**/*',

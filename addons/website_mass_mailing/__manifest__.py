@@ -43,7 +43,7 @@ On a simple click, your visitors can subscribe to mailing lists managed in the E
             'website_mass_mailing/static/src/interactions/**/*',
         ],
         'html_builder.iframe_add_dialog': [
-            'website_mass_mailing/static/src/snippets/**/*.preview.scss',
+            'website_mass_mailing/static/src/snippets/**/*.preview.css',
         ],
         'mass_mailing.assets_builder': [
             'website_mass_mailing/static/snippets/**/*',

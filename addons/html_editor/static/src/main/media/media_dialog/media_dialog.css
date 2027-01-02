@@ -1,0 +1,71 @@
+.modal .o_select_media_dialog {
+    --FileSelectorControlPanelIcons-height: 4rem;
+    --min-row-height: 128;
+    --scroll-button-height: 36px;
+
+    .tab-pane {
+        margin-left: var(--Notebook-margin-x);
+        margin-right: var(--Notebook-margin-x);
+    }
+
+    .o_we_file_selector_control_panel {
+        top: calc(-1 * var(--o-bs-modal-inner-padding));
+        background-color: var(--o-bs-modal-content-bg);
+
+        &.o_we_file_selector_control_panel_icons {
+            height: var(--FileSelectorControlPanelIcons-height);
+        }
+    }
+
+    .o_we_existing_attachments {
+        min-height: calc(var(--min-row-height) * 1px);
+
+        .o_we_attachment_placeholder {
+            flex-grow: var(--min-row-height);
+            flex-basis: calc(var(--min-row-height) * 1px);
+        }
+
+        .o_existing_attachment_cell.o_we_image {
+            transition: opacity 0.5s ease 0.5s;
+        }
+
+        .o_existing_attachment_remove {
+            border-radius: 0 0 0 var(--o-we-item-border-radius);
+
+            &:hover {
+                color: var(--o-we-color-danger);
+            }
+        }
+    }
+
+    .o_we_attachment_selected:not(.oi)::before {
+        top: 5px;
+        inset-inline-start: 5px;
+    }
+
+    .o_we_load_more {
+        scroll-margin: var(--o-bs-modal-inner-padding);
+
+        &.o_hide_loading > * {
+            display: none;
+        }
+    }
+
+    .o_scroll_attachments {
+        bottom: 0px;
+        width: var(--scroll-button-height);
+        height: var(--scroll-button-height);
+        margin-top: calc(-1 * var(--scroll-button-height));
+        z-index: 2;
+    }
+
+    .o_video_dialog_form textarea {
+        min-height: 95px;
+    }
+
+    .o_video_preview {
+        .media_iframe_video {
+            width: 100%;
+        }
+    }
+}

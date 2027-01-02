@@ -67,7 +67,7 @@
             'website_event/static/src/js/tours/**/*',
             'website_event/static/src/scss/event_templates_common.scss',
             'website_event/static/src/scss/event_templates_list.scss',
-            'website_event/static/src/scss/event_templates_page.scss',
+            'website_event/static/src/scss/event_templates_page.css',
             'website_event/static/src/interactions/*.js',
             'website_event/static/src/snippets/**/*.js',
         ],

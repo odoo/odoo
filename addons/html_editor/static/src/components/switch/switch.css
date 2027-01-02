@@ -1,0 +1,66 @@
+.o_switch {
+    --o-we-switch-size: 1.6em;
+    --o-we-switch-width-ratio: 1.7;
+    --o-we-switch-knob-ratio: 0.7;
+
+    display: flex;
+    align-items: center;
+    font-weight: normal;
+    cursor: pointer;
+
+    &.o_switch_disabled {
+        opacity: 50%;
+        pointer-events: none;
+    }
+
+    > input {
+        &:focus + span {
+            box-shadow: 0 0 0 3px hsl(from var(--o-brand-primary) h s calc(l + 30));
+        }
+
+        + span {
+            box-sizing: border-box;
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            font-size: var(--o-we-switch-size);
+            width: calc(var(--o-we-switch-width-ratio) * 1em);
+            height: 1em;
+            padding: calc((1 - var(--o-we-switch-knob-ratio)) * 0.5em);
+            border-radius: 1em;
+            background-color: rgb(from var(--o-bs-text-muted) r g b / 0.4);
+            transition: all 0.2s cubic-bezier(0.19, 1, 0.22, 1);
+
+            &::before {
+                content: "cancel";
+                font-size: calc(var(--o-we-switch-knob-ratio) * 1em);
+                width: 1em;
+                text-align: center;
+                color: white;
+                transition: all 0.2s cubic-bezier(0.19, 1, 0.22, 1);
+            }
+        }
+
+        &:checked + span {
+            background: var(--o-brand-primary);
+
+            &::before {
+                content: "check_circle";
+                transform: translateX(
+                    calc(100% * (var(--o-we-switch-width-ratio) - 1) / var(--o-we-switch-knob-ratio))
+                );
+            }
+        }
+    }
+
+    &.o_switch_danger_success {
+        > input {
+            &:not(:checked) + span {
+                background: var(--o-we-color-danger);
+            }
+            &:checked + span {
+                background: var(--o-we-color-success);
+            }
+        }
+    }
+}
