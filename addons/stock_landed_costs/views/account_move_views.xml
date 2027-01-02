@@ -8,10 +8,14 @@
             <xpath expr="//div[@name='button_box']" position="inside">
                 <t groups="stock.group_stock_manager">
                     <field name="landed_costs_ids" invisible="1"/> <!-- drives invisible of the action_view_landed_costs button -->
-                    <button string="Landed Costs" type="object"
+                    <button type="object"
                         name="action_view_landed_costs"
                         class="oe_stat_button" icon="add_box" icon_class="oi-filled"
-                        invisible="not landed_costs_ids"/>
+                        invisible="not landed_costs_ids">
+                        <div class="o_stat_info">
+                            <span class="o_stat_text">Landed Costs</span>
+                        </div>
+                    </button>
                 </t>
             </xpath>
 

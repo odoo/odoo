@@ -29,8 +29,12 @@
                     </div>
                 </xpath>
                 <div name="button_box" position="inside">
-                    <button type="object" name="open_website_url" class="oe_stat_button" icon="local_shipping" string="Tracking"
-                         invisible="not carrier_tracking_ref or not carrier_id or delivery_type == 'grid'" />
+                    <button type="object" name="open_website_url" class="oe_stat_button" icon="local_shipping"
+                         invisible="not carrier_tracking_ref or not carrier_id or delivery_type == 'grid'">
+                        <div class="o_stat_info">
+                            <span class="o_stat_text">Tracking</span>
+                        </div>
+                    </button>
                 </div>
                 <xpath expr="/form/header/button[last()]" position="after">
                     <button name="send_to_shipper" string="Send to Shipper" type="object" invisible="carrier_tracking_ref or delivery_type == 'in_house' or not delivery_type or state != 'done' or picking_type_code == 'incoming'" data-hotkey="shift+v"/>

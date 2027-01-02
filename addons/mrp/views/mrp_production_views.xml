@@ -302,9 +302,13 @@
                     <field name="show_allocation" invisible="1"/> <!-- drives invisible of the Allocation stat button -->
                     <field name="workorder_ids" invisible="1"/> <!-- drives invisible of the Plan button and of the two state statusbars -->
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_allocation_report" string="Allocation" type="object"
+                        <button name="action_view_allocation_report" type="object"
                             class="oe_stat_button" icon="format_list_bulleted"
-                            invisible="not show_allocation"/>
+                            invisible="not show_allocation">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Allocation</span>
+                            </div>
+                        </button>
                         <button class="oe_stat_button" name="action_view_mrp_production_all_childs" type="object" icon="build" invisible="mrp_production_all_child_count == 0">
                             <div class="o_field_widget o_stat_info">
                                 <span class="o_stat_value"><field name="mrp_production_all_child_count"/></span>

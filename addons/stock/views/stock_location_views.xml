@@ -16,17 +16,26 @@
                 <field name="company_id" invisible="1"/> <!-- used in button context and to condition Cyclic Counting/Logistics groups invisible -->
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                      <button string="Sublocations"
-                              class="oe_stat_button" icon="grid_view"
-                              name="action_open_sublocations" type="object"
-                              groups="stock.group_stock_multi_locations"/>
-                        <button string="Putaway Rules"
-                                class="oe_stat_button"
+                        <button class="oe_stat_button" icon="grid_view"
+                                name="action_open_sublocations" type="object"
+                                groups="stock.group_stock_multi_locations">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Sublocations</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button"
                                 icon="shuffle" name="%(location_open_putaway)d" type="action"
-                                groups="stock.group_stock_multi_locations" context="{'default_company_id': company_id}"/>
-                        <button string="Products"
-                                class="oe_stat_button" icon="view_list"
-                                type="action" name="stock.act_product_location_open"/>
+                                groups="stock.group_stock_multi_locations" context="{'default_company_id': company_id}">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Putaway Rules</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" icon="view_list"
+                                type="action" name="stock.act_product_location_open">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Products</span>
+                            </div>
+                        </button>
                     </div>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_location_header">

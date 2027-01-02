@@ -9,13 +9,15 @@
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button
                     name="action_show_repair"
-                    string="Repair Order"
                     type="object"
                     class="oe_stat_button"
                     icon="build"
                     invisible="not repair_order_id"
-                    groups="stock.group_stock_user"
-                />
+                    groups="stock.group_stock_user">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Repair Order</span>
+                    </div>
+                </button>
             </xpath>
         </field>
     </record>

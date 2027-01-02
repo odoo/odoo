@@ -81,10 +81,13 @@
                     <div class="oe_button_box" name="button_box">
                         <button name="%(action_repair_move_lines)d"
                             type="action"
-                            string="Product Moves"
                             class="oe_stat_button"
                             icon="sync_alt"
-                            invisible="not(move_ids or move_id) or state != 'done'"/>
+                            invisible="not(move_ids or move_id) or state != 'done'">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Product Moves</span>
+                            </div>
+                        </button>
                         <!-- No groups attribute on the next button as "stock.group_stock_user" is needed for Repair, and as this group is granted 'sale.order' read/write accesses in sale_stock module (forcefully loaded as transitive dependency) -->
                         <button name="action_view_sale_order" type="object" string="Sale Order" icon="shopping_cart" class="oe_stat_button" invisible="not sale_order_id">
                             <div class="o_field_widget o_stat_info">
