@@ -1337,3 +1337,36 @@ class TestEdiXmls(TestEsEdiCommon):
                     generated_files = self._process_documents_web_services(invoice, {'es_sii'})
                     json_file = json.loads(generated_files[0].decode())[0]
                     self.assertEqual(json_file['FacturaExpedida']['ImporteTotal'], 200.0)
+
+    def test_out_invoice_and_refund_self_billing_journal(self):
+        """ Sales issued on behalf of the company by the recipient or by a third party (e.g. Amazon VCS)
+        are registered in a self-billing sales journal and must be reported with
+        EmitidaPorTercerosODestinatario = 'S', for both invoices and credit notes.
+        """
+        self_billing_journal = self.env['account.journal'].create({
+            'name': 'Self-Billing Sales Journal',
+            'type': 'sale',
+            'code': 'SBSAL',
+            'company_id': self.company_data['company'].id,
+            'is_self_billing': True,
+        })
+        tax = self._get_tax_by_xml_id('s_iva21b')
+        with freeze_time(self.frozen_today), \
+             patch('odoo.addons.l10n_es_edi_sii.models.account_edi_format.AccountEdiFormat._l10n_es_edi_call_web_service_sign',
+                   new=mocked_l10n_es_edi_call_web_service_sign):
+
+            for move_type, expected_invoice_type in (('out_invoice', 'F1'), ('out_refund', 'R1')):
+                with self.subTest(move_type=move_type):
+                    invoice = self._create_invoice(
+                        move_type=move_type,
+                        journal_id=self_billing_journal,
+                        partner_id=self.partner_a,
+                        invoice_line_ids=[self._prepare_invoice_line(price_unit=100.0, tax_ids=tax)],
+                        post=True,
+                    )
+
+                    generated_files = self._process_documents_web_services(invoice, {'es_sii'})
+                    json_file = json.loads(generated_files[0].decode())[0]
+                    self.assertEqual(json_file['FacturaExpedida']['TipoFactura'], expected_invoice_type)
+                    self.assertEqual(json_file['FacturaExpedida']['EmitidaPorTercerosODestinatario'], 'S')
+                    self.assertEqual(json_file['IDFactura']['IDEmisorFactura'], {'NIF': '59962470K'})
