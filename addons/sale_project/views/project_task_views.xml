@@ -323,6 +323,9 @@
             <field name="partner_id" position="attributes">
                 <attribute name="invisible">context.get('hide_partner') or context.get('template_project')</attribute>
             </field>
+            <field name="partner_id" position="after">
+                <field name="sale_order_id" invisible="1"/>
+            </field>
         </field>
     </record>
 
