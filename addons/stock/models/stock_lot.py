@@ -300,15 +300,17 @@ class StockLot(models.Model):
         delivered_lot_move_lines = self._get_delivery_move_lines_by_lot().get(self.id, [])
         list_view = self.env.ref('stock.stock_move_line_view_list')
         return {
-            'name': self.env._("Delivery move lines of %s", self.display_name),
+            'name': self.env._("Transfer move lines of %s", self.display_name),
             'res_model': 'stock.move.line',
             'type': 'ir.actions.act_window',
             'views': [(list_view.id, 'list'), (False, 'form')],
             'view_mode': 'list,form',
             'domain': [
-                ('id', 'in', delivered_lot_move_lines),
-                ('location_dest_usage', 'in', ('customer', 'transit')),
+                '|',
+                '&', ('lot_id', '=', self.id), ('state', '=', 'done'),
+                '&', ('id', 'in', delivered_lot_move_lines), ('location_dest_usage', 'in', ('customer', 'transit')),
             ],
+            'context': {'search_default_deliveries': 1},
         }
 
     @api.model
