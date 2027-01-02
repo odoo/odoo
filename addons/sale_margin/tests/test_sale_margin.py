@@ -124,3 +124,41 @@ class TestSaleMargin(SaleCommon):
         self.assertAlmostEqual(750.0, following_sale.order_line.purchase_price)
         self.assertAlmostEqual(2500.0, following_sale.order_line.margin)
         self.assertAlmostEqual(.25, following_sale.order_line.margin_percent)
+
+    def test_margin_line_without_ordered_quantity(self):
+        """ A line added from the delivery has no ordered quantity: its margin is based on what was
+        delivered, and has to leave out the discount and the included taxes like any other line."""
+        tax_included, tax_excluded = self.env['account.tax'].create([{
+            'name': name,
+            'amount': 21.0,
+            'price_include_override': name,
+            'tax_group_id': self.env['account.tax.group'].create({'name': name}).id,
+        } for name in ('tax_included', 'tax_excluded')])
+        self.service_product.write({'invoice_policy': 'delivery', 'service_type': 'manual'})
+
+        for price_unit, discount, tax, cost, margin, margin_percent in [
+            # 2 delivered: 2 * price without discount and tax - 2 * cost
+            (100.0, 0.0, self.env['account.tax'], 70.0, 60.0, 0.3),
+            (100.0, 20.0, self.env['account.tax'], 70.0, 20.0, 0.125),
+            (121.0, 0.0, tax_included, 60.0, 80.0, 0.4),
+            (121.0, 20.0, tax_included, 60.0, 40.0, 0.25),
+            (100.0, 0.0, tax_excluded, 60.0, 80.0, 0.4),
+            (100.0, 100.0, self.env['account.tax'], 70.0, -140.0, 0.0),
+        ]:
+            with self.subTest(price_unit=price_unit, discount=discount, tax=tax.name):
+                delivered, ordered = self.env['sale.order'].create([{
+                    'partner_id': self.partner.id,
+                    'order_line': [Command.create({
+                        'product_id': self.service_product.id,
+                        'price_unit': price_unit,
+                        'discount': discount,
+                        'tax_id': [Command.set(tax.ids)],
+                        'purchase_price': cost,
+                        'product_uom_qty': ordered_qty,
+                        'qty_delivered': 2.0,
+                    })],
+                } for ordered_qty in (0.0, 2.0)]).order_line
+                self.assertAlmostEqual(delivered.margin, margin)
+                self.assertAlmostEqual(delivered.margin_percent, margin_percent)
+                self.assertAlmostEqual(ordered.margin, margin, msg="Same as when it was ordered")
+                self.assertAlmostEqual(ordered.margin_percent, margin_percent)
