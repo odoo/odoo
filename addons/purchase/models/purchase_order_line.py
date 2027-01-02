@@ -145,6 +145,10 @@ class PurchaseOrderLine(models.Model):
         string="Parent Section Line",
         compute='_compute_parent_id',
     )
+    section_line_ids = fields.Many2many(
+        'purchase.order.line',
+        compute='_compute_section_line_ids',
+    )  # The lines of this section or subsection, see `_is_line_in_section`.
     technical_price_unit = fields.Float(help="Technical field for price computation", readonly=False, store=True,
                                         compute='_compute_price_unit_and_date_planned_and_name')
 
@@ -710,6 +714,14 @@ class PurchaseOrderLine(models.Model):
                 elif line in purchase_order_lines:
                     line.parent_id = last_sub or last_section
 
+    @api.depends(
+        'order_id.order_line.display_type',
+        'order_id.order_line.parent_id',
+        'order_id.order_line.sequence',
+    )
+    def _compute_section_line_ids(self):
+        self._assign_section_line_ids(self, self.order_id.order_line)
+
     def action_add_from_catalog(self):
         order = self.env['purchase.order'].browse(self.env.context.get('order_id'))
         return order.with_context(child_field='order_line').action_add_from_catalog()
@@ -948,9 +960,8 @@ class PurchaseOrderLine(models.Model):
             params=self._get_select_sellers_params())
 
     def _get_section_totals(self):
-        section_lines = self.order_id.order_line.filtered(self._is_line_in_section)
-        return sum(section_lines.mapped('price_subtotal'))
+        return sum(self._get_section_lines().mapped('price_subtotal'))
 
     def _get_section_lines(self):
         self.ensure_one()
-        return self.order_id.order_line.filtered(self._is_line_in_section)
+        return self.section_line_ids

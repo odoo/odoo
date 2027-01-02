@@ -418,6 +418,10 @@ class AccountMoveLine(models.Model):
         compute='_compute_parent_id',
         compute_sudo=True,
     )
+    section_line_ids = fields.Many2many(
+        'account.move.line',
+        compute='_compute_section_line_ids',
+    )  # The lines of this section or subsection, see `_is_line_in_section`.
     product_id = fields.Many2one(
         comodel_name='product.product',
         string='Product',
@@ -1726,6 +1730,14 @@ class AccountMoveLine(models.Model):
             # We don't want to update parent_id of lines outside of the current recordset (self)
             # as it would trigger unwanted recompute recursion on records outside the protected compute batch.
             (self.browse(record_ids) & self).parent_id = val
+
+    @api.depends(
+        'move_id.invoice_line_ids.display_type',
+        'move_id.invoice_line_ids.parent_id',
+        'move_id.invoice_line_ids.sequence',
+    )
+    def _compute_section_line_ids(self):
+        self._assign_section_line_ids(self, self.move_id.invoice_line_ids)
 
     @api.depends('journal_id.type')
     def _compute_no_followup(self):
@@ -4148,7 +4160,7 @@ class AccountMoveLine(models.Model):
         """Return a formatted list of dicts representing the child lines of the given section or subsection."""
         self.ensure_one()
 
-        children_lines = self.move_id.invoice_line_ids.filtered(lambda l: self in {l.parent_id, l.parent_id.parent_id}).sorted('sequence')
+        children_lines = self._get_section_lines().sorted('sequence')
         subsection_lines = children_lines.filtered(lambda l: l.display_type == 'line_subsection')
         direct_children_lines = children_lines.filtered(lambda l: l.parent_id == self and l.display_type != 'line_subsection')
 
@@ -4167,7 +4179,7 @@ class AccountMoveLine(models.Model):
 
     def _get_section_lines(self):
         self.ensure_one()
-        return self.move_id.invoice_line_ids.filtered(self._is_line_in_section)
+        return self.section_line_ids
 
     # -------------------------------------------------------------------------
     # PUBLIC ACTIONS

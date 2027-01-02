@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import models
+from collections import defaultdict
+
+from odoo import api, models
 
 
 class ProductCatalogLineMixin(models.AbstractModel):
@@ -44,3 +46,27 @@ class ProductCatalogLineMixin(models.AbstractModel):
             and line.parent_id.parent_id == self
         )
         return is_direct_child or is_indirect_child
+
+    @api.model
+    def _assign_section_line_ids(self, records, lines):
+        """Assign section lines to the records in the current compute batch.
+
+        Group all document lines by section and subsection in a single pass
+        to avoid scanning the entire document for each section.
+        """
+        line_ids_by_section = defaultdict(list)
+        for line in lines:
+            parent = line.parent_id
+            if not parent:
+                continue
+            line_ids_by_section[parent.id].append(line.id)
+            if parent.display_type == "line_subsection":
+                section = parent.parent_id
+                if section.display_type == "line_section":
+                    line_ids_by_section[section.id].append(line.id)
+        sections_with_lines = records.filtered(lambda line: line.id in line_ids_by_section)
+        # Assign empty values in batch to avoid individual assignments
+        # for product lines and empty sections.
+        (records - sections_with_lines).section_line_ids = False
+        for section in sections_with_lines:
+            section.section_line_ids = records.browse(line_ids_by_section[section.id])
