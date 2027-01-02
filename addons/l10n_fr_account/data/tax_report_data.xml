@@ -5,6 +5,7 @@
         <field name="name@fr">Rapport de Taxes</field>
         <field name="root_report_id" ref="account.generic_tax_report"/>
         <field name="country_id" ref="base.fr"/>
+        <field name="closing_split_by_tax_lines" eval="True"/>
         <field name="allow_foreign_vat" eval="True"/>
         <field name="availability_condition">country</field>
         <field name="integer_rounding">HALF-UP</field>
@@ -2638,6 +2639,15 @@
                                 <field name="formula">sum</field>
                                 <field name="subformula">editable;rounding=0</field>
                             </record>
+                            <!-- Credit leg of the declared amount: in a credit period box_32 is 0 and the
+                                 VAT credit shows here (whether carried forward or reimbursed), so the return
+                                 declares it (payable negative) and the closing reconciles the cleared tax
+                                 accounts to it instead of dumping the credit into the rounding line. -->
+                            <record id="tax_report_25_closing_amount" model="account.report.expression">
+                                <field name="label">_closing_amount</field>
+                                <field name="engine">aggregation</field>
+                                <field name="formula">-box_25.balance</field>
+                            </record>
                         </field>
                     </record>
                     <record id="tax_report_TD" model="account.report.line">
@@ -3107,6 +3117,11 @@
                                 <field name="engine">aggregation</field>
                                 <field name="formula">box_28.balance + box_29.balance + box_Z5.balance</field>
                                 <field name="subformula">round(0)</field>
+                            </record>
+                            <record id="tax_report_32_closing_amount" model="account.report.expression">
+                                <field name="label">_closing_amount</field>
+                                <field name="engine">aggregation</field>
+                                <field name="formula">box_32.balance</field>
                             </record>
                         </field>
                     </record>

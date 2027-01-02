@@ -99,6 +99,11 @@ class AccountReport(models.Model):
     load_more_limit = fields.Integer(string="Load More Limit", default=500)
     search_bar = fields.Boolean(string="Search Bar")
     integer_rounding = fields.Selection(string="Integer Rounding", selection=[('HALF-UP', "Nearest"), ('UP', "Up"), ('DOWN', "Down")])
+    closing_split_by_tax_lines = fields.Boolean(
+        string="Close on Tax Lines",
+        help="The tax closing empties the period's tax journal items instead of the accounts of the '_closing_amount' "
+             "expressions, for reports computing their taxes from the bases (base * rate).",
+    )
     allow_foreign_vat = fields.Boolean(
         string="Allow Foreign Tax ID",
         compute=lambda x: x._compute_report_option_filter('allow_foreign_vat'),

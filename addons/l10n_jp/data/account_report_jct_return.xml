@@ -5,6 +5,7 @@
         <field name="name@ja_JP">消費税申告 (売上積上げ計算)</field>
         <field name="root_report_id" ref="account.generic_tax_report"/>
         <field name="country_id" ref="base.jp"/>
+        <field name="closing_split_by_tax_lines" eval="True"/>
         <field name="availability_condition">country</field>
         <field name="use_sections" eval="True"/>
         <field name="section_report_ids" eval="[(6, 0, [ref('l10n_jp.l10n_jp_form_accumulation'), ref('l10n_jp.l10n_jp_schedule_1_3_accumulation'), ref('l10n_jp.l10n_jp_schedule_2_3_accumulation'), ref('l10n_jp.l10n_jp_schedule_4_3_accumulation'), ref('l10n_jp.l10n_jp_schedule_5_3_accumulation')])]"/>
@@ -22,6 +23,7 @@
         <field name="name@ja_JP">消費税申告 (売上割戻し計算)</field>
         <field name="root_report_id" ref="account.generic_tax_report"/>
         <field name="country_id" ref="base.jp"/>
+        <field name="closing_split_by_tax_lines" eval="True"/>
         <field name="availability_condition">country</field>
         <field name="use_sections" eval="True"/>
         <field name="section_report_ids" eval="[(6, 0, [ref('l10n_jp.l10n_jp_form_deduction'), ref('l10n_jp.l10n_jp_schedule_1_3_deduction'), ref('l10n_jp.l10n_jp_schedule_2_3_deduction'), ref('l10n_jp.l10n_jp_schedule_4_3_deduction'), ref('l10n_jp.l10n_jp_schedule_5_3_deduction')])]"/>
