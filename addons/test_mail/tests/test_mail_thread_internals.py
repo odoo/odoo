@@ -195,6 +195,23 @@ class TestAPI(ThreadRecipients):
         self.assertEqual(message.body, Markup('<p>Hello &lt;R&amp;D/&gt;<span class="o-mail-Message-edited"></span></p>'))
 
     @users('employee')
+    def test_mail_get_partner_fields(self):
+        """ 'partner_id' and 'partner_ids' are found by name; a field carrying
+        one of those names on another comodel holds ids of that model, which
+        are not partner ids. """
+        record = self.env['mail.test.partner.name.clash'].create({'name': 'Clash'})
+        record.partner_ids = self.env['mail.test.simple'].create({'name': 'Not a partner'})
+
+        self.assertFalse(
+            record._mail_get_partner_fields(),
+            'Mail: partner_ids does not point at res.partner, hence holds no customer'
+        )
+        self.assertFalse(record._mail_get_partners()[record.id])
+        self.assertFalse(
+            record._message_get_default_recipients()[record.id]['partner_ids']
+        )
+
+    @users('employee')
     def test_mail_partner_find_from_emails(self):
         """ Test '_partner_find_from_emails'. Multi mode is mainly targeting
         finding or creating partners based on record information or message
