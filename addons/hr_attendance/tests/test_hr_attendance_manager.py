@@ -4,6 +4,7 @@ from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user
 from odoo.tests.common import TransactionCase, tagged
+from odoo.tools.safe_eval import expr_eval
 
 
 @tagged('post_install', '-at_install')
@@ -126,3 +127,20 @@ class TestAttendanceManager(TransactionCase):
             self.env[action_res_model].with_user(officer).search_read([], kanban_fields)
         except AccessError:
             self.fail("Attendance officer without Employees app access could not open the Employees menu")
+
+    def test_attendance_manager_domain_includes_officers(self):
+        """Users with the "Officer: Manage attendances" (`group_hr_attendance_officer`)
+        group must be selectable as attendance approver, even without the "Self Attendance Edit" level: the officer
+        group is an extra right that does not imply it.
+        """
+        """
+        Ensures that users with groups "Officer: Manage (all) attendances"
+        """
+        domain = expr_eval(
+            self.env['hr.employee']._get_attendance_manager_domain(),
+            {'company_id': self.env.company.id},
+        )
+        candidates = self.env['res.users'].search(domain)
+        self.assertIn(self.marc, candidates)     # Officer: Manage attendances
+        self.assertIn(self.luisa, candidates)    # Officer: Manage all attendances
+        self.assertNotIn(self.ryan, candidates)  # User: Read his own attendances (no rights to manage attendances)
