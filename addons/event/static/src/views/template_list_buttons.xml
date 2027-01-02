@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="event.EventTemplateListView.Buttons" t-inherit="web.ListView.Buttons" t-inherit-mode="primary">
+        <button class="btn btn-primary o_list_button_add" position="replace">
+            <EventTemplateDropdown
+                t-if="!this.env.inDialog and this.activeActions.create"
+                newButtonClasses="'btn btn-primary o_list_button_add'"
+            />
+        </button>
+    </t>
+</templates>
