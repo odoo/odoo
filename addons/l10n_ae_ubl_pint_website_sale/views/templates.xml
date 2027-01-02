@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="address" inherit_id="website_sale.address">
+        <div id="company_name_div" position="before">
+            <div t-if="l10n_ae_show_e_invoicing_info"
+                 id="l10n_ae_e_invoicing_info"
+                 t-attf-class="col-12 mb-2 #{'' if country.code == 'AE' else 'd-none'}">
+                <div class="alert alert-warning mb-0" role="alert">
+                    To get a Peppol e-invoice as a Company, fill in the Company Name, and VAT Number with either the
+                    15-digit TRN if VAT-Registered or 10-digit TIN if not VAT-Registered. If you are an Individual,
+                    leave both the fields empty to receive a Simplified B2C Tax Invoice.
+                </div>
+            </div>
+        </div>
+        <!-- A customer that isn't VAT-registered entered its TIN in the VAT number. -->
+        <input id="o_vat" position="attributes">
+            <attribute name="t-att-value">partner_sudo.vat or (partner_sudo.peppol_eas == '0235' and partner_sudo.peppol_endpoint)</attribute>
+        </input>
+    </template>
+</odoo>
