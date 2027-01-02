@@ -60,13 +60,13 @@ class AccountPaymentMethodLine(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_installed_payment_provider(self):
-        """Ensure we don't remove an account.payment.method.line that is linked to an installed
-        provider.
+        """
+        Ensure we don't remove an account.payment.method.line linked to an active provider.
         """
         if self.env.context.get('force_delete'):
             return
         if active_providers := self.payment_provider_id.filtered(
-            lambda p: p.module_state != "to remove"
+            lambda p: p.module_state != "to remove" and p.active
         ):
             raise UserError(_(
                 "You can't delete a payment method that is linked to an installed provider."
