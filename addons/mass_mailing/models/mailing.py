@@ -178,6 +178,7 @@ class MailingMailing(models.Model):
         'Use Exclusion List', default=True, copy=False, store=True,
         readonly=False, compute='_compute_use_exclusion_list',
         help='Prevent sending messages to blacklisted contacts. Disable only when absolutely necessary.')
+    # TODO: remove in master, only used by `get_recipients_count`
     recipients_count = fields.Integer("# Of Recipients", compute='_compute_recipients_count')
     # Mailing Filter
     mailing_filter_ids = fields.Many2many(
@@ -550,13 +551,19 @@ class MailingMailing(models.Model):
     def _compute_recipients_count(self):
         """Calculate the total number of recipients in the mailing.
         (Opted out contacts are not excluded from the count)"""
+        limit = self.env.context.get('recipients_count_limit')
         for mailing in self:
             if mailing.mailing_domain:
-                mailing.recipients_count = self.env[mailing.mailing_model_real].search_count(mailing._get_recipients_domain())
+                mailing.recipients_count = self.env[mailing.mailing_model_real].search_count(mailing._get_recipients_domain(), limit=limit)
             elif mailing.contact_list_ids:
                 mailing.recipients_count = sum(contact_list.contact_count for contact_list in mailing.contact_list_ids)
             else:
                 mailing.recipients_count = 0
+
+    @api.readonly
+    def get_recipients_count(self, values, limit=None):
+        """ Count recipients for (possibly unsaved) values, called asynchronously by the form."""
+        return self.with_context(recipients_count_limit=limit).new(values, origin=self).recipients_count
 
     # ------------------------------------------------------
     # ORM
