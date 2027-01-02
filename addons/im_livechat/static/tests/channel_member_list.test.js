@@ -36,7 +36,7 @@ test("display country in channel member list", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-ActionPanel:contains(Information):count(1)");
-    await click(".o-mail-DiscussContent-header button[name='member-list']");
+    await click("button[title='Members']");
     await contains(".o-discuss-ChannelMember span", { text: "Belgium", count: 2 });
 });
 

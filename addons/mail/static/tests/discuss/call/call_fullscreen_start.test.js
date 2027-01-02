@@ -32,15 +32,16 @@ test("Start Video Call in a channel opens the fullscreen meeting view", async ()
     await waitFor(".o-mail-Meeting .o-discuss-Call:count(1)");
 });
 
-test("channel video conference exposes Members as a side action", async () => {
+test("the members of a meeting are listed with those in the call apart", async () => {
     mockGetMedia();
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
     await contains("[title='Start Video Call']:count(1)").click();
-    await waitFor(".o-mail-MeetingSideActions button[title='Members']:count(1)");
     await waitFor(".o-mail-MeetingSideActions button[title='Chat']:count(1)");
+    await contains(".o-mail-MeetingSideActions button[title='Members']:count(1)").click();
+    await waitFor(`${actionPanel("Members")} h6:text('In this call - 1'):count(1)`);
 });
 
 test("meeting More opens the notification settings in a closable panel", async () => {

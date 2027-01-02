@@ -1,3 +1,4 @@
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { DateSection } from "@mail/core/common/date_section";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { AttachmentList } from "@mail/core/common/attachment_list";
@@ -16,6 +17,7 @@ export class AttachmentPanel extends Component {
 
     setup() {
         super.setup();
+        this.ancestors = useAncestors();
         this.sequential = useSequential();
         this.store = useService("mail.store");
         this.props = useProps({

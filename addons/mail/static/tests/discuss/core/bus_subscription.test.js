@@ -77,7 +77,7 @@ test("bus subscription updated when joining non-member thread open in discuss", 
     await start();
     await openDiscuss(channelId);
     await waitForChannels([`discuss.channel_${channelId}`]);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
     await contains("[title='Add People']:count(1)").click();
     await contains(
         ".o-discuss-ChannelInvitation-selectable:has(:text('Mitchell Admin')):count(1)"

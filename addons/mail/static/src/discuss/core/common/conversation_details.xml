@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mail.ConversationDetails">
+        <t t-set="selectedTab" t-value="this.selectedTab()"/>
+        <ActionPanel close="this.props.close">
+            <t t-set-slot="header-extra">
+                <p class="visually-hidden">Details</p>
+                <p class="visually-hidden" t-out="selectedTab?.name"/>
+                <div class="d-flex flex-grow-1 min-w-0" role="group" aria-label="Conversation panels">
+                    <button t-foreach="this.tabActions()" t-as="action" t-key="action.id" type="button" class="o-mail-ConversationDetails-tab btn btn-sm d-flex align-items-center o-py-1_5 rounded-pill" t-att-name="action.id" t-att-title="action.name" data-tooltip-template="mail.ConversationDetails.tabTooltip" t-att-data-tooltip-info="this.tooltipInfo(action)" data-tooltip-position="bottom" t-att-aria-label="action.name" t-att-aria-expanded="action === selectedTab ? 'true' : 'false'" t-att-data-available-offline="action.availableOffline" t-on-click="() => this.props.channel.detailsTabId = action.id">
+                        <i class="oi oi-fw" t-att-class="action.iconClass" t-att-data-icon="action.icon" role="img" aria-hidden="true"/>
+                    </button>
+                </div>
+            </t>
+            <div class="o-mail-ConversationDetails d-flex flex-column flex-grow-1 gap-1 bg-inherit">
+                <t name="in-call"/>
+                <div t-if="selectedTab" t-key="selectedTab.id" class="o-mail-ConversationDetails-tabPanel position-relative z-0 bg-inherit flex-grow-1 flex-shrink-0 o-scrollbar-thin overflow-y-auto ps-1 pe-2" role="region" tabindex="0" t-att-aria-label="selectedTab.name">
+                    <t t-component="selectedTab.definition.panel.component" t-props="selectedTab.definition.panel.props(selectedTab.params)"/>
+                </div>
+            </div>
+        </ActionPanel>
+    </t>
+
+    <t t-name="mail.ConversationDetails.tabTooltip">
+        <span class="o-mail-ConversationDetails-tabTooltip" t-out="name"/>
+    </t>
+
+</templates>

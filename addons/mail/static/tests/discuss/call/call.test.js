@@ -3102,8 +3102,10 @@ test("Access to Pinned Messages from Meeting Chat", async () => {
     await click(".o-mail-Meeting .o-mail-Message [title='Expand']");
     await click(".dropdown-item:text('Pin')");
     await click(".modal-footer button:text('Pin Message')");
-    await click(".o-mail-ActionPanel-header button[title='Pinned Messages']");
-    await waitFor(".o-mail-ActionPanel-header:has(:text('Pinned Messages')):count(1)");
+    await click(".o-mail-Meeting .o-mail-ActionPanel-header button[title='Pinned Messages']");
+    await waitFor(
+        ".o-mail-Meeting .o-mail-ActionPanel-header:has(:text('Pinned Messages')):count(1)"
+    );
     await waitFor(".o-mail-ActionPanel-content .o-mail-Message:has(:text('hey')):count(1)");
 });
 
@@ -3257,7 +3259,7 @@ test("confirm before switching calls", async () => {
     await contains("[title='Start Call']:count(1)").click();
     await waitFor(".o-discuss-CallMenu-channelInfo:text('channel'):count(1)");
     await contains(".o-mail-NotificationItem-name:text('channel2'):count(1)").click();
-    await waitFor(".o-mail-AutoresizeInput[title='channel2']:count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName[title='channel2']:count(1)");
     await contains("[title='Start Call']:count(1)").click();
     await waitFor(
         ".modal:has(:text('Switch to the other call? This will disconnect you from your ongoing call.')):count(1)"
@@ -3678,7 +3680,7 @@ test("meeting chat shows pinned messages button when pinned message is not loade
     await click(".o-mail-Meeting button[title='Chat']");
     await waitFor(".o-mail-Meeting .o-mail-Message:text('Message 39')");
     await waitForNone(".o-mail-Meeting .o-mail-Message:text('Pinned message')");
-    await click(".o-mail-ActionPanel-header button[title='Pinned Messages']");
+    await click(".o-mail-Meeting .o-mail-ActionPanel-header button[title='Pinned Messages']");
     await waitFor(".o-mail-ActionPanel-content .o-mail-Message:has(:text('Pinned message'))");
 });
 

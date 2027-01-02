@@ -13,18 +13,19 @@ import {
 } from "@odoo/owl";
 
 import { useThreadActions } from "@mail/core/common/thread_actions";
-import { AutoresizeInput } from "@mail/core/common/autoresize_input";
 import { ActionList, CircleInlineAction } from "@mail/core/common/action_list";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
 import { Thread } from "@mail/core/common/thread";
 import { Composer } from "@mail/core/common/composer";
-import { attClassObjectToString } from "@mail/utils/common/format";
 
+import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
+import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { FileUploader } from "@web/views/fields/file_handler";
 import { useService } from "@web/core/utils/hooks";
-import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
+import { isEventHandled } from "@web/core/utils/misc";
+import { propStatic, useEscapeFocus, usePropsPlus } from "@mail/utils/common/hooks";
 import { computedShallowEqual } from "@mail/utils/common/signal";
 import { ACTION_GROUP_TAGS, PANEL_CONTAINER_TYPE } from "@mail/core/common/action";
 
@@ -37,7 +38,6 @@ class DiscussContentCircleAction extends CircleInlineAction {
 export class DiscussContent extends Component {
     static components = {
         ActionList,
-        AutoresizeInput,
         DiscussAvatar,
         Thread,
         Composer,
@@ -81,12 +81,18 @@ export class DiscussContent extends Component {
             this.groupedActions().filter((action) => this.isPanelSwitcherAction(action))
         );
         this.state = proxy({ jumpThreadPresent: 0 });
-        this.attClassObjectToString = attClassObjectToString;
-        this.threadDisplayName = computed(() => this.thread?.displayName);
-        this.threadDescription = computed(() => this.thread?.description);
+        this.detailsAction = computed(() => this.threadActions.get("conversation-details"));
+        useHotkey("alt+f", () => this.openSearch(), {
+            bypassEditableProtection: true,
+            isAvailable: () => Boolean(this.detailsAction()),
+            withOverlay: () => this.detailsAction()?.actionRef(),
+        });
         useOnChange(
             () => [this.thread],
-            () => this.autoOpenPanel()
+            () => {
+                this.threadActions.resetPanels();
+                this.autoOpenPanel();
+            }
         );
         /** The panel on the side, kept while it narrows once closed. */
         this.sidePanel = signal(undefined);
@@ -100,6 +106,8 @@ export class DiscussContent extends Component {
                 this.isSidePanelClosing.set(!panel && Boolean(this.sidePanel()));
             }
         );
+        // Escape in the panel is for the panel, @see onKeydownPanel
+        useEscapeFocus(this.sidePanelRef);
         this.scope = useScope();
         onPatched(() => this.removeSidePanelOnceClosed());
         this.correspondentLocalDateTimeFormatted = computed(() =>
@@ -131,7 +139,7 @@ export class DiscussContent extends Component {
         });
     }
 
-    /** Removes the closed panel on the side once it has narrowed, however long that lasts. */
+    /** Removes the closed panel once it has narrowed, however long that lasts. */
     async removeSidePanelOnceClosed() {
         const el = this.sidePanelRef();
         if (!this.isSidePanelClosing() || (el && el === this.closingSidePanelEl)) {
@@ -156,10 +164,52 @@ export class DiscussContent extends Component {
     }
 
     autoOpenPanel() {
-        const memberListAction = this.threadActions.get("member-list");
-        if (memberListAction && this.store.discuss.isMemberPanelOpenByDefault) {
-            memberListAction.openPanel();
+        const channel = this.thread?.channel;
+        if (!channel) {
+            return;
         }
+        if (["invite-people", "search-messages"].includes(channel.detailsTabId)) {
+            // An empty search is not worth going back to, and it would take the focus.
+            channel.detailsTabId = undefined;
+        }
+        if (this.store.discuss[this.store.discuss.detailsPanelPreference(channel)]) {
+            this.detailsAction()?.openPanel();
+        }
+    }
+
+    /** @param {string} tabId id of the action whose panel is the tab */
+    openDetailsTab(tabId) {
+        if (this.detailsAction()) {
+            this.thread.channel.detailsTabId = tabId;
+            this.detailsAction().openPanel();
+        }
+    }
+
+    openSearch() {
+        this.openDetailsTab("search-messages");
+        // It takes the focus by itself when it opens, not when it was already open.
+        this.sidePanelRef()?.querySelector(".o-mail-SearchMessageInput input")?.focus();
+    }
+
+    /** @param {KeyboardEvent} ev */
+    onKeydownPanel(ev) {
+        const { panelAction } = this.threadActions;
+        if (
+            getActiveHotkey(ev) !== "escape" ||
+            isEventHandled(ev, "NavigableList.close") ||
+            isEventHandled(ev, "Composer.discard") ||
+            ev.currentTarget.querySelector(".o-dropdown.show") // Escape closes the open menu
+        ) {
+            return;
+        }
+        ev.stopPropagation();
+        if (ev.target.closest(".o-mail-SearchInput")) {
+            // Leaves the search, not the panel next to it.
+            (this.thread.channel.composerHidden ? this.thread : this.thread.composer).autofocus++;
+            return;
+        }
+        panelAction?.closePanel();
+        panelAction?.actionRef()?.focus();
     }
 
     /** @returns {import("@mail/core/common/thread_actions").ThreadAction[]} */
@@ -192,14 +242,11 @@ export class DiscussContent extends Component {
     getActionComponent() {}
 
     /**
-     * The actions outside the panel switcher are circles without a background.
+     * The non-quick actions are circles without a background.
      *
      * @type {import("@mail/core/common/action_list").GetActionComponent}
      */
     getHeaderActionComponent(params) {
-        if (!params.inline) {
-            return undefined;
-        }
         return this.getActionComponent(params) ?? DiscussContentCircleAction;
     }
 
@@ -209,10 +256,6 @@ export class DiscussContent extends Component {
      * @type {import("@mail/core/common/action_list").GetPanelContainer}
      */
     getPanelContainer({ action }) {
-        switch (action.id) {
-            case "notification-settings":
-                return { ...this.panelPopover, fixedPosition: true, position: "bottom-end" };
-        }
         if (action.definition.panel?.component.compact) {
             return this.panelPopover;
         }
@@ -251,15 +294,6 @@ export class DiscussContent extends Component {
         );
     }
 
-    get isThreadAvatarEditable() {
-        return (
-            !this.thread.channel?.parent_channel_id &&
-            this.thread.is_editable &&
-            !this.thread.channel?.isReadonlyForSelf &&
-            ["channel", "group"].includes(this.thread.channel?.channel_type)
-        );
-    }
-
     /** Whether an extra line is shown below the thread name in the header. */
     get hasHeaderSubline() {
         return this.showsChatLocalDateTime;
@@ -267,7 +301,7 @@ export class DiscussContent extends Component {
 
     get threadNameAttClass() {
         return {
-            "o-mail-DiscussContent-threadNameBox fw-bold py-0": true,
+            "fw-bold py-0": true,
             "fs-5": this.hasHeaderSubline,
             "fs-4": !this.hasHeaderSubline,
         };
@@ -279,19 +313,5 @@ export class DiscussContent extends Component {
 
     async onFileUploaded(file) {
         await this.thread.channel?.notifyAvatarToServer(file.data);
-    }
-
-    async renameThread(name) {
-        await this.thread.channel.rename(name);
-    }
-
-    async updateThreadDescription(description) {
-        const newDescription = description.trim();
-        if (!newDescription && !this.thread.channel.description) {
-            return;
-        }
-        if (newDescription !== this.thread.channel.description) {
-            await this.thread.channel.notifyDescriptionToServer(newDescription);
-        }
     }
 }

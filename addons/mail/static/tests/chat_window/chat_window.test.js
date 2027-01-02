@@ -7,7 +7,6 @@ import {
     focus,
     hover,
     inputFiles,
-    insertText,
     isInViewportOf,
     listenStoreFetch,
     openDiscuss,
@@ -178,16 +177,9 @@ test("chat window: basic rendering", async () => {
     await waitFor("[title*='Close Chat Window']:count(1)");
     await waitFor(".o-mail-ChatWindow .o-mail-Thread:has(:text('Welcome to #General!')):count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
-    await waitFor(".o-dropdown-item:count(14)");
+    await waitFor(".o-dropdown-item:count(7)");
     await waitFor(".o-dropdown-item:text('Open in Discuss'):count(1)");
-    await waitFor(".o-dropdown-item:text('Attachments'):count(1)");
-    await waitFor(".o-dropdown-item:text('Pinned Messages'):count(1)");
-    await waitFor(".o-dropdown-item:text('Members'):count(1)");
-    await waitFor(".o-dropdown-item:text('Threads'):count(1)");
-    await waitFor(".o-dropdown-item:text('Invite People'):count(1)");
-    await waitFor(".o-dropdown-item:text('Search Messages'):count(1)");
-    await waitFor(".o-dropdown-item:text('Rename Thread'):count(1)");
-    await waitFor(".o-dropdown-item:text('Notification Settings'):count(1)");
+    await waitFor(".o-dropdown-item:text('Details'):count(1)");
     await waitFor(".o-dropdown-item:text('Add to Favorites'):count(1)");
     await waitFor(".o-dropdown-item:text('Voice & Video Settings'):count(1)");
     await waitFor(".o-dropdown-item:text('View Recordings'):count(1)");
@@ -204,15 +196,8 @@ test("light user's chat window has no Open in Discuss action", async () => {
     await contains(".o-mail-NotificationItem:count(1)").click();
     await waitFor(".o-mail-ChatWindow .o-mail-Thread:has(:text('Welcome to #General!')):count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
-    await waitFor(".o-dropdown-item:count(13)");
-    await waitFor(".o-dropdown-item:text('Attachments'):count(1)");
-    await waitFor(".o-dropdown-item:text('Pinned Messages'):count(1)");
-    await waitFor(".o-dropdown-item:text('Members'):count(1)");
-    await waitFor(".o-dropdown-item:text('Threads'):count(1)");
-    await waitFor(".o-dropdown-item:text('Invite People'):count(1)");
-    await waitFor(".o-dropdown-item:text('Search Messages'):count(1)");
-    await waitFor(".o-dropdown-item:text('Rename Thread'):count(1)");
-    await waitFor(".o-dropdown-item:text('Notification Settings'):count(1)");
+    await waitFor(".o-dropdown-item:count(6)");
+    await waitFor(".o-dropdown-item:text('Details'):count(1)");
     await waitFor(".o-dropdown-item:text('Add to Favorites'):count(1)");
     await waitFor(".o-dropdown-item:text('Voice & Video Settings'):count(1)");
     await waitFor(".o-dropdown-item:text('View Recordings'):count(1)");
@@ -440,25 +425,11 @@ test("Close active thread action in chatwindow on ESCAPE", async () => {
     await start();
     await waitFor(".o-mail-ChatWindow:count(1)");
     await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
-    await contains(".o-dropdown-item:text('Invite People'):count(1)").click();
-    await waitFor(`${actionPanel('Invite people')}:count(1)`);
+    await contains(".o-dropdown-item:text('Details'):count(1)").click();
+    await waitFor(`${actionPanel("Details")}:count(1)`);
     triggerHotkey("Escape");
-    await waitForNone(actionPanel('Invite people'));
+    await waitForNone(actionPanel("Details"));
     await waitFor(".o-mail-ChatWindow:count(1)");
-});
-
-test("ESC cancels thread rename", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    setupChatHub({ opened: [channelId] });
-    await start();
-    await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
-    await contains(".o-dropdown-item:text('Rename Thread'):count(1)").click();
-    await waitFor(".o-mail-AutoresizeInput.o-focused[title='General']:count(1)");
-    await insertText(".o-mail-AutoresizeInput", "New", { replace: true });
-    triggerHotkey("Escape");
-    await waitForNone(".o-mail-AutoresizeInput.o-focused");
-    await waitFor(".o-mail-ChatWindow-moreActions:text('General'):count(1)");
 });
 
 test.tags("focus required");
@@ -814,7 +785,7 @@ test("chat window with a thread: keep scroll position in message list on toggle 
     await mailContains(".o-mail-ChatWindow .o-mail-Thread", { scroll: 142 });
 });
 
-test("folded chat window should hide member-list and settings buttons", async () => {
+test("folded chat window should hide details and settings buttons", async () => {
     const pyEnv = await startServer();
     pyEnv["discuss.channel"].create({});
     await start();
@@ -822,19 +793,19 @@ test("folded chat window should hide member-list and settings buttons", async ()
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
     await contains(".o-mail-NotificationItem:count(1)").click();
     await contains("[title='Open Actions Menu']:count(1)").click();
-    await waitFor(".o-dropdown-item:text('Members'):count(1)");
+    await waitFor(".o-dropdown-item:text('Details'):count(1)");
     await waitFor(".o-dropdown-item:text('Voice & Video Settings'):count(1)");
     await contains(".o-mail-ChatWindow-header:count(1)").click(); // click away to close the more menu
-    await waitForNone(".o-dropdown-item:text('Members')");
+    await waitForNone(".o-dropdown-item:text('Details')");
     // Fold chat window
     await contains(".o-mail-ChatWindow-header [title='Fold']:count(1)").click();
     await waitForNone("[title='Open Actions Menu']");
-    await waitForNone(".o-dropdown-item:text('Members')");
+    await waitForNone(".o-dropdown-item:text('Details')");
     await waitForNone(".o-dropdown-item:text('Voice & Video Settings')");
     // Unfold chat window
     await contains(".o-mail-ChatBubble:count(1)").click();
     await contains("[title='Open Actions Menu']:count(1)").click();
-    await waitFor(".o-dropdown-item:text('Members'):count(1)");
+    await waitFor(".o-dropdown-item:text('Details'):count(1)");
     await waitFor(".o-dropdown-item:text('Voice & Video Settings'):count(1)");
 });
 
@@ -1015,17 +986,24 @@ test("Notification settings rendering in chatwindow", async () => {
     await contains(".o-mail-NotificationItem-name:text('general'):count(1)").click();
     await waitFor(".o-mail-ChatWindow:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
-    await contains(".o-dropdown-item:text('Notification Settings'):count(1)").click();
+    await contains(".o-dropdown-item:text('Details'):count(1)").click();
+    await contains(
+        `${actionPanel("Details")} button[name='conversation-settings']:count(1)`
+    ).click();
     await waitFor("button:has(:text('All Messages')):count(1)");
     await waitFor("button:has(:text('Mentions Only')):count(2)"); // the extra is in the Use Default as subtitle
     await waitFor("button:has(:text('Nothing')):count(1)");
-    await hover("button:has(:text('Mute Conversation'))");
+    await contains("[role='switch']:count(1)").click();
+    await contains("button:text('Until I turn it back on'):count(1)").click();
     await waitFor(".o-dropdown-item:text('For 15 minutes'):count(1)");
     await waitFor(".o-dropdown-item:text('For 1 hour'):count(1)");
     await waitFor(".o-dropdown-item:text('For 3 hours'):count(1)");
     await waitFor(".o-dropdown-item:text('For 8 hours'):count(1)");
     await waitFor(".o-dropdown-item:text('For 24 hours'):count(1)");
     await waitFor(".o-dropdown-item:text('Until I turn it back on'):count(1)");
+    await press("Escape");
+    await waitForNone(".o-dropdown-item");
+    await waitFor(`${actionPanel("Details")}:count(1)`);
 });
 
 test("open channel in chat window from push notification", async () => {

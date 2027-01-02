@@ -99,8 +99,23 @@
         background-color: var(--o-webclient-background-color);
         transition: width var(--mail-Discuss-transition);
 
+        /* Each panel slides in from the end. */
         > * {
+            --panel-slide: 2rem;
             flex-grow: 1;
+
+            &:dir(rtl) {
+                --panel-slide: -2rem;
+            }
+
+            @media (prefers-reduced-motion: no-preference) {
+                transition: opacity 250ms, translate 250ms cubic-bezier(0.2, 0, 0, 1);
+            }
+
+            @starting-style {
+                opacity: 0;
+                translate: var(--panel-slide);
+            }
         }
 
         @starting-style {
@@ -153,23 +168,13 @@
     }
 }
 
-/* The switcher is styled by the enterprise web client; this frames it without, and yields to it. */
-:where(.o-mail-DiscussContent-header .o_switcher) {
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border: var(--border-width) solid var(--border-color);
-    background-color: var(--o-view-background-color);
-}
-
-/* Hovered, unlike the plain inline actions of the list. */
-.o-mail-DiscussContent-header .o-mail-ActionList .o_switcher button.o-inline:not(.o-hasBtnBg):not(.active) {
+.o-mail-DiscussContent .o-mail-DiscussContent-header .o-mail-ActionList button.o_btn_circle.o-inline:not(.o-hasBtnBg) {
     --btn-hover-bg: color-mix(in srgb, var(--o-gray-300) 50%, transparent);
-}
 
-/* The circles outside the switcher are hovered and active alike. */
-.o-mail-DiscussContent .o-mail-DiscussContent-headerActions .o-mail-ActionList button.o_btn_circle.o-inline:not(.o-hasBtnBg) {
-    --btn-hover-bg: color-mix(in srgb, var(--o-gray-300) 50%, transparent);
-    --btn-active-bg: var(--o-gray-200);
+    /* The icon of an open panel is filled instead. */
+    .o-mail-DiscussContent-headerActions & {
+        --btn-active-bg: var(--o-gray-200);
+    }
 }
 
 .o-mail-DiscussApp-sidebarBgColor {

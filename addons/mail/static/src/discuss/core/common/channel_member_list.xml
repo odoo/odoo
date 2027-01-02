@@ -3,8 +3,8 @@
 
     <t t-name="discuss.ChannelMemberList">
         <ActionPanel close="this.props.close" title.translate="Members" minWidth="200" initialWidth="this.ancestors.inMeetingView ? 400 : 250" icon="'group'">
-            <div class="o-discuss-ChannelMemberList-search d-flex flex-nowrap gap-1 mb-1">
-                <SearchInput search="this.search" placeholder.translate="Search members"/>
+            <div class="o-discuss-ChannelMemberList-search d-flex align-items-center flex-nowrap gap-1 mb-1">
+                <SearchInput search="this.search" placeholder.translate="Search members" classNames="'min-w-0'" inputClassNames="'form-control-sm'" onClear="() => this.search.reset()"/>
                 <button name="inviteButton" t-on-click="() => this.openChannelInvitationDialog(this.dialog, this.props.channel)" class="btn btn-sm btn-primary rounded-pill text-nowrap" title="Add People" aria-label="Add People"><i class="oi oi-fw me-1 opacity-75" data-icon="person_add"/>Add People</button>
             </div>
             <t t-foreach="this.groupedCategories(this.categories())" t-as="group" t-key="group_index">

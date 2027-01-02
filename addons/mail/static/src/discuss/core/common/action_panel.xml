@@ -2,13 +2,25 @@
 <templates xml:space="preserve">
 
     <t t-name="mail.ActionPanel">
-        <ResizablePanel t-if="this.props.resizable and !this.ancestors.inChatWindow and !this.ancestors.inChatter and !this.ui.isSmall()" class="'o-mail-ActionPanel-resizable rounded-4 flex-shrink-0 h-100 bg-inherit'" handleSide="'start'" initialWidth="this.initialWidth" minWidth="this.minWidth" onResize="(width) => this.onResize(width)">
+        <div t-if="this.isInline" class="d-flex flex-column bg-inherit" t-ref="this.props.contentRef">
+            <div class="o-mail-ActionPanel-header bg-inherit"><t t-call-slot="header"/></div>
+            <t t-call-slot="default"/>
+        </div>
+        <ResizablePanel t-elif="this.props.resizable and !this.ancestors.inChatWindow and !this.ancestors.inChatter and !this.ui.isSmall()" class="'o-mail-ActionPanel-resizable rounded-4 flex-shrink-0 h-100 bg-inherit'" handleSide="'start'" initialWidth="this.initialWidth" minWidth="this.minWidth" onResize="(width) => this.onResize(width)">
             <div t-att-class="this.classNames">
                 <t t-call="mail.ActionPanel.content"/>
             </div>
         </ResizablePanel>
         <div t-else="" t-att-class="this.classNames">
             <t t-call="mail.ActionPanel.content"/>
+        </div>
+    </t>
+
+    <!-- Centered in the whole panel, to be at the same place whatever the panel shows above it. -->
+    <t t-name="mail.ActionPanel.emptyState">
+        <div class="position-absolute top-50 start-0 end-0 translate-middle-y d-flex flex-column align-items-center gap-1 px-2 text-center text-muted">
+            <i class="oi oi-fw fs-5" t-att-data-icon="icon" role="img" aria-hidden="true"/>
+            <span><t t-out="0"/></span>
         </div>
     </t>
 

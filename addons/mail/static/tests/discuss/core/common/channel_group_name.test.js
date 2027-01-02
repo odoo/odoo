@@ -47,13 +47,12 @@ test("Group name is based on channel members when name is not set", async () => 
     await waitFor(
         ".o-mail-DiscussContent-threadName[title='Mitchell Admin, Alice, Bob, and 2 others']:count(1)"
     );
-    await contains(".o-mail-DiscussContent-threadName:count(1)").click();
-    await insertText(".o-mail-DiscussContent-threadName.o-focused", "Custom name", {
-        replace: true,
-    });
-    await waitFor(".o-mail-DiscussContent-threadName[title='Custom name']:count(1)");
+    await contains("button[name='conversation-settings']:count(1)").click();
+    await insertText("input.o-mail-ConversationSettings-name", "Custom name", { replace: true });
     await press("Enter");
+    await waitFor(".o-mail-DiscussContent-threadName[title='Custom name']:count(1)");
     // Ensure that after setting the name, members are not taken into account for the group name.
+    await contains("button[name='member-list']:count(1)").click();
     await contains("button[title='Add People']:count(1)").click();
     await contains(".o-discuss-ChannelInvitation-selectable:has(:text('Sam')):count(1)").click();
     await contains("button:text('Invite to Group Chat'):count(1)").click();

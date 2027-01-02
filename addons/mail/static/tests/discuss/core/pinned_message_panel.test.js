@@ -11,7 +11,7 @@ import { Command, contains, serverState, withUser } from "@web/../tests/web_test
 describe.current.tags("desktop");
 defineMailModels();
 
-test("Opening Pinned Messages Panel twice from notification only needs one click to close", async () => {
+test("Opening Pinned Messages twice from notification only needs one click to close", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Test Partner" });
     const userId = pyEnv["res.users"].create({ partner_id: partnerId, login: "abcd" });
@@ -33,10 +33,11 @@ test("Opening Pinned Messages Panel twice from notification only needs one click
     );
     await start();
     await openDiscuss(channelId);
+    const pinnedMessagesTab = `${actionPanel("Details")} [name='pinned-messages']`;
     await contains("a[data-oe-type='pin-menu']:count(1)").click();
-    await waitFor(`${actionPanel("Pinned Messages")}:count(1)`);
+    await waitFor(`${pinnedMessagesTab}[aria-expanded='true']:count(1)`);
     await contains("a[data-oe-type='pin-menu']:count(1)").click();
-    await waitFor(`${actionPanel("Pinned Messages")}:count(1)`);
-    await contains("button[name='pinned-messages'].active:count(1)").click();
-    await waitForNone(actionPanel("Pinned Messages"));
+    await waitFor(`${pinnedMessagesTab}[aria-expanded='true']:count(1)`);
+    await contains("button[name='conversation-details'].active:count(1)").click();
+    await waitForNone(actionPanel("Details"));
 });

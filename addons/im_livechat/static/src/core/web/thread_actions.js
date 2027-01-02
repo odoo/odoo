@@ -15,14 +15,7 @@ registerThreadAction("livechat-info", {
     name: _t("Information"),
     panel: {
         component: LivechatChannelInfoList,
-        onClose: ({ action, store }) => {
-            if (action.condition) {
-                store.discuss.isLivechatInfoPanelOpenByDefault = false;
-            }
-        },
-        onOpen: ({ store }) => {
-            store.discuss.isLivechatInfoPanelOpenByDefault = true;
-        },
+        parentActionId: "conversation-details",
         props: ({ thread }) => ({ thread }),
     },
     sequence: ({ ancestors }) => (ancestors.inDiscussContent ? 40 : 10),

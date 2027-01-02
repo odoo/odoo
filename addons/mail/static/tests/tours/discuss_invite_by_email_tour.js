@@ -2,9 +2,9 @@ import { registry } from "@web/core/registry";
 
 registry.category("web_tour.tours").add("discuss.invite_by_email", {
     steps: () => [
-        // Wait for the auto-open of the memberlist. Otherwise, it will
+        // Wait for the auto-open of the details. Otherwise, it will
         // conflict with the opening of the invite panel.
-        { trigger: ".o-mail-ActionPanel:has(.o-mail-ActionPanel-header:contains('Members'))" },
+        { trigger: ".o-mail-ActionPanel:has(.o-mail-ActionPanel-header:contains('Details'))" },
         {
             trigger: "button[title='Add People']",
             run: "click",

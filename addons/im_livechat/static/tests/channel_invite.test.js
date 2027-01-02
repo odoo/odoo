@@ -152,13 +152,14 @@ test("Partners invited most frequently by the current user come first", async ()
     await openDiscuss(MENU_ACTIVE_IDS.LIVECHAT);
     await click(".o-mail-NotificationItem:has(:text('Visitor #1'))");
     await waitFor(`${actionPanel("Information")}:count(1)`); // wait for auto-open of this panel
-    await click("button[title='Members']");
+    await click("button[name='member-list']");
     await click("button[title='Add People']");
     await click("input", { parent: [".o-discuss-ChannelInvitation-selectable", { text: "John" }] });
     await click("button:enabled", { text: "Invite" });
     await contains(".o-discuss-ChannelMember", { text: "John" });
     await click(".o-mail-NotificationItem:has(:text('Visitor #2'))");
-    await waitFor(".o-mail-DiscussContent-threadName:value('Visitor #2'):count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName:text('Visitor #2'):count(1)");
+    await click("button[name='member-list']");
     await click("button[title='Add People']");
     await waitFor(".o-discuss-ChannelInvitation-selectable:count(2)");
     await contains(":nth-child(1 of .o-discuss-ChannelInvitation-selectable)", { text: "John" });

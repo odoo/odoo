@@ -481,8 +481,9 @@ test("Portal users can mute the livechat conversation from the embed chat window
     // mute
     await click("[title='Open Actions Menu']");
     await click(".o-dropdown-item:text('Mute Conversation')");
-    await click(".o-dropdown-item:text('Until I turn it back on')");
+    await click("[role='switch']");
     await waitUntil(() => channel.self_member_id?.mute_until_dt);
+    await click("[title='Close panel']");
     await withUser(operatorUserId, () =>
         rpc("/mail/message/post", {
             post_data: {
@@ -498,8 +499,9 @@ test("Portal users can mute the livechat conversation from the embed chat window
     // unmute
     await click("[title='Open Actions Menu']");
     await click(".o-dropdown-item:text('Mute Conversation')");
-    await click("button:contains('Unmute Conversation')");
+    await click("[role='switch']");
     await waitUntil(() => !channel.self_member_id.mute_until_dt);
+    await click("[title='Close panel']");
     await withUser(operatorUserId, () =>
         rpc("/mail/message/post", {
             post_data: {

@@ -193,6 +193,14 @@ export class DiscussChannel extends Record {
     get allowedToRenameChannelTypes() {
         return ["channel", "group"];
     }
+    get isAvatarEditable() {
+        return (
+            !this.parent_channel_id &&
+            this.thread.is_editable &&
+            !this.isReadonlyForSelf &&
+            ["channel", "group"].includes(this.channel_type)
+        );
+    }
     get isAllowedToRename() {
         return (
             this.allowedToRenameChannelTypes.includes(this.channel_type) &&
@@ -499,6 +507,17 @@ export class DiscussChannel extends Record {
      */
     get membersThatCanSeen() {
         return this.sortedChannelMembers;
+    }
+    /**
+     * Id of the action whose panel is the open tab of the details. Undefined until picked,
+     * @see ConversationDetails.selectedTab
+     *
+     * @type {string|undefined}
+     */
+    detailsTabId;
+    /** Id of the action whose panel is the tab of the details open until one is picked. */
+    get defaultDetailsTabId() {
+        return this.hasMemberList ? "member-list" : "conversation-settings";
     }
     /** @type {Number|undefined} */
     member_count;
@@ -826,6 +845,18 @@ export class DiscussChannel extends Record {
             await this.store.orm.call("discuss.channel", "channel_rename", [[this.id]], {
                 name: newName,
             });
+        }
+    }
+
+    /** @param {string} description */
+    async updateDescription(description) {
+        const value = description.trim();
+        if (this.allowEditDescription && value !== (this.description || "")) {
+            this.description = value;
+            await this.store.orm.call("discuss.channel", "channel_change_description", [
+                [this.id],
+                value,
+            ]);
         }
     }
 

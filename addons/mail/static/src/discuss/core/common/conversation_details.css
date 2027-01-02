@@ -1,0 +1,25 @@
+.o-mail-ConversationDetails-tab {
+    --btn-color: var(--o-bs-text-muted);
+    --btn-hover-color: var(--o-bs-body-color);
+
+    &[aria-expanded="true"] {
+        --btn-color: var(--o-bs-body-color);
+        --btn-bg: var(--o-component-active-bg);
+        --btn-hover-bg: var(--o-component-active-bg);
+    }
+}
+
+.o-tooltip:has(.o-mail-ConversationDetails-tabTooltip) + .popover-arrow {
+    display: none;
+}
+
+.o-mail-ConversationDetails-tabPanel {
+    flex-basis: 12rem;
+
+    /* Stays in view as the tab scrolls, with nothing showing above it. */
+    > * > .o-mail-ActionPanel-header {
+        position: sticky;
+        top: 0;
+        padding-top: 0.5rem;
+    }
+}

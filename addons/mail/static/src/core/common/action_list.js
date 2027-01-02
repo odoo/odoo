@@ -162,6 +162,7 @@ export class BaseAction extends Component {
     get attrs() {
         return {
             "aria-label": this.action.name,
+            "aria-expanded": this.action.hasPanel ? String(this.action.isActive) : undefined,
             disabled: this.action.disabledCondition,
             name: this.action.id,
             "data-available-offline": this.action.availableOffline,
@@ -430,7 +431,6 @@ export class ActionList extends Component {
             panelContainer: actionPanelContainerSchema,
             /** More-action whose dropdown shows this list. */
             parentAction: t.instanceOf(ActionModel).optional(),
-            switcher: t.boolean().optional(),
             ...actionListPropsSchema,
         });
         this.store = useService("mail.store");

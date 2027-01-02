@@ -15,7 +15,9 @@
 
 .o-mail-DiscussContent-threadAvatar {
     img {
-        height: calc(var(--o-bs-font-size-base) * var(--o-line-height-base) + var(--o-bs-btn-padding-y));
+        height: calc(
+            var(--o-bs-font-size-base) * var(--o-line-height-base) + var(--o-bs-btn-padding-y)
+        );
         aspect-ratio: 1;
     }
 
@@ -34,12 +36,8 @@
     }
 }
 
-.o-mail-DiscussContent-threadDescription:not(:focus) {
-    color: var(--o-bs-text-muted);
-}
-
-.o-mail-DiscussContentCircleAction {
-    --o-btn-circle-height: 32px;
+.o-mail-DiscussContent-headerInfoButton {
+    --btn-hover-bg: color-mix(in srgb, var(--o-gray-300) 50%, transparent);
 }
 
 .o-mail-DiscussContent-headerInfo {
@@ -47,36 +45,22 @@
     container-type: inline-size;
 }
 
-.o-mail-DiscussContent-threadNameBox {
+.o-mail-DiscussContent-threadName {
     flex-shrink: 0;
 
-    &:first-child:has(+ .o-mail-DiscussContent-threadDescriptionBox) {
+    &:first-child {
         flex-shrink: 1;
+
+        + .o-mail-DiscussContent-threadDescription {
+            min-width: min(4rem, 15cqi);
+        }
     }
 }
 
-.o-mail-DiscussContent-threadDescriptionBox {
+.o-mail-DiscussContent-threadDescription {
     flex-shrink: 1000000;
 }
 
-/* The ::after of AutoresizeInput sizes the box: it wraps here so that ::before sets min-content. */
-.o-mail-DiscussContent-threadNameBox:first-child + .o-mail-DiscussContent-threadDescriptionBox {
-    min-width: min-content !important;
-
-    &::before {
-        content: attr(data-value);
-        display: block;
-        height: 0;
-        max-width: min(4rem, 15cqi);
-        overflow: hidden;
-        visibility: hidden;
-        white-space: pre;
-    }
-
-    &::after {
-        display: block;
-        height: 1lh;
-        overflow-wrap: anywhere;
-        white-space: break-spaces;
-    }
+.o-mail-DiscussContentCircleAction {
+    --o-btn-circle-height: 32px;
 }

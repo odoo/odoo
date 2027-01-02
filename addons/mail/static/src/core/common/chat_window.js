@@ -3,10 +3,8 @@ import { ActionList } from "@mail/core/common/action_list";
 import { LazyComposer } from "@mail/core/common/lazy_composer";
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
 import { Thread } from "@mail/core/common/thread";
-import { AutoresizeInput } from "@mail/core/common/autoresize_input";
 import { CountryFlag } from "@mail/core/common/country_flag";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
-import { RenameThreadPlugin } from "@mail/core/common/rename_thread_plugin";
 import { useThreadActions } from "@mail/core/common/thread_actions";
 import { useHover } from "@mail/utils/common/hooks";
 import { isEventHandled } from "@web/core/utils/misc";
@@ -40,7 +38,6 @@ export class ChatWindow extends Component {
         Dropdown,
         Thread,
         Composer: LazyComposer,
-        AutoresizeInput,
         Typing,
     };
     static template = "mail.ChatWindow";
@@ -58,9 +55,7 @@ export class ChatWindow extends Component {
             chatWindow: t.instanceOf(this.store.ChatWindow),
             right: t.number().optional(),
         });
-        providePlugins([RenameThreadPlugin]);
         providePlugins([MessageHighlightPlugin], { thread: () => this.channel?.thread });
-        this.editingName = usePlugin(RenameThreadPlugin).editingName;
         this.state = proxy({
             actionsMenuOpened: false,
             jumpThreadPresent: 0,
@@ -79,7 +74,6 @@ export class ChatWindow extends Component {
         this.actionsMenuButtonHover = useHover(this.actionsMenuButtonRef);
         this.parentChannelHover = useHover(this.parentChannelRef);
         this.isMobileOS = isMobileOS();
-        this.channelDisplayName = computed(() => this.props.chatWindow.channel?.displayName);
         useBackButton(() => this.close());
     }
 
@@ -166,6 +160,9 @@ export class ChatWindow extends Component {
         ) {
             return;
         }
+        if (hotkey === "escape" && ev.currentTarget.querySelector(".o-dropdown.show")) {
+            return; // Escape closes the open menu
+        }
         if (ev.key === "Escape" && this.threadActions.panelAction) {
             this.threadActions.panelAction.closePanel();
             ev.stopPropagation();
@@ -189,10 +186,6 @@ export class ChatWindow extends Component {
                     isEventHandled(ev, "NavigableList.close") ||
                     isEventHandled(ev, "Composer.discard")
                 ) {
-                    return;
-                }
-                if (this.editingName()) {
-                    this.editingName.set(false);
                     return;
                 }
                 this.close({ escape: true });
@@ -219,7 +212,6 @@ export class ChatWindow extends Component {
         if (
             this.state.actionsMenuOpened ||
             this.ui.isSmall() ||
-            this.editingName() ||
             this.props.chatWindow.actionsDisabled ||
             isEventHandled(ev, "Action.onSelected")
         ) {
@@ -234,11 +226,6 @@ export class ChatWindow extends Component {
 
     get actionsMenuTitleText() {
         return _t("Open Actions Menu");
-    }
-
-    async renameChannel(name) {
-        await this.channel.rename(name);
-        this.editingName.set(false);
     }
 
     onActionsMenuStateChanged(isOpen) {
