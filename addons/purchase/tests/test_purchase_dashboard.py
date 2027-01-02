@@ -97,3 +97,10 @@ class TestPurchaseDashboard(AccountTestInvoicingCommon, MailCase):
         self.assertEqual(dashboard_result['global']['draft']['priority'], 1)
         self.assertEqual(dashboard_result['my']['draft']['all'], 1)
         self.assertEqual(dashboard_result['global']['late']['all'], 1)
+
+        # Each card opens the orders it counts
+        PurchaseOrder = self.env['purchase.order'].with_user(self.user_a)
+        for scope in ('global', 'my'):
+            for card in ('draft', 'sent', 'late', 'not_acknowledged', 'late_receipt'):
+                action = PurchaseOrder.action_open_dashboard_card(scope, card)
+                self.assertEqual(PurchaseOrder.search_count(action['domain']), dashboard_result[scope][card]['all'])

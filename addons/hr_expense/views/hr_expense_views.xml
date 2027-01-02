@@ -75,17 +75,23 @@
             <field name="arch" type="xml">
                 <banner data_method="get_expense_dashboard">
                     <div class="o_expense_container d-flex flex-column flex-md-row align-items-stretch gap-2 px-3 pt-1 pb-3">
-                        <t t-foreach="Object.entries(data)" t-as="expense" t-key="expense[0]">
-                            <t t-set="name" t-value="expense[0]"/>
-                            <t t-set="item" t-value="expense[1]"/>
-                            <t t-set="color" t-value="name === 'draft' ? 'info' : name === 'submitted' ? 'warning' : 'success'"/>
-                            <button type="button" t-att-filters="name" exclusive="state"
-                                    t-attf-class="o_expense_card btn flex-grow-1 flex-basis-0 d-flex flex-column align-items-center border-0 rounded-3 py-2 px-3 bg-{{ color }}-subtle bg-gradient text-center text-{{ color }}-emphasis">
-                                <span class="fs-2" t-out="item.amount"/>
-                                <span t-out="item.description"/>
-                            </button>
-                            <i t-if="name !== 'to_pay'" class="oi d-none d-md-block align-self-center text-muted" role="img" aria-label="Next step" data-icon="keyboard_arrow_right"/>
-                        </t>
+                        <button type="object" name="action_open_dashboard_card" args='["draft"]'
+                                class="o_expense_card flex-grow-1 flex-basis-0 d-flex flex-column align-items-center border-0 rounded-3 py-2 px-3 bg-info-subtle bg-gradient text-center text-info-emphasis">
+                            <span class="fs-2" t-out="data.draft.amount"/>
+                            <span t-out="data.draft.description"/>
+                        </button>
+                        <i class="oi d-none d-md-block align-self-center text-muted" role="img" aria-label="Next step" data-icon="keyboard_arrow_right"/>
+                        <button type="object" name="action_open_dashboard_card" args='["submitted"]'
+                                class="o_expense_card flex-grow-1 flex-basis-0 d-flex flex-column align-items-center border-0 rounded-3 py-2 px-3 bg-warning-subtle bg-gradient text-center text-warning-emphasis">
+                            <span class="fs-2" t-out="data.submitted.amount"/>
+                            <span t-out="data.submitted.description"/>
+                        </button>
+                        <i class="oi d-none d-md-block align-self-center text-muted" role="img" aria-label="Next step" data-icon="keyboard_arrow_right"/>
+                        <button type="object" name="action_open_dashboard_card" args='["to_pay"]'
+                                class="o_expense_card flex-grow-1 flex-basis-0 d-flex flex-column align-items-center border-0 rounded-3 py-2 px-3 bg-success-subtle bg-gradient text-center text-success-emphasis">
+                            <span class="fs-2" t-out="data.to_pay.amount"/>
+                            <span t-out="data.to_pay.description"/>
+                        </button>
                         <i groups="base.group_no_one" class="oi align-self-center text-muted" data-icon="help_outline" role="img" aria-label="Help" data-tooltip="Numbers computed from your personal expenses."/>
                     </div>
                 </banner>
@@ -116,6 +122,19 @@
                     <!-- Display the tree dashboard view with the header -->
                     <attribute name="banner_id">%(hr_expense.hr_expense_view_banner)d</attribute>
                 </xpath>
+            </field>
+        </record>
+
+        <record id="view_my_expenses_tree_without_dashboard" model="ir.ui.view">
+            <field name="name">hr.expense.list.without.dashboard</field>
+            <field name="model">hr.expense</field>
+            <field name="priority">20</field>
+            <field name="inherit_id" ref="hr_expense.view_my_expenses_tree"/>
+            <field name="mode">primary</field>
+            <field name="arch" type="xml">
+                <list position="attributes">
+                    <attribute name="banner_id"/>
+                </list>
             </field>
         </record>
 

@@ -6,11 +6,11 @@ registry.category("web_tour.tours").add("test_dashboard_refresh", {
         {
             content: "Make sure there are 2 orders to confirm and display them",
             trigger:
-                ".o_dashboard_card[title='Orders to Confirm'] .o_dashboard_card_data:contains('2')",
+                ".o_dashboard_card:contains('To Confirm') .o_dashboard_card_data:contains('2')",
             run: "click",
         },
         {
-            trigger: ".o_dashboard_card[title='Orders to Confirm'].active",
+            trigger: ".o_breadcrumb .active:contains('Orders to Confirm')",
         },
         {
             trigger: ".o_list_table .o_data_row:contains('Quotation Sent'):eq(1)",
@@ -30,12 +30,7 @@ registry.category("web_tour.tours").add("test_dashboard_refresh", {
         },
         {
             content: "There should only be one order to confirm",
-            trigger:
-                ".o_dashboard_card[title='Orders to Confirm'] .o_dashboard_card_data:contains('1')",
-        },
-        {
-            content: "Wait for the list to reload",
-            trigger: ".o_list_view:not(:has(.o_data_row_selected))",
+            trigger: ".o_list_view:not(:has(.o_data_row_selected)):not(:has(.o_data_row:eq(1)))",
         },
         {
             content: "Select the second order",
@@ -55,17 +50,26 @@ registry.category("web_tour.tours").add("test_dashboard_refresh", {
             run: "click",
         },
         {
+            content: "Wait for the list to be empty",
+            trigger: ".o_list_view:not(:has(.o_data_row:contains('Quotation Sent')))",
+        },
+        {
+            content: "Go back to the dashboard",
+            trigger: ".o_breadcrumb .o_back_button",
+            run: "click",
+        },
+        {
             content: "There shouldn't be any order to confirm",
-            trigger: "body:not(.o_dashboard_card[title='Orders to Confirm'])",
+            trigger: ".o_view_banner:not(:has(.o_dashboard_card:contains('To Confirm')))",
         },
         {
             content: "Make sure there are 2 orders to invoice and display them",
             trigger:
-                ".o_dashboard_card[title='Orders to Invoice'] .o_dashboard_card_data:contains('2')",
+                ".o_dashboard_card:contains('To Invoice') .o_dashboard_card_data:contains('2')",
             run: "click",
         },
         {
-            trigger: ".o_dashboard_card[title='Orders to Invoice'].active",
+            trigger: ".o_breadcrumb .active:contains('Orders to Invoice')",
         },
         {
             trigger: ".o_list_table .o_data_row:contains('Sales Order')",
@@ -88,9 +92,18 @@ registry.category("web_tour.tours").add("test_dashboard_refresh", {
             run: "click",
         },
         {
+            content: "Wait for the list to reload",
+            trigger: ".o_list_view:not(:has(.o_data_row_selected))",
+        },
+        {
+            content: "Go back to the dashboard",
+            trigger: ".o_breadcrumb .o_back_button",
+            run: "click",
+        },
+        {
             content: "There should only be one order to invoice",
             trigger:
-                ".o_dashboard_card[title='Orders to Invoice'] .o_dashboard_card_data:contains('1')",
+                ".o_dashboard_card:contains('To Invoice') .o_dashboard_card_data:contains('1')",
         },
     ],
 });

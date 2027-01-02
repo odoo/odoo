@@ -563,7 +563,7 @@
                                     </div>
                                     <div class="g-col-12 g-col-lg-11 grid gap-1" style="--columns: 61">
                                         <div class="g-col-12 p-0" title="All Draft RFQs">
-                                            <button type="button" filters="draft_rfqs" clear="1" class="btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                            <button type="object" name="action_open_dashboard_card" args='["global", "draft"]' class="btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
                                                t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}
                                                    {{ data['global']['draft']['all'] == 0
                                                       ? 'bg-dark-subtle text-dark-emphasis'
@@ -577,7 +577,7 @@
                                             </button>
                                         </div>
                                         <div class="g-col-12 p-0" title="All Sent RFQs">
-                                            <button type="button" filters="waiting_rfqs" clear="1" class="btn purchase-dashboard-card p-1 p-lg-2 bg-dark-subtle text-dark-emphasis text-truncate text-wrap"
+                                            <button type="object" name="action_open_dashboard_card" args='["global", "sent"]' class="btn purchase-dashboard-card p-1 p-lg-2 bg-dark-subtle text-dark-emphasis text-truncate text-wrap"
                                                t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}">
                                                 <div class="fs-2">
                                                     <span t-out="data['global']['sent']['all']"/>
@@ -588,7 +588,7 @@
                                             </button>
                                         </div>
                                         <div class="g-col-12 p-0" title="All Late RFQs">
-                                            <button type="button" filters="late" clear="1" class="btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                            <button type="object" name="action_open_dashboard_card" args='["global", "late"]' class="btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
                                                t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}
                                                    {{ data['global']['late']['all'] == 0
                                                       ? 'bg-dark-subtle text-dark-emphasis'
@@ -603,7 +603,7 @@
                                         </div>
                                         <div class="g-col-1"/>
                                         <div class="g-col-12 p-0" title="All Not Acknowledged POs">
-                                            <button type="button" filters="not_acknowledged" clear="1" class="btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                            <button type="object" name="action_open_dashboard_card" args='["global", "not_acknowledged"]' class="btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
                                                t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}
                                                    {{ data['global']['not_acknowledged']['all'] == 0
                                                       ? 'bg-dark-subtle text-dark-emphasis'
@@ -617,7 +617,7 @@
                                             </button>
                                         </div>
                                         <div class="g-col-12 p-0" title="All Late Receipt POs">
-                                            <button type="button" filters="late_receipt" clear="1" class="btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                            <button type="object" name="action_open_dashboard_card" args='["global", "late_receipt"]' class="btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
                                                t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}
                                                    {{ data['global']['late_receipt']['all'] == 0
                                                       ? 'bg-dark-subtle text-dark-emphasis'
@@ -639,7 +639,7 @@
                                     </div>
                                     <div class="g-col-12 g-col-lg-11 grid gap-1 pt-0 pt-lg-1" style="--columns: 61">
                                         <div class="g-col-12 p-0" title="My Draft RFQs">
-                                            <button type="button" filters="draft_rfqs,my_purchases" clear="1" class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                            <button type="object" name="action_open_dashboard_card" args='["my", "draft"]' class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
                                                 t-attf-class="{{ data['my']['draft']['all'] == 0 ? 'bg-dark-subtle text-dark-emphasis' : 'bg-info-subtle text-info-emphasis' }}">
                                                 <div>
                                                     <span t-out="data['my']['draft']['all']"/>
@@ -650,7 +650,7 @@
                                             </button>
                                         </div>
                                         <div class="g-col-12 p-0" title="My Waiting RFQs">
-                                            <button type="button" filters="waiting_rfqs,my_purchases" clear="1" class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 bg-dark-subtle text-dark-emphasis text-truncate text-wrap">
+                                            <button type="object" name="action_open_dashboard_card" args='["my", "sent"]' class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 bg-dark-subtle text-dark-emphasis text-truncate text-wrap">
                                                 <div>
                                                     <span t-out="data['my']['sent']['all']"/>
                                                     <span class="ps-4" t-if="data['my']['sent']['priority']">
@@ -660,7 +660,7 @@
                                             </button>
                                         </div>
                                         <div class="g-col-12 p-0" title="My Late RFQs">
-                                            <button type="button" filters="late,my_purchases" clear="1" class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                            <button type="object" name="action_open_dashboard_card" args='["my", "late"]' class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
                                                 t-attf-class="{{ data['my']['late']['all'] == 0 ? 'bg-dark-subtle text-dark-emphasis' : 'bg-warning-subtle text-warning-emphasis' }}">
                                                 <div>
                                                     <span t-out="data['my']['late']['all']"/>
@@ -672,7 +672,7 @@
                                         </div>
                                         <div class="g-col-1"/>
                                         <div class="g-col-12 p-0" title="My Not Acknowledged POs">
-                                            <button type="button" filters="not_acknowledged,my_purchases" clear="1" class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                            <button type="object" name="action_open_dashboard_card" args='["my", "not_acknowledged"]' class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
                                                 t-attf-class="{{ data['my']['not_acknowledged']['all'] == 0 ? 'bg-dark-subtle text-dark-emphasis' : 'bg-info-subtle text-info-emphasis' }}">
                                                 <div>
                                                     <span t-out="data['my']['not_acknowledged']['all']"/>
@@ -683,7 +683,7 @@
                                             </button>
                                         </div>
                                         <div class="g-col-12 p-0" title="My Late Receipt POs">
-                                            <button type="button" filters="late_receipt,my_purchases" clear="1" class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                            <button type="object" name="action_open_dashboard_card" args='["my", "late_receipt"]' class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
                                                 t-attf-class="{{ data['my']['late_receipt']['all'] == 0 ? 'bg-dark-subtle text-dark-emphasis' : 'bg-danger-subtle text-danger-emphasis' }}">
                                                 <div>
                                                     <span t-out="data['my']['late_receipt']['all']"/>
@@ -857,6 +857,19 @@
                         decoration-danger="receipt_status == 'pending' and date_planned and date_planned &lt; context_today().strftime('%Y-%m-%d')"/>
                     <field name="invoice_status" widget="badge" decoration-success="invoice_status == 'invoiced'" decoration-info="invoice_status == 'to invoice'" optional="hide"/>
                     <field name="date_planned" optional="hide" readonly="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="purchase_order_kpis_tree_without_dashboard" model="ir.ui.view">
+            <field name="name">purchase.order.list.without.dashboard</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_kpis_tree"/>
+            <field name="mode">primary</field>
+            <field name="priority">20</field>
+            <field name="arch" type="xml">
+                <list position="attributes">
+                    <attribute name="banner_id"/>
                 </list>
             </field>
         </record>
