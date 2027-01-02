@@ -12,6 +12,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models
 from odoo.addons.base.models.res_partner import _tz_get
+from odoo.addons.hr_holidays.tools.leave_consumption_utils import LEAVE_CONSUMPTION_PRECISION
 from odoo.addons.resource.models.utils import HOURS_PER_DAY
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command, Date, Domain
@@ -358,7 +359,9 @@ class HrLeave(models.Model):
             request_amount = leave.number_of_hours if is_hour else leave.number_of_days
             max_excess = leave.work_entry_type_id.max_allowed_negative if leave.work_entry_type_id.allows_negative else 0
 
-            if request_amount > (remaining + max_excess):
+            # Same tolerance as the blocking check (see `_get_consumed_leaves`): a rounding residue
+            # in the balance (23 hours worth 22.999998) must not warn about a request it accepts
+            if float_compare(request_amount, remaining + max_excess, precision_digits=LEAVE_CONSUMPTION_PRECISION) > 0:
                 if is_hour:
                     leave.allocation_display_warning = self.env._(
                         "Only %(remaining)s hour(s) available", remaining=float_round(remaining, precision_digits=2))
