@@ -5,6 +5,7 @@ from . import (
     base_document_layout,
     mass_cancel_orders,
     payment_link_wizard,
+    portal_wizard,
     res_config_settings,
     sale_make_invoice_advance,
     sale_order_discount,

@@ -229,6 +229,13 @@ class SaleOrder(models.Model):
         check_company=True,
         index="btree_not_null",
     )
+    onsite_address_id = fields.Many2one(
+        string="On-site Address",
+        help="Where the customer uses the order's services on site, e.g. a hotel or an event"
+        " venue: the on-site address of the last line that has one.",
+        comodel_name="res.partner",
+        compute="_compute_onsite_address_id",
+    )
 
     fiscal_position_id = fields.Many2one(
         comodel_name="account.fiscal.position",
@@ -608,12 +615,27 @@ class SaleOrder(models.Model):
 
     @api.depends("partner_id")
     def _compute_partner_shipping_id(self):
+        """Compute the customer's delivery address, or where the order's services are used on site
+        if any, so that the order is taxed there, see `_get_onsite_delivery_address`.
+
+        The order lines are not a dependency on purpose, so that a delivery address changed by hand
+        is not reset by every line update, see `_update_onsite_delivery_address`.
+        """
         for order in self:
-            order.partner_shipping_id = (
-                order.partner_id.address_get(["delivery"])["delivery"]
-                if order.partner_id
-                else False
-            )
+            if order.onsite_address_id:
+                order.partner_shipping_id = order._get_onsite_delivery_address()
+            else:
+                order.partner_shipping_id = (
+                    order.partner_id.address_get(["delivery"])["delivery"]
+                    if order.partner_id
+                    else False
+                )
+
+    @api.depends("order_line.onsite_address_id", "order_line.sequence")
+    def _compute_onsite_address_id(self):
+        for order in self:
+            onsite_lines = order._get_onsite_lines().sorted("sequence")
+            order.onsite_address_id = onsite_lines[-1:].onsite_address_id
 
     @api.depends("partner_shipping_id", "partner_id", "company_id")
     def _compute_fiscal_position_id(self):
@@ -1403,6 +1425,11 @@ class SaleOrder(models.Model):
         if self.order_line:
             self._recompute_taxes()
 
+    @api.onchange("onsite_address_id")
+    def _onchange_onsite_address_id(self):
+        # The taxes follow the fiscal position through `_onchange_fpos_id_recompute_taxes`.
+        self._update_onsite_delivery_address()
+
     @api.onchange("pricelist_id")
     def _onchange_pricelist_id_recompute_prices(self):
         # DO NOT ADD the `pricelist_id` as dependency to the order lines compute methods as it
@@ -1520,7 +1547,9 @@ class SaleOrder(models.Model):
                     vals.get("company_id")
                 ).next_by_code("sale.order", sequence_date=seq_date) or self.env._("New")
 
-        return super().create(vals_list)
+        orders = super().create(vals_list)
+        orders._ensure_onsite_delivery_addresses()
+        return orders
 
     def _get_copiable_order_lines(self):
         """Return the order lines that can be copied to a new order."""
@@ -1553,7 +1582,23 @@ class SaleOrder(models.Model):
     def write(self, vals):
         if "pricelist_id" in vals and any(so.state == "sale" for so in self):
             raise UserError(self.env._("You cannot change the pricelist of a confirmed order !"))
-        return super().write(vals)
+
+        # Follow the on-site address when it changes outside of the order form, which writes the
+        # delivery address it already updated, see `_onchange_onsite_address_id`.
+        track_onsite_address = (
+            bool(vals.keys() & {"company_id", "order_line"}) and "partner_shipping_id" not in vals
+        )
+        onsite_addresses = (
+            {order.id: order.onsite_address_id for order in self} if track_onsite_address else {}
+        )
+        res = super().write(vals)
+        if track_onsite_address:
+            self.filtered(
+                lambda order: order.onsite_address_id != onsite_addresses[order.id]
+            )._update_onsite_delivery_address_and_taxes()
+        if vals.keys() & {"company_id", "order_line", "partner_id", "partner_shipping_id"}:
+            self._ensure_onsite_delivery_addresses()
+        return res
 
     # === ACTION METHODS ===#
 
@@ -2753,6 +2798,158 @@ class SaleOrder(models.Model):
             )
         return self.analytic_account_id
 
+    def _get_onsite_lines(self):
+        """Return the lines of the services used on site that decide the order's on-site address,
+        see `_compute_onsite_address_id`.
+
+        Note: self.ensure_one()
+
+        :return: The lines.
+        :rtype: sale.order.line
+        """
+        self.ensure_one()
+        return self.order_line.filtered("onsite_address_id")
+
+    def _get_onsite_delivery_address(self, *, create=False):
+        """Return the delivery address of the order's services used on site: a copy, under the
+        customer, of the place where they are used, so that the order is taxed there while the
+        customer stays its recipient, e.g. of its transfers and their emails.
+
+        The copy is only created once the order is saved, so the place itself is returned
+        meanwhile, and for anonymous customers.
+
+        :param bool create: Whether to create the copy if the customer has none yet.
+        :return: The delivery address, or nothing if the order has no services used on site.
+        :rtype: res.partner
+        """
+        self.ensure_one()
+        onsite_address = self.onsite_address_id
+        customer = self.partner_id
+        if not onsite_address or not customer or customer.is_public:
+            return onsite_address
+
+        address_values = onsite_address._convert_fields_to_values(onsite_address._address_fields())
+        address = self.env["res.partner"].search(
+            Domain("parent_id", "=", customer.id)
+            & Domain("is_onsite_address", "=", True)
+            & Domain("name", "=", onsite_address.name)
+            & Domain.AND(
+                Domain(fname, "=", value)
+                for fname, value in address_values.items()
+                # Geolocating the place or its copy, e.g. for maps, doesn't move it.
+                if fname not in ("partner_latitude", "partner_longitude")
+            ),
+            limit=1,
+        )
+        if address or not create:
+            return address or onsite_address
+        # Salespeople are not allowed to create contacts.
+        return (
+            self
+            .env["res.partner"]
+            .sudo()
+            .create({
+                "parent_id": customer.id,
+                # Not a delivery address, which would become the default one of the customer's
+                # next orders, see `_compute_partner_shipping_id`.
+                "type": "other",
+                "name": onsite_address.name,
+                "email": customer.email,
+                "phone": customer.phone,
+                "company_id": customer.company_id.id,
+                "is_onsite_address": True,
+                **address_values,
+            })
+            .with_env(self.env)
+        )
+
+    def _ensure_onsite_delivery_addresses(self):
+        """Replace the place where the services are used on site, which is the delivery address
+        until the order is saved, by the customer's own copy of it, with the taxes of its fiscal
+        position unless one was chosen by hand, and keep the copy's email and phone up to date
+        with the customer's, see `_get_onsite_delivery_address`."""
+        for order in self:
+            if order.state not in ("draft", "sent") or not order.onsite_address_id:
+                continue
+            if order.partner_shipping_id == order.onsite_address_id:
+                delivery_address = order._get_onsite_delivery_address(create=True)
+                if delivery_address != order.partner_shipping_id:
+                    fiscal_position = order.fiscal_position_id
+                    # What the order's compute gives at the place, localization rules included.
+                    place_order = self.new(origin=order)
+                    place_order._compute_fiscal_position_id()
+                    place_fiscal_position = place_order.fiscal_position_id
+                    # A fiscal position chosen by hand is kept: the copy is at the same address.
+                    kept_fields = (
+                        [self._fields["fiscal_position_id"]]
+                        if fiscal_position != place_fiscal_position
+                        else []
+                    )
+                    with self.env.protecting(kept_fields, order):
+                        order.partner_shipping_id = delivery_address
+                    if (
+                        # Unlike the place, the copy has the customer's tax ID and fiscal position.
+                        order.fiscal_position_id != fiscal_position
+                        # Express checkouts keep the amount the customer already accepted, see
+                        # `process_express_checkout` in `website_sale`.
+                        and not self.env.is_protected(self._fields["pricelist_id"], order)
+                    ):
+                        order._recompute_taxes()
+            delivery_address = order.partner_shipping_id
+            customer = order.partner_id
+            if (
+                delivery_address.is_onsite_address
+                and delivery_address.parent_id == customer
+                and (delivery_address.email, delivery_address.phone)
+                != (customer.email, customer.phone)
+            ):
+                # Salespeople are not allowed to edit contacts.
+                delivery_address.sudo().write({"email": customer.email, "phone": customer.phone})
+
+    def _get_delivery_address_for_onsite_services(self, *, create=False):
+        """Return the delivery address that the order's services used on site give it: where they
+        are used, or the customer's delivery address back once the last of them is removed.
+
+        Another address of the customer, e.g. chosen by hand, is kept, but not an address of
+        another company: it can't be told apart from the place itself, which is the delivery
+        address of anonymous customers, and of the others until the order is saved, see
+        `_get_onsite_delivery_address`.
+
+        Note: self.ensure_one()
+
+        :param bool create: Whether to create the copy of the place if the customer has none yet.
+        :return: The delivery address.
+        :rtype: res.partner
+        """
+        self.ensure_one()
+        if self.onsite_address_id:
+            return self._get_onsite_delivery_address(create=create)
+        delivery_address = self.partner_shipping_id
+        if (
+            delivery_address.is_onsite_address
+            or delivery_address.commercial_partner_id != self.partner_id.commercial_partner_id
+        ):
+            return delivery_address.browse(self.partner_id.address_get(["delivery"])["delivery"])
+        return delivery_address
+
+    def _update_onsite_delivery_address(self):
+        """Update the delivery address of the quotations to where their services are used on site,
+        see `_get_delivery_address_for_onsite_services`."""
+        for order in self.filtered(lambda order: order.state in ("draft", "sent")):
+            delivery_address = order._get_delivery_address_for_onsite_services()
+            if delivery_address != order.partner_shipping_id:
+                order.partner_shipping_id = delivery_address
+
+    def _update_onsite_delivery_address_and_taxes(self):
+        """Update the delivery address of the orders whose on-site address changed outside of the
+        order form, and recompute their taxes if their fiscal position changed."""
+        for order in self:
+            fiscal_position = order.fiscal_position_id
+            order._update_onsite_delivery_address()
+            order._ensure_onsite_delivery_addresses()
+            if order.fiscal_position_id != fiscal_position:
+                order._recompute_taxes()
+
     # === CATALOG === #
 
     def _get_action_add_from_catalog_extra_context(self):
@@ -2788,6 +2985,15 @@ class SaleOrder(models.Model):
         if product.sale_line_warn_msg:
             product_data.update(warning=product.sale_line_warn_msg)
         return product_data
+
+    def _update_order_line_info(self, *args, **kwargs):
+        """Override of `product` to update the delivery address and the taxes when the lines added
+        or removed change the on-site address, see `_compute_onsite_address_id`."""
+        onsite_address = self.onsite_address_id
+        catalog_data = super()._update_order_line_info(*args, **kwargs)
+        if self.onsite_address_id != onsite_address:
+            self._update_onsite_delivery_address_and_taxes()
+        return catalog_data
 
     def _has_sections(self) -> bool:
         return True

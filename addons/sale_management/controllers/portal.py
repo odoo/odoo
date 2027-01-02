@@ -54,6 +54,7 @@ class CustomerPortal(portal.CustomerPortal):
             number = -1 if remove else 1
             quantity = max((order_line.product_uom_qty + number), 0)
 
+        onsite_address = order_sudo.onsite_address_id
         if order_line.product_type == "combo":
             # for combo products, we update the quantities of the combo items too
             combo_item_lines = order_line._get_linked_lines().filtered("combo_item_id")
@@ -63,6 +64,10 @@ class CustomerPortal(portal.CustomerPortal):
             [order_line._fields["discount"], order_line._fields["price_unit"]], order_line
         ):
             order_line.product_uom_qty = quantity
+        if order_sudo.onsite_address_id != onsite_address:
+            # Picking or removing an optional service used on site, e.g. a hotel room, moves where
+            # the order is delivered and taxed, see `sale.order._get_onsite_lines`.
+            order_sudo._update_onsite_delivery_address_and_taxes()
 
         disabled = self.env['ir.config_parameter'].sudo().get_bool('sale.disable_sale_update', default=False)
         if not disabled and order_sudo.has_active_pricelist and order_line.product_id:

@@ -18,10 +18,16 @@ class InStoreDelivery(LocationSelector):
             if not in_store_dm:
                 return {}
             order_sudo = request.cart
-            if order_sudo and order_sudo.carrier_id.delivery_type != "in_store":
+            if (
+                order_sudo
+                and order_sudo.carrier_id.delivery_type != "in_store"
+                # The goods of carts with services used on site are collected where the services
+                # are used, see `_has_deliverable_products`.
+                and not order_sudo.onsite_address_id
+            ):
                 if not order_sudo._set_in_store_delivery_line(in_store_dm):
                     return {}
-            else:  # No cart yet: get the locations of in-store delivery method directly
+            else:  # No cart to update: get the locations of in-store delivery method directly
                 return in_store_dm._get_pickup_locations(**kwargs)
         return super().website_sale_get_pickup_locations(**kwargs)
 
@@ -42,6 +48,9 @@ class InStoreDelivery(LocationSelector):
                 "type": "in_store",
                 "pickup_location_data": pickup_location_data,
             }
+            return
+        if order_sudo.onsite_address_id:
+            # The goods are collected where the services are used, see `_has_deliverable_products`.
             return
         if order_sudo.carrier_id.delivery_type != "in_store":
             in_store_dm = self.env.website.sudo().in_store_dm_id
