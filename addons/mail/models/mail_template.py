@@ -512,7 +512,7 @@ class MailTemplate(models.Model):
                 record_email_cc_lst = emails_cc_by_res_id[res_id]
                 partners_cc_ids = [partner.id
                                    for email in record_email_cc_lst
-                                   if (partner := partner_by_email.get(email)) in partners]
+                                   if (partner := partner_by_email.get(email)) and partner in partners]
                 render_results[res_id].setdefault('partner_cc_ids', []).extend(partners_cc_ids)
                 partners_cc_ids_set = set(partners_cc_ids)
                 render_results[res_id].setdefault('partner_ids', []).extend(
