@@ -15,8 +15,10 @@ class ResUsers(models.Model):
         :rtype: dict
         """
         self.ensure_one()
-        # Take advantage of the ormcache of `self._get_group_ids()` to get the user groups and avoid queries
-        return self.env["res.groups"].browse(self._get_group_ids())._get_lock_timeouts()
+        # The timeouts are a policy on the session of the user: use its actual
+        # membership, not the groups of the access scope (see `with_group()`).
+        # Take advantage of the ormcache of `self._get_own_group_ids()` to avoid queries
+        return self.env["res.groups"].browse(self._get_own_group_ids())._get_lock_timeouts()
 
     def _get_lock_timeout_inactivity(self):
         """

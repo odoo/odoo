@@ -325,7 +325,7 @@ class TestHasGroup(TransactionCase):
 
     def test_has_group_cleared_cache_on_write(self):
         def check_cache(filled, message=None):
-            get_group = self.registry['res.users']._get_group_ids
+            get_group = self.registry['res.users']._get_own_group_ids
             key = get_group.__cache__.key(self.test_user)
             assert get_group.__cache__.cache_name == 'default'
             cache = self.env.transaction.ormcaches__['default']

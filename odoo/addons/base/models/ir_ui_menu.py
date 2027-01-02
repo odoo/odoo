@@ -66,7 +66,7 @@ class IrUiMenu(models.Model):
             return False
 
     @api.model
-    @api.ormcache('frozenset(self.env.user._get_group_ids())', 'debug')
+    @api.ormcache('frozenset(self.env.user._get_group_ids())', 'self.env.access_scope', 'debug')
     def _visible_menu_ids(self, debug=False):
         """ Return the ids of the menu items visible to the user. """
         group_ids = set(self.env.user._get_group_ids())
@@ -195,7 +195,7 @@ class IrUiMenu(models.Model):
         return []
 
     @api.model
-    @api.ormcache('self.env.uid', 'self.env.lang')
+    @api.ormcache('self.env.uid', 'self.env.access_scope', 'self.env.lang')
     def load_menus_root(self):
         fields = ['name', 'sequence', 'parent_id', 'action', 'web_icon_data']
         menu_roots = self.get_user_roots()
@@ -216,7 +216,7 @@ class IrUiMenu(models.Model):
         return menu_root
 
     @api.model
-    @api.ormcache('self.env.uid', 'debug', 'self.env.lang')
+    @api.ormcache('self.env.uid', 'self.env.access_scope', 'debug', 'self.env.lang')
     def load_menus(self, debug):
         blacklisted_menu_ids = self._load_menus_blacklist()
         visible_menus = self.search_fetch(

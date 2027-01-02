@@ -185,6 +185,17 @@ class TestAuthTimeout(TransactionCase):
             },
         )
 
+    def test_user_lock_timeouts_access_scope(self):
+        """ The timeouts are a policy on the session of the user: they follow
+        its membership, not the groups of the access scope. """
+        self.env.ref("base.group_system").lock_timeout_inactivity = 15
+        user = self.user.with_user(self.user)
+        timeouts = user._get_lock_timeouts()
+        self.assertEqual(timeouts["lock_timeout_inactivity"], [(900, False)])
+        scoped = user.with_group("base.group_user", exclusive=True)
+        self.assertFalse(scoped.env.user.has_group("base.group_system"))
+        self.assertEqual(scoped._get_lock_timeouts(), timeouts)
+
 
 @tagged("post_install", "-at_install")
 class TestAuthTimeoutHttp(HttpCase):

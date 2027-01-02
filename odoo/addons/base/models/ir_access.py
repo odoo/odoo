@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
+from odoo.orm.environments import AccessRule
 from odoo.tools import SQL, frozendict
 from odoo.tools.safe_eval import safe_eval, time
 from odoo.tools.translate import _lt
@@ -51,6 +52,33 @@ ACCESS_ERROR_MESSAGE = {
     'create': _lt("You are not allowed to create '%(document_kind)s' (%(document_model)s) records."),
     'unlink': _lt("You are not allowed to delete '%(document_kind)s' (%(document_model)s) records."),
 }
+
+
+class ScopedUser:
+    """ The user as seen by access domains when the access scope of the
+    environment adjusts its groups: ``all_group_ids`` are the effective groups
+    (see :meth:`~odoo.models.BaseModel.with_group`), the rest is the record.
+
+    ``group_ids`` are the effective groups as well, so that domains written on
+    the direct groups of the user do not see its real membership.
+
+    Only attribute access is delegated to the record: special methods (``==``,
+    ``user[...]``, ``int(user)``, ``iter(user)``, ...) are not, and
+    ``isinstance(user, BaseModel)`` is false, so domains must use attributes
+    like ``user.id`` and not the user itself.
+    """
+    __slots__ = ('_user', 'all_group_ids', 'group_ids')
+
+    def __init__(self, user):
+        self._user = user
+        self.all_group_ids = user.env['res.groups'].browse(user._get_group_ids())
+        self.group_ids = self.all_group_ids
+
+    def __getattr__(self, name):
+        return getattr(self._user, name)
+
+    def __repr__(self):
+        return f"ScopedUser({self._user!r})"
 
 
 class AccessInfo(typing.NamedTuple):
@@ -304,6 +332,44 @@ class IrAccess(models.Model):
 
         return frozendict({model_name: tuple(infos) for model_name, infos in result.items()})
 
+    @api.model
+    def _get_scope_rules(self, rules) -> tuple[AccessRule, ...]:
+        """ Return the given ``(model_name, operations, domain)`` triples as
+        access rules, for :meth:`~odoo.models.BaseModel.with_permission` and
+        :meth:`~odoo.models.BaseModel.with_restriction`.
+
+        :raise ValueError: if a model, the operations or a domain is not valid,
+            or if a domain uses the operator ``'access'``
+        :raise TypeError: if a domain is a string
+        """
+        def check_conditions(domain):
+            for condition in domain.iter_conditions():
+                if condition.operator == 'access':
+                    # it would evaluate the access domain that contains the rule
+                    raise ValueError(f"Invalid condition {condition!r}: operator 'access' is not supported")
+                if condition.operator in ('any', 'not any', 'any!', 'not any!') and isinstance(condition.value, (list, Domain)):
+                    check_conditions(Domain(condition.value))
+
+        result = []
+        for model_name, operations, domain in rules:
+            if model_name not in self.env:
+                raise ValueError(f"Unknown model {model_name!r}")
+            if not isinstance(operations, str) or not operations or not set(operations) <= set('crud'):
+                raise ValueError(f"Invalid operations {operations!r}, expected a subset of 'crud'")
+            if isinstance(domain, str):
+                # unlike ir.access, there is no evaluation context
+                raise TypeError(f"Invalid domain {domain!r}, expected a list or a Domain")
+            model = self.env[model_name].sudo()
+            domain = Domain(domain)
+            check_conditions(domain)
+            domain.validate(model)
+            # like the domains of ir.access; this also makes the domain
+            # independent from the values given by the caller (e.g. lists)
+            domain = domain.optimize(model)
+            operations = ''.join(letter for letter in 'crud' if letter in operations)
+            result.append(AccessRule(model_name, operations, domain))
+        return tuple(result)
+
     def _get_access_context(self) -> Iterator:
         """ Return the context values that the evaluation of the access domain depends on. """
         yield tuple(self.env.context.get('allowed_company_ids', ()))
@@ -315,8 +381,12 @@ class IrAccess(models.Model):
         """
         # use an empty context for 'user' to make the domain evaluation
         # independent from the context
+        user = self.env.user.with_context({})
+        if user and self.env.access_scope.group_ids is not None:
+            # domains read the groups of the user: give them the effective ones
+            user = ScopedUser(user)
         return {
-            'user': self.env.user.with_context({}),
+            'user': user,
             'time': time,
             'company_ids': self.env.companies.ids,
             'company_id': self.env.company.id,
@@ -330,6 +400,11 @@ class IrAccess(models.Model):
             document_kind=self.env['ir.model']._get(model_name).name or model_name,
             document_model=model_name,
         )
+
+        if self.env.access_scope:
+            # the details would describe the user, not the access scope (see AccessScope)
+            scope_info = self.env._("This operation is not allowed by the access scope of the current session.")
+            return AccessError(f"{operation_error}\n\n{scope_info}")
 
         groups = self._get_groups_with_access(model_name, operation)
         if groups:
@@ -430,6 +505,11 @@ class IrAccess(models.Model):
             description=model_description, model=model_name,
         )
 
+        if self.env.access_scope:
+            # the details would describe the user, not the access scope (see AccessScope)
+            scope_info = self.env._("This operation is not allowed by the access scope of the current session.")
+            return AccessError(f"{operation_error}\n{failing_model}\n\n{scope_info}")
+
         resolution_info = self.env._(
             "If you really, really need access, perhaps you can win over your "
             "friendly administrator with a batch of freshly baked cookies."
@@ -519,11 +599,11 @@ class IrAccess(models.Model):
 
         # first check if the permissions fail for any record (aka if searching
         # on (records, permissions) filters out some of the records)
-        permission_domain = Domain.OR(
-            eval_domain(access)
-            for access in accesses
-            if access.group_id in group_ids
-        )
+        permission_domain = Domain.OR([
+            *(eval_domain(access) for access in accesses if access.group_id in group_ids),
+            *(rule.domain for rule in self.env.access_scope.permissions
+              if rule.model_name == model._name and rule.operations in operations),
+        ])
         # if all records get returned, the group accesses are not failing
         if len(records.with_env(model.env).filtered_domain(permission_domain)) == len(records):
             group_ids = set()
@@ -534,6 +614,6 @@ class IrAccess(models.Model):
                 return access.group_id in group_ids
             return len(records.with_env(model.env).filtered_domain(eval_domain(access))) < len(records)
 
-        # FIXME: does not take into account parent model domains (_inherits) and
-        # overrides of method has_access()
+        # FIXME: does not take into account parent model domains (_inherits),
+        # the restrictions of the environment and overrides of method has_access()
         return self.sudo().browse(access.id for access in accesses if is_failing(access))
