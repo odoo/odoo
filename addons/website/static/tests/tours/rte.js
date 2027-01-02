@@ -399,5 +399,12 @@ registerWebsitePreviewTour(
     {
         edition: true,
     },
-    () => [...installParseltongueAndOpenLangDropdown()]
+    () => [
+        ...addLanguage("Parseltongue", "pa-GB", "lang_install_and_translate"),
+        {
+            content: "Check that the page is reopened in translation mode",
+            trigger:
+                ".o_builder_open :iframe html[data-edit_translations='1'][data-view-xmlid='website.contactus']",
+        },
+    ]
 );

@@ -834,7 +834,7 @@ export async function assertSvgColors(img, errorMessage, colors) {
     }
 }
 
-export function addLanguage(lang, lang_code) {
+export function addLanguage(lang, lang_code, button = "lang_install") {
     return [
         ...goToTheme(),
         {
@@ -862,7 +862,7 @@ export function addLanguage(lang, lang_code) {
         },
         {
             content: `load ${lang}`,
-            trigger: ".modal-footer .btn-primary",
+            trigger: `.modal-footer button[name="${button}"]`,
             run: "click",
             expectUnloadPage: true,
         },

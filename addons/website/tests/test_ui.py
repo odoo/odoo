@@ -330,7 +330,7 @@ class TestUiTranslate(odoo.tests.HttpCase):
         })
         Website = self.env['website']
         Website.create({'name': 'Website Test'})
-        self.start_tour(self.env['website'].get_client_action_url('/', True), 'multiple_websites_add_language', login='admin')
+        self.start_tour(self.env['website'].get_client_action_url('/contactus', True), 'multiple_websites_add_language', login='admin')
 
     def test_translate_select_element(self):
         lang_en = self.env.ref('base.lang_en')

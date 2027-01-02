@@ -481,6 +481,7 @@ export class AddLanguageAction extends BuilderAction {
         // Retrieve the website id to check by default the website checkbox in
         // the dialog box 'action_view_base_language_install'
         const websiteId = this.services.website.currentWebsite.id;
+        const { pathname, search } = this.window.location;
         const save = await new Promise((resolve) => {
             this.services.dialog.add(ConfirmationDialog, {
                 body: _t(
@@ -498,9 +499,10 @@ export class AddLanguageAction extends BuilderAction {
                 shouldSkipAfterSaveHandlers: async () => {
                     await this.services.action.doAction("base.action_view_base_language_install", {
                         additionalContext: {
+                            dialog_size: "medium",
                             params: {
                                 website_id: websiteId,
-                                url_return: "[lang]",
+                                url_return: `/[lang]${pathname}${search}`,
                             },
                         },
                         // The `noReload` in the params of the close callback
