@@ -39,6 +39,7 @@ class TestTimesheetHolidays(TestCommonTimesheet):
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 40,
+            'days_per_week': 5,
             'hours_per_day': 8.0,
         })
 
@@ -458,6 +459,7 @@ class TestTimesheetHolidays(TestCommonTimesheet):
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 10,
+            'days_per_week': 1,
             'hours_per_day': 10,
         })
         self.empl_employee.write({
@@ -682,6 +684,7 @@ class TestTimesheetHolidays(TestCommonTimesheet):
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 7,
+            'days_per_week': 1,
             'hours_per_day': 7,
         })
         flexible_employee = self.env['hr.employee'].create({

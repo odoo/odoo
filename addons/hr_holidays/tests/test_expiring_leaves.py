@@ -583,6 +583,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 40,
+            'days_per_week': 5,
             'hours_per_day': 8.0,
         })
         logged_in_emp = self.env.user.employee_id

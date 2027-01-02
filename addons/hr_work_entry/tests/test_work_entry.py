@@ -177,18 +177,20 @@ class TestWorkEntry(TestWorkEntryBase):
             {'name': 'emp flex std'},
             {'name': 'emp std flex'},
             {'name': 'emp fullyflex std'},
-            {'name': 'emp fullyflex std'},
+            {'name': 'emp std fullyflex'},
         ])
         calendar_flex, calendar_fully_flex = self.env['resource.calendar'].create([{
             'name': 'Flexible Calendar',
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 21,
+            'days_per_week': 7,
             'hours_per_day': 3,
         }, {
             'name': 'Fully Flexible Calendar',
             'calendar_type': 'undefined',
             'attendance_ids': [],
+            'hours_per_week': 0,
         }])
         self.env['hr.version'].create([{
             'employee_id': emp_flex_std.id,
@@ -299,10 +301,10 @@ class TestWorkEntry(TestWorkEntryBase):
         self.assertFalse(half2_entries)  # no expected working time without time off
 
         fullyflex_std_work_entries_vals = [vals for vals in all_work_entries_vals if vals['employee_id'] == emp_fullyflex_std]
-        self.assertEqual(len(fullyflex_std_work_entries_vals), 26)
+        self.assertEqual(len(fullyflex_std_work_entries_vals), 11)
         half1_entries = [vals for vals in fullyflex_std_work_entries_vals if vals['date'] >= half1_date_start and vals['date'] <= half1_date_end]
         half2_entries = [vals for vals in fullyflex_std_work_entries_vals if vals['date'] >= half2_date_start and vals['date'] <= half2_date_end]
-        self.assertEqual(len(half1_entries), 15)  # work entries cover the entire duration
+        self.assertEqual(len(half1_entries), 0)  # No work entries generated with fullyflex
         self.assertTrue(all(entry['duration'] == 24 for entry in half1_entries))
         self.assertTrue(all(entry['version_id'].name == 'FullyFlex Contract' for entry in half1_entries))
         self.assertEqual(len(half2_entries), 11)  # 1 work entries per day, no work entries for weekend
@@ -310,15 +312,31 @@ class TestWorkEntry(TestWorkEntryBase):
         self.assertTrue(all(entry['version_id'].name == 'Std Contract' for entry in half2_entries))
 
         std_fullyflex_work_entries = [vals for vals in all_work_entries_vals if vals['employee_id'] == emp_std_fullyflex]
-        self.assertEqual(len(std_fullyflex_work_entries), 26)
+        self.assertEqual(len(std_fullyflex_work_entries), 11)
         half1_entries = [vals for vals in std_fullyflex_work_entries if vals['date'] >= half1_date_start and vals['date'] <= half1_date_end]
         half2_entries = [vals for vals in std_fullyflex_work_entries if vals['date'] >= half2_date_start and vals['date'] <= half2_date_end]
         self.assertEqual(len(half1_entries), 11)  # 1 work entries per day, no work entries for weekend
         self.assertTrue(all(entry['duration'] == 8 for entry in half1_entries))
         self.assertTrue(all(entry['version_id'].name == 'Std Contract' for entry in half1_entries))
-        self.assertEqual(len(half2_entries), 15)  # work entries cover the entire duration
+        self.assertEqual(len(half2_entries), 0)  # No work entries generated with fullyflex
         self.assertTrue(all(entry['duration'] == 24 for entry in half2_entries))
         self.assertTrue(all(entry['version_id'].name == 'FullyFlex Contract' for entry in half2_entries))
+
+    def test_fixed_calendar_without_work_period_has_no_days(self):
+        """ A fixed calendar whose attendances are all absences (e.g. a full time credit) has no work period: no days
+        and no hours a week, which stay 0 whatever the other calendars constraints. """
+        calendar = self.env['resource.calendar'].create({
+            'name': 'Full time credit',
+            'attendance_ids': [(5, 0, 0)] + [(0, 0, {
+                'dayofweek': dayofweek,
+                'hour_from': 8,
+                'hour_to': 16,
+                'work_entry_type_id': self.work_entry_type_leave.id,
+            }) for dayofweek in '01234'],
+        })
+        self.assertRecordValues(calendar, [{'days_per_week': 0, 'hours_per_week': 0, 'hours_per_day': 0}])
+        calendar.attendance_ids[0].work_entry_type_id = self.work_entry_type.id
+        self.assertRecordValues(calendar, [{'days_per_week': 1, 'hours_per_week': 8, 'hours_per_day': 8}])
 
     def test_work_entry_version_changed_after_generation(self):
         """

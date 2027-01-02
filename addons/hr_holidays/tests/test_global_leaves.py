@@ -503,6 +503,7 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 40.0,
+            'days_per_week': 5,
             'hours_per_day': 8,
         })
         flex_resource = self.env['resource.resource'].create({
