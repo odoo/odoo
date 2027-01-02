@@ -33,8 +33,9 @@ class StockStorageCategory(models.Model):
             storage_category.product_capacity_ids = storage_category.capacity_ids.filtered(lambda c: c.product_id)
             storage_category.package_capacity_ids = storage_category.capacity_ids.filtered(lambda c: c.package_type_id)
 
+    @api.depends_context('company')
     def _compute_weight_uom_name(self):
-        self.weight_uom_name = self.env['product.template']._get_weight_uom_name_from_ir_config_parameter()
+        self.weight_uom_name = self.env['product.template']._get_weight_uom_name()
 
     def _set_storage_capacity_ids(self):
         for storage_category in self:

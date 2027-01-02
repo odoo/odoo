@@ -1,10 +1,38 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import _, api, models
+from odoo import _, api, fields, models
+
+_IMPERIAL_COUNTRY_CODES = {"US", "GB", "MM", "LR"}  # Countries measuring distances in miles
 
 
 class ResCompany(models.Model):
     _inherit = "res.company"
+
+    product_weight_in_lbs = fields.Selection([
+        ('0', 'Kilograms (kg)'),
+        ('1', 'Pounds (lb)'),
+    ], string="Weight unit of measure", default='0', required=True)
+
+    product_volume_volume_in_cubic_feet = fields.Selection([
+        ('0', 'Cubic Meters (m³)'),
+        ('1', 'Cubic Feet (ft³)'),
+    ], string="Volume unit of measure", default='0', required=True)
+
+    distance_unit = fields.Selection(
+        string="Distance Unit",
+        selection=[("km", "km"), ("mi", "mi")],
+        compute="_compute_distance_unit",
+        store=True,
+        readonly=False,
+    )
+
+    @api.depends("country_id")
+    def _compute_distance_unit(self):
+        for company in self:
+            if not company.distance_unit:
+                company.distance_unit = (
+                    "mi" if company.country_id.code in _IMPERIAL_COUNTRY_CODES else "km"
+                )
 
     @api.model_create_multi
     def create(self, vals_list):

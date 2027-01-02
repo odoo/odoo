@@ -689,7 +689,7 @@ class AccountMove(models.Model):
             'discount_total': 0.0,
             'total_price_subtotal_before_discount': 0.0,
         }
-        weight_uom = self.env['product.template']._get_weight_uom_id_from_ir_config_parameter()
+        weight_uom = self.env['product.template']._get_weight_uom_id()
         for base_line, aggregated_values in base_lines_aggregated_values:
             line = base_line['record']
             tax_details = base_line['tax_details']

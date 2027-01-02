@@ -10,10 +10,10 @@ class StockPackageType(models.Model):
     _order = "sequence, id"
 
     def _get_default_length_uom(self):
-        return self.env['product.template']._get_length_uom_name_from_ir_config_parameter()
+        return self.env['product.template']._get_length_uom_name()
 
     def _get_default_weight_uom(self):
-        return self.env['product.template']._get_weight_uom_name_from_ir_config_parameter()
+        return self.env['product.template']._get_weight_uom_name()
 
     name = fields.Char('Package Type', required=True)
     sequence = fields.Integer('Sequence', default=1, help="The first in the sequence is the default one.")
@@ -78,13 +78,15 @@ class StockPackageType(models.Model):
         for package_type in self:
             package_type.has_quants = pack_type_quants.get(package_type, 0) > 0
 
+    @api.depends_context('company')
     def _compute_length_uom_name(self):
         for package_type in self:
-            package_type.length_uom_name = self.env['product.template']._get_length_uom_name_from_ir_config_parameter()
+            package_type.length_uom_name = self.env['product.template']._get_length_uom_name()
 
+    @api.depends_context('company')
     def _compute_weight_uom_name(self):
         for package_type in self:
-            package_type.weight_uom_name = self.env['product.template']._get_weight_uom_name_from_ir_config_parameter()
+            package_type.weight_uom_name = self.env['product.template']._get_weight_uom_name()
 
     @api.model_create_multi
     def create(self, vals_list):

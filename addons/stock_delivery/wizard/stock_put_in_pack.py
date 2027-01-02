@@ -10,8 +10,9 @@ class StockPutInPack(models.TransientModel):
     weight_uom_name = fields.Char(string='Weight unit of measure label', compute='_compute_weight_uom_name')
     package_carrier_type = fields.Char('Carrier Type')
 
+    @api.depends_context('company')
     def _compute_weight_uom_name(self):
-        self.weight_uom_name = self.env['product.template']._get_weight_uom_id_from_ir_config_parameter().name
+        self.weight_uom_name = self.env['product.template']._get_weight_uom_id().name
 
     @api.depends('package_type_id', 'result_package_id')
     def _compute_shipping_weight(self):

@@ -28,6 +28,16 @@ class DeliveryCarrier(models.Model):
         'stock.route', 'stock_route_shipping', 'shipping_id', 'route_id', 'Routes',
         domain=[('shipping_selectable', '=', True)])
 
+    def _get_distance_origin_partner(self, source):
+        """Override of `delivery` to measure the distance from the source's warehouse."""
+        if source._name == 'sale.order':
+            warehouse = source.warehouse_id
+        elif source._name == 'stock.picking':
+            warehouse = source.picking_type_id.warehouse_id
+        else:
+            warehouse = self.env['stock.warehouse']
+        return warehouse.partner_id or super()._get_distance_origin_partner(source)
+
     # -------------------------- #
     # API for external providers #
     # -------------------------- #
@@ -116,7 +126,7 @@ class DeliveryCarrier(models.Model):
         order_weight = self.env.context.get('order_weight', False)
         total_weight = order_weight or total_weight
         if total_weight == 0.0:
-            weight_uom_name = self.env['product.template']._get_weight_uom_name_from_ir_config_parameter()
+            weight_uom_name = self.env['product.template']._get_weight_uom_name()
             raise UserError(_("The package cannot be created because the total weight of the products in the picking is 0.0 %s", weight_uom_name))
         # If max weight == 0 => division by 0. If this happens, we want to have
         # more in the max weight than in the total weight, so that it only

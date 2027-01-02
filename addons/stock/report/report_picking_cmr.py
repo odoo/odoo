@@ -135,8 +135,8 @@ class ReportCmr(models.AbstractModel):
             }
 
         # weight and volume should always be in kg and cubic meter regardless of the system unit
-        weight_uom = self.env['product.template']._get_weight_uom_id_from_ir_config_parameter()
-        volume_uom = self.env['product.template']._get_volume_uom_id_from_ir_config_parameter()
+        weight_uom = self.env['product.template']._get_weight_uom_id()
+        volume_uom = self.env['product.template']._get_volume_uom_id()
         volume_factor = 1 if volume_uom == m3_uom else 0.0283168
         has_uom_id = 'uom_id' in self.env['stock.move.line']._fields
 

@@ -572,63 +572,59 @@ class ProductTemplate(models.Model):
             template.show_sales_price_page = pricelist_active and template.sale_ok
 
     @api.model
-    def _get_weight_uom_id_from_ir_config_parameter(self):
-        """ Get the unit of measure to interpret the `weight` field. By default, we considerer
+    def _get_weight_uom_id(self):
+        """ Get the unit of measure to interpret the `weight` field. By default, we consider
         that weights are expressed in kilograms. Users can configure to express them in pounds
-        by adding an ir.config_parameter record with "product.product_weight_in_lbs" as key
-        and "1" as value.
+        in the company settings (`product_weight_in_lbs`).
         """
-        product_weight_in_lbs_param = self.env['ir.config_parameter'].sudo().get_str('product.weight_in_lbs') or '0'
-        if product_weight_in_lbs_param == '1':
+        if self.env.company.product_weight_in_lbs == '1':
             return self.env.ref('uom.product_uom_lb')
         else:
             return self.env.ref('uom.product_uom_kgm')
 
     @api.model
-    def _get_length_uom_id_from_ir_config_parameter(self):
+    def _get_length_uom_id(self):
         """ Get the unit of measure to interpret the `length`, 'width', 'height' field.
-        By default, we considerer that length are expressed in millimeters. Users can configure
-        to express them in feet by adding an ir.config_parameter record with "product.volume_in_cubic_feet"
-        as key and "1" as value.
+        By default, we consider that lengths are expressed in millimeters. Users can configure
+        to express them in feet in the company settings (`product_volume_volume_in_cubic_feet`).
         """
-        product_length_in_feet_param = self.env['ir.config_parameter'].sudo().get_str('product.volume_in_cubic_feet') or '0'
-        if product_length_in_feet_param == '1':
+        if self.env.company.product_volume_volume_in_cubic_feet == '1':
             return self.env.ref('uom.product_uom_foot')
         else:
             return self.env.ref('uom.product_uom_millimeter')
 
     @api.model
-    def _get_volume_uom_id_from_ir_config_parameter(self):
+    def _get_volume_uom_id(self):
         """ Get the unit of measure to interpret the `volume` field. By default, we consider
         that volumes are expressed in cubic meters. Users can configure to express them in cubic feet
-        by adding an ir.config_parameter record with "product.volume_in_cubic_feet" as key
-        and "1" as value.
+        in the company settings (`product_volume_volume_in_cubic_feet`).
         """
-        product_length_in_feet_param = self.env['ir.config_parameter'].sudo().get_str('product.volume_in_cubic_feet') or '0'
-        if product_length_in_feet_param == '1':
+        if self.env.company.product_volume_volume_in_cubic_feet == '1':
             return self.env.ref('uom.product_uom_cubic_foot')
         else:
             return self.env.ref('uom.product_uom_cubic_meter')
 
     @api.model
-    def _get_weight_uom_name_from_ir_config_parameter(self):
-        return self._get_weight_uom_id_from_ir_config_parameter().display_name
+    def _get_weight_uom_name(self):
+        return self._get_weight_uom_id().display_name
 
     @api.model
-    def _get_length_uom_name_from_ir_config_parameter(self):
-        return self._get_length_uom_id_from_ir_config_parameter().display_name
+    def _get_length_uom_name(self):
+        return self._get_length_uom_id().display_name
 
     @api.model
-    def _get_volume_uom_name_from_ir_config_parameter(self):
-        return self._get_volume_uom_id_from_ir_config_parameter().display_name
+    def _get_volume_uom_name(self):
+        return self._get_volume_uom_id().display_name
 
     @api.depends('type')
+    @api.depends_context('company')
     def _compute_weight_uom_name(self):
-        self.weight_uom_name = self._get_weight_uom_name_from_ir_config_parameter()
+        self.weight_uom_name = self._get_weight_uom_name()
 
     @api.depends('type')
+    @api.depends_context('company')
     def _compute_volume_uom_name(self):
-        self.volume_uom_name = self._get_volume_uom_name_from_ir_config_parameter()
+        self.volume_uom_name = self._get_volume_uom_name()
 
     @api.depends('product_variant_ids.product_tmpl_id')
     def _compute_product_variant_count(self):

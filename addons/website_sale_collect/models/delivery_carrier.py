@@ -152,7 +152,12 @@ class DeliveryCarrier(models.Model):
                 "additional_data": (
                     {"in_store_stock_data": in_store_stock_data} if in_store_stock_data else {}
                 ),
-                "distance": utils.calculate_partner_distance(partner_address, wh.partner_id),
+                "distance": self.env["base.geocoder"]._get_distance(
+                    partner_address.partner_latitude,
+                    partner_address.partner_longitude,
+                    wh.partner_id.partner_latitude,
+                    wh.partner_id.partner_longitude,
+                ),
             })
             pickup_locations.append(pickup_location_values)
 

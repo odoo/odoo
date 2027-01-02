@@ -41,11 +41,13 @@ class StockPickingBatch(models.Model):
             if batch.picking_ids and len(batch.picking_ids.location_id) == 1 and batch.picking_ids.location_id in batch.allowed_dock_ids:
                 batch.dock_id = batch.picking_ids.location_id
 
+    @api.depends_context('company')
     def _compute_weight_uom_name(self):
-        self.weight_uom_name = self.env['product.template']._get_weight_uom_name_from_ir_config_parameter()
+        self.weight_uom_name = self.env['product.template']._get_weight_uom_name()
 
+    @api.depends_context('company')
     def _compute_volume_uom_name(self):
-        self.volume_uom_name = self.env['product.template']._get_volume_uom_name_from_ir_config_parameter()
+        self.volume_uom_name = self.env['product.template']._get_volume_uom_name()
 
     @api.depends('vehicle_id')
     def _compute_driver_id(self):
