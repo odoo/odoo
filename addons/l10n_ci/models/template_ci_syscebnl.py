@@ -15,7 +15,7 @@ class AccountChartTemplate(models.AbstractModel):
 
     @template('ci_syscebnl', 'res.company')
     def _get_ci_syscebnl_res_company(self):
-        company_values = super()._get_syscohada_res_company()
+        company_values = super()._get_syscebnl_res_company()
         company_values[self.env.company.id].update(
             {
                 'account_fiscal_country_id': 'base.ci',
