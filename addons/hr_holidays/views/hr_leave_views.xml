@@ -719,11 +719,11 @@
         <field name="arch" type="xml">
             <xpath expr="//form/field[@name='employee_id']" position="replace"/> <!--to focus on selected employee-->
             <xpath expr="//group[@name='col_left']/*[1]" position="before">
-                <div class="o_wrap_label o_hr_leave_label d-flex gap-2">
+                <div class="o_wrap_label o_hr_leave_label d-flex gap-2" groups="hr_holidays.group_hr_holidays_responsible">
                     <i class="oi oi-lg oi-filled align-self-center" data-icon="person" title="Employee" name="employee_id"/>
                     <label for="employee_id" string="Employee"/>
                 </div>
-                <div>
+                <div groups="hr_holidays.group_hr_holidays_responsible">
                     <field name="employee_id" groups="hr_holidays.group_hr_holidays_responsible" readonly="state in ['cancel', 'refuse', 'validate', 'validate1']" widget="many2one_avatar_employee" nolabel="1"/>
                 </div>
             </xpath>
