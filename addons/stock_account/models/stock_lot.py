@@ -31,14 +31,17 @@ class StockLot(models.Model):
         for company in self.env.companies:
             lots = self.with_company(company.id).with_context(allowed_company_ids=company.ids)
             lots = lots._with_valuation_context()
-            avco_lots = lots.filtered(
-            lambda l: l.lot_valuated and l.product_id.cost_method == 'average').with_context(
-                warehouse_id=False)._origin
-            _, _, _, value_by_lot_id = avco_lots.product_id._run_average_batch_lot(
-                at_date=at_date,
-                force_recompute=True,
-                lots=avco_lots,
-            )
+            value_by_lot_id = {}
+            if at_date:
+                # Without date, AVCO lots are valued at their cost: no need to replay their moves
+                avco_lots = lots.filtered(
+                    lambda l: l.lot_valuated and l.product_id.cost_method == 'average').with_context(
+                    warehouse_id=False)._origin
+                _, _, _, value_by_lot_id = avco_lots.product_id._run_average_batch_lot(
+                    at_date=at_date,
+                    force_recompute=True,
+                    lots=avco_lots,
+                )
             for lot in lots:
                 if not lot.lot_valuated:
                     continue
@@ -47,7 +50,11 @@ class StockLot(models.Model):
                 qty_available = lot.with_context(warehouse_id=False).product_qty
                 if valuated_product.uom_id.is_zero(qty_valued):
                     continue
-                elif valuated_product.cost_method == 'standard' or valuated_product.uom_id.is_zero(qty_available):
+                elif (
+                    valuated_product.cost_method == 'standard'
+                    or valuated_product.uom_id.is_zero(qty_available)
+                    or (valuated_product.cost_method == 'average' and not at_date)
+                ):
                     total_value = lot.standard_price * qty_valued
                     total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
                     valued_quantity_by_lot_id[lot.id] += qty_valued
