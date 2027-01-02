@@ -197,6 +197,14 @@ class BaseDocumentLayout(models.TransientModel):
             'company_ids': self.sudo(),
         }, raise_if_not_found=False)
 
+    @api.model
+    def default_get(self, fields):
+        # The fields extracted in create() are written on the company afterwards: don't apply
+        # their defaults, which would be written on the company and reset its translations
+        if extracted_fields := self.env.context.get('account_document_layout_extracted_fields'):
+            fields = [fname for fname in fields if fname not in extracted_fields]
+        return super().default_get(fields)
+
     @api.model_create_multi
     def create(self, vals_list):
         if not self._is_account_layout_configurator():
@@ -206,6 +214,7 @@ class BaseDocumentLayout(models.TransientModel):
         vals_list = [dict(vals) for vals in vals_list]
         companies = []
         company_vals_list = []
+        extracted_fields = set()
 
         for vals in vals_list:
             company = self.env['res.company'].browse(
@@ -214,10 +223,15 @@ class BaseDocumentLayout(models.TransientModel):
             self._check_company_access(company)
             vals['company_id'] = company.id
 
+            company_vals = self._extract_company_layout_vals(vals)
             companies.append(company)
-            company_vals_list.append(self._extract_company_layout_vals(vals))
+            company_vals_list.append(company_vals)
+            extracted_fields.update(company_vals)
 
-        records = super(BaseDocumentLayout, self.sudo()).create(vals_list).with_env(self.env)
+        records = super(
+            BaseDocumentLayout,
+            self.sudo().with_context(account_document_layout_extracted_fields=frozenset(extracted_fields)),
+        ).create(vals_list).with_env(self.env)
 
         for company, company_vals in zip(companies, company_vals_list):
             if company_vals:
