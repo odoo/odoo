@@ -22,6 +22,8 @@ TAX_SYSTEM = [
     ("RF17", "[RF17] IVA per cassa (art. 32-bis, DL 83/2012)"),
     ("RF18", "[RF18] Altro"),
     ("RF19", "[RF19] Regime forfettario (art.1, c.54-89, L. 190/2014)"),
+    ("RF20", "[RF20] Regime transfrontaliero di Franchigia IVA (Direttiva UE 2020/285)"),
+    ("RF21", "[RF21] Regime forfetario (art. 86, D.Lgs. 117/2017)"),
 ]
 
 class ResCompany(models.Model):
