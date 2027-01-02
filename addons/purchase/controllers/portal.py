@@ -149,7 +149,7 @@ class CustomerPortal(portal.CustomerPortal):
 
         report_type = kw.get('report_type')
         if report_type in ('html', 'pdf', 'text'):
-            report_ref = 'purchase.report_purchase_quotation' if order_sudo.state in ['rfq','sent'] else 'purchase.action_report_purchase_order'
+            report_ref = 'purchase.report_purchase_quotation' if order_sudo.state in ['draft', 'sent'] else 'purchase.action_report_purchase_order'
             return self._show_report(model=order_sudo, report_type=report_type, report_ref=report_ref, download=kw.get('download'))
 
         if kw.get('acknowledge'):
