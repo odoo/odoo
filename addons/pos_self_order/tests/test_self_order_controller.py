@@ -417,6 +417,28 @@ class TestSelfOrderController(SelfOrderCommonTest):
         )
         self.assertTrue(delivery_lines, "Delivery fee line should be added to the order")
         self.assertAlmostEqual(delivery_lines[0].price_unit, 5.0)
+        expected_total = order.amount_total
+
+        # Tampered fee lines (tiny quantity, duplicate) must be charged as a single fee
+        fee_uuid = uuid.uuid4().hex
+        order_data['order']['uuid'] = uuid.uuid4().hex
+        order_data['order']['lines'][0][2]['uuid'] = uuid.uuid4().hex
+        order_data['order']['lines'] += [
+            Command.create({
+                'uuid': line_uuid,
+                'product_id': delivery_product.id,
+                'qty': qty,
+                'price_unit': 5.0,
+            })
+            for line_uuid, qty in [(fee_uuid, 0.00001), (uuid.uuid4().hex, 1)]
+        ]
+        data = self.make_request_to_controller('/pos-self-order/process-order/mobile', order_data)
+        order = self.env['pos.order'].browse(data['pos.order'][0]['id'])
+        self.assertRecordValues(
+            order.lines.filtered(lambda l: l.product_id == delivery_product),
+            [{'uuid': fee_uuid, 'qty': 1, 'price_unit': 5.0, 'price_subtotal_incl': 5.0}],
+        )
+        self.assertAlmostEqual(order.amount_total, expected_total)
 
     def test_delivery_fee_not_applied_above_limit(self):
         """Test that the delivery fee line is not added when the preset is delivery

@@ -101,10 +101,13 @@ class PosSelfOrderController(http.Controller):
         existing_delivery_lines = order.lines.filtered(
             lambda l: l.product_id == delivery_product
         )
-        if delivery_is_free and existing_delivery_lines:
+        if delivery_is_free:
             existing_delivery_lines.unlink()
-            order.recompute_prices()
-        elif not (existing_delivery_lines or delivery_is_free):
+        elif existing_delivery_lines:
+            # Reset the line instead of recreating it: the frontend matches it by uuid
+            existing_delivery_lines[1:].unlink()
+            existing_delivery_lines[0].qty = 1
+        else:
             order.env['pos.order.line'].sudo().create({
                 'order_id': order.id,
                 'product_id': delivery_product.id,
@@ -113,7 +116,7 @@ class PosSelfOrderController(http.Controller):
                 'price_subtotal_incl': 0.0,
                 'full_product_name': delivery_product.name,
             })
-            order.recompute_prices()
+        order.recompute_prices()
 
     @http.route('/pos-self-order/get-order/<int:order_id>', auth='public', type='jsonrpc', website=True)
     def get_order(self, access_token, order_id, order_access_token):
