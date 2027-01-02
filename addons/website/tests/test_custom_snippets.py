@@ -12,6 +12,22 @@ EXPIRED = f'data-visibility-until="{VISIBILITY_TIMESTAMP - 3600}"'
 
 @tagged('post_install', '-at_install')
 class TestCustomSnippet(TransactionCase):
+    def test_escaped_text_custom_snippet(self):
+        text_with_escaped_chars = 'world &amp; &lt;b&gt;cie'
+        self.env['ir.ui.view'].save_snippet(
+            name='Custom Snippet Test Escape',
+            arch=f'''
+                <section class="s_text_block s_custom_snippet" data-name="Custom Snippet Test Escape">
+                    <p>{text_with_escaped_chars}</p>
+                </section>
+            ''',
+            thumbnail_url='/website/static/src/img/snippets_thumbs/thumb_snippets_text.svg',
+            snippet_key='s_text_block',
+            template_key='website.snippets',
+        )
+        rendered = self.env['ir.ui.view'].with_context(rendering_bundle=True).render_public_asset('website.snippets')
+        self.assertIn(text_with_escaped_chars, rendered)
+
     def test_translations_custom_snippet(self):
         ResLang = self.env['res.lang']
         View = self.env['ir.ui.view']
