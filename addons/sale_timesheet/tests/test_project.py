@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import Command
+from odoo.addons.mail.tests.common import mail_new_test_user
 from .common import TestCommonSaleTimesheet
 from odoo.tests import tagged, Form
 
@@ -102,6 +103,31 @@ class TestProject(TestCommonSaleTimesheet):
         self.project_global.allow_billable = False
         self.assertFalse(self.project_global._get_sale_order_items())
         self.assertFalse(self.project_global._get_sale_orders())
+
+    def test_sale_order_count_without_timesheet_access(self):
+        """ A salesperson without access to the timesheets can open the project form,
+            and the SOLs only linked to a timesheet are still found.
+        """
+        salesperson = mail_new_test_user(
+            self.env,
+            login='salesperson_no_timesheet',
+            groups='sales_team.group_sale_salesman_all_leads,project.group_project_user',
+        )
+        self.assertFalse(self.env['account.analytic.line'].with_user(salesperson).has_access('read'))
+        timesheet_sol = self.so.order_line[1]
+        self.env['account.analytic.line'].create({
+            'name': 'Timesheet',
+            'project_id': self.project_global.id,
+            'employee_id': self.employee_user.id,
+            'unit_amount': 1,
+            'so_line': timesheet_sol.id,
+            'is_so_line_edited': True,
+        })
+        self.env.flush_all()
+
+        project = self.project_global.with_user(salesperson)
+        self.assertEqual(Form(project).sale_order_count, 1)
+        self.assertIn(timesheet_sol, project._fetch_sale_order_items())
 
     def test_compute_cost_in_employee_mappings(self):
         self.assertFalse(self.project_global.sale_line_employee_ids)
