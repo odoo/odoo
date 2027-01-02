@@ -1605,3 +1605,47 @@ class TestReorderingRule(TransactionCase):
         self.assertTrue(line, "An RFQ should have been created from the purchase history")
         self.assertEqual(line.order_id.partner_id, partner)
         self.assertEqual(line.price_unit, 42)
+
+    def test_orderpoint_prioritize_variant_supplier(self):
+        """ When replenishing a variant from an orderpoint, a supplierinfo specific
+        to that variant should be preferred over a default (template) one, even if
+        the default one comes first and/or is cheaper. If the variant has no specific
+        supplierinfo, the default one should be used.
+        """
+        size_attribute = self.env['product.attribute'].create({
+            'name': 'size',
+            'value_ids': [
+                Command.create({'name': 'small'}),
+                Command.create({'name': 'big'}),
+            ],
+        })
+        product_template = self.product_01.product_tmpl_id
+        product_template.attribute_line_ids = [Command.create({
+            'attribute_id': size_attribute.id,
+            'value_ids': [Command.set(size_attribute.value_ids.ids)],
+        })]
+        small_shelf, big_shelf = product_template.product_variant_ids
+        product_template.seller_ids.price = 10
+        shelf_vendor = self.env['res.partner'].create({'name': 'Shelf Vendor'})
+        self.env['product.supplierinfo'].create({
+            'partner_id': shelf_vendor.id,
+            'product_tmpl_id': product_template.id,
+            'product_id': small_shelf.id,
+            'price': 20,
+        })
+        orderpoints = self.env['stock.warehouse.orderpoint'].create([
+            {
+                'product_id': product.id,
+                'product_min_qty': 5,
+                'product_max_qty': 5,
+            } for product in (small_shelf, big_shelf)
+        ])
+        self.assertFalse(orderpoints.supplier_id)
+        orderpoints.action_replenish()
+
+        small_pol = self.env['purchase.order.line'].search([('product_id', '=', small_shelf.id)])
+        self.assertEqual(small_pol.partner_id, shelf_vendor, "The supplier specific to the variant should be prioritized")
+        self.assertEqual(small_pol.price_unit, 20)
+        big_pol = self.env['purchase.order.line'].search([('product_id', '=', big_shelf.id)])
+        self.assertEqual(big_pol.partner_id, self.partner, "Without a variant-specific supplier, the generic one should be used")
+        self.assertEqual(big_pol.price_unit, 10)
