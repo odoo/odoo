@@ -451,7 +451,7 @@ class HrVersion(models.Model):
     def _action_trigger_accrual_plan_working_schedule(self):
         """Recreate the allocation granted by the accrual plan of the working schedule.
 
-        Working schedules with a work time rate above 100% and a ``leave_accrual_plan_id`` give
+        Working schedules with a ``leave_accrual_plan_id``, whatever their work time rate, give
         the employee an accrual allocation over the version's period
         (``allocation_from_working_schedule_id``), replacing the previous one.
 
@@ -472,7 +472,7 @@ class HrVersion(models.Model):
                                    "Please review these leaves and/or allocations before changing anything\n\n"
                                    "This error has been triggered by:\n") + str(e))
 
-            if not version.employee_id or not working_schedule or (working_schedule.work_time_rate <= 1.0 or not working_schedule.leave_accrual_plan_id):
+            if not version.employee_id or not working_schedule or not working_schedule.leave_accrual_plan_id:
                 continue
 
             version.allocation_from_working_schedule_id = self.env['hr.leave.allocation'].with_context(allocation_skip_auto_approve=True).create({
