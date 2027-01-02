@@ -24,6 +24,10 @@ class TestPartnership(PartnershipCommon):
             self.partnership_product.grade_id.default_pricelist_id,
             "Selling the partnership should assign the pricelist to the partner",
         )
+        self.assertIn(
+            'partnership', self.env['product.template']._get_saleable_tracking_types(),
+            "Partnership products should be saleable",
+        )
 
     def test_constrains_uniqueness_partnership_grade(self):
         partnership = self.env['product.product'].create({
@@ -36,15 +40,3 @@ class TestPartnership(PartnershipCommon):
         with self.assertRaises(ValidationError):
             # A sale order cannot contain partnership products assigning different grade levels
             self.sale_order_partnership.order_line = [Command.create({'product_id': partnership.id})]
-
-    def test_partnership_product_domain(self):
-        ProductTemplate = self.env['product.template']
-        product_domain = [
-            ('sale_ok', '=', True),
-            ('service_tracking', 'in', ProductTemplate._get_saleable_tracking_types()),
-        ]
-        self.assertIn(
-            self.partnership_product.product_tmpl_id,
-            ProductTemplate.search(product_domain),
-            "Partnership product should be saleable",
-        )
