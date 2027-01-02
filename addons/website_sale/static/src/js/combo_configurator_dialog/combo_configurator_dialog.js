@@ -14,12 +14,33 @@ patch(ComboConfiguratorDialog.prototype, {
                     isBuyNow: t.boolean().optional(),
                 })
                 .optional(),
+            minimum_qty: t.number().optional(),
         });
 
         if (this.websiteSaleProps.isFrontend) {
             this.getPriceUrl = "/website_sale/combo_configurator/get_price";
             this.getValuesUrl = "/website_sale/product_configurator/get_values";
         }
+    },
+
+    async setQuantity(quantity) {
+        if (
+            this.websiteSaleProps.isFrontend
+            && quantity < (this.websiteSaleProps.minimum_qty || 1)
+        ) {
+            quantity = this.websiteSaleProps.minimum_qty || 1;
+        }
+        return super.setQuantity(quantity);
+    },
+
+    get isMinusButtonDisabled() {
+        return (
+            super.isMinusButtonDisabled
+            || (
+                this.websiteSaleProps.isFrontend
+                && this.state.quantity <= (this.websiteSaleProps.minimum_qty || 1)
+            )
+        );
     },
 
     get totalMessage() {

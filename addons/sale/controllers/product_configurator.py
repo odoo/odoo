@@ -332,6 +332,7 @@ class SaleProductConfiguratorController(Controller):
             combination_ids=combination.ids
         )
         product_or_template = product or product_template
+        quantity = self._get_product_quantity(product_or_template, quantity, uom)
         ptals = product_template.attribute_line_ids
         attrs_map = {
             attr_data["id"]: attr_data
@@ -389,6 +390,19 @@ class SaleProductConfiguratorController(Controller):
         # Shouldn't be sent client-side
         values.pop("pricelist_rule_id", None)
         return values
+
+    def _get_product_quantity(self, product_or_template, quantity, uom):  # noqa: ARG002
+        """Return the initial quantity of a product in the configurator.
+
+        Hook meant to be overridden in other modules.
+
+        :param product.product|product.template product_or_template: The product.
+        :param float quantity: The requested quantity.
+        :param uom.uom uom: The unit of measure of the quantity.
+        :rtype: float
+        :return: The initial quantity of the product.
+        """
+        return quantity
 
     def _get_basic_product_information(self, product_or_template, pricelist, combination, **kwargs):
         """Return basic information about a product.

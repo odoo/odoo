@@ -18,7 +18,14 @@ class WebsiteSaleComboConfiguratorController(SaleComboConfiguratorController, We
     def website_sale_combo_configurator_get_data(self, *args, **kwargs):
         self._populate_currency_and_pricelist(kwargs)
         request.update_context(display_default_code=False)  # Hide internal product reference
-        return super().sale_combo_configurator_get_data(*args, **kwargs)
+        product_template = self.env["product.template"].browse(kwargs.get("product_tmpl_id"))
+        product = product_template.product_variant_id
+        if minimum_qty := request.cart._get_remaining_minimum_qty(product):
+            kwargs["quantity"] = max(kwargs.get("quantity", 1), minimum_qty)
+        data = super().sale_combo_configurator_get_data(*args, **kwargs)
+        if minimum_qty:
+            data["minimum_qty"] = minimum_qty
+        return data
 
     @route(
         route="/website_sale/combo_configurator/get_price",

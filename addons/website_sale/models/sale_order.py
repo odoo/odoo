@@ -703,15 +703,19 @@ class SaleOrder(models.Model):
         }
 
     # hook to be overridden
-    def _verify_updated_quantity(self, order_line, product_id, new_qty, uom_id, **_kwargs):  # noqa: ARG002, PLR6301
+    def _verify_updated_quantity(self, order_line, product_id, new_qty, uom_id, **kwargs):  # noqa: PLR6301
         self.ensure_one()
         product = self.env["product.product"].browse(product_id)
         uom = self.env["uom.uom"].browse(uom_id)
+        # Combo items follow the quantity of their combo product, the minimum quantity of their own
+        # product doesn't apply.
+        is_combo_item = bool(order_line.combo_item_id or kwargs.get("combo_item_id"))
 
         # Update new_qty to respect the minimum quantity constraint
-        new_qty = max(
-            new_qty, self._get_remaining_minimum_qty(product, exclude_line=order_line, uom=uom)
-        )
+        if not is_combo_item:
+            new_qty = max(
+                new_qty, self._get_remaining_minimum_qty(product, exclude_line=order_line, uom=uom)
+            )
 
         if product.is_storable and not product.allow_out_of_stock_order:
             product_qty_in_cart, available_qty = self._get_cart_and_free_qty(product)
@@ -722,7 +726,7 @@ class SaleOrder(models.Model):
             available_qty = product_uom._compute_quantity(available_qty, uom, round=False)
             available_qty = float_round(available_qty, precision_digits=0, rounding_method="DOWN")
 
-            if product.minimum_quantity:
+            if product.minimum_quantity and not is_combo_item:
                 min_qty = self._get_remaining_minimum_qty(
                     product, exclude_line=self._get_common_product_lines(product.id), uom=uom
                 )

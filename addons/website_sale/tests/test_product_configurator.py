@@ -341,6 +341,43 @@ class TestWebsiteSaleProductConfigurator(HttpCase, WebsiteSaleCommon):
         self.assertNotIn("products", configurator_values)
         self.assertNotIn("optional_products", configurator_values)
 
+    def test_product_configurator_minimum_quantity(self):
+        """The configurator's quantity accounts for the remaining minimum quantity."""
+        self._enable_uom()
+        self.product.write({
+            "minimum_quantity": 8,  # The cart already contains 5 units
+            "uom_ids": [Command.link(self.uom_dozen.id)],
+        })
+        # Optional products make the configurator open on quick add.
+        self.product.optional_product_ids = self.service_product.product_tmpl_id
+
+        def get_configurator_values(**request_kwargs):
+            with self.mock_request(**request_kwargs):
+                values = self.pc_controller.website_sale_product_configurator_get_values(
+                    product_template_id=self.product.product_tmpl_id.id,
+                    quantity=1,
+                    currency_id=self.currency.id,
+                    so_date="2000-01-01",
+                    pricelist_id=None,
+                )
+            return values["products"][0]
+
+        values = get_configurator_values()
+        self.assertEqual((values["quantity"], values["minimum_qty"]), (8, 8))
+        values = get_configurator_values(sale_order_id=self.cart.id)
+        self.assertEqual((values["quantity"], values["minimum_qty"]), (3, 3))
+
+        with self.mock_request(sale_order_id=self.cart.id):
+            values = self.pc_controller.website_sale_product_configurator_update_combination(
+                product_template_id=self.product.product_tmpl_id.id,
+                ptav_ids=[],
+                quantity=3,
+                currency_id=self.currency.id,
+                so_date="2000-01-01",
+                product_uom_id=self.uom_dozen.id,
+            )
+        self.assertEqual(values["minimum_qty"], 1, "3 remaining units round up to 1 dozen")
+
     def test_product_configurator_extra_price_taxes(self):
         """Test that the product configurator applies taxes to PTAV extra prices."""
         self.website.show_line_subtotals_tax_selection = "tax_included"
