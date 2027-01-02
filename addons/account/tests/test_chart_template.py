@@ -841,6 +841,23 @@ class TestChartTemplate(AccountTestInvoicingCommon):
         self.assertEqual(company.chart_template, 'test')
         self.assertEqual(branch.chart_template, 'test')
 
+    def test_vat_disabled_before_chart(self):
+        company = self.env['res.company'].create({
+            'name': "Not subject to VAT",
+            'country_id': self.env.ref('base.lu').id,
+        })
+        self.env.user.company_ids += company
+        company.vat_disabled = True
+        self._use_chart_template(company)
+
+        sale_taxes = self.env['account.tax'].with_context(active_test=False).search([
+            ('company_id', '=', company.id),
+            ('type_tax_use', '=', 'sale'),
+        ])
+        self.assertTrue(sale_taxes)
+        self.assertFalse(sale_taxes.filtered('active'))
+        self.assertFalse(company.account_sale_tax_id)
+
     def test_change_coa(self):
         def _get_chart_template_mapping(self, get_all=False):
             return {'other_test': {
