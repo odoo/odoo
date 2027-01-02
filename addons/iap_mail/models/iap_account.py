@@ -35,4 +35,6 @@ class IapAccount(models.Model):
             'type': 'no_credit',
             'get_credits_url': self.env['iap.account'].get_credits_url(service_name),
         }
-        self.env.user._bus_send("iap_notification", params)
+        with self.pool.cursor() as cr:
+            env = api.Environment(cr, self.env.user.id, {})
+            env['res.users'].browse(self.env.user.id)._bus_send("iap_notification", params)
