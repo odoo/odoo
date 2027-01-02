@@ -1472,3 +1472,15 @@ class TestAccountBankStatementLine(AccountTestInvoicingCommon):
 
         transaction = self.create_bank_transaction(1, '2020-01-10', journal=self.bank_journal_1)
         assert transaction.date == transaction.move_id.date == fields.Date.from_string('2020-01-10')
+
+    def test_statement_line_with_cash_suspense_and_changed_default_account(self):
+        ''' Ensure a suspense line is not treated as a liquidity line after changing the journal's default account. '''
+        statement_line = self.create_bank_transaction(100.0, '2020-01-10', journal=self.bank_journal_3)
+        self.bank_journal_3.suspense_account_id.account_type = 'asset_cash'
+        self.bank_journal_3.default_account_id = self.bank_journal_2.default_account_id
+
+        statement_line.partner_id = self.partner_a
+        self.assertRecordValues(statement_line.line_ids.sorted('balance'), [
+            {'account_id': self.bank_journal_3.suspense_account_id.id, 'partner_id': self.partner_a.id},
+            {'account_id': self.bank_journal_2.default_account_id.id, 'partner_id': self.partner_a.id},
+        ])
