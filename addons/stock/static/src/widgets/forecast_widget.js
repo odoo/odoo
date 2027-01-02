@@ -50,8 +50,11 @@ export class ForecastWidgetField extends FloatField {
         return parseFloat(formatFloat(this.props.record.data.product_qty, this.options));
     }
 
-    get willBeFulfilled() {
-        return this.forecastAvailability >= this.productQty;
+
+    get forecastStatus() {
+        if (this.forecastAvailability <= 0) return "unavailable";
+        if (this.forecastExpectedDate) return this.forecastIsLate ? "late" : "expected";
+        return "available";
     }
 
     //--------------------------------------------------------------------------
@@ -81,14 +84,13 @@ export class ForecastWidgetField extends FloatField {
     }
 
     get decoration() {
-        if (!this.forecastExpectedDate && this.willBeFulfilled){
-            return "text-bg-success"
-        } else if (this.forecastExpectedDate && this.willBeFulfilled){
-            return this.forecastIsLate ? 'text-bg-danger' : 'text-bg-warning'
-        } else {
-            return 'text-bg-danger'
+        switch (this.forecastStatus) {
+            case "available": return "text-bg-success";
+            case "partial":   return "text-bg-warning";
+            case "expected":  return "text-bg-warning";
+            case "late":      return "text-bg-danger";
+            default:          return "text-bg-danger";
         }
-
     }
 }
 

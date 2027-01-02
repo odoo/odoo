@@ -413,7 +413,7 @@
                                             widget="description_picking_text"
                                         />
                                     </column>
-                                    <field name="forecast_availability" string="" widget="forecast_widget"
+                                    <field name="forecast_availability" string="" widget="forecast_picking_widget"
                                            column_invisible="parent.state in ('cancel', 'done') or parent.picking_type_code not in ['internal', 'outgoing']"/>
                                     <field name="packaging_uom_qty" optional="hide" groups="uom.group_uom"/>
                                     <field name="packaging_uom_id" optional="hide" groups="uom.group_uom"/>
