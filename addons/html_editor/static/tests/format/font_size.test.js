@@ -265,11 +265,11 @@ test("should apply font size on non breaking space", async () => {
 });
 
 test("change font size on a collapsed cursor inside an existing size", async () => {
-    const { editor, el } = await setupEditor(`<p><span style="font-size: 14px;">ab[]cd</span></p>`);
+    const { editor, el } = await setupEditor(`<p><span style="font-size: 18px;">ab[]cd</span></p>`);
     setFontSize("36px")(editor);
     await insertText(editor, "x");
     expect(getContent(el)).toBe(
-        `<p><span style="font-size: 14px;">ab</span><span style="font-size: 36px;">x[]</span><span style="font-size: 14px;">cd</span></p>`
+        `<p><span style="font-size: 18px;">ab</span><span style="font-size: 36px;">x[]</span><span style="font-size: 18px;">cd</span></p>`
     );
 });
 

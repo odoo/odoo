@@ -219,7 +219,7 @@ export class FontTypePlugin extends Plugin {
         on_history_commit_undone_handlers: this.updateFontTypeSelectorParams.bind(this),
         on_history_commit_redone_handlers: this.updateFontTypeSelectorParams.bind(this),
         on_all_formats_removed_handlers: this.updateFontTypeSelectorParams.bind(this),
-        redundant_element_selectors: "strong, b, span[style*='font-weight: bolder']",
+        redundant_element_selectors: "strong, b, em, i, u, s, span[style*='font-weight: bolder']",
 
         /** Overrides */
         split_element_block_overrides: [

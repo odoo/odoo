@@ -60,6 +60,7 @@ export class FontFamilyPlugin extends Plugin {
                 removeStyle: (node) => removeStyle(node, "font-family"),
             },
         ],
+        redundant_element_selectors: "span[style*='font-family']",
         toolbar_items: [
             withSequence(15, {
                 id: "font-family",
