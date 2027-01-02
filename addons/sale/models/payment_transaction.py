@@ -160,24 +160,22 @@ class PaymentTransaction(models.Model):
         #   * logged in users receive the invoice
         #   * the mail and notifications are not sent by the public user
         for tx in self.with_user(SUPERUSER_ID):
-            tx = tx.with_company(tx.company_id).with_context(company_id=tx.company_id.id)
-            invoice_to_send = tx.invoice_ids.filtered(
+            tx_with_company = tx.with_company(tx.company_id).with_context(
+                company_id=tx.company_id.id
+            )
+            invoice_to_send = tx_with_company.invoice_ids.filtered(
                 lambda i: not i.is_move_sent and i.state == "posted" and i._is_ready_to_be_sent()
             )
-
-            send_context = {"allow_raising": False, "allow_fallback_pdf": True}
-            default_template_param = (
-                self
-                .env["ir.config_parameter"]
-                .sudo()
-                .get_int("sale.default_invoice_email_template")
+            invoices_by_template = invoice_to_send.grouped(
+                lambda move: move._get_auto_invoice_mail_template()
             )
-            if default_template_param:
-                mail_template = self.env["mail.template"].sudo().browse(default_template_param)
-                if mail_template.exists():
+            for mail_template, invoices in invoices_by_template.items():
+                send_context = {"allow_raising": False, "allow_fallback_pdf": True}
+                if mail_template:
                     send_context["mail_template"] = mail_template
-
-            tx.env['account.move.send']._generate_and_send_invoices_post_commit(invoice_to_send, **send_context)
+                tx_with_company.env["account.move.send"]._generate_and_send_invoices_post_commit(
+                    invoices, **send_context
+                )
 
     def _cron_send_invoice(self):
         """Send invoices that where not ready to be send directly after posting."""
@@ -202,9 +200,11 @@ class PaymentTransaction(models.Model):
 
     def _invoice_sale_orders(self):
         for tx in self.filtered(lambda tx: tx.sale_order_ids):
-            tx = tx.with_company(tx.company_id)
+            tx_with_company = tx.with_company(tx.company_id)
 
-            confirmed_orders = tx.sale_order_ids.filtered(lambda so: so.state == "sale")
+            confirmed_orders = tx_with_company.sale_order_ids.filtered(
+                lambda so: so.state == "sale"
+            )
             if confirmed_orders:
                 # Filter orders between those fully paid and those partially paid.
                 fully_paid_orders = confirmed_orders.filtered(lambda so: so._is_paid())
@@ -212,7 +212,7 @@ class PaymentTransaction(models.Model):
                 # Create a down payment invoice for partially paid orders
                 downpayment_invoices = (
                     (confirmed_orders - fully_paid_orders)
-                    .with_context(downpayment_fixed_amount=tx.amount)
+                    .with_context(downpayment_fixed_amount=tx_with_company.amount)
                     ._generate_downpayment_invoices()
                 )
 
@@ -228,7 +228,7 @@ class PaymentTransaction(models.Model):
                 for invoice in invoices:
                     invoice._portal_ensure_token()
                 if invoices:
-                    tx.invoice_ids = [Command.set(invoices.ids)]
+                    tx_with_company.invoice_ids = [Command.set(invoices.ids)]
 
         self.env.flush_all()
 

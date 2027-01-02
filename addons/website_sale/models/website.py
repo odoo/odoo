@@ -294,6 +294,12 @@ class Website(models.Model):
         domain=[("model", "=", "sale.order")],
         default=_default_confirmation_email_template,
     )
+    invoice_mail_template_id = fields.Many2one(
+        string="Invoice Email Template",
+        comodel_name="mail.template",
+        domain=[("model", "=", "account.move")],
+        help="Leave empty to use the default global invoice email template.",
+    )
     restricted_uom_ids = fields.Many2many(string="Restrict Packagings", comodel_name="uom.uom")
     journal_id = fields.Many2one(
         string="Default Website Journal",

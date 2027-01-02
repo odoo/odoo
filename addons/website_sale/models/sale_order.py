@@ -1016,6 +1016,9 @@ class SaleOrder(models.Model):
         res["website_id"] = self.website_id.id
         return res
 
+    def _get_invoice_grouping_keys(self):
+        return super()._get_invoice_grouping_keys() + ["website_id"]
+
     def _cart_recovery_email_send(self):
         """Send the cart recovery email on the current recordset,
         making sure that the portal token exists to avoid broken links, and marking the email as
@@ -1410,7 +1413,9 @@ class SaleOrder(models.Model):
         """Whether the commitment date is still up to date with the carrier constraints."""
         self.ensure_one()
         allowed_commitment_dates = (
-            self.commitment_date and self.carrier_id and self.carrier_id._get_delivery_estimate_dates(order=self)
+            self.commitment_date
+            and self.carrier_id
+            and self.carrier_id._get_delivery_estimate_dates(order=self)
         ) or []
         if (
             not allowed_commitment_dates  # No allowed date means any date is acceptable.
@@ -1481,9 +1486,18 @@ class SaleOrder(models.Model):
             "to_confirm": 0,
             "to_invoice": 0,
             "cards": {
-                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
-                "to_fulfill": {"label": self.env._("To Fulfill"), "title": self.env._("Orders to Fulfill")},
-                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
+                "to_confirm": {
+                    "label": self.env._("To Confirm"),
+                    "title": self.env._("Orders to Confirm"),
+                },
+                "to_fulfill": {
+                    "label": self.env._("To Fulfill"),
+                    "title": self.env._("Orders to Fulfill"),
+                },
+                "to_invoice": {
+                    "label": self.env._("To Invoice"),
+                    "title": self.env._("Orders to Invoice"),
+                },
                 "visitors": {"label": self.env._("Visitors")},
                 "orders": {"label": self.env._("Orders")},
                 "sales": {"label": self.env._("Sales")},
@@ -1518,7 +1532,7 @@ class SaleOrder(models.Model):
 
         self._fill_dashboard_gains(dashboard_data, current_period_totals, previous_period_totals)
         dashboard_data["sales"]["total"] = format_amount(
-            self.env, dashboard_data["sales"]["total"], self.env.company.currency_id,
+            self.env, dashboard_data["sales"]["total"], self.env.company.currency_id
         )
 
         dashboard_data.update({
@@ -1667,8 +1681,8 @@ class SaleOrder(models.Model):
         return result
 
     def _get_order_history_domain(self) -> Domain:
-        """Return the domain of the confirmed orders of the current user on the current website, from
-        which the order history is built.
+        """Return the domain of the confirmed orders of the current user on the current website,
+        from which the order history is built.
 
         :rtype: Domain
         """
@@ -1690,9 +1704,7 @@ class SaleOrder(models.Model):
         if self.env.website.is_public_user():
             return False
         return bool(
-            self.env["sale.order"]
-            .sudo()
-            .search_count(self._get_order_history_domain(), limit=1),
+            self.env["sale.order"].sudo().search_count(self._get_order_history_domain(), limit=1)
         )
 
     def _get_order_history_data(self) -> dict:
