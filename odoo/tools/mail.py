@@ -89,9 +89,17 @@ unsafe_attrs = ('data-tooltip-template', 'data-tooltip-info')
 
 defs.link_attrs |= {'xlink:href'}
 
+# MathML presentation elements (e.g. formulas generated from LaTeX)
+MATHML_TAGS = frozenset(
+    ['math', 'mrow', 'mi', 'mn', 'mo', 'mtext', 'mspace', 'msup', 'msub', 'msubsup', 'mfrac', 'msqrt',
+    'mroot', 'mover', 'munder', 'munderover', 'mtable', 'mtr', 'mtd',
+    'mstyle', 'mpadded', 'mphantom', 'menclose', 'mfenced', 'mmultiscripts',
+    'mprescripts', 'none']
+)
+
 SANITIZE_TAGS = {
     # allow new semantic HTML5 tags
-    'allow_tags': defs.tags | frozenset('article bdi section header footer hgroup nav aside figure main'.split() + [etree.Comment]),
+    'allow_tags': defs.tags | MATHML_TAGS | frozenset(['article', 'bdi', 'section', 'header', 'footer', 'hgroup', 'nav', 'aside', 'figure', 'main'] + [etree.Comment]),
     'kill_tags': ['base', 'embed', 'frame', 'head', 'iframe', 'link', 'meta',
                   'noscript', 'object', 'script', 'style', 'title'],
     'remove_tags': ['html', 'body'],
