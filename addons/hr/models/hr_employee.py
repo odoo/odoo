@@ -190,7 +190,7 @@ class HrEmployee(models.Model):
     lang = fields.Selection(selection=_lang_get, string="Lang", groups="hr.group_hr_user")
     place_of_birth = fields.Char('Place of Birth', groups="hr.group_hr_user", tracking=True)
     country_of_birth = fields.Many2one('res.country', string="Country of Birth", groups="hr.group_hr_user", tracking=True)
-    birthday = fields.Date('Birthday', groups="hr.group_hr_user", tracking=True)
+    birthday = fields.Date('Birthdate', groups="hr.group_hr_user", tracking=True)
     sex = fields.Selection([
         ('male', 'Male'),
         ('female', 'Female'),

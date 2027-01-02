@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="hr_holidays.TimeOffCalendarSidePanel" t-inherit="web.CalendarSidePanel" t-inherit-mode="primary">
+        <xpath expr="//DatePicker" position="before">
+            <div t-if="this.showDashboard" class="o_timeoff_side_panel_banner d-flex flex-column gap-3 px-3">
+                <BannerRenderer t-if="this.env.model.isReady() and this.hasTimeOffCards"
+                                archInfo="this.env.config.bannerArchInfo" bannerModel="this.env.bannerModel"/>
+                <button t-if="this.props.model.canCreate" type="button" class="btn btn-secondary w-100" t-on-click="() => this.props.newAllocationRequest()">
+                    Allocation Request
+                </button>
+            </div>
+        </xpath>
         <xpath expr="//div[hasclass('o_calendar_sidepanel_content')]" position="inside">
             <div class="o_calendar_filter mt-4">
                 <h5>Legend</h5>

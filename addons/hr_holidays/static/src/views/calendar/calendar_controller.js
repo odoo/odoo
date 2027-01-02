@@ -108,6 +108,10 @@ export class TimeOffCalendarController extends CalendarController {
         });
     }
 
+    get sidePanelProps() {
+        return { ...super.sidePanelProps, newAllocationRequest: this.newAllocationRequest.bind(this) };
+    }
+
     _deleteRecord(resId, canCancel) {
         if (!canCancel) {
             this.displayDialog(ConfirmationDialog, {

@@ -2,18 +2,23 @@ import { CalendarSidePanel } from "@web/views/calendar/calendar_side_panel/calen
 import { serializeDate, serializeDateTime } from "@web/core/l10n/dates";
 import { Cache } from "@web/core/utils/cache";
 import { useAsyncComputed, useService } from "@web/core/utils/hooks";
-import { computed } from "@odoo/owl";
+import { computed, useProps } from "@odoo/owl";
+import { useSubEnv } from "@web/owl2/utils";
+import { BannerRenderer } from "@web/views/banner/banner_renderer";
 
 export class TimeOffCalendarSidePanel extends CalendarSidePanel {
     static components = {
         ...CalendarSidePanel.components,
+        BannerRenderer,
     };
     static template = "hr_holidays.TimeOffCalendarSidePanel";
+    props = useProps(["model", "editRecord", "initialFolded", "onToggle", "inBottomSheet", "newAllocationRequest"]);
 
     setup() {
         super.setup();
 
         this.orm = useService("orm");
+        useSubEnv({ inTimeOffSidePanel: true });
         this.getFormattedDateSpan = function getFormattedDateSpan(start, end) {
             const n = "numeric";
             const s = "short";
@@ -44,6 +49,15 @@ export class TimeOffCalendarSidePanel extends CalendarSidePanel {
         this.mandatoryDays = computed(() =>
             this._mapIsoToDatetimes(this.specialDays().mandatoryDays || [])
         );
+    }
+
+    get showDashboard() {
+        return Boolean(this.env.bannerModel) && !this.uiService.isSmall && !this.props.inBottomSheet;
+    }
+
+    get hasTimeOffCards() {
+        const { allocation_data, allocations_number } = this.env.bannerModel.data;
+        return Boolean(allocation_data?.length || allocations_number);
     }
 
     _mapIsoToDatetimes(days) {
