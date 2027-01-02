@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_statement" inherit_id="account.report_statement">
+        <xpath expr="//span[@t-out='line.account_number or line.partner_bank_id.account_number']" position="before">
+            <t t-set="l10n_au_bsb" t-value="(not line.account_number or line.account_number == line.partner_bank_id.account_number) and line.partner_bank_id._get_clearing_number('AU')"/>
+        </xpath>
+        <xpath expr="//span[@t-out='line.account_number or line.partner_bank_id.account_number']" position="attributes">
+            <attribute name="t-out">(l10n_au_bsb + ' - ' if l10n_au_bsb else '') + (line.account_number or line.partner_bank_id.account_number)</attribute>
+        </xpath>
+    </template>
+</odoo>
