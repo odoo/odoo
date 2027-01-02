@@ -110,10 +110,12 @@ class AccountReport(models.Model):
         selection=[
             ('this_year', "This Year"),
             ('this_quarter', "This Quarter"),
+            ('this_half_year', "This Half-Year"),
             ('this_month', "This Month"),
             ('today', "Today"),
             ('previous_month', "Last Month"),
             ('previous_quarter', "Last Quarter"),
+            ('previous_half_year', "Last Half-Year"),
             ('previous_year', "Last Year"),
             ('this_return_period', "This Return Period"),
             ('previous_return_period', "Last Return Period"),

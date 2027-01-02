@@ -13,6 +13,7 @@
                         <group>
                             <field name="name" help="Permanent Account Number"/>
                             <field name="type"/>
+                            <field name="legal_name"/>
                             <field name="partner_ids" widget="many2many_tags_avatar" options="{'no_create': True}"/>
                             <field name="tds_deduction" required="1"/>
                             <field name="tds_certificate"
@@ -37,9 +38,31 @@
         <field name="arch" type="xml">
             <list string="PAN Entity">
                 <field name="name"/>
+                <field name="legal_name"/>
                 <field name="type"/>
+                <field name="msme_type" optional="show"/>
+                <field name="msme_number" optional="hidden"/>
                 <field name="partner_ids" widget="many2many_tags_avatar" options="{'no_create': True}"/>
             </list>
+        </field>
+    </record>
+
+    <record id="l10n_in_pan_entity_view_search" model="ir.ui.view">
+        <field name="name">l10n_in.pan.entity.view.search</field>
+        <field name="model">l10n_in.pan.entity</field>
+        <field name="arch" type="xml">
+            <search string="PAN Entity">
+                <field name="name"/>
+                <field name="legal_name"/>
+                <field name="partner_ids"/>
+                <field name="msme_number"/>
+                <filter string="Missing Name as per PAN" name="missing_legal_name" domain="[('legal_name', '=', False)]"/>
+                <separator/>
+                <group>
+                    <filter string="Type" name="group_by_type" context="{'group_by': 'type'}"/>
+                    <filter string="MSME Type" name="group_by_msme_type" context="{'group_by': 'msme_type'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
