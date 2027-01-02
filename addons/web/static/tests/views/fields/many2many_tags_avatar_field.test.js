@@ -342,6 +342,34 @@ test("widget many2many_tags_avatar add/remove tags in kanban view", async () => 
     expect.verifySteps(["web_save: 4-1", "web_save: 3-1"]);
 });
 
+test("widget many2many_tags_avatar: the popover updates the selected records", async () => {
+    await mountView({
+        type: "kanban",
+        resModel: "turtle",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="name"/>
+                        <footer>
+                            <field name="partner_ids" widget="many2many_tags_avatar"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+    await contains(".o_kanban_record:eq(0) .o_quick_assign", { visible: false }).click();
+    expect(".o_popover .dropdown-item.o-navigable").not.toHaveCount(0);
+    expect(".o_popover .dropdown-item.selected").toHaveCount(0);
+
+    await contains(".o_popover .o-autocomplete--dropdown-item:eq(0)").click();
+    expect(".o_popover .dropdown-item:eq(0)").toHaveClass("selected");
+    expect(".o_popover .dropdown-item.selected").toHaveCount(1);
+
+    await contains(".o_popover .o_tag .o_delete", { visible: false }).click();
+    expect(".o_popover .dropdown-item.selected").toHaveCount(0);
+});
+
 test("widget many2many_tags_avatar delete tag", async () => {
     await mountView({
         type: "form",

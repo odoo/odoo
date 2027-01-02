@@ -204,6 +204,7 @@ export const many2XAutocompleteProps = {
     fieldString: t.string(),
     getDomain: t.function(),
     id: t.string().optional(),
+    isRecordSelected: t.function().optional(() => () => false),
     isToMany: t.boolean().optional(),
     menuClass: t.string().optional(),
     nameCreateField: t.string().optional("name"),
@@ -547,6 +548,7 @@ export class Many2XAutocomplete extends Component {
             label: label
                 ? highlightText(request, odoomark(label), "text-primary fw-bold")
                 : _t("Unnamed"),
+            isSelected: () => this.props.isRecordSelected(record),
             onSelect: () => this.props.update([record]),
         };
     }

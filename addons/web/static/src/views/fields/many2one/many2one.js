@@ -151,6 +151,7 @@ export class Many2One extends Component {
             fieldString: this.props.string,
             getDomain: this.props.domain,
             id: this.props.id,
+            isRecordSelected: (record) => record.id === this.props.value?.id,
             menuClass: this.props.menuClass,
             nameCreateField: this.props.nameCreateField,
             otherSources: this.props.otherSources,

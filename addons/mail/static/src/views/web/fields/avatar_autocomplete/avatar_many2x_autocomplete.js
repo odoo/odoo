@@ -23,8 +23,7 @@ export class Many2XAvatarUserAutocomplete extends Many2XAutocomplete {
                         ? _t(`Invite "%s"`, request)
                         : _t("Invite teammates via email");
                     return {
-                        cssClass:
-                            "o_m2o_dropdown_option o_m2o_dropdown_option_create text-indent-3",
+                        cssClass: "o_m2o_dropdown_option o_m2o_dropdown_option_create",
                         label: label,
                         data: { slotName: "inviteTeammates", label: label },
                         onSelect: () => this.slowCreate(request),
