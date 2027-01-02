@@ -75,12 +75,8 @@
             a mistake in current Bootstrap version: it has no effect since the
             "form-text" class already enforces the default "small" behavior of
             Bootstrap. In master, remove "small" on all of these.
-
-            TODO changing "font style" (tag) should also be disabled on those
-            form descriptions as the behavior is kinda weird (but it mainly does
-            not make sense to try and change it over there anyway).
         -->
-        <span t-if="default_description" class="s_website_form_field_description small form-text text-muted" contenteditable="true" t-att-data-description-mark="descriptionRequiredMark">
+        <span t-if="default_description" class="s_website_form_field_description o_not_translate_inline small form-text text-muted" t-att-data-description-mark="descriptionRequiredMark">
             <t t-call="{{default_description}}"/>
         </span>
     </t>
