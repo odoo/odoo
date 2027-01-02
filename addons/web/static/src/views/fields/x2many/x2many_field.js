@@ -283,7 +283,7 @@ export class X2ManyField extends Component {
     }
 
     getFormActionContext() {
-        return this.props.context;
+        return this.props.getContext();
     }
 
     async onAdd({ context, editable } = {}) {
