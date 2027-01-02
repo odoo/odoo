@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="controller_decision_form" model="ir.ui.view">
+    <field name="name">portauth.decision.controller.form</field>
+    <field name="model">portauth.decision</field>
+    <field name="inherit_id" ref="portauth_odoo.decision_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//form/sheet" position="before">
+        <header>
+          <button name="action_begin_controller_resolution" string="Resolve as Controller" type="object" class="btn-primary" groups="portauth_odoo.group_portauth_controller" invisible="verdict != 'deny' or operation not in ('vendor_payment:register', 'purchase_order:write_line')"/>
+          <button name="action_export_audit_package" string="Export auditor checklist" type="object" groups="portauth_odoo.group_portauth_auditor"/>
+        </header>
+      </xpath>
+      <xpath expr="//notebook/page[1]" position="before">
+        <page string="Credential chain">
+          <div class="alert alert-warning" role="alert">Signed credentials are sensitive authorization evidence. This page and its export are limited to audit-role users.</div>
+          <field name="chain_pretty_json" nolabel="1"/>
+        </page>
+      </xpath>
+      <xpath expr="//notebook" position="inside">
+        <page string="Controller resolutions"><field name="resolution_ids" readonly="1"/></page>
+        <page string="Procurement follow-up"><field name="procurement_resolution_ids" readonly="1"/></page>
+      </xpath>
+    </field>
+  </record>
+
+  <record id="controller_procurement_resolution_list" model="ir.ui.view">
+    <field name="name">portauth.controller.procurement.resolution.list</field>
+    <field name="model">portauth.controller.procurement.resolution</field>
+    <field name="arch" type="xml">
+      <list create="0" edit="0" delete="0" decoration-success="state == 'completed'">
+        <field name="create_date"/><field name="refusal_id"/><field name="controller_id"/>
+        <field name="purchase_line_id"/><field name="state" widget="badge"/><field name="completed_at"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="controller_purchase_order_price_form" model="ir.ui.view">
+    <field name="name">purchase.order.controller.resolution.price</field>
+    <field name="model">purchase.order</field>
+    <field name="inherit_id" ref="purchase.purchase_order_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+        <attribute name="readonly">state != 'draft' or portauth_has_posted_bill</attribute>
+      </xpath>
+      <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="attributes">
+        <attribute name="readonly">state != 'draft' or portauth_has_posted_bill</attribute>
+      </xpath>
+      <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="before">
+        <field name="state" column_invisible="True"/>
+        <field name="portauth_has_posted_bill" column_invisible="True"/>
+      </xpath>
+      <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="before">
+        <field name="state" invisible="1"/>
+        <field name="portauth_has_posted_bill" invisible="1"/>
+      </xpath>
+    </field>
+  </record>
+
+  <record id="controller_procurement_resolution_form" model="ir.ui.view">
+    <field name="name">portauth.controller.procurement.resolution.form</field>
+    <field name="model">portauth.controller.procurement.resolution</field>
+    <field name="arch" type="xml">
+      <form create="0" delete="0">
+        <header>
+          <button name="action_open_purchase_order" string="Open purchase order" type="object" class="btn-primary" invisible="state != 'pending'"/>
+          <button name="action_complete" string="Link my change to the refusal" type="object" class="btn-primary" invisible="state != 'pending'" confirm="Confirm that you changed this order under your own Controller login?"/>
+          <field name="state" widget="statusbar" statusbar_visible="pending,completed"/>
+        </header>
+        <sheet>
+          <div class="alert alert-info" role="alert" invisible="state != 'pending'">
+            <strong>Human follow-up:</strong> the agent's refusal remains unchanged. For this keyboard UAT, open the draft purchase order and click <strong>Edit</strong>. In the Products tab, change its product to <strong>Ergonomic keyboard</strong>, set <strong>Unit Price</strong> to <strong>$52.45</strong>, and keep the quantity at 100. Save the order under your own Controller login, return here, then link your change. This uses your normal Odoo purchasing access; it does not approve the agent's refused request.
+          </div>
+          <div class="alert alert-success" role="alert" invisible="state != 'completed'">
+            The order change is attributed to this Controller and linked to the refused agent action.
+          </div>
+          <div class="alert alert-warning" role="alert">
+            This workflow uses ordinary Odoo purchasing permissions. It does not approve the agent's denied request or change its credential.
+          </div>
+          <group>
+            <field name="refusal_id"/><field name="controller_id"/><field name="purchase_line_id"/>
+            <field name="reason" readonly="state != 'pending'"/><field name="completed_at"/>
+            <field name="resulting_product_id"/><field name="resulting_unit_price"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="controller_resolution_list" model="ir.ui.view">
+    <field name="name">portauth.controller.resolution.list</field>
+    <field name="model">portauth.controller.resolution</field>
+    <field name="arch" type="xml">
+      <list create="0" edit="0" delete="0" decoration-success="state == 'completed'">
+        <field name="create_date"/><field name="refusal_id"/><field name="controller_id"/>
+        <field name="bill_id"/><field name="payment_id"/><field name="state" widget="badge"/><field name="completed_at"/>
+      </list>
+    </field>
+  </record>
+  <record id="controller_resolution_form" model="ir.ui.view">
+    <field name="name">portauth.controller.resolution.form</field>
+    <field name="model">portauth.controller.resolution</field>
+    <field name="arch" type="xml">
+      <form create="0" delete="0">
+        <header>
+          <button name="action_open_bill" string="Open bill (then Register Payment)" type="object" class="btn-primary" invisible="state != 'pending'"/>
+          <button name="action_complete" string="Complete and link payment" type="object" class="btn-primary" invisible="state != 'pending'" confirm="Confirm that you created this payment under your own login and that it is reconciled to the bill?"/>
+          <field name="state" widget="statusbar" statusbar_visible="pending,completed"/>
+        </header>
+        <sheet>
+          <div class="alert alert-info" role="alert" invisible="state != 'pending'">
+            <strong>Human follow-up:</strong> this does not approve or change the agent denial. Open the vendor bill, create a payment through Odoo's normal workflow under your own login, return here, select that payment, and complete the link.
+          </div>
+          <div class="alert alert-success" role="alert" invisible="state != 'completed'">The payment is linked to the original refusal. The export records the Controller identity, payment creator, bill, and completion time.</div>
+          <group>
+            <field name="refusal_id"/><field name="controller_id"/><field name="bill_id"/>
+            <field name="payment_id" readonly="state != 'pending'"/>
+            <field name="reason" readonly="state != 'pending'"/><field name="completed_at"/>
+          </group>
+          <div class="alert alert-warning" role="alert">Completing this record does not bypass PortAuth for an agent. It documents a separately permitted human action through Odoo's normal accounting permissions.</div>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="controller_resolution_action" model="ir.actions.act_window">
+    <field name="name">Controller resolutions</field><field name="res_model">portauth.controller.resolution</field>
+    <field name="view_mode">list,form</field><field name="context">{'create': False, 'edit': False, 'delete': False}</field>
+  </record>
+  <record id="controller_procurement_resolution_action" model="ir.actions.act_window">
+    <field name="name">Controller procurement follow-ups</field>
+    <field name="res_model">portauth.controller.procurement.resolution</field>
+    <field name="view_mode">list,form</field>
+    <field name="context">{'create': False, 'edit': False, 'delete': False}</field>
+  </record>
+  <menuitem id="controller_resolution_menu" name="Controller resolutions" parent="portauth_menu"
+            action="controller_resolution_action" groups="portauth_odoo.group_portauth_controller" sequence="40"/>
+  <menuitem id="controller_procurement_resolution_menu" name="Procurement follow-ups" parent="portauth_menu"
+            action="controller_procurement_resolution_action" groups="portauth_odoo.group_portauth_controller" sequence="41"/>
+</odoo>
