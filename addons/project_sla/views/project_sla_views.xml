@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List -->
+    <record id="project_sla_view_list" model="ir.ui.view">
+        <field name="name">project.sla.list</field>
+        <field name="model">project.sla</field>
+        <field name="arch" type="xml">
+            <list string="SLA Policies">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="priority"/>
+                <field name="tag_ids" widget="many2many_tags"/>
+                <field name="first_response_hours" />
+                <field name="resolution_hours" />
+                <field name="calendar_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form -->
+    <record id="project_sla_view_form" model="ir.ui.view">
+        <field name="name">project.sla.form</field>
+        <field name="model">project.sla</field>
+        <field name="arch" type="xml">
+            <form string="SLA Policy">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g.High Priority SLA"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Apply To (Leave empty for any)">
+                            <field name="active" invisible="1"/>
+                            <field name="project_id"/>
+                            <field name="priority"/>
+                            <field name="tag_ids" widget="many2many_tags"/>
+                        </group>
+                        <group string="Targets &amp; Working Time">
+                            <field name="first_response_hours"/>
+                            <field name="resolution_hours"/>
+                            <field name="calendar_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="project_sla_action" model="ir.actions.act_window">
+        <field name="name">SLA Policies</field>
+        <field name="res_model">project.sla</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first SLA Policy
+            </p>
+            <p>
+                Define first-response and resolution time targets for your project tasks.
+            </p>
+        </field>
+    </record>
+
+
+    <menuitem id="menu_project_sla_policies"
+              name="SLA Policies"
+              parent="project.menu_project_config"
+              action="project_sla_action"
+              groups="project.group_project_manager"
+              sequence="25"/>
+</odoo>
