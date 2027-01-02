@@ -155,10 +155,11 @@ class SaleOrderLine(models.Model):
         delivered_qties = super()._prepare_qty_delivered()
 
         def _get_pos_delivered_qty(sale_line, pos_lines):
-            if all(picking.state == "done" for picking in pos_lines.order_id.picking_ids):
-                # Sum converted quantities from POS to sale order UoM
-                return sum(self._convert_qty(sale_line, pos_line.qty, "p2s") for pos_line in pos_lines)
-            return 0
+            # Sum converted quantities from POS to sale order UoM
+            return sum(
+                self._convert_qty(sale_line, pos_line.qty, "p2s") for pos_line in pos_lines
+                if all(picking.state == "done" for picking in pos_line.order_id.picking_ids)
+            )
 
         def line_filter(line):
             return line.order_id.state not in ["cancel", "draft"]

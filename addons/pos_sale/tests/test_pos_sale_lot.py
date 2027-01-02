@@ -2,7 +2,8 @@
 
 import odoo
 from odoo import fields
-from odoo.addons.point_of_sale.tests.common import CommonPosTest
+from odoo.fields import Command
+from odoo.addons.point_of_sale.tests.common import CommonPosTest, TestPoSCommon
 
 
 @odoo.tests.tagged('post_install', '-at_install')
@@ -131,3 +132,53 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.assertEqual(conv['product_uom_qty'], 2)
         lot_qty_sum = sum(conv.get('lot_qty_by_name', {}).values())
         self.assertEqual(lot_qty_sum, 2)
+
+
+@odoo.tests.tagged('post_install', '-at_install')
+class TestPoSSaleLotSettle(TestPoSCommon):
+    def test_settle_increased_so_lot_product(self):
+        """ Settle a SO in two PoS orders, the first PoS picking being validated before the
+        second order: once both PoS pickings are done, no SO picking should be left open.
+        """
+        self.config = self.basic_config
+        product = self.create_product('Lot Product', self.categ_basic, 1.0)
+        product.tracking = 'lot'
+        sale_order = self.env['sale.order'].sudo().create({
+            'partner_id': self.customer.id,
+            'order_line': [Command.create({'product_id': product.id, 'product_uom_qty': 100})],
+        })
+        sale_order.action_confirm()
+        so_line = sale_order.order_line
+        self.open_new_session()
+
+        def settle(qty):
+            self.env['pos.order'].sync_from_ui([self.create_ui_order_data([{
+                'product': product,
+                'quantity': qty,
+                'sale_order_origin_id': sale_order.id,
+                'sale_order_line_id': so_line.id,
+            }])])
+            return so_line.pos_order_line_ids.order_id.picking_ids.filtered(lambda p: p.state != 'done')
+
+        def validate(picking):
+            picking.move_ids.quantity = picking.move_ids.product_uom_qty
+            picking.button_validate()
+
+        pos_picking_1 = settle(100)
+        self.assertEqual(pos_picking_1.state, 'confirmed')
+        self.assertEqual(so_line.qty_delivered, 0)
+
+        lot = self.env['stock.lot'].create({'name': 'LOT1', 'product_id': product.id})
+        self.env['stock.quant']._update_available_quantity(product, pos_picking_1.location_id, 106, lot_id=lot)
+        validate(pos_picking_1)
+        self.assertEqual(pos_picking_1.state, 'done')
+        self.assertEqual(so_line.qty_delivered, 100)
+
+        so_line.product_uom_qty = 106
+        pos_picking_2 = settle(6)
+        self.assertEqual(pos_picking_2.state, 'confirmed')
+        self.assertEqual(so_line.qty_delivered, 100)
+
+        validate(pos_picking_2)
+        self.assertEqual(pos_picking_2.state, 'done')
+        self.assertEqual(so_line.qty_delivered, 106)
