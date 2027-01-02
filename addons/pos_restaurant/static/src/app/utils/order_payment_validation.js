@@ -2,6 +2,15 @@ import OrderPaymentValidation from "@point_of_sale/app/utils/order_payment_valid
 import { patch } from "@web/core/utils/patch";
 
 patch(OrderPaymentValidation.prototype, {
+    canValidateInBackground() {
+        const order = this.order;
+        const asksGuestCount =
+            this.pos.config.use_presets &&
+            order.preset_id?.use_guest &&
+            !order.isRefund &&
+            !order.uiState.guestSetted;
+        return !asksGuestCount && super.canValidateInBackground(...arguments);
+    },
     async validateOrder(isForceValidate) {
         await this.pos.ensureGuestCustomerCount(this.pos.getOrder());
         return await super.validateOrder(...arguments);

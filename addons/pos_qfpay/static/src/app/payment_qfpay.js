@@ -1,6 +1,5 @@
 import { _t } from "@web/core/l10n/translation";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 
 import { QFPay, QFPayError } from "./qfpay";
@@ -101,25 +100,8 @@ export class PaymentQFpay extends PaymentInterface {
         return response;
     }
 
-    async handleQFPayStatusResponse(data) {
+    async handleQFPayStatusResponse(data, line) {
         const response = data.response;
-        const line = this.pendingQFpayline;
-        let lineMismatch = false;
-        if (response.notify_type === "refund") {
-            lineMismatch =
-                !line ||
-                !line.pos_order_id.refunded_order_id.payment_ids.find(
-                    (l) => l.uuid === data.line_uuid
-                );
-        } else {
-            lineMismatch = !line || line.uuid !== data.line_uuid;
-        }
-        if (lineMismatch) {
-            console.warn(
-                "QFPay response received for a line that is not pending or does not match the current line."
-            );
-            return;
-        }
         const isPaymentSuccessful = response.status === "1";
         if (isPaymentSuccessful) {
             line.payment_ref_no = response.chnlsn;
@@ -139,12 +121,8 @@ export class PaymentQFpay extends PaymentInterface {
         if (resolver) {
             resolver(isPaymentSuccessful);
         } else {
-            line.handlePaymentResponse(isPaymentSuccessful);
+            this.handleLostPaymentResponse(line, isPaymentSuccessful);
         }
-    }
-
-    get pendingQFpayline() {
-        return this.pos.getPendingPaymentLine("qfpay");
     }
 
     get _isCreditCardPayment() {
@@ -154,10 +132,11 @@ export class PaymentQFpay extends PaymentInterface {
     }
 
     _showError(error) {
-        this.dialog.add(AlertDialog, {
-            title: _t("QFPay Error"),
-            body: error.message,
-        });
+        this.showPaymentError(error.message);
+    }
+
+    get paymentErrorTitle() {
+        return _t("QFPay Error");
     }
 }
 

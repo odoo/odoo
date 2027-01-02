@@ -1,8 +1,6 @@
 import { _t } from "@web/core/l10n/translation";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { serializeDateTime } from "@web/core/l10n/dates";
-import { offlineErrorHandler, handleRPCError } from "@point_of_sale/app/utils/error_handlers";
 import { registry } from "@web/core/registry";
 import { ConnectionLostError, RPCError } from "@web/core/network/rpc";
 
@@ -20,30 +18,28 @@ export class PaymentPineLabs extends PaymentInterface {
 
     async sendPaymentRequest(line) {
         await super.sendPaymentRequest(...arguments);
-        return this._processPineLabs();
-    }
-
-    pendingPineLabsPaymentLine() {
-        return this.pos.getPendingPaymentLine("pine_labs");
+        return this._processPineLabs(line);
     }
 
     async sendPaymentCancel(line) {
         await super.sendPaymentCancel(...arguments);
-        return this._pineLabsCancel();
+        return this._pineLabsCancel(line);
     }
 
-    _callPineLabs(data, action) {
+    _callPineLabs(data, action, line) {
         return this.pos.data
             .call("pos.payment.method", action, [[this.payment_method_id.id], data])
             .catch((error) => {
-                const line = this.pendingPineLabsPaymentLine();
-                if (line) {
-                    line.setPaymentStatus("force_done");
-                }
                 if (error instanceof ConnectionLostError) {
-                    offlineErrorHandler(this.env, error, error);
+                    line.setPaymentStatus("force_done");
+                    this.showPaymentError(
+                        _t(
+                            "Could not connect to the Odoo server, please check your internet connection and try again."
+                        ),
+                        { line }
+                    );
                 } else if (error instanceof RPCError) {
-                    handleRPCError(error, this.dialog);
+                    this.showPaymentError(error.data?.message || error.message, { line });
                 } else {
                     throw error;
                 }
@@ -53,38 +49,43 @@ export class PaymentPineLabs extends PaymentInterface {
     /**
      * Handles the response from Pine Labs for a make payment request.
      * @param {Object} response - The response received from Pine Labs.
+     * @param {Object} line - The payment line of the payment.
      * @returns {Promise<Object|boolean>} - Resolves when the payment confirmation process completes.
      */
-    async _makePaymentRequestHandler(response) {
-        const line = this.pendingPineLabsPaymentLine();
-        if (!response || response?.error) {
-            line.setPaymentStatus("retry");
-            this._showError(response?.error || _t("Pine Labs make payment request failed"));
+    async _makePaymentRequestHandler(response, line) {
+        if (!response || response.error) {
+            if (line.getPaymentStatus() !== "force_done") {
+                line.setPaymentStatus("retry");
+            }
+            if (response) {
+                this.showPaymentError(response.error, { line });
+            }
             return false;
         }
 
         line.setPaymentStatus("waitingCard");
         line.update({ pine_labs_plutus_transaction_ref: response.plutusTransactionReferenceID });
-        return await this._waitForPaymentToConfirm();
+        return await this._waitForPaymentToConfirm(line);
     }
     /**
      * Handles the response from Pine Labs for a payment status request.
      * @param {Object} response - The response received from Pine Labs.
+     * @param {Object} line - The payment line of the payment.
      * @param {Function} callBack - The function to call for retrying the status request.
      * @param {Function} resolve - The function to resolve the promise.
      * @param {Function} reject - The function to reject the promise.
      * @returns {Promise<Object|boolean>} - Resolves with the response object on success, otherwise `false`.
      */
-    _paymentStatusRequestHandler(response, callBack, resolve, reject) {
-        const line = this.pos.getOrder().getSelectedPaymentline();
-
-        if (!response || response?.error) {
-            const status = response ? "retry" : "force_done";
-            line.setPaymentStatus(status);
-            this._showError(response?.error || _t("Pine Labs get payment status request failed"));
-            if (response) {
-                return resolve(false);
+    _paymentStatusRequestHandler(response, line, callBack, resolve, reject) {
+        if (!response || response.error) {
+            if (line.getPaymentStatus() !== "force_done") {
+                line.setPaymentStatus("retry");
             }
+            this._removePaymentHandler();
+            if (response) {
+                this.showPaymentError(response.error, { line });
+            }
+            return resolve(false);
         }
         const resultStatus = response?.status;
         if (resultStatus === "TXN UPLOADED") {
@@ -95,7 +96,10 @@ export class PaymentPineLabs extends PaymentInterface {
             response?.plutusTransactionReferenceID !==
                 parseInt(line.pine_labs_plutus_transaction_ref)
         ) {
-            response.error = _t("Reference number mismatched");
+            line.setPaymentStatus("retry");
+            this.showPaymentError(_t("Reference number mismatched"), { line });
+            this._removePaymentHandler();
+            return resolve(false);
         } else if (resultStatus === "TXN APPROVED") {
             const data = response.data;
             line.update({
@@ -118,15 +122,17 @@ export class PaymentPineLabs extends PaymentInterface {
     /**
      * Handles the response from Pine Labs for a payment cancellation request.
      * @param {Object} response - The response received from Pine Labs.
+     * @param {Object} line - The payment line of the payment.
      * @returns {boolean} - Returns `true` if a notification is processed, otherwise `false`.
      */
-    _paymentCancelRequestHandler(response) {
-        const line = this.pendingPineLabsPaymentLine();
-        if (!response || response?.error) {
-            this._showError(response?.error || _t("Pine Labs payment cancellation request failed"));
+    _paymentCancelRequestHandler(response, line) {
+        if (!response || response.error) {
+            if (response) {
+                this.showPaymentError(response.error, { line });
+            }
             return false;
         } else if (response.notification) {
-            if (!line) {
+            if (!line.isProcessing()) {
                 // This can happen if the payment line was processed or reset
                 // while waiting for the cancellation response from Pine Labs
                 this._removePaymentHandler();
@@ -134,7 +140,7 @@ export class PaymentPineLabs extends PaymentInterface {
             }
             line.setPaymentStatus("retry");
             if (this.payment_stopped) {
-                this._showError(_t("Transaction failed due to inactivity"));
+                this.showPaymentError(_t("Transaction failed due to inactivity"), { line });
             } else {
                 this.pos.notification.add(response.notification, {
                     type: "warning",
@@ -148,29 +154,33 @@ export class PaymentPineLabs extends PaymentInterface {
         }
     }
 
-    async _pineLabsCancel() {
-        const paymentLine = this.pendingPineLabsPaymentLine();
+    async _pineLabsCancel(paymentLine) {
         const data = {
             plutusTransactionReferenceID: paymentLine.pine_labs_plutus_transaction_ref,
             amount: paymentLine.amount * 100, // We need to provide the amount in paisa since Pine Labs processes amounts in paisa.
         };
 
-        const response = await this._callPineLabs(data, "pine_labs_cancel_payment_request");
+        const response = await this._callPineLabs(
+            data,
+            "pine_labs_cancel_payment_request",
+            paymentLine
+        );
 
-        return this._paymentCancelRequestHandler(response);
+        return this._paymentCancelRequestHandler(response, paymentLine);
     }
 
     /**
      * This method processes order data and sends payment requests from POS to Pine Labs.
      */
-    async _processPineLabs() {
-        const order = this.pos.getOrder();
-        const paymentLine = order.getSelectedPaymentline();
+    async _processPineLabs(paymentLine) {
+        const order = paymentLine.pos_order_id;
         const sequenceNumber = order.payment_ids.filter(
             (pi) => pi.payment_method_id.payment_provider === "pine_labs"
         ).length;
         if (paymentLine.amount < 0) {
-            this._showError(_t("Cannot process transactions with negative amount."));
+            this.showPaymentError(_t("Cannot process transactions with negative amount."), {
+                line: paymentLine,
+            });
             return false;
         }
 
@@ -186,18 +196,20 @@ export class PaymentPineLabs extends PaymentInterface {
             transactionNumber: paymentLine.payment_ref_no,
             sequenceNumber: sequenceNumber, // In the case of multiple transactions for the same order, it is important to follow the correct sequence of transactions.
         };
-        const response = await this._callPineLabs(data, "pine_labs_make_payment_request");
-        return await this._makePaymentRequestHandler(response);
+        const response = await this._callPineLabs(
+            data,
+            "pine_labs_make_payment_request",
+            paymentLine
+        );
+        return await this._makePaymentRequestHandler(response, paymentLine);
     }
 
     /**
      * This method waits for the payment to be confirmed by Pine Labs.
      * Also, this method uses polling to check the payment status..
      */
-    async _waitForPaymentToConfirm() {
-        const paymentLine = this.pos.getOrder().getSelectedPaymentline();
+    async _waitForPaymentToConfirm(paymentLine) {
         if (
-            !paymentLine ||
             paymentLine.payment_status == "retry" ||
             !paymentLine.pine_labs_plutus_transaction_ref
         ) {
@@ -211,32 +223,39 @@ export class PaymentPineLabs extends PaymentInterface {
             //Clear the previous timeout before setting a new one
             clearTimeout(this.pollingTimeout);
 
-            // If the user navigates to another screen, stop the polling
-            if (this.pos.router.currentScreen() !== "PaymentScreen") {
+            if (!paymentLine.isProcessing()) {
                 this._removePaymentHandler();
+                this.isPolling = false;
                 return;
             }
 
             if (this.payment_stopped) {
-                this._pineLabsCancel().then(() => {
+                await this._pineLabsCancel(paymentLine);
+                if (paymentLine.getPaymentStatus() !== "force_done") {
                     paymentLine.setPaymentStatus("retry");
-                    this.payment_stopped = false;
-                });
+                }
+                this.payment_stopped = false;
                 return resolve(false);
             }
 
             if (paymentLine.payment_status == "retry") {
                 return resolve(false);
             }
-            const response = await this._callPineLabs(data, "pine_labs_fetch_payment_status");
+            const response = await this._callPineLabs(
+                data,
+                "pine_labs_fetch_payment_status",
+                paymentLine
+            );
             return this._paymentStatusRequestHandler(
                 response,
+                paymentLine,
                 pineLabsFetchPaymentStatus,
                 resolve,
                 reject
             );
         };
-        return new Promise(pineLabsFetchPaymentStatus);
+        this.isPolling = true;
+        return new Promise(pineLabsFetchPaymentStatus).finally(() => (this.isPolling = false));
     }
 
     _getPaymentDate(dateString, timeString) {
@@ -258,11 +277,8 @@ export class PaymentPineLabs extends PaymentInterface {
         this.payment_stopped = false;
     }
 
-    _showError(error_msg) {
-        this.dialog.add(AlertDialog, {
-            title: _t("Pine Labs Error"),
-            body: error_msg,
-        });
+    get paymentErrorTitle() {
+        return _t("Pine Labs Error");
     }
 }
 

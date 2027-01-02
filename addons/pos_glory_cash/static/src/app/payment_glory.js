@@ -25,7 +25,7 @@ export class PaymentGlory extends PaymentInterface {
                 this.payment_method_id.glory_use_lna
             );
         } catch (error) {
-            this.showError(error.message);
+            this.showPaymentError(error.message);
             return;
         }
 
@@ -44,7 +44,12 @@ export class PaymentGlory extends PaymentInterface {
             this.gloryService
                 .resumePayment()
                 .then((gloryResult) => this.handlePaymentResult(gloryResult))
-                .then((paymentResult) => this.paymentLine?.handlePaymentResponse(paymentResult));
+                .then((paymentResult) => {
+                    const line = this.paymentLine;
+                    if (line) {
+                        this.handleLostPaymentResponse(line, paymentResult);
+                    }
+                });
         }
 
         if (this.closeErrorDialog && !["ERROR", "WAITING_ERROR_RECOVERY"].includes(newStatus)) {
@@ -54,14 +59,14 @@ export class PaymentGlory extends PaymentInterface {
 
         switch (newStatus) {
             case "IDLE": {
-                if (isFirstStatus && this.paymentLine) {
-                    // In this case we have a stale payment
-                    this.pos.getOrder().removePaymentline(this.paymentLine);
+                const staleLine = isFirstStatus && this.paymentLine;
+                if (staleLine) {
+                    staleLine.pos_order_id.removePaymentline(staleLine);
                 }
                 return;
             }
             case "DISCONNECTED": {
-                this.showError(
+                this.showPaymentError(
                     _t(
                         "Failed to connect to Glory cash machine, please ensure it is switched on and connected to the network."
                     )
@@ -69,7 +74,7 @@ export class PaymentGlory extends PaymentInterface {
                 return;
             }
             case "BAD_CREDENTIALS": {
-                this.showError(
+                this.showPaymentError(
                     _t(
                         "Failed to login to Glory cash machine, please check the configured username and password."
                     )
@@ -106,18 +111,7 @@ export class PaymentGlory extends PaymentInterface {
     }
 
     get paymentLine() {
-        const order = this.pos.getOrder();
-        if (!order) {
-            return null;
-        }
-
-        const gloryPaymentLines = order.payment_ids.filter(
-            (line) => line.payment_method_id === this.payment_method_id
-        );
-
-        return gloryPaymentLines.find((line) =>
-            ["waiting", "waitingCancel"].includes(line.payment_status)
-        );
+        return this.getProcessingLine();
     }
 
     getDenominationsWithStatus(status) {
@@ -148,7 +142,7 @@ export class PaymentGlory extends PaymentInterface {
         }
 
         if (this.paymentLine.amount < 0 && this.pos.accessRight.loggedCashier._role !== "manager") {
-            this.showError(_t("Only managers can withdraw cash from the cash machine."));
+            this.showPaymentError(_t("Only managers can withdraw cash from the cash machine."));
             return false;
         }
 
@@ -173,7 +167,7 @@ export class PaymentGlory extends PaymentInterface {
         switch (paymentResult.status) {
             case "DISCONNECTED":
             case "BAD_CREDENTIALS": {
-                this.showError(_t("The cash machine is disconnected."));
+                this.showPaymentError(_t("The cash machine is disconnected."));
                 return false;
             }
             case "ERROR":
@@ -187,7 +181,7 @@ export class PaymentGlory extends PaymentInterface {
             }
             case "COLLECTING":
             case "WAITING_REPLENISHMENT": {
-                this.showError(
+                this.showPaymentError(
                     _t(
                         "The cash machine is currently in collection/replenishment mode, please finish this process on the machine before making a payment."
                     )
@@ -203,16 +197,16 @@ export class PaymentGlory extends PaymentInterface {
                     this.gloryAmountToPosAmount(
                         paymentResult.cashGiven - paymentResult.cashReturned
                     ) - this.paymentLine.amount;
-                this.showError(
-                    _t(
-                        "There is insufficient cash in the machine to give change. You will need to refund %s via another method.",
-                        this.pos.formatCurrency(amountToRefund)
-                    )
+                const message = _t(
+                    "There is insufficient cash in the machine to give change. You will need to refund %s via another method.",
+                    this.pos.formatCurrency(amountToRefund)
                 );
                 if (paymentResult.cashGiven === 0 && paymentResult.cashReturned === 0) {
                     // This is the case where we requested a refund but it could not be processed
+                    this.showPaymentError(message);
                     return false;
                 }
+                this.showChangeShortageError(message);
                 this.setPaymentInfo(paymentResult, false);
                 return true;
             }
@@ -220,7 +214,7 @@ export class PaymentGlory extends PaymentInterface {
                 const amountToRefund = this.gloryAmountToPosAmount(
                     paymentResult.cashGiven - paymentResult.cashReturned
                 );
-                this.showError(
+                this.showPaymentError(
                     _t(
                         "The cash machine is unable to return the inserted cash, please refund the client %s via another method.",
                         this.pos.formatCurrency(amountToRefund)
@@ -242,7 +236,7 @@ export class PaymentGlory extends PaymentInterface {
                     await this.gloryService.waitForIncompleteTransactionAndReturnInventoryDifference();
                 const amountToRefund =
                     this.gloryAmountToPosAmount(difference) - this.paymentLine.amount;
-                this.showError(
+                this.showChangeShortageError(
                     _t(
                         "There is insufficient cash in the machine to give change. You will need to refund %s via another method.",
                         this.pos.formatCurrency(amountToRefund)
@@ -255,7 +249,7 @@ export class PaymentGlory extends PaymentInterface {
             }
             case "WAITING_CASH_OUT_REMOVE":
             case "WAITING_CASH_IN_REMOVE": {
-                this.showError(
+                this.showPaymentError(
                     _t(
                         "Please remove the cash from the exit of the cash machine before starting a transaction."
                     )
@@ -263,7 +257,7 @@ export class PaymentGlory extends PaymentInterface {
                 return false;
             }
             case "WAITING_INVENTORY": {
-                this.showError(
+                this.showPaymentError(
                     _t(
                         "The cash machine is busy counting its inventory, please wait a few seconds and retry."
                     )
@@ -271,12 +265,12 @@ export class PaymentGlory extends PaymentInterface {
                 return false;
             }
             case "OCCUPIED_BY_OTHER": {
-                this.showError(_t("The cash machine is in use by another POS."));
+                this.showPaymentError(_t("The cash machine is in use by another POS."));
                 return false;
             }
             case "EXCLUSIVE_ERROR": {
                 if (this.gloryService.status === "IDLE") {
-                    this.showError(
+                    this.showPaymentError(
                         _t(
                             "The cash machine is not ready to start a transaction. Check all the covers are closed and then try again."
                         )
@@ -291,7 +285,7 @@ export class PaymentGlory extends PaymentInterface {
                 return false;
             }
             case "AUTO_RECOVERY_FAILURE": {
-                this.showError(
+                this.showPaymentError(
                     _t(
                         "The payment failed due to an unrecoverable error - see the cash machine screen for details."
                     )
@@ -302,7 +296,7 @@ export class PaymentGlory extends PaymentInterface {
                 return false;
             }
             default: {
-                this.showError(
+                this.showPaymentError(
                     _t("The payment failed for an unknown reason: %s", paymentResult.status)
                 );
                 return false;
@@ -314,12 +308,14 @@ export class PaymentGlory extends PaymentInterface {
         const cancelResult = await this.gloryService.initiatePaymentCancel();
 
         if (cancelResult === "DISCONNECTED") {
-            this.showError(_t("The cash machine is disconnected."));
+            this.showPaymentError(_t("The cash machine is disconnected."));
             return false;
         }
 
         if (cancelResult !== "SUCCESS") {
-            this.showError(_t("Failed to cancel cash machine transaction: %s.", cancelResult));
+            this.showPaymentError(
+                _t("Failed to cancel cash machine transaction: %s.", cancelResult)
+            );
             return false;
         }
 
@@ -343,14 +339,20 @@ export class PaymentGlory extends PaymentInterface {
         return this.pos.config.currency_id.round(amount);
     }
 
-    showError(msg, title) {
-        if (!title) {
-            title = _t("Cash Machine Error");
+    showChangeShortageError(message) {
+        if (!this.isPaymentOrderDisplayed(this.paymentLine)) {
+            this.notification.add(message, {
+                title: this.paymentErrorTitle,
+                type: "danger",
+                sticky: true,
+            });
+            return;
         }
-        this.dialog.add(AlertDialog, {
-            title: title,
-            body: msg,
-        });
+        this.dialog.add(AlertDialog, { title: this.paymentErrorTitle, body: message });
+    }
+
+    get paymentErrorTitle() {
+        return _t("Cash Machine Error");
     }
 
     showCancelDialog(message) {

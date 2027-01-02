@@ -21,6 +21,13 @@ patch(OrderPaymentValidation.prototype, {
         return isOrderValid;
     },
 
+    canValidateInBackground() {
+        return (
+            !this.order.picking_type_id?.has_stock_reports_to_print &&
+            super.canValidateInBackground(...arguments)
+        );
+    },
+
     shouldAskForPartner() {
         return (
             super.shouldAskForPartner() || (this.order.shipping_date && !this.order.getPartner())

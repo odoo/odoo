@@ -5,10 +5,27 @@ patch(PosStore.prototype, {
     async setup() {
         await super.setup(...arguments);
         this.data.connectWebSocket("QFPAY_LATEST_RESPONSE", (data) => {
-            const pendingLine = this.getPendingPaymentLine("qfpay");
-            if (pendingLine) {
-                pendingLine.payment_method_id.payment_interface.handleQFPayStatusResponse(data);
+            const line = this.getQFPayResponseLine(data);
+            if (!line) {
+                console.warn("QFPay response received for a line that is not in progress.");
+                return;
             }
+            line.payment_method_id.payment_interface.handleQFPayStatusResponse(data, line);
         });
+    },
+
+    // For a refund, the response gives the uuid of the refunded payment
+    getQFPayResponseLine(data) {
+        const isRefund = data.response.notify_type === "refund";
+        return this.models["pos.payment"].find(
+            (line) =>
+                line.payment_method_id.payment_provider === "qfpay" &&
+                line.isProcessing() &&
+                (isRefund
+                    ? line.pos_order_id.refunded_order_id?.payment_ids.some(
+                          (refunded) => refunded.uuid === data.line_uuid
+                      )
+                    : line.uuid === data.line_uuid)
+        );
     },
 });

@@ -25,7 +25,22 @@ export class OrderTabs extends Component {
         });
         return order;
     }
+    getSortedOrders() {
+        return this.props.orders.toSorted(
+            (a, b) =>
+                Boolean(this.getTerminalPaymentStatus(b)) -
+                    Boolean(this.getTerminalPaymentStatus(a)) ||
+                a.getName().localeCompare(b.getName())
+        );
+    }
+    getTerminalPaymentStatus(order) {
+        return !this.pos.isOrderDisplayed(order) && order.getTerminalPaymentStatus();
+    }
     selectFloatingOrder(order) {
+        if (order.uiState.backgroundPaymentState) {
+            this.pos.openOrderFromTerminalPayment(order);
+            return;
+        }
         this.pos.setOrder(order);
         const previousOrderScreen = order.getScreenData();
         this.pos.navigate(previousOrderScreen?.name || "ProductScreen", {

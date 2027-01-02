@@ -1,21 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
     <t t-name="point_of_sale.OrderTabs">
-        <ListContainer items="this.props.orders.toSorted((a, b) => a.getName().localeCompare(b.getName()))"
+        <ListContainer items="this.getSortedOrders()"
             onClickPlus="() => this.newFloatingOrder()"
             t-slot-scope="scope"
             class="this.props.class"
             forceSmall="this.ui.isSmall() and !this.env.inDialog"
         >
             <t t-set="order" t-value="scope.item" />
-            <div class="floating-order-container position-relative">
-                <button t-out="order.getName()"
-                    t-att-class="{ 'active': this.pos.getOrder()?.id === order.id }"
+            <t t-set="paymentStatus" t-value="this.getTerminalPaymentStatus(order)" />
+            <div class="floating-order-container position-relative"
+                t-attf-class="{{ paymentStatus === 'fading' ? 'fade' : '' }}">
+                <button
+                    t-att-class="{
+                        'active': this.pos.getOrder()?.id === order.id,
+                        'btn-secondary': !paymentStatus or paymentStatus === 'pending',
+                        'btn-warning': paymentStatus === 'unknown',
+                        'btn-danger': paymentStatus === 'failed',
+                        'btn-success': ['paid', 'validating', 'validated', 'fading'].includes(paymentStatus),
+                        'placeholder-glow': ['validating', 'validated', 'fading'].includes(paymentStatus),
+                        'ps-2': paymentStatus,
+                    }"
                     t-attf-class="{{ order.preset_id?.color ? 'o_colorlist_transparent o_colorlist_color_' + order.preset_id?.color : '' }}"
-                    class="btn btn-lg btn-secondary px-3 lh-lg text-truncate"
+                    class="btn btn-lg px-3 lh-lg text-truncate"
                     style="min-width: 4rem;"
                     t-on-click="() => this.selectFloatingOrder(order)"
-                />
+                >
+                    <i t-if="paymentStatus === 'pending'" class="oi oi-spin me-1" data-icon="autorenew" role="img" aria-label="Payment in progress" title="Payment in progress"/>
+                    <i t-elif="paymentStatus === 'unknown'" class="oi me-1" data-icon="help" role="img" aria-label="Payment status unknown" title="Payment status unknown"/>
+                    <i t-elif="paymentStatus === 'failed'" class="oi oi-filled me-1" data-icon="warning" role="img" aria-label="Payment failed" title="Payment failed"/>
+                    <i t-elif="paymentStatus" class="oi oi-filled me-1" t-att-class="{ 'placeholder bg-transparent': ['validating', 'validated', 'fading'].includes(paymentStatus) }" data-icon="check_circle" role="img" aria-label="Paid" title="Paid"/>
+                    <t t-out="order.getName()"/>
+                </button>
             </div>
         </ListContainer>
     </t>
