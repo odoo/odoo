@@ -73,6 +73,7 @@ class MrpBom(models.Model):
     possible_product_template_attribute_value_ids = fields.Many2many(
         'product.template.attribute.value',
         compute='_compute_possible_product_template_attribute_value_ids')
+    show_apply_on_variants = fields.Boolean(compute='_compute_show_apply_on_variants')
     allow_operation_dependencies = fields.Boolean('Custom Operation Dependencies',
         help="Select to customize operation dependencies. When checked, operations will be in parallel by default.",
     )
@@ -104,6 +105,11 @@ class MrpBom(models.Model):
     def _compute_possible_product_template_attribute_value_ids(self):
         for bom in self:
             bom.possible_product_template_attribute_value_ids = bom.product_tmpl_id.valid_product_template_attribute_line_ids.product_template_value_ids._only_active()
+
+    @api.depends('product_id', 'possible_product_template_attribute_value_ids')
+    def _compute_show_apply_on_variants(self):
+        for bom in self:
+            bom.show_apply_on_variants = not bom.product_id and len(bom.possible_product_template_attribute_value_ids) > 1
 
     @api.depends('bom_line_ids')
     def _compute_component_count(self):
@@ -193,12 +199,10 @@ class MrpBom(models.Model):
             else:
                 _check_cycle(bom.bom_line_ids.product_id, finished_products)
 
-    @api.constrains('product_id', 'product_tmpl_id', 'bom_line_ids', 'byproduct_ids', 'operation_ids')
+    @api.constrains('product_id', 'product_tmpl_id', 'byproduct_ids')
     def _check_bom_lines(self):
         for bom in self:
             apply_variants = bom.bom_line_ids.bom_product_template_attribute_value_ids | bom.operation_ids.bom_product_template_attribute_value_ids | bom.byproduct_ids.bom_product_template_attribute_value_ids
-            if bom.product_id and apply_variants:
-                raise ValidationError(_("You cannot use the 'Apply on Variant' functionality and simultaneously create a BoM for a specific variant."))
             for ptav in apply_variants:
                 if ptav.product_tmpl_id != bom.product_tmpl_id:
                     raise ValidationError(_(
@@ -220,6 +224,31 @@ class MrpBom(models.Model):
                 total_variant_cost_share = sum(bom.byproduct_ids.filtered(lambda bp: not bp._skip_byproduct_line(product) and not bp.uom_id.is_zero(bp.product_qty)).mapped('cost_share'))
                 if float_compare(total_variant_cost_share, 100, precision_digits=2) > 0:
                     raise ValidationError(_("The total cost share for a BoM's by-products cannot exceed 100."))
+
+    @api.constrains('product_id')
+    def _check_apply_on_variants(self, lines=None):
+        """Check the 'Apply on Variants' values of the BoM's components, by-products and operations.
+        These values can't be set on a variant specific BoM, and for a template specific BoM they
+        must be from the attribute values of that product template.
+
+        :param lines: the components, by-products or operations to check. If not given, e.g. when
+            the BoM's product variant changes, check all the components, by-products and operations.
+        """
+        lines_per_model = [lines] if lines else [self.bom_line_ids, self.byproduct_ids, self.operation_ids]
+        for model_lines in lines_per_model:
+            for line in model_lines:
+                if not line.bom_product_template_attribute_value_ids:
+                    continue
+                if line.bom_id.product_id:
+                    raise ValidationError(self.env._(
+                        "You cannot use the 'Apply on Variant' functionality and simultaneously create a BoM for a specific variant.",
+                    ))
+                if invalid_values := line.bom_product_template_attribute_value_ids - line.possible_bom_product_template_attribute_value_ids:
+                    raise ValidationError(self.env._(
+                        'Some Attribute Values do not match with BoM %(bom)s:\n%(values)s',
+                        bom=line.bom_id.display_name,
+                        values=', '.join(invalid_values.mapped('display_name')),
+                    ))
 
     @api.onchange('bom_line_ids', 'product_qty', 'product_id', 'product_tmpl_id')
     def onchange_bom_structure(self):
@@ -830,16 +859,9 @@ class MrpBomLine(models.Model):
             child_lines = line.child_bom_id.bom_line_ids.filtered(lambda child: not child._skip_bom_line(line.product_id))
             line.child_line_ids = child_lines.ids or False
 
-    @api.constrains('bom_product_template_attribute_value_ids')
-    def _check_bom_product_template_attribute_value_ids(self):
-        errors = defaultdict(set)
-        for record in self:
-            invalid_variants = [v.name for v in record.bom_product_template_attribute_value_ids if v not in record.possible_bom_product_template_attribute_value_ids]
-            if invalid_variants:
-                errors[record.bom_product_tmpl_id.name].update(invalid_variants)
-        if errors:
-            error_lines = '\n\t'.join((f'{p}: {', '.join(v)}' for p, v in errors.items()))
-            raise ValidationError(_('Some product have invalid variants.\n\t%(error_message)s', error_message=error_lines))
+    @api.constrains('bom_id', 'bom_product_template_attribute_value_ids')
+    def _check_bom_apply_on_variants(self):
+        self.bom_id._check_apply_on_variants(lines=self)
 
     @api.onchange('product_id')
     def onchange_product_id(self):
@@ -976,6 +998,10 @@ class MrpBomByproduct(models.Model):
         """ Changes UoM if product_id changes. """
         for record in self:
             record.uom_id = record.product_id.uom_id.id
+
+    @api.constrains('bom_id', 'bom_product_template_attribute_value_ids')
+    def _check_bom_apply_on_variants(self):
+        self.bom_id._check_apply_on_variants(lines=self)
 
     def _skip_byproduct_line(self, product, never_attribute_values=False):
         """ Control if a byproduct line should be produced, can be inherited to add

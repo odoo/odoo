@@ -8,7 +8,7 @@ from odoo.tools import float_is_zero, float_round
 class MrpBom(models.Model):
     _inherit = 'mrp.bom'
 
-    @api.constrains('product_id', 'product_tmpl_id', 'bom_line_ids', 'byproduct_ids', 'operation_ids')
+    @api.constrains('product_id', 'product_tmpl_id', 'bom_line_ids', 'byproduct_ids')
     def _check_bom_lines(self):
         res = super()._check_bom_lines()
         for bom in self:
