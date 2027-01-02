@@ -272,6 +272,24 @@ class TestPosStockFlow(CommonPosStockTest):
         picking_ids = order.session_id.picking_ids
         self.assertEqual(sum(picking_ids.move_line_ids.mapped('quantity')), 1)
 
+    def test_refused_closing_does_not_create_pickings(self):
+        self.env.company.point_of_sale_update_stock_quantities = 'closing'
+        line_data = [{'product_id': self.twenty_dollars_with_15_incl.product_variant_id.id}]
+        self.create_backend_pos_order({
+            'line_data': line_data,
+            'payment_data': [{'payment_method_id': self.bank_payment_method.id, 'amount': 20.0}],
+        })
+        draft_order, _ = self.create_backend_pos_order({'line_data': line_data})
+        session = self.pos_config_usd.current_session_id
+
+        self.assertEqual(session.close_session_from_ui()['type'], 'draft_orders')
+        self.assertFalse(session.picking_ids)
+
+        draft_order.cancel_order_from_pos()
+        self.assertTrue(session.close_session_from_ui()['status'])
+        self.assertEqual(session.close_session_from_ui()['type'], 'session_already_closed')
+        self.assertEqual(session.picking_ids.move_ids.mapped('quantity'), [1])
+
     def test_tracked_product_with_owner(self):
         self.stock_location = self.company_data['default_warehouse'].lot_stock_id
         self.ten_dollars_with_10_incl.product_variant_id.write({
