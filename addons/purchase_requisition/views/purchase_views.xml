@@ -14,6 +14,9 @@
                 options="{'no_create': True}" widget="many2many_tags"/>
             </field>
 
+            <xpath expr="//page/field[@name='order_line']" position="attributes">
+                <attribute name="widget">purchase_order_line_o2m</attribute>
+            </xpath>
             <xpath expr="//field[@name='order_line']/list//field[@name='product_id']" position="after">
                 <field name="requisition_line_id" column_invisible="True"/> <!-- set by _onchange_requisition_ids, links the line to its agreement -->
             </xpath>
