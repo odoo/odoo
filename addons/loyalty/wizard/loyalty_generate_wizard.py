@@ -34,7 +34,7 @@ class LoyaltyGenerateWizard(models.TransientModel):
     )
     points_granted = fields.Float("Grant", required=True, default=1)
     points_name = fields.Char(related="program_id.portal_point_name", readonly=True)
-    valid_until = fields.Date()
+    valid_until = fields.Date(compute="_compute_valid_until", store=True, readonly=False)
     will_send_mail = fields.Boolean(compute="_compute_will_send_mail")
     confirmation_message = fields.Char(compute="_compute_confirmation_message")
     description = fields.Text(string="Description")
@@ -70,6 +70,14 @@ class LoyaltyGenerateWizard(models.TransientModel):
                 wizard.coupon_qty = len(wizard._get_partners())
             else:
                 wizard.coupon_qty = wizard.coupon_qty or 0
+
+    @api.depends("program_id")
+    def _compute_valid_until(self):
+        for wizard in self:
+            if wizard.program_type == "gift_card":
+                wizard.valid_until = wizard.program_id._get_gift_card_expiration_date()
+            else:
+                wizard.valid_until = wizard.valid_until or False
 
     @api.depends("mode", "program_id")
     def _compute_will_send_mail(self):

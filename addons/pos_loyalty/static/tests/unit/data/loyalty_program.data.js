@@ -25,6 +25,7 @@ export class LoyaltyProgram extends models.ServerModel {
             "trigger_product_ids",
             "rule_ids",
             "reward_ids",
+            "expire_after",
         ];
     }
 

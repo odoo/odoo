@@ -148,7 +148,12 @@
                                 string="Points Validity"
                                 invisible="program_type != 'loyalty'"
                             />
-                            <div class="d-flex d-md-block justify-content-between align-items-baseline gap-1" invisible="program_type != 'loyalty'">
+                            <label
+                                for="expire_after"
+                                string="Validity"
+                                invisible="program_type != 'gift_card'"
+                            />
+                            <div class="d-flex d-md-block justify-content-between align-items-baseline gap-1" invisible="program_type not in ('loyalty', 'gift_card')">
                                 <field name="expire_after" class="oe_inline"/> days
                             </div>
                             <field

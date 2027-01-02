@@ -36,10 +36,24 @@ export class ManageGiftCardPopup extends Component {
             amountValue: this.props.line.prices.total_included.toString(),
             error: false,
             amountError: false,
-            expirationDate: luxon.DateTime.now().plus({ year: 1 }),
+            expirationDate: this.getDefaultExpirationDate(),
         });
         this.batchedGiftcardCodeKeydown = debounce(this.checkGiftCard.bind(this), 500);
         onMounted(this.onMounted);
+    }
+
+    /**
+     * mirror of *loyalty/models/loyalty_program.py* LoyaltyProgram._get_gift_card_expiration_date
+     */
+    getDefaultExpirationDate() {
+        const programs = this.pos.models["loyalty.program"];
+        const program =
+            programs.get(this.props.line.gift_card_vals?.program_id) ||
+            programs.find((p) => p.program_type === "gift_card");
+        if (program?.expire_after) {
+            return luxon.DateTime.now().plus({ days: program.expire_after });
+        }
+        return program?.date_to || false;
     }
 
     onMounted() {

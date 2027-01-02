@@ -266,6 +266,11 @@ class LoyaltyCard(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            if "expiration_date" not in vals and vals.get("program_id"):
+                program = self.env["loyalty.program"].browse(vals["program_id"])
+                if program.program_type == "gift_card":
+                    vals["expiration_date"] = program._get_gift_card_expiration_date()
         res = super().create(vals_list)
         res._send_creation_communication()
         return res
