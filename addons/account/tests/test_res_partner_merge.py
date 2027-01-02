@@ -70,3 +70,28 @@ class TestMergePartner(AccountTestInvoicingCommon):
         self.assertEqual(self.payment3.partner_id, self.partner1, "Payment should be linked to the destination partner")
         self.assertEqual(self.payment1.partner_bank_id.partner_id, self.partner1, "Payment's bank account should belong to the destination partner")
         self.assertEqual(self.payment3.partner_bank_id.partner_id, self.partner1, "Payment's bank account should belong to the destination partner")
+
+    def test_merge_partners_sums_customer_and_supplier_rank(self):
+        self._create_invoice(move_type='out_invoice', partner_id=self.partner1, post=True)
+        self.assertEqual(self.partner1.customer_rank, 1)
+        self.assertEqual(self.partner2.customer_rank, 0)
+
+        wizard = self.env['base.partner.merge.automatic.wizard'].create({})
+        wizard._merge([self.partner1.id, self.partner2.id], self.partner2)
+
+        self.assertEqual(self.partner2.account_move_count, 1)
+        self.assertEqual(self.partner2.customer_rank, 1)
+        self.assertEqual(self.partner2.supplier_rank, 0)
+
+        # Also verify summing two non-zero customer ranks and transferring supplier_rank
+        self._create_invoice(move_type='out_invoice', partner_id=self.partner3, post=True)
+        self._create_invoice(move_type='in_invoice', partner_id=self.partner3, post=True)
+        self.assertEqual(self.partner3.customer_rank, 1)
+        self.assertEqual(self.partner3.supplier_rank, 1)
+
+        wizard._merge([self.partner3.id, self.partner2.id], self.partner2)
+
+        self.assertEqual(self.partner2.account_move_count, 2)
+        self.assertEqual(self.partner2.supplier_invoice_count, 1)
+        self.assertEqual(self.partner2.customer_rank, 2)
+        self.assertEqual(self.partner2.supplier_rank, 1)
