@@ -8,6 +8,7 @@ from odoo import fields
 from odoo.addons.base.tests.common import HttpCaseWithUserDemo, HttpCaseWithUserPortal
 from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.addons.mail.tests.common import mail_new_test_user
+from odoo.addons.website.tests.common import HttpCaseMobileFilters
 from odoo.addons.website_event.tests.common import TestEventOnlineCommon, OnlineEventCase
 from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, tagged
@@ -224,6 +225,77 @@ class TestUi(HttpCaseWithUserDemo, HttpCaseWithUserPortal):
             'website_id': website.id,
         })
         self.start_tour(self.env['website'].get_client_action_url('/event'), 'website_event_submenus', login='admin')
+
+
+@tagged('post_install', '-at_install')
+class TestWebsiteEventMobileFilters(HttpCaseMobileFilters):
+
+    def test_mobile_filters(self):
+        movie, language = self.env['event.tag.category'].create([
+            {'name': 'Movie'},
+            {'name': 'Language'},
+        ])
+        inception, avatar, __ = self.env['event.tag'].create([
+            {'name': 'Inception', 'category_id': movie.id},
+            {'name': 'Avatar', 'category_id': movie.id},
+            {'name': 'Matrix', 'category_id': movie.id},
+        ])
+        english, hindi, french = self.env['event.tag'].create([
+            {'name': 'English', 'category_id': language.id},
+            {'name': 'Hindi', 'category_id': language.id},
+            {'name': 'French', 'category_id': language.id},
+        ])
+        self.env['event.event'].create([
+            {
+                'name': name,
+                'website_published': True,
+                'date_begin': datetime.today() - timedelta(days=1),
+                'date_end': datetime.today() + timedelta(days=1),
+                'tag_ids': tags,
+            }
+            for name, tags in [
+                ('Inception in English', inception + english),
+                ('Inception in Hindi', inception + hindi),
+                ('Avatar in French', avatar + french),
+                ('Avatar in English', avatar + english),
+            ]
+        ])
+
+        def options(filters, section):
+            return {label: option['checked'] for label, option in filters['sections'][section].items()}
+
+        filters = self._get_mobile_filters('/event')
+        self.assertFalse(filters['active'])
+        # only the tags of events are offered
+        self.assertEqual(options(filters, 'Movie'), {'Inception': False, 'Avatar': False})
+
+        filters = self._get_mobile_filters(filters['sections']['Movie']['Inception']['url'])
+        self.assertTrue(filters['active'])
+        self.assertEqual(filters['count'], 2)
+        # the other categories offer the tags of the selected events
+        self.assertEqual(options(filters, 'Language'), {'English': False, 'Hindi': False})
+
+        # the tags of a category are OR-ed
+        filters = self._get_mobile_filters(filters['sections']['Movie']['Avatar']['url'])
+        self.assertEqual(filters['count'], 4)
+        self.assertEqual(options(filters, 'Movie'), {'Inception': True, 'Avatar': True})
+        self.assertEqual(options(filters, 'Language'), {'English': False, 'Hindi': False, 'French': False})
+
+        # the categories are AND-ed: Avatar, not in Hindi, is unselected
+        filters = self._get_mobile_filters(filters['sections']['Language']['Hindi']['url'])
+        self.assertEqual(filters['count'], 1)
+        self.assertIn('Inception in Hindi', filters['page'])
+        self.assertNotIn('Inception in English', filters['page'])
+        self.assertEqual(options(filters, 'Movie'), {'Inception': True})
+
+        # the clicked category keeps its tags, Avatar in French is offered again
+        filters = self._get_mobile_filters(filters['sections']['Language']['French']['url'])
+        self.assertEqual(options(filters, 'Language'), {'English': False, 'Hindi': True, 'French': True})
+        self.assertEqual(options(filters, 'Movie'), {'Inception': True, 'Avatar': False})
+
+        filters = self._get_mobile_filters(filters['clear_url'])
+        self.assertFalse(filters['active'])
+        self.assertEqual(options(filters, 'Movie'), {'Inception': False, 'Avatar': False})
 
 
 @tagged('post_install', '-at_install')
