@@ -336,7 +336,7 @@ export class TranslationDialog extends Component {
     setup() {
         providePlugins(this.props.Plugins ?? [TranslateModel], this.props.config);
         this.model = usePlugin(TranslateModel);
-        if (this.props.onSaved) {
+        if (this.props.onSaved()) {
             this.model.on_saved.use(this.props.onSaved());
         }
         if (this.props.close) {

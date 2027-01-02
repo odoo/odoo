@@ -346,7 +346,7 @@
               styleId="styleId"
               selected="styleId === this.props.selectedStyleId"
               tableConfig.signal="this.props.tableConfig"
-              tableStyle.signal="this.props.tableStyles[styleId]"
+              tableStyle="this.props.tableStyles[styleId]"
               onClick="() => this.props.onStylePicked(styleId)"
               type.signal="this.props.type"
             />
@@ -398,7 +398,7 @@
           <TableStylePreview
             selected="styleId === this.props.tableConfig.styleId"
             tableConfig.signal="this.props.tableConfig"
-            tableStyle.signal="this.props.tableStyles[styleId]"
+            tableStyle="this.props.tableStyles[styleId]"
             styleId="styleId"
             onClick="() => this.onStylePicked(styleId)"
             type.signal="this.props.type"

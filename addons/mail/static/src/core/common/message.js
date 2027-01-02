@@ -32,6 +32,7 @@ import {
     untrack,
     useOnChange,
     usePlugin,
+    useProps,
     useScope,
 } from "@odoo/owl";
 import { MessageSearchPlugin, useSearchHighlight } from "@mail/core/common/message_search_plugin";
@@ -49,12 +50,9 @@ import { useMessageActions } from "./message_actions";
 import { discussComponentRegistry } from "./discuss_component_registry";
 import { NotificationMessage } from "./notification_message";
 import {
-    propComputed,
-    propStatic,
     useForwardRefsToParent,
     useLongPress,
     useMaybePlugin,
-    usePropsPlus,
     useRightClickMenu,
     useSwipe,
 } from "@mail/utils/common/hooks";
@@ -117,15 +115,17 @@ export class Message extends Component {
         });
         this.nbsp = nbsp;
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
+        this.props = useProps({
             className: t.string().optional(),
             hasActions: t.boolean().optional(true),
             isFirstMessage: t.boolean().optional(),
-            isReadOnly: propComputed(t.boolean().optional()),
+            isReadOnly: t.signal(t.boolean()).optional(),
             message: t.instanceOf(this.store["mail.message"]),
             messageRefs: t.instanceOf(Map).optional(),
-            messageSelection: t.signal(t.or([t.number(), t.literal(null)])).optional(),
-            onParentMessageClick: propStatic(onParentMessageClickType(this.store).optional()),
+            messageSelection: t
+                .signal(t.or([t.number(), t.literal(null)]), { settable: true })
+                .optional(),
+            onParentMessageClick: onParentMessageClickType(this.store).optional().static(),
             previousMessage: t.instanceOf(this.store["mail.message"]).optional(),
             showDates: t.boolean().optional(true),
             squashed: t.boolean().optional(),

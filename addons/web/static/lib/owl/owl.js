@@ -790,11 +790,6 @@ var owl = (() => {
   signal.Map = signalMap;
   signal.Object = signalObject;
   signal.Set = signalSet;
-  function readonlySetter() {
-    throw new OwlError(
-      "Cannot write to a read-only computed value. Pass a `set` option to make it writable."
-    );
-  }
   function computed(getter, options = {}) {
     const equalsFn = toEqualsFn(options.equals);
     let hasValue = false;
@@ -833,7 +828,9 @@ var owl = (() => {
       return computation.value;
     }
     readComputed[atomSymbol] = computation;
-    readComputed.set = options.set ?? readonlySetter;
+    if (options.set) {
+      readComputed.set = options.set;
+    }
     getScope()?.computations.push(computation);
     return readComputed;
   }
@@ -1082,9 +1079,42 @@ ${issueStrings}`);
   var shapeSymbol = /* @__PURE__ */ Symbol("shape");
   var elementTypeSymbol = /* @__PURE__ */ Symbol("elementType");
   var optionalSymbol = /* @__PURE__ */ Symbol("optional");
+  var staticSymbol = /* @__PURE__ */ Symbol("static");
+  var signalSymbol = /* @__PURE__ */ Symbol("signal");
   var intersectionSymbol = /* @__PURE__ */ Symbol("intersection");
   function getDefault(type) {
-    return typeof type === "function" ? type[defaultSymbol] : void 0;
+    return findInChain(type, defaultSymbol)?.[defaultSymbol];
+  }
+  function findInChain(type, symbol) {
+    while (typeof type === "function") {
+      if (symbol in type) {
+        return type;
+      }
+      type = type[innerTypeSymbol];
+    }
+    return void 0;
+  }
+  function isStaticType(type) {
+    return !!findInChain(type, staticSymbol);
+  }
+  function getSignalType(type) {
+    return findInChain(type, signalSymbol)?.[signalSymbol];
+  }
+  function promotableType(type) {
+    const meta = getSignalType(type);
+    if (!meta || meta.settable) {
+      return type;
+    }
+    const validate = function validatePromotable(context) {
+      const value = context.value;
+      if (value === void 0 || typeof value === "function" && value[atomSymbol]) {
+        context.validate(type);
+      } else if (meta.type) {
+        context.validate(meta.type);
+      }
+    };
+    validate[innerTypeSymbol] = type;
+    return validate;
   }
   function makeOptional(type, value) {
     const validate = function validateOptional(context) {
@@ -1095,16 +1125,30 @@ ${issueStrings}`);
     };
     validate[optionalSymbol] = true;
     validate[innerTypeSymbol] = type;
+    validate.static = () => makeStatic(validate);
     if (value !== void 0) {
       validate[defaultSymbol] = typeof value === "function" ? value : () => value;
     }
     return validate;
   }
   function isOptionalType(type) {
-    return typeof type === "function" && optionalSymbol in type;
+    return !!findInChain(type, optionalSymbol);
+  }
+  function makeStatic(type) {
+    const validate = makeType(function validateStatic(context) {
+      if (context.path.length > 1) {
+        context.addIssue({ message: "a static type is only valid on a prop" });
+        return;
+      }
+      context.validate(type);
+    });
+    validate[staticSymbol] = true;
+    validate[innerTypeSymbol] = type;
+    return validate;
   }
   function makeType(validate) {
     validate.optional = (value) => makeOptional(validate, value);
+    validate.static = () => makeStatic(validate);
     return validate;
   }
   function applyDefaults(value, type) {
@@ -1115,13 +1159,16 @@ ${issueStrings}`);
       return value;
     }
     if (value === void 0) {
-      const factory = type[defaultSymbol];
+      const factory = getDefault(type);
       if (!factory) {
         return value;
       }
       value = factory();
     }
-    const inner = type[innerTypeSymbol] || type;
+    let inner = type;
+    while (typeof inner === "function" && innerTypeSymbol in inner) {
+      inner = inner[innerTypeSymbol];
+    }
     if (typeof inner !== "function" || !value || typeof value !== "object") {
       return value;
     }
@@ -1437,12 +1484,19 @@ ${issueStrings}`);
       });
     });
   }
-  function reactiveValueType(type) {
-    return makeType(function validateReactiveValue(context) {
+  function reactiveValueType(type, options) {
+    const settable = options?.settable ?? false;
+    const validate = makeType(function validateReactiveValue(context) {
       if (typeof context.value !== "function" || !context.value[atomSymbol]) {
         context.addIssue({ message: "value is not a reactive value" });
+        return;
+      }
+      if (settable && typeof context.value.set !== "function") {
+        context.addIssue({ message: "value is not a settable reactive value" });
       }
     });
+    validate[signalSymbol] = { settable, type };
+    return validate;
   }
   function ref(type) {
     if (typeof HTMLElement === "undefined") {
@@ -3490,6 +3544,7 @@ ${issueStrings}`);
       root.locked = false;
       current.children = [];
       current.childrenMap = {};
+      current.reachedComputedKeys = null;
       current.bdom = null;
       if (fibersInError.has(current)) {
         fibersInError.delete(current);
@@ -3547,6 +3602,8 @@ ${issueStrings}`);
     // long time, e.g. in a hidden tab where rAF does not run (#2062). Static so
     // that tests can lower it.
     static maxRenderIterations = 1e3;
+    // Counts the templates run, to know if a fiber ran its own after a given moment.
+    static renderCount = 0;
     node;
     bdom = null;
     root;
@@ -3560,8 +3617,10 @@ ${issueStrings}`);
     // with the flag so the many fibers that are never recycled don't pay for a
     // dedicated field.
     renderState = 0;
+    renderedAt = 0;
     deep = false;
     childrenMap = {};
+    reachedComputedKeys = null;
     constructor(node, parent) {
       this.node = node;
       this.parent = parent;
@@ -3612,6 +3671,7 @@ ${issueStrings}`);
         node.signalComputation.flags &= ~ComputationFlags.STATE_MASK;
         try {
           this.bdom = true;
+          this.renderedAt = ++_Fiber.renderCount;
           this.bdom = node.renderFn();
         } catch (e) {
           handleError({ node, error: e });
@@ -3739,6 +3799,8 @@ ${issueStrings}`);
         node.fiber = null;
         node.status = STATUS.MOUNTED;
         this.renderState |= APPLIED_TO_DOM;
+        node.sweepComputedCache(this);
+        node.triggerRerunOnPatch();
         let mountedFibers = this.mounted;
         while (current = mountedFibers.pop()) {
           if (current.renderState & APPLIED_TO_DOM) {
@@ -3758,6 +3820,7 @@ ${issueStrings}`);
     bdom = null;
     componentName;
     forceNextRender = false;
+    isRenderDelayed = false;
     parentKey;
     props;
     defaultProps = null;
@@ -3779,6 +3842,13 @@ ${issueStrings}`);
     // after each patch and after this subtree is removed, to unset a ref pointing
     // at a bulk-removed element (slot host, enclosing t-if) — see sweepRefs.
     trackedRefs = null;
+    // `.signal=` expressions of descendants that threw before this node's
+    // pending render: they run again once that render is applied.
+    rerunOnPatch = null;
+    // `.signal=` computeds of the sites this node renders (slots included), by
+    // site and render key. The fiber of a render keeps the keys it reached: the
+    // others are dropped when it is applied (removed t-foreach items)
+    computedCache = null;
     constructor(C, props, app, pluginManager, parent, parentKey) {
       super(app);
       this.parent = parent;
@@ -3843,7 +3913,9 @@ ${issueStrings}`);
       }
       let current = this.fiber;
       if (current && (current.root.locked || current.bdom === true)) {
+        this.isRenderDelayed = true;
         await Promise.resolve();
+        this.isRenderDelayed = false;
         current = this.fiber;
       }
       if (current) {
@@ -3952,8 +4024,10 @@ ${issueStrings}`);
         }
         this.sweepRefs();
         sweepRemovedRefs();
+        this.sweepComputedCache(this.fiber);
         this.fiber.renderState |= APPLIED_TO_DOM;
         this.fiber = null;
+        this.triggerRerunOnPatch();
       }
     }
     // ---------------------------------------------------------------------------
@@ -3964,13 +4038,16 @@ ${issueStrings}`);
       return bdom2 ? bdom2.firstNode() : void 0;
     }
     mount(parent, anchor) {
-      const bdom2 = this.fiber.bdom;
+      const fiber = this.fiber;
+      const bdom2 = fiber.bdom;
       this.bdom = bdom2;
       bdom2.mount(parent, anchor);
       this.status = STATUS.MOUNTED;
-      this.fiber.renderState |= APPLIED_TO_DOM;
-      this.children = this.fiber.childrenMap;
+      fiber.renderState |= APPLIED_TO_DOM;
+      this.children = fiber.childrenMap;
       this.fiber = null;
+      this.sweepComputedCache(fiber);
+      this.triggerRerunOnPatch();
     }
     moveBeforeDOMNode(node, parent) {
       this.bdom.moveBeforeDOMNode(node, parent);
@@ -4007,8 +4084,30 @@ ${issueStrings}`);
       }
       this.sweepRefs();
       sweepRemovedRefs();
+      this.sweepComputedCache(fiber);
       fiber.renderState |= APPLIED_TO_DOM;
       this.fiber = null;
+      this.triggerRerunOnPatch();
+    }
+    sweepComputedCache(fiber) {
+      const cache3 = this.computedCache;
+      const reached = fiber.reachedComputedKeys;
+      if (cache3) {
+        for (const key of cache3.keys()) {
+          if (!reached?.has(key)) {
+            cache3.delete(key);
+          }
+        }
+      }
+    }
+    triggerRerunOnPatch() {
+      const rerun = this.rerunOnPatch;
+      if (rerun) {
+        this.rerunOnPatch = null;
+        for (const s of rerun) {
+          signal.trigger(s);
+        }
+      }
     }
     beforeRemove() {
       this._destroy();
@@ -4224,7 +4323,7 @@ ${issueStrings}`);
       if (slotBDom) {
         child1 = dynamic ? toggler(name, slotBDom) : slotBDom;
       } else {
-        child2 = defaultContent(ctx, parent, key);
+        child2 = defaultContent(ctx, parent, key + "__default");
       }
       return multi([child1, child2]);
     }
@@ -4337,22 +4436,85 @@ ${issueStrings}`);
     }
     fn.call(ctx["this"], ev);
   }
-  var signalCaches = /* @__PURE__ */ new WeakMap();
-  function toSignal(node, cacheKey, value) {
-    let cache3 = signalCaches.get(node);
-    if (!cache3) {
-      cache3 = /* @__PURE__ */ new Map();
-      signalCaches.set(node, cache3);
+  function ancestorsOf(node) {
+    const ancestors = [];
+    for (let current = node; current; current = current.parent || subRootHosts.get(current) || null) {
+      ancestors.push(current);
+    }
+    return ancestors;
+  }
+  function hasUnappliedRender(node) {
+    const fiber = node.fiber;
+    return node.isRenderDelayed || !!fiber && !fibersInError.has(fiber) && !fibersInError.has(fiber.root);
+  }
+  function findUnappliedRenders(node) {
+    const ancestors = ancestorsOf(node);
+    for (let i = ancestors.length - 1; i >= 0; i--) {
+      updateComputation(ancestors[i].signalComputation);
+    }
+    return ancestors.filter(hasUnappliedRender);
+  }
+  function toComputed(node, cacheKey, fn, captures) {
+    const cache3 = node.computedCache ||= /* @__PURE__ */ new Map();
+    if (node.fiber) {
+      (node.fiber.reachedComputedKeys ||= /* @__PURE__ */ new Set()).add(cacheKey);
     }
     const existing = cache3.get(cacheKey);
     if (existing) {
-      existing.set(value);
-      return existing.readonly;
+      existing.captures?.set(captures);
+      return existing.value;
     }
-    const s = signal(value);
-    s.readonly = computed(s);
-    cache3.set(cacheKey, s);
-    return s.readonly;
+    const entry = {};
+    let evaluate = fn;
+    if (captures) {
+      const capturesSignal = signal(captures, { equals: shallowEqual });
+      entry.captures = capturesSignal;
+      evaluate = () => fn(capturesSignal());
+    }
+    const rerun = signal(void 0);
+    const createdAt = Fiber.renderCount;
+    const topmostRoot = ancestorsOf(node).filter(hasUnappliedRender).at(-1)?.fiber?.root;
+    const createdRoot = topmostRoot ? new WeakRef(topmostRoot) : null;
+    let evaluated = false;
+    let isLookingUp = false;
+    let last;
+    const isSiteGone = () => node.status >= STATUS.DESTROYED || cache3.get(cacheKey) !== entry;
+    entry.value = computed(() => {
+      rerun();
+      try {
+        last = evaluate();
+        evaluated = true;
+        return last;
+      } catch (error) {
+        if (isLookingUp || isSiteGone()) {
+          return last;
+        }
+        let unapplied;
+        isLookingUp = true;
+        try {
+          unapplied = findUnappliedRenders(node);
+        } finally {
+          isLookingUp = false;
+        }
+        if (isSiteGone()) {
+          return last;
+        }
+        if (!unapplied.length) {
+          untrack(() => handleError({ node, error }));
+          return last;
+        }
+        if (!evaluated && node.fiber && unapplied.every(
+          ({ fiber, isRenderDelayed }) => !isRenderDelayed && fiber.bdom && fiber.renderedAt <= createdAt
+        ) && unapplied[unapplied.length - 1].fiber.root === createdRoot?.deref()) {
+          throw error;
+        }
+        (unapplied[0].rerunOnPatch ||= /* @__PURE__ */ new Set()).add(rerun);
+        return last;
+      }
+    });
+    getScope()?.computations.pop();
+    cache3.set(cacheKey, entry);
+    return entry.value;
   }
   function modelExpr(value) {
     if (typeof value !== "function" || typeof value.set !== "function") {
@@ -4503,7 +4665,7 @@ ${issueStrings}`);
     createComponent,
     callTemplate,
     callHandler,
-    toSignal
+    toComputed
   };
   var bdom = { text, createBlock, list, multi, html, toggler };
   var TemplateSet = class {
@@ -4916,16 +5078,83 @@ ${issueStrings}`);
         signals[key].set(resolveValue(node.props, key));
       }
     }
+    function isReactiveValue(value) {
+      return typeof value === "function" && !!value[atomSymbol];
+    }
+    function defineValueProp(key, value) {
+      Reflect.defineProperty(result, key, { enumerable: true, configurable: true, value });
+    }
+    function guardStaticProp(key, initial, message) {
+      if (!app.dev) {
+        return;
+      }
+      node.willUpdateProps.push((nextProps) => {
+        if (resolveValue(nextProps, key) !== initial) {
+          throw new OwlError(`Prop '${key}' in component '${componentName}' ${message}`);
+        }
+      });
+    }
+    function defineSignalProp(key, meta) {
+      const raw = resolveValue(node.props, key);
+      if (meta.settable || isReactiveValue(raw)) {
+        defineValueProp(key, meta.settable || !raw.set ? raw : computed(raw, { equals: false }));
+        guardStaticProp(
+          key,
+          raw,
+          "changed. A signal prop is static: pass the same signal (its inner value may change)."
+        );
+      } else {
+        const promoted = signal(raw);
+        defineValueProp(key, computed(promoted));
+        promotedUpdates.push(() => promoted.set(resolveValue(node.props, key)));
+        if (app.dev) {
+          node.willUpdateProps.push((nextProps) => {
+            if (isReactiveValue(resolveValue(nextProps, key))) {
+              throw new OwlError(
+                `Prop '${key}' in component '${componentName}' changed from a plain value to a signal. Pass the signal from the start instead.`
+              );
+            }
+          });
+        }
+      }
+    }
+    function defineStaticProp(key) {
+      const value = resolveValue(node.props, key);
+      defineValueProp(key, value);
+      guardStaticProp(
+        key,
+        value,
+        "changed. A static prop should not change. If the prop is a signal, pass the same signal reference (its inner value may change)."
+      );
+    }
+    const promotedUpdates = [];
     if (type) {
       const keys = Array.isArray(type) ? type : Object.keys(type);
-      defineProps(keys);
-      node.propsUpdated.push(() => updateSignals(keys));
+      const reactiveKeys = [];
+      for (const key of keys) {
+        const keyType = Array.isArray(type) ? void 0 : type[key];
+        const signalMeta = keyType && getSignalType(keyType);
+        if (signalMeta) {
+          defineSignalProp(key, signalMeta);
+        } else if (keyType && isStaticType(keyType)) {
+          defineStaticProp(key);
+        } else {
+          defineProp(key);
+          reactiveKeys.push(key);
+        }
+      }
+      node.propsUpdated.push(() => {
+        updateSignals(reactiveKeys);
+        for (const update of promotedUpdates) {
+          update();
+        }
+      });
       if (app.dev) {
         if (defaults) {
           const defaultedShape = {};
           for (const key in type) {
             if (key in defaults) {
-              defaultedShape[key] = type[key];
+              defaultedShape[key] = promotableType(type[key]);
             }
           }
           assertType(
@@ -4934,7 +5163,14 @@ ${issueStrings}`);
             `Invalid component default props (${componentName})`
           );
         }
-        const validation = types2.object(type);
+        let shape = type;
+        if (!Array.isArray(type)) {
+          shape = {};
+          for (const key in type) {
+            shape[key] = promotableType(type[key]);
+          }
+        }
+        const validation = types2.object(shape);
         assertType(node.props, validation, `Invalid component props (${componentName})`);
         node.willUpdateProps.push((np) => {
           assertType(np, validation, `Invalid component props (${componentName})`);
@@ -4982,7 +5218,9 @@ ${issueStrings}`);
       <t t-call-slot="default"/>
     </t>
   `;
-    props = useProps({ error: types2.signal().optional(() => signal(null)) });
+    props = useProps({
+      error: types2.signal(types2.any(), { settable: true }).optional(() => signal(null))
+    });
     setup() {
       onError((e) => this.props.error.set(e));
     }
@@ -5201,8 +5439,8 @@ ${issueStrings}`);
   };
   var __info__ = {
     version: App.version,
-    date: "2026-12-01T15:46:49.893Z",
-    hash: "a7923d7c",
+    date: "2026-12-31T17:07:43.469Z",
+    hash: "7523f288",
     url: "https://github.com/odoo/owl"
   };
 
@@ -5350,8 +5588,9 @@ ${issueStrings}`);
   var isLeftSeparator = (token) => token && (token.type === "LEFT_BRACE" || token.type === "COMMA");
   var isRightSeparator = (token) => token && (token.type === "RIGHT_BRACE" || token.type === "COMMA");
   var paddedValues = /* @__PURE__ */ new Map([["in ", " in "]]);
-  function processExpr(expr, seededLocals) {
+  function processExpr(expr, seededLocals, captureNonLocals = false, sharedCaptures) {
     const scopeStack2 = [];
+    const captureIndexes = sharedCaptures ?? /* @__PURE__ */ new Map();
     if (seededLocals?.size) {
       scopeStack2.push({ vars: seededLocals, depth: -Infinity });
     }
@@ -5361,6 +5600,14 @@ ${issueStrings}`);
     let topLevelArrowIndex = -1;
     function isLocal(name) {
       return scopeStack2.some((s) => s.vars.has(name));
+    }
+    function capture(expr2) {
+      let index = captureIndexes.get(expr2);
+      if (index === void 0) {
+        index = captureIndexes.size;
+        captureIndexes.set(expr2, index);
+      }
+      return `__caps[${index}]`;
     }
     while (i < tokens.length) {
       let token = tokens[i];
@@ -5403,7 +5650,9 @@ ${issueStrings}`);
         for (const scope of scopeStack2) {
           for (const v of scope.vars) currentLocals.add(v);
         }
-        token.value = token.replace((expr2) => compileExpr(expr2, currentLocals));
+        token.value = token.replace(
+          (expr2) => processExpr(expr2, currentLocals, captureNonLocals, captureIndexes).expr
+        );
       }
       if (nextToken && nextToken.type === "OPERATOR" && nextToken.value === "=>") {
         const newScope = /* @__PURE__ */ new Set();
@@ -5438,7 +5687,21 @@ ${issueStrings}`);
       i++;
     }
     let freeVariables = null;
-    if (topLevelArrowIndex !== -1) {
+    if (captureNonLocals) {
+      for (const [i2, token] of tokens.entries()) {
+        if (!token.varName || token.isLocal) {
+          continue;
+        }
+        token.value = capture(token.value);
+        const isOptional = tokens[i2 + 1]?.value === "?" && tokens[i2 + 2]?.value === ".";
+        const paren = tokens[isOptional ? i2 + 3 : i2 + 1];
+        if (paren?.type === "LEFT_PAREN" && tokens[i2 - 1]?.value !== "new ") {
+          token.value += isOptional ? "" : ".";
+          paren.value = `call(${capture("ctx")},`;
+        }
+      }
+      freeVariables = [...captureIndexes.keys()];
+    } else if (topLevelArrowIndex !== -1) {
       freeVariables = [];
       const seen = /* @__PURE__ */ new Set();
       for (let i2 = topLevelArrowIndex + 1; i2 < tokens.length; i2++) {
@@ -7222,7 +7485,7 @@ ${code}`;
       for (let i = 0; i < this.target.loopLevel; i++) {
         parts.push(`\${key${i + 1}}`);
       }
-      return `\`${parts.join("__")}\``;
+      return `key + \`${parts.join("__")}\``;
     }
     /**
      * Formats a prop name and value into a string suitable to be inserted in the
@@ -7276,14 +7539,31 @@ ${code}`;
       const hasSlotsProp = "slots" in (ast.props || {});
       const props = [];
       const propList = [];
+      let expr;
+      let keyPrefix = ctx.tKeyExpr ? `${ctx.tKeyExpr} + ` : "";
+      if (ast.isDynamic) {
+        expr = generateId("Comp");
+        this.define(expr, compileExpr(ast.name));
+        keyPrefix = `(${expr}).name + ${keyPrefix}`;
+      } else {
+        expr = `\`${ast.name}\``;
+      }
       for (let p in ast.props || {}) {
         let [name, suffix] = p.split(".");
         if (suffix === "signal") {
-          const compiledValue2 = compileExpr(ast.props[p]);
+          const { expr: compiledValue2, freeVariables: freeVariables2 } = processExpr(ast.props[p], void 0, true);
           const propName2 = /^[a-z_]+$/i.test(name) ? name : `'${name}'`;
-          this.helpers.add("toSignal");
-          const cacheKey = this.generateSignalCacheKey();
-          props.push(`${propName2}: toSignal(node, ${cacheKey}, ${compiledValue2})`);
+          this.helpers.add("toComputed");
+          const cacheKey = keyPrefix + this.generateSignalCacheKey();
+          if (freeVariables2?.length) {
+            props.push(
+              `${propName2}: toComputed(node, ${cacheKey}, (__caps) => (${compiledValue2}), [${freeVariables2.join(",")}])`
+            );
+          } else {
+            props.push(
+              `${propName2}: toComputed(node, ${cacheKey}, () => (${compiledValue2 || void 0}))`
+            );
+          }
           continue;
         }
         if (suffix) {
@@ -7346,29 +7626,16 @@ ${code}`;
         this.helpers.add("markRaw");
         this.addLine(`${propVar}.slots = markRaw(Object.assign(${slotDef}, ${propVar}.slots))`);
       }
-      let expr;
-      if (ast.isDynamic) {
-        expr = generateId("Comp");
-        this.define(expr, compileExpr(ast.name));
-      } else {
-        expr = `\`${ast.name}\``;
-      }
       if (block && (ctx.forceNewBlock === false || ctx.tKeyExpr)) {
         this.insertAnchor(block);
       }
-      let keyArg = this.generateComponentKey();
-      if (ctx.tKeyExpr) {
-        keyArg = `${ctx.tKeyExpr} + ${keyArg}`;
-      }
+      const keyArg = keyPrefix + this.generateComponentKey();
       let id = generateId("comp");
       this.helpers.add("createComponent");
       this.staticDefs.push({
         id,
         expr: `createComponent(app, ${ast.isDynamic ? null : expr}, ${!ast.isDynamic}, ${!!ast.slots}, ${!!ast.dynamicProps}, [${propList}])`
       });
-      if (ast.isDynamic) {
-        keyArg = `(${expr}).name + ${keyArg}`;
-      }
       let blockExpr = `${id}(${propString}, ${keyArg}, node, this, ${ast.isDynamic ? expr : null})`;
       if (ast.isDynamic) {
         blockExpr = `toggler(${expr}, ${blockExpr})`;

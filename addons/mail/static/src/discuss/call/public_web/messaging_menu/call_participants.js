@@ -1,10 +1,9 @@
 import { CALL_ICON_DEAFEN, CALL_ICON_MUTED } from "@mail/discuss/call/common/call_actions";
 import { TalkingAudioBars } from "@mail/discuss/call/common/talking_audio_bars";
 import { AvatarStack } from "@mail/discuss/core/common/avatar_stack";
-import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { computedShallowEqual, toggleFn } from "@mail/utils/common/signal";
 
-import { Component, computed, signal, t, useOnChange } from "@odoo/owl";
+import { Component, computed, signal, t, useOnChange, useProps } from "@odoo/owl";
 
 import { localeCompare } from "@web/core/l10n/utils/collation";
 import { _t } from "@web/core/l10n/translation";
@@ -32,8 +31,8 @@ export class MessagingMenuCallParticipants extends Component {
         super.setup();
         this.store = useService("mail.store");
         this.rtc = useService("discuss.rtc");
-        this.props = usePropsPlus({
-            channel: propStatic(t.instanceOf(this.store["discuss.channel"])),
+        this.props = useProps({
+            channel: t.instanceOf(this.store["discuss.channel"]).static(),
         });
         useOnChange(
             () => [this.canToggle(), this.selfInCall()],
