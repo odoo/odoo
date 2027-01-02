@@ -1,15 +1,4 @@
-import { useLayoutEffect } from "@web/owl2/utils";
-import {
-    Component,
-    computed,
-    effect,
-    proxy,
-    signal,
-    t,
-    untrack,
-    useProps,
-    useEffect,
-} from "@odoo/owl";
+import { Component, computed, proxy, signal, t, useEffect, useOnChange, useProps } from "@odoo/owl";
 import { useDateTimePicker } from "@web/core/datetime/datetime_picker_hook";
 import { areDatesEqual, deserializeDate, deserializeDateTime, today } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
@@ -171,11 +160,12 @@ export class DateTimeField extends Component {
         this.openPicker = dateTimePicker.open.bind(dateTimePicker);
         this.isPickerOpen = dateTimePicker.isOpen.bind(dateTimePicker);
 
-        useLayoutEffect(
-            () => {
-                [this.startDateRef, this.endDateRef].forEach((ref, index) => {
-                    const el = ref();
-                    if (el?.getAttribute("data-field") === this.picker.activeInput) {
+        useOnChange(
+            () => [this.startDateRef(), this.endDateRef(), this.picker.activeInput],
+            (startDateEl, endDateEl, activeInput) => {
+                [startDateEl, endDateEl].forEach((el, index) => {
+                    // Only focus and open once the <button> has been patched into the <input>.
+                    if (el?.tagName === "INPUT" && el.getAttribute("data-field") === activeInput) {
                         el.focus();
                         // openPickerOnNextPatch is set in the template on pointerdown on the button
                         if (this.openPickerOnNextPatch) {
@@ -184,21 +174,12 @@ export class DateTimeField extends Component {
                         }
                     }
                 });
-            },
-            () => [
-                untrack(this.startDateRef)?.tagName,
-                untrack(this.endDateRef)?.tagName,
-                this.picker.activeInput,
-            ]
+            }
         );
 
-        useLayoutEffect(
-            () =>
-                effect(() => {
-                    this.state.value = this.getRecordValue();
-                }),
-            () => []
-        );
+        useEffect(() => {
+            this.state.value = this.getRecordValue();
+        });
 
         useEffect(() => this.triggerIsDirty());
     }
