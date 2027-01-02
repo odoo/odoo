@@ -552,6 +552,9 @@ export class MailThread extends models.ServerModel {
             res.attr("hasWriteAccess", (t) => t.hasWriteAccess ?? true); // mock: write access by default
             res.attr("canPostOnReadonly", this._mail_post_access === "read");
         }
+        res.attr("module_icon", () => "/base/static/description/icon.png", {
+            predicate: () => this._name !== "discuss.channel",
+        });
         if (request_list.includes("activities") && model.has_activities) {
             res.many("activities", "_store_activity_fields", {
                 value: (t) => MailActivity.browse(t.activity_ids),

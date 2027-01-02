@@ -137,6 +137,10 @@ export class MessagingMenuItem extends Component {
         };
     }
 
+    get appIconSrc() {
+        return this.showAuthorAvatar ? this.props.message.thread?.module_icon : undefined;
+    }
+
     get itemName() {
         return this.props.message?.thread?.displayName ?? this.props.message?.authorName;
     }
@@ -165,7 +169,7 @@ export class MessagingMenuItem extends Component {
         if (message && (activeTab.eq(menu.notificationTab) || activeTab.eq(menu.bookmarkTab))) {
             const isNotificationTab = this.props.activeTab().eq(menu.notificationTab);
             return {
-                thread: message.thread,
+                thread: this.showAuthorAvatar ? undefined : message.thread,
                 message,
                 datetime: message?.datetime,
                 iconSrc: message.authorAvatarUrl,
@@ -185,6 +189,16 @@ export class MessagingMenuItem extends Component {
             };
         }
         return null;
+    }
+
+    /** The icon of a record does not tell who wrote the message, hence the avatar of its author. */
+    get showAuthorAvatar() {
+        const message = this.props.message;
+        return Boolean(
+            message &&
+                this.props.activeTab().eq(this.store.messagingMenu.bookmarkTab) &&
+                !message.thread?.channel
+        );
     }
 
     get showActions() {

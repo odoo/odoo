@@ -8,6 +8,7 @@ import {
     insertText,
     listenStoreFetch,
     openDiscuss,
+    openFormView,
     openMessagingMenu,
     start,
     startServer,
@@ -823,6 +824,105 @@ test("undo a bookmark removed from the bookmark tab", async () => {
     await click(".o_notification button:text('Undo')");
     await waitFor(".o-mail-MessagingMenu-tab:has(:text('Bookmarks')):has(.badge:text(1)):count(1)");
     await waitForNone(".o_notification");
+});
+
+test("bookmark tab shows the author avatar and the app icon of a bookmarked chatter message", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Marc Demo" });
+    const recordId = pyEnv["res.partner"].create({ name: "Azure Interior" });
+    pyEnv["mail.message"].create({
+        author_id: partnerId,
+        body: "<p>Hello from the chatter</p>",
+        bookmarked_partner_ids: [serverState.partnerId],
+        message_type: "comment",
+        model: "res.partner",
+        res_id: recordId,
+    });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.BOOKMARK);
+    await waitFor(
+        `.o-mail-MessagingMenuItem:has(:text('Azure Interior')) img[data-src*='/web/image/res.partner/${partnerId}/avatar_128']:count(1)`
+    );
+    await waitFor(
+        ".o-mail-MessagingMenuItem:has(:text('Azure Interior')) img.o-mail-MessagingMenuItem-appIcon[data-src='/base/static/description/icon.png']:count(1)"
+    );
+});
+
+test("bookmark tab shows the app icon of a chatter message bookmarked without reload", async () => {
+    const pyEnv = await startServer();
+    const recordId = pyEnv["res.partner"].create({ name: "Azure Interior" });
+    pyEnv["mail.message"].create({
+        body: "<p>Hello from the chatter</p>",
+        message_type: "comment",
+        model: "res.partner",
+        res_id: recordId,
+    });
+    await start();
+    await openFormView("res.partner", recordId);
+    await waitFor(".o-mail-Message:has(:text('Hello from the chatter')):count(1)");
+    await rightClick(".o-mail-Message:has(:text('Hello from the chatter'))");
+    await contains(".o-dropdown-item:text('Bookmark'):count(1)").click();
+    await waitFor(".o-mail-Message [title='Bookmarked']:count(1)");
+    await openDiscuss(MENU_ACTIVE_IDS.BOOKMARK);
+    await waitFor(
+        ".o-mail-MessagingMenuItem:has(:text('Azure Interior')) img.o-mail-MessagingMenuItem-appIcon[data-src='/base/static/description/icon.png']:count(1)"
+    );
+});
+
+test("bookmark tab shows the app icon of a bookmarked message already loaded by its chatter", async () => {
+    const pyEnv = await startServer();
+    const recordId = pyEnv["res.partner"].create({ name: "Azure Interior" });
+    pyEnv["mail.message"].create({
+        body: "<p>Hello from the chatter</p>",
+        bookmarked_partner_ids: [serverState.partnerId],
+        message_type: "comment",
+        model: "res.partner",
+        res_id: recordId,
+    });
+    await start();
+    await openFormView("res.partner", recordId);
+    await waitFor(".o-mail-Message:has(:text('Hello from the chatter')):count(1)");
+    await openDiscuss(MENU_ACTIVE_IDS.BOOKMARK);
+    await waitFor(
+        ".o-mail-MessagingMenuItem:has(:text('Azure Interior')) img.o-mail-MessagingMenuItem-appIcon[data-src='/base/static/description/icon.png']:count(1)"
+    );
+});
+
+test("bookmark tab shows the name and avatar of the correspondent of a bookmarked chat message", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Marc Demo" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_type: "chat",
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        name: "Mitchell Admin, Marc Demo",
+    });
+    const messageId = pyEnv["mail.message"].create({
+        body: "<p>Hello from the chat</p>",
+        bookmarked_partner_ids: [serverState.partnerId],
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    // read and unpinned chat: only the bookmark tab loads it
+    const [selfMemberId] = pyEnv["discuss.channel.member"].search([
+        ["channel_id", "=", channelId],
+        ["partner_id", "=", serverState.partnerId],
+    ]);
+    pyEnv["discuss.channel.member"].write([selfMemberId], {
+        last_interest_dt: "2019-01-01 00:00:00",
+        seen_message_id: messageId,
+        unpin_dt: "2020-01-01 00:00:00",
+    });
+    pyEnv["discuss.channel"].write([channelId], { last_interest_dt: "2019-01-01 00:00:00" });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.BOOKMARK);
+    await waitFor(
+        `.o-mail-MessagingMenuItem:has(.o-mail-MessagingMenuItem-name:text('Marc Demo')) img[data-src*='/web/image/res.partner/${partnerId}/avatar_128']:count(1)`
+    );
+    await waitForNone(".o-mail-MessagingMenuItem-appIcon");
 });
 
 test("active tab is assigned again when another flow writes it", async () => {

@@ -5170,6 +5170,14 @@ class MailThread(models.AbstractModel):
                 return False
 
             res.attr("canPostOnReadonly", can_post_on_readonly_by_thread, version=False)
+        # also sent with the inbox fields of messages: needed here too, as a message loaded by
+        # the chatter is not reloaded by the messaging menu
+        res.attr(
+            "module_icon",
+            lambda t: modules.module.get_module_icon(t._original_module),
+            predicate=lambda t: t._name != "discuss.channel" and t._original_module,
+            version=False,
+        )
         if "activities" in request_list and isinstance(self, self.env.registry["mail.activity.mixin"]):
             res.many(
                 "activities",

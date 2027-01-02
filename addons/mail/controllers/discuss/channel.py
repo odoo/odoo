@@ -26,6 +26,16 @@ class DiscussChannelWebclientController(WebclientController):
         )
         super()._process_request_loop(store, fetch_params)
         channels = request.env.context["channels"]
+        if request.env.context["add_inbox_fields"]:
+            # the messaging menu shows the name and avatar of the channel of a message: for a
+            # chat, they come from its members, that the thread of the message does not have
+            channel_ids = [
+                message.res_id
+                for message in request.env.context["messages"]
+                if message.model == "discuss.channel"
+            ]
+            if channel_ids:
+                channels |= request.env["discuss.channel"].search_fetch([("id", "in", channel_ids)])
         if channels:
             store.add(channels, "_store_channel_fields")
             store.add(channels.self_member_id, ["is_favorite"])
