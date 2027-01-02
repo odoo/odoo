@@ -1052,6 +1052,13 @@ class SaleOrder(models.Model):
                     "You can not delete a sent quotation or a confirmed sales order."
                     " You must first cancel it."))
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_invoiced(self):
+        if any(invoice.state == 'posted' for invoice in self.sudo().invoice_ids):
+            raise UserError(_(
+                "You can not delete a sales order that has been invoiced."
+                " Cancel it instead, to keep its history."))
+
     def write(self, vals):
         if 'pricelist_id' in vals and any(so.state == 'sale' for so in self):
             raise UserError(_("You cannot change the pricelist of a confirmed order !"))
