@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import UTC, datetime, time, timedelta
+from collections import defaultdict
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models
@@ -28,10 +29,17 @@ _WORKING_TIME_LEAVE_CTX = {
 }
 
 
+def _get_days(first_day, last_day):
+    """Return the days from ``first_day`` to ``last_day``, both included.
+
+    :rtype: list[date]
+    """
+    return [first_day + timedelta(days=offset) for offset in range((last_day - first_day).days + 1)]
+
+
 class HrAttendance(models.Model):
     """Attendances are time rule sources, evaluated on create and write for the rules that can
-    already be decided (see ``hr.time.rule.source.mixin._trigger_time_rules_for_affected``),
-    else by the crons.
+    already be decided (see :meth:`_trigger_time_rules_for_affected`), else by the crons.
 
     Only the validated attendances of employees with a working schedule (not flexible) are
     sources. The attendances are never split: the rule outputs are written as
@@ -237,8 +245,9 @@ class HrAttendance(models.Model):
         """Run the time rules on days of attendances, as superuser: on their working time
         leaves when the version of the employee that day is attendance based with a flexible
         schedule, else on the attendances when it is not flexible. The rules that cannot be
-        decided yet are left to the crons, see
-        ``hr.time.rule.source.mixin._trigger_time_rules_for_affected``.
+        decided yet are left to the crons, see :meth:`_trigger_time_rules_for_affected` for the
+        attendances and ``hr.time.rule.source.mixin._trigger_time_rules_for_affected`` for the
+        time off.
 
         :param days: ``(employee, first day, last day)`` tuples, see :meth:`_get_time_rule_days`
         """
@@ -295,31 +304,159 @@ class HrAttendance(models.Model):
         synchronized, see :meth:`_trigger_time_rules_on_days`."""
         return
 
-    def _process_time_rules_for(self, affected, rule_period=None, rule_operator=None, rule_week_start=None):
-        """Keep the evaluated attendances and days in the context, see :meth:`_apply_record_output`."""
-        return super(HrAttendance, self.with_context(time_rule_collected_ids=set(), time_rule_windows=[]))._process_time_rules_for(
-            affected, rule_period=rule_period, rule_operator=rule_operator, rule_week_start=rule_week_start,
-        )
+    def _get_time_rule_outputs_kept(self, excess, active_iv):
+        """None: the outputs of the attendances are time off, never attendances.
+
+        :rtype: hr.attendance
+        """
+        return self.browse()
+
+    def _get_time_rule_sources_computed_again(self, rules, excess):
+        """All of them: an attendance is never an output, see :meth:`_get_time_rule_outputs_kept`.
+
+        :rtype: hr.attendance
+        """
+        return self
+
+    @api.model
+    def _get_decided_time_rules(self, rules, day):
+        """Return the rules among ``rules`` already decided on the day.
+
+        - The rules whose period holding the day ended before their current period. These are the
+          daily rules of the days before today, and the weekly rules of the weeks ended before the
+          current week of their start.
+        - The daily ``exceed`` rules from today, as the undertime of a day is known once it ends.
+
+        :param rules: ``hr.time.rule``
+        :param date day: a day in the employee's timezone
+        :rtype: hr.time.rule
+        """
+        today = date.today()
+        return rules.filtered(lambda rule: rule._get_period(day)[1] < rule._get_period(today)[0] or (
+            rule.quantity_period != 'week' and rule.threshold_operator == 'exceed'))
+
+    def _trigger_time_rules_for_affected(self, affected):
+        """Run the rules already decided on the days of the affected periods (see
+        :meth:`_get_decided_time_rules`), then give back the credits that the evaluated attendances
+        lose on their other days (see :meth:`_give_back_allocation_credits`).
+
+        Unlike for the other sources, the weekly undertime rules of an ended week run too, as the
+        daily ones of a past day: the credits given back are those of the last run of a rule, so
+        it runs again whenever its days change.
+
+        :param list affected: ``(employee, date_from, date_to)`` tuples, see
+            ``hr.time.rule.source.mixin._process_time_rules_for``
+        """
+        if not affected:
+            return
+        rules = self._get_active_time_rules(self.env['hr.employee'].browse([employee.id for employee, _df, _dt in affected]))
+        affected_by_rules = defaultdict(list)
+        for employee, date_from, date_to in affected:
+            for day in _get_days(_to_local_date(employee, date_from), _to_local_date(employee, date_to)):
+                if decided := self._get_decided_time_rules(rules, day):
+                    affected_by_rules[decided].append((employee, day, day))
+        batch = self._with_time_rule_batch()
+        for decided, decided_affected in affected_by_rules.items():
+            batch._process_time_rules_for(decided_affected, rules=decided)
+        batch._give_back_allocation_credits()
+
+    def _with_time_rule_batch(self):
+        """Return ``self`` with the context of a batch of time rule runs: the attendances whose
+        credits are reversed, each once, and the days evaluated for each rule, see
+        :meth:`_give_back_allocation_credits`.
+
+        :rtype: hr.attendance
+        """
+        return self.with_context(time_rule_reversed_ids=set(), time_rule_batch_windows=[])
+
+    def _process_time_rules_for(self, affected, rule_period=None, rule_operator=None, rule_week_start=None, rules=None):
+        """Keep the evaluated attendances and days of this run in the context, see
+        :meth:`_apply_record_output`. Outside of a batch, e.g. in a cron, run as a batch of its
+        own, see :meth:`_with_time_rule_batch`."""
+        kwargs = {'rule_period': rule_period, 'rule_operator': rule_operator, 'rule_week_start': rule_week_start, 'rules': rules}
+        if 'time_rule_batch_windows' not in self.env.context:
+            batch = self._with_time_rule_batch()
+            batch._process_time_rules_for(affected, **kwargs)
+            batch._give_back_allocation_credits()
+        else:
+            super(HrAttendance, self.with_context(time_rule_collected_ids=set(), time_rule_windows=[]))._process_time_rules_for(
+                affected, **kwargs)
 
     def _collect_time_rule_outputs(self, rules, ranges_by_employee):
-        """Keep the days evaluated for ``rules`` in the context, see :meth:`_apply_record_output`."""
-        if (windows := self.env.context.get('time_rule_windows')) is not None:
-            windows.append((rules.ids, {employee.id: tuple(dates) for employee, dates in ranges_by_employee.items()}))
+        """Keep the days evaluated for ``rules`` in the context, for this run (see
+        :meth:`_apply_record_output`) and for the batch (see :meth:`_give_back_allocation_credits`)."""
+        window = (rules.ids, {employee.id: tuple(dates) for employee, dates in ranges_by_employee.items()})
+        for key in ('time_rule_windows', 'time_rule_batch_windows'):
+            if (windows := self.env.context.get(key)) is not None:
+                windows.append(window)
         return super()._collect_time_rule_outputs(rules, ranges_by_employee)
 
     def _on_sources_collected(self, sources):
-        """Reverse the allocation credits of the evaluated attendances, once per trigger (see
+        """Reverse the allocation credits of the evaluated attendances, once per batch (see
         ``hr_holidays``), and keep them for :meth:`_apply_record_output`.
 
         :param sources: ``hr.attendance`` records
         """
-        reversed_ids = self.env.context.get('time_rule_reversed_ids')
-        to_reverse = set(sources.ids)
-        if reversed_ids is not None:
-            to_reverse -= reversed_ids
-            reversed_ids |= to_reverse
-        self.env['hr.time.rule']._reverse_allocation_credits('hr.attendance', to_reverse)
+        super()._on_sources_collected(sources)
         self.env.context['time_rule_collected_ids'].update(sources.ids)
+
+    def _give_back_allocation_credits(self):
+        """Give back to the attendances reversed in the batch the credits of the rules already
+        decided on their days that did not run again there, see :meth:`_get_decided_time_rules`.
+
+        The credits of an attendance are reversed whole, but the rules may run again on some of its
+        days only: an attendance over midnight, the attendances of a week evaluated by the weekly
+        rules, or the rules of a cron. These rules are evaluated again on the other days, with all
+        their attendances, and only the reversed attendances are credited. Their time off is left
+        as it is, as these days did not change since the rules last ran on them.
+        """
+        attendances = self.sudo().browse(self.env.context['time_rule_reversed_ids']).exists()
+        if not attendances:
+            return
+        evaluated = defaultdict(list)  # (employee id, rule id): [(first day, last day)]
+        for rule_ids, ranges in self.env.context['time_rule_batch_windows']:
+            for employee_id, days in ranges.items():
+                for rule_id in rule_ids:
+                    evaluated[employee_id, rule_id].append(days)
+
+        rules = self._get_active_time_rules(attendances.employee_id)
+        days_by_rules = defaultdict(set)  # (rules not run of a same period, employee): days
+        for employee, first_day, last_day in attendances._get_time_rule_days():
+            for day in _get_days(first_day, last_day):
+                decided = self._get_decided_time_rules(rules, day)
+                for (period_from, period_to), period_rules in decided.grouped(lambda rule: rule._get_period(day)).items():
+                    rules_not_run = period_rules.filtered(lambda rule: not any(
+                        date_from <= period_from and period_to <= date_to
+                        for date_from, date_to in evaluated[employee.id, rule.id]
+                    ))
+                    if rules_not_run:
+                        days_by_rules[rules_not_run, employee].update(_get_days(period_from, period_to))
+
+        employees_by_range = defaultdict(list)  # (rules not run, first day, last day): employees
+        for (rules_not_run, employee), days in days_by_rules.items():
+            ranges = []
+            for day in sorted(days):
+                if ranges and ranges[-1][1] == day - timedelta(days=1):
+                    ranges[-1][1] = day
+                else:
+                    ranges.append([day, day])
+            for first_day, last_day in ranges:
+                employees_by_range[rules_not_run, first_day, last_day].append(employee)
+
+        attendance_ids = set(attendances.ids)
+        excess_alloc, deficit_alloc = [], []
+        for (rules_not_run, first_day, last_day), employees in employees_by_range.items():
+            employees = self.env['hr.employee'].browse([employee.id for employee in employees])
+            sources = self._get_time_rule_sources_of_days(employees, first_day, last_day)
+            excess, deficit, _active_iv = rules_not_run._evaluate_rules(
+                sources, datetime.combine(first_day, time.min), datetime.combine(last_day, time.min))
+            range_excess_alloc, range_deficit_alloc = rules_not_run._get_attendance_allocation_credits(
+                {employee: {a: ivs for a, ivs in by_source.items() if a.id in attendance_ids} for employee, by_source in excess.items()},
+                {employee: {a: ivs for a, ivs in by_source.items() if a.id in attendance_ids} for employee, by_source in deficit.items()},
+            )
+            excess_alloc += range_excess_alloc
+            deficit_alloc += range_deficit_alloc
+        self.env['hr.time.rule']._apply_allocation_credits(excess_alloc, deficit_alloc)
 
     def _apply_record_output(self, rules, excess, deficit, active_iv=None):
         """Replace the time rule outputs of the evaluated attendances for ``rules``, see
