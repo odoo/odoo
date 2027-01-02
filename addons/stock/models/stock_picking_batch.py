@@ -305,11 +305,11 @@ class StockPickingBatch(models.Model):
 
         for picking in pickings:
             picking.message_post(
-                body=Markup("<b>%s:</b> %s <a href=#id=%s&view_type=form&model=stock.picking.batch>%s</a>") % (
+                body=Markup("<b>%s:</b> %s %s") % (
                     _("Transferred by"),
                     _("Batch Transfer"),
-                    picking.batch_id.id,
-                    picking.batch_id.name))
+                    picking.batch_id._get_html_link(),
+                ))
 
         if empty_waiting_pickings:
             self.message_post(body=_(
