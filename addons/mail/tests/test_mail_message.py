@@ -2,6 +2,7 @@
 
 from odoo import models
 from odoo.addons.bus.tests.common import BusResult
+from odoo.addons.mail.controllers import messaging_menu as messaging_menu_module
 from odoo.addons.mail.models import mail_message as mail_message_module
 from odoo.addons.mail.tests import common
 from odoo.exceptions import UserError
@@ -152,3 +153,32 @@ class TestMailMessage(common.MailCommon, HttpCase):
         }
         self.assertEqual(counter_ids_by_tab["bookmark"], bookmarked.ids)
         self.assertEqual(counter_ids_by_tab["notification"], notified.ids)
+
+    @users("employee")
+    def test_messaging_menu_initialize_counters_many_messages(self):
+        """ Counters should be capped when more messages than the access check
+        limit match a tab. """
+        self.authenticate(self.env.user.login, self.env.user.login)
+        partner = self.env.user.partner_id
+        messages = self.env["mail.message"].create([{
+            "model": "res.partner",
+            "res_id": partner.id,
+            "body": "Hey",
+            "notification_ids": [(0, 0, {"res_partner_id": partner.id, "notification_type": "inbox"})],
+        } for _ in range(10)])
+        with (
+            patch.object(mail_message_module, "IN_MAX", 2),
+            patch.object(mail_message_module, "MAX_SEARCH_LIMIT", 4),
+            patch.object(messaging_menu_module, "MAX_SEARCH_LIMIT", 4),
+        ):
+            data = self.make_jsonrpc_request(
+                "/mail/store",
+                {"fetch_params": [[
+                    "/mail/messaging_menu/initialize_counters",
+                    {"filter_id_by_tab_id_by_record_type": {
+                        "mail.message": {"notification": "notification_unread"},
+                    }},
+                ]]},
+            )
+        counter_ids = data["MessagingMenuTab"][0]["init_counter_ids"]
+        self.assertEqual(counter_ids, messages.sorted("id", reverse=True)[:4].ids)
