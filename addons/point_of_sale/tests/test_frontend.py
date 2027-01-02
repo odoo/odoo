@@ -122,6 +122,7 @@ class TestPointOfSaleHttpCommon(AccountTestInvoicingHttpCommon):
         cls.main_pos_config = env['pos.config'].create({
             'name': 'Shop',
             'module_pos_restaurant': False,
+            'invoice_journal_id': cls.company_data['default_journal_sale'].id,
         })
 
         env['res.partner'].create({
