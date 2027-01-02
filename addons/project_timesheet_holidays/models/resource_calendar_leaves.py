@@ -103,25 +103,27 @@ class ResourceCalendarLeaves(models.Model):
         results = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(float))))
         for calendar_id, cal_attendance_intervals_params_entry in cal_attendance_intervals_dict.items():
             calendar = calendars_dict[calendar_id] if calendar_id else self.env['resource.calendar']
-            calendar_timezone = ZoneInfo(calendar.company_id.tz) if calendar and calendar.company_id.tz else UTC
-            resources_per_tz = cal_attendance_intervals_params_entry['resources']._get_resources_per_tz() or {calendar_timezone: self.env['resource.resource']}
-            work_hours_intervals = calendar._attendance_intervals_batch(
-                cal_attendance_intervals_params_entry['date_from'],
-                cal_attendance_intervals_params_entry['date_to'],
-                resources_per_tz,
-            )
-            for leave in cal_attendance_intervals_params_entry['leaves']:
-                leave_date_from = leave.date_from.replace(tzinfo=UTC)
-                leave_date_to = leave.date_to.replace(tzinfo=UTC)
-                for resource_id in cal_attendance_intervals_params_entry['resources'].ids or [False]:
-                    work_hours_data = work_hours_intervals[resource_id]
+            resources = cal_attendance_intervals_params_entry['resources']
+            # the calendar may be shared between companies, but a leave always belongs to one
+            for company, leaves in cal_attendance_intervals_params_entry['leaves'].grouped('company_id').items():
+                resources_per_tz = resources._get_resources_per_tz() or {ZoneInfo(company.tz or 'UTC'): resources}
+                work_hours_intervals = calendar._attendance_intervals_batch(
+                    cal_attendance_intervals_params_entry['date_from'],
+                    cal_attendance_intervals_params_entry['date_to'],
+                    resources_per_tz,
+                )
+                for leave in leaves:
+                    leave_date_from = leave.date_from.replace(tzinfo=UTC)
+                    leave_date_to = leave.date_to.replace(tzinfo=UTC)
+                    for resource_id in resources.ids or [False]:
+                        work_hours_data = work_hours_intervals[resource_id]
 
-                    for date_from, date_to, _dummy in work_hours_data:
-                        if date_to > leave_date_from and date_from < leave_date_to:
-                            tmp_start = max(date_from, leave_date_from)
-                            tmp_end = min(date_to, leave_date_to)
-                            results[calendar_id][leave.id][resource_id][tmp_start.astimezone(date_from.tzinfo).date()] += (tmp_end - tmp_start).total_seconds() / 3600
-                    results[calendar_id][leave.id][resource_id] = sorted(results[calendar_id][leave.id][resource_id].items())
+                        for date_from, date_to, _dummy in work_hours_data:
+                            if date_to > leave_date_from and date_from < leave_date_to:
+                                tmp_start = max(date_from, leave_date_from)
+                                tmp_end = min(date_to, leave_date_to)
+                                results[calendar_id][leave.id][resource_id][tmp_start.astimezone(date_from.tzinfo).date()] += (tmp_end - tmp_start).total_seconds() / 3600
+                        results[calendar_id][leave.id][resource_id] = sorted(results[calendar_id][leave.id][resource_id].items())
         return results
 
     def _timesheet_create_lines(self):

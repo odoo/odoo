@@ -608,3 +608,31 @@ class TestTimesheetGlobalTimeOff(common.TransactionCase):
         })
         timesheet = self.env['account.analytic.line'].search([('employee_id', '=', self.flexible_employee.id)])
         self.assertEqual(timesheet.unit_amount, 7)
+
+    def test_public_holiday_timesheet_shared_calendar_timezone(self):
+        """ Test that a public holiday generates the same hours for an employee whose working schedule
+            has a company and for an employee whose working schedule is shared between companies.
+        """
+        self.test_company.tz = 'Europe/Brussels'
+        company_calendar, shared_calendar = self.env['resource.calendar'].create([{
+            'name': name,
+            'company_id': company_id,
+            'attendance_ids': [
+                Command.create({'dayofweek': str(day), 'hour_from': hour_from, 'hour_to': hour_to})
+                for day in range(5)
+                for hour_from, hour_to in [(8, 12), (13, 17)]
+            ],
+        } for name, company_id in [('Company Calendar', self.test_company.id), ('Shared Calendar', False)]])
+        self.full_time_employee.resource_calendar_id = company_calendar
+        self.full_time_employee_2.resource_calendar_id = shared_calendar
+
+        # Thursday 31 December 2026, from 12:00 to 23:59 in Brussels
+        public_holiday = self.env['resource.calendar.leaves'].with_company(self.test_company).create({
+            'name': 'Public Holiday',
+            'date_from': datetime(2026, 12, 31, 11, 0),
+            'date_to': datetime(2026, 12, 31, 22, 59),
+        })
+        timesheets = self.env['account.analytic.line'].search([('global_leave_id', '=', public_holiday.id)])
+        hours_per_employee = {timesheet.employee_id: timesheet.unit_amount for timesheet in timesheets}
+        self.assertEqual(hours_per_employee[self.full_time_employee], 4)
+        self.assertEqual(hours_per_employee[self.full_time_employee_2], 4)
