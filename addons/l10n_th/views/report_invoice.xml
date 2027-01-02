@@ -12,6 +12,14 @@
             <span t-out="o.partner_id.l10n_th_branch_name"/>
         </xpath>
 
+        <xpath expr="//div[@name='reference']" position="after">
+            <div class="col" name="reversal_reference"
+                 t-if="o.move_type == 'out_refund' and o.reversed_entry_id and o.reversed_entry_id.name not in (o.ref or '')">
+                <strong>Reference</strong>
+                <div>Reversal of: <span t-field="o.reversed_entry_id.name"/></div>
+            </div>
+        </xpath>
+
         <xpath expr="//t[@t-call='account.document_tax_totals']" position="before">
             <t t-foreach="o._l10n_th_get_credit_debit_note_amounts()" t-as="amount_info">
                 <tr>
