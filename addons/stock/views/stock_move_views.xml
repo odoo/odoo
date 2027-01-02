@@ -99,11 +99,20 @@
                     <attribute name="create">false</attribute>
                 </xpath>
                 <xpath expr="//field[@name='product_id']" position="after">
+                    <field name="product_qty" column_invisible="True"/> <!-- read by the forecast_widget of forecast_availability to tell whether the need is fulfilled -->
+                    <field name="forecast_expected_date" column_invisible="True"/> <!-- read by the forecast_widget of forecast_availability to show the expected availability date -->
+                    <field name="date_deadline" column_invisible="True"/> <!-- read by the forecast_widget of forecast_availability to flag late forecasts -->
+                    <field name="is_storable" column_invisible="True"/> <!-- read by the forecast_widget of forecast_availability to open the forecast report -->
+                    <field name="forecast_availability" nolabel="1"
+                        widget="forecast_widget"
+                        column_invisible="parent.state in ('cancel', 'done') or parent.picking_type_code not in ('internal', 'outgoing')"/>
                     <field name="picking_id"
                         required="1"
                         readonly="id"
                         domain="[('id', 'in', parent.picking_ids)]"
                         options="{'no_create_edit': True}"/>
+                    <field name="has_lines_without_result_package" column_invisible="True" groups="stock.group_tracking_lot"/> <!-- read by stock_package_m2m.js to show the "No Package" tag -->
+                    <field name="package_ids" optional="hide" widget="package_m2m" groups="stock.group_tracking_lot"/>
                 </xpath>
                 <xpath expr="//field[@name='picked']" position="attributes">
                     <attribute name="column_invisible">1</attribute>
