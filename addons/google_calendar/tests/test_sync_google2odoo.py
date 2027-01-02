@@ -2608,6 +2608,82 @@ class TestSyncGoogle2Odoo(TestSyncGoogle, MockEmail):
             for i, expected_state in enumerate(expected_states):
                 self.assertEqual(attendees[i].state, expected_state)
 
+    @users('organizer_user')
+    @patch_api
+    def test_imported_recurrence_owner_change_does_not_sync_back(self):
+        self._check_owner_change_sync(from_google=True)
+
+    @users('organizer_user')
+    @patch_api
+    def test_local_recurrence_owner_change_still_syncs(self):
+        self._check_owner_change_sync(from_google=False)
+
+    def _check_owner_change_sync(self, from_google):
+        calendar = self.env.user.primary_calendar_id
+        calendar.google_sync_enabled = True
+        self.env.user.email = 'owner-change-juan@example.test'
+        new_owner = self.attendee_user
+        new_owner.email = 'owner-change-fred@example.test'
+        new_owner.primary_calendar_id.write({'google_id': False, 'google_sync_enabled': True})
+        self.assertFalse(new_owner.sudo().google_calendar_token)
+        self._gsync_patched_calendar_values.clear()
+        google_id = 'importedownerchange'
+        values = {
+            'id': google_id,
+            'summary': 'Imported owner change',
+            'status': 'confirmed',
+            'creator': {'email': self.env.user.email, 'self': True},
+            'organizer': {'email': self.env.user.email, 'self': True},
+            'start': {'dateTime': '2026-10-15T07:00:00Z', 'timeZone': 'UTC'},
+            'end': {'dateTime': '2026-10-15T08:00:00Z', 'timeZone': 'UTC'},
+            'updated': '2026-10-09T00:00:00Z',
+            'guestsCanModify': True,
+            'recurrence': ['RRULE:FREQ=WEEKLY;COUNT=3;BYDAY=TH'],
+            'attendees': [
+                {'email': self.env.user.email, 'self': True, 'responseStatus': 'accepted'},
+                {'email': new_owner.email, 'responseStatus': 'accepted'},
+            ],
+        }
+        # The cron imports with the syncing user's sudo environment.
+        model = self.env['calendar.recurrence'].sudo()
+        with self.mock_datetime_and_now('2026-10-09'):
+            record = model._sync_google2odoo(GoogleEvent([values]), calendar)
+            self.env.flush_all()
+        events = record.calendar_event_ids
+        self.assertEqual(len(events), 3)
+        self.assertEqual(events.user_id, self.env.user)
+        self.assertEqual(events.calendar_id, calendar)
+        self.assertFalse(any(events.mapped('need_sync')))
+        self.assertFalse(record.need_sync)
+        google_ids = events.mapped('google_id')
+        self.assertTrue(all(google_ids))
+        self.assertGoogleAPINotCalled()
+        self.env.invalidate_all()
+        with self.mock_google_service(), self.mock_datetime_and_now('2026-10-10'):
+            if from_google:
+                values.update({
+                    'creator': {'email': new_owner.email},
+                    'organizer': {'email': new_owner.email},
+                    'updated': '2026-10-10T00:00:00Z',
+                })
+                self.assertEqual(GoogleEvent([values]).owner(self.env), new_owner)
+                self.assertLessEqual(record.write_date, datetime(2026, 10, 10))
+                model._sync_google2odoo(GoogleEvent([values]), calendar)
+            else:
+                events.write({'user_id': new_owner.id})
+            self.assertFalse(self._gservice_request_uris)
+        self.assertEqual(events.user_id, new_owner)
+        self.assertEqual(events.calendar_id, new_owner.primary_calendar_id)
+        if from_google:
+            self.assertEqual(len(self._gsync_deleted_ids), 0)
+            self.assertGoogleAPINotCalled()
+            self.assertGoogleEventNotMoved()
+            self.assertEqual(events.mapped('google_id'), google_ids)
+            self.assertFalse(any(events.mapped('need_sync')))
+        else:
+            self.assertEqual(self._gsync_deleted_ids, google_ids)
+            self.assertFalse(any(events.mapped('google_id')))
+
     @users('attendee_user')
     @patch_api
     def test_recurrence_synced_by_attendee_keeps_organizer_calendar(self):
