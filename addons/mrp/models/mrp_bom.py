@@ -278,7 +278,8 @@ class MrpBom(models.Model):
         return res
 
     def write(self, vals):
-        res = super().write(vals)
+        # _check_bom_cycle is an api.constrains of mrp.bom: it should only run once all the lines are updated, not on each line update
+        res = super(MrpBom, self.with_context(skip_bom_line_check=True)).write(vals)
         relevant_fields = ['bom_line_ids', 'byproduct_ids', 'product_tmpl_id', 'product_id', 'product_qty']
         if any(field_name in vals for field_name in relevant_fields):
             self._set_outdated_bom_in_productions()
@@ -855,7 +856,7 @@ class MrpBomLine(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
-        if 'product_id' in vals:
+        if not self.env.context.get('skip_bom_line_check') and {'product_id', 'bom_product_template_attribute_value_ids'} & vals.keys():
             self.bom_id._check_bom_cycle()
         self.bom_id._set_outdated_bom_in_productions()
         return res
