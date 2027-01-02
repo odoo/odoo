@@ -1,5 +1,4 @@
-import { onMounted, onPatched, untrack } from "@odoo/owl";
-import { useLayoutEffect } from "@web/owl2/utils";
+import { onPatched, useOnChange } from "@odoo/owl";
 import { memoize } from "@web/core/utils/functions";
 
 // ── Batch infrastructure ─────────────────────────────────────────────────────
@@ -11,7 +10,11 @@ let measureCtx = null;
 
 function flushResizes() {
     flushScheduled = false;
-    const items = [...pendingResizes];
+    // Resizes are not done right away: elements wait in `pendingResizes` until
+    // this function runs. In the meantime, an element may have been removed from
+    // the page (e.g. a text field that became readonly). It then has no parent
+    // and no size to measure, so we skip it.
+    const items = [...pendingResizes].filter(([el]) => el.isConnected);
     pendingResizes.clear();
 
     const inputs = items.filter(([el]) => el instanceof HTMLInputElement);
@@ -108,7 +111,8 @@ function flushResizes() {
 export function useAutoresize(ref, options = {}) {
     let wasProgrammaticallyResized = false;
     let resize = null;
-    useLayoutEffect(
+    useOnChange(
+        () => [ref()],
         (el) => {
             if (el) {
                 resize = (programmaticResize = false) => {
@@ -132,22 +136,22 @@ export function useAutoresize(ref, options = {}) {
                     resize();
                 });
                 resizeObserver.observe(el);
+                resize(true);
                 return () => {
+                    pendingResizes.delete(el);
                     el.removeEventListener("input", onInput);
                     resizeObserver.unobserve(el);
                     resizeObserver.disconnect();
                     resize = null;
                 };
             }
-        },
-        () => [untrack(ref)]
+        }
     );
     const resizeProgrammatically = () => {
         if (resize) {
             resize(true);
         }
     };
-    onMounted(resizeProgrammatically);
     onPatched(resizeProgrammatically);
 }
 
