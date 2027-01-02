@@ -63,7 +63,8 @@ class ResCompany(models.Model):
             ("31000", "Fishing"),
             ("31100", "Marine fishing"),
             ("31200", "Freshwater fishing"),
-            ("32000", "Aquaculture")
+            ("32000", "Aquaculture"),
+            ("468000", "Other specialised wholesale"),
         ],
         help="Code of the main economic activity, according to the official classification",
     )
