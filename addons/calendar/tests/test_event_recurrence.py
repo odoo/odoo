@@ -766,6 +766,29 @@ class TestUpdateRecurrentEvents(TestRecurrentEvents):
         self.assertFalse(self.recurrence.exists())
         self.assertFalse(self.events.exists())
 
+    def test_series_choice_without_recurrence(self):
+        """ A recurrent event can have no recurrence (e.g. a synced instance
+        whose recurrence is not in Odoo): a series choice only affects it. """
+        def create_event():
+            event = self.env['calendar.event'].create({
+                'name': 'Orphan instance',
+                'start': datetime(2019, 10, 22, 8, 0),
+                'stop': datetime(2019, 10, 22, 18, 0),
+            })
+            event.write({'recurrency': True})
+            self.assertFalse(event.recurrence_id)
+            return event
+
+        for setting in ('future_events', 'all_events'):
+            with self.subTest(setting=setting):
+                event = create_event()
+                event.action_mass_archive(setting)
+                self.assertFalse(event.active)
+                event = create_event()
+                event.action_mass_deletion(setting)
+                self.assertFalse(event.exists())
+        self.assertEqual(self.events.mapped('active'), [True, True, True])
+
     def test_recurrence_update_all_first_archived(self):
         """Test to check the flow when a calendar event is
         created from a day that does not belong to the recurrence.

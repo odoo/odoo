@@ -1053,7 +1053,10 @@ class Meeting(models.Model):
 
     def action_mass_deletion(self, recurrence_update_setting):
         self.ensure_one()
-        if recurrence_update_setting == 'all_events':
+        if not self.recurrence_id:
+            # e.g. a synced instance whose recurrence is not in Odoo
+            self.unlink()
+        elif recurrence_update_setting == 'all_events':
             events = self.recurrence_id.calendar_event_ids
             self.recurrence_id.unlink()
             events.unlink()
@@ -1066,6 +1069,9 @@ class Meeting(models.Model):
         The aim of this action purpose is to be called from sync calendar module when mass deletion is not possible.
         """
         self.ensure_one()
+        if not self.recurrence_id:
+            # e.g. a synced instance whose recurrence is not in Odoo
+            recurrence_update_setting = 'self_only'
         if recurrence_update_setting == 'all_events':
             self.recurrence_id.calendar_event_ids.write(self._get_archive_values())
         elif recurrence_update_setting == 'future_events':
