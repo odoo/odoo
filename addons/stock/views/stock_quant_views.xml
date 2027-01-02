@@ -39,7 +39,7 @@
                     <filter name="to_count" string="To Count" domain="[('inventory_date', '&lt;=', 'today')]"/>
                     <filter name="to_apply" string="To Apply" domain="[('inventory_quantity_set', '=', True)]"/>
                     <separator/>
-                    <filter name="conflicts" string="Conflicts" domain="['|', ('is_outdated', '=', True), ('sn_duplicated', '=', True)]"/>
+                    <filter name="conflicts" string="Conflicts" domain="['|', '|', ('is_outdated', '=', True), ('sn_duplicated', '=', True), ('package_duplicated', '=', True)]"/>
                     <separator/>
                     <filter name="negative" string="Negative Stock" domain="[('quantity', '&lt;', 0.0)]"/>
                     <separator/>
@@ -135,11 +135,15 @@
                 <field name="product_categ_id" optional="hide"/>
                 <field name='company_id' groups="base.group_multi_company" optional="hidden"/>
                 <field name="package_id" groups="stock.group_tracking_lot"
-                       readonly="id" widget="package_m2o" context="{'show_src_package': 1}"/>
+                       readonly="id" widget="package_m2o" context="{'show_src_package': 1}"
+                       decoration-danger="package_duplicated"/>
                 <field name="lot_id" groups="stock.group_production_lot"
                        column_invisible="context.get('hide_lot', False)"
                        readonly="id or tracking not in ['serial', 'lot']"
-                       context="{'default_product_id': product_id}"/>
+                       context="{'default_product_id': product_id}"
+                       decoration-danger="sn_duplicated"/>
+                <field name="json_popover" widget="popover_widget" nolabel="1"
+                       invisible="not json_popover" width="18px"/>
                 <field name="owner_id" groups="stock.group_tracking_owner"
                        readonly="id"
                        options="{'no_create': True}"/>
@@ -314,7 +318,11 @@ in this location. That leads to a negative stock.
                     context="{'default_product_id': product_id}"
                     decoration-danger="sn_duplicated"
                     force_save="1"/>
-                <field name="package_id" groups="stock.group_tracking_lot" widget="package_m2o" context="{'show_src_package': 1}" readonly="id"/>
+                <field name="package_id" groups="stock.group_tracking_lot"
+                       readonly="id" widget="package_m2o" context="{'show_src_package': 1}"
+                       decoration-danger="package_duplicated"/>
+                <field name="json_popover" widget="popover_widget" nolabel="1"
+                       invisible="not json_popover" width="18px"/>
                 <field name="owner_id" groups="stock.group_tracking_owner" readonly="id" options="{'no_create': True}"/>
                 <field name="last_count_date" optional='hidden' readonly='1'/>
                 <field name="inventory_date" decoration-info="inventory_date &lt;= context_today().strftime('%Y-%m-%d')" decoration-bf="inventory_date &lt;= context_today().strftime('%Y-%m-%d')" optional="show"/>
