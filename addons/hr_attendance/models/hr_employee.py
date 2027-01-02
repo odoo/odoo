@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import datetime
+from collections import defaultdict
 from datetime import time
 from zoneinfo import ZoneInfo
 
@@ -103,7 +104,9 @@ class HrEmployee(models.Model):
             data = attendance_data[employee.id]
             data['worked_hours'] += worked_hours
             if time_rule:
-                data['overtime_hours'] += worked_hours
+                # sudo: employees may not have read access to hr.time.rule
+                sign = -1 if time_rule.sudo().threshold_operator == 'less_than' else 1
+                data['overtime_hours'] += sign * worked_hours
 
         # per work entry type aggregation for the overview cards
         by_wet = self.env['hr.attendance']._read_group(
@@ -194,21 +197,25 @@ class HrEmployee(models.Model):
             is_users_employee = has_attendance_own_reader_group and employee in current_user.employee_ids
             employee.display_attendances = has_attendance_user_group or is_approver or is_users_employee
 
-    @api.depends('attendance_ids.worked_hours', 'attendance_ids.time_rule_id', 'attendance_ids.state')
+    @api.depends('attendance_ids.worked_hours', 'attendance_ids.time_rule_id', 'attendance_ids.time_rule_id.threshold_operator', 'attendance_ids.state')
     def _compute_total_overtime(self):
-        overtime_by_employee = dict(self.env['hr.attendance']._read_group(
+        overtime_by_employee = defaultdict(float)
+        for employee, time_rule, worked_hours in self.env['hr.attendance']._read_group(
             domain=[
                 ('employee_id', 'in', self.ids),
                 ('time_rule_id', '!=', False),
                 ('state', '=', 'validated'),
             ],
-            groupby=['employee_id'],
+            groupby=['employee_id', 'time_rule_id'],
             aggregates=['worked_hours:sum'],
-        ))
+        ):
+            # sudo: employees may not have read access to hr.time.rule
+            sign = -1 if time_rule.sudo().threshold_operator == 'less_than' else 1
+            overtime_by_employee[employee] += sign * worked_hours
         for employee in self:
-            employee.total_overtime = overtime_by_employee.get(employee, 0.0)
+            employee.total_overtime = overtime_by_employee[employee]
 
-    @api.depends('attendance_ids', 'attendance_ids.check_in', 'attendance_ids.check_out', 'attendance_ids.worked_hours', 'attendance_ids.time_rule_id')
+    @api.depends('attendance_ids', 'attendance_ids.check_in', 'attendance_ids.check_out', 'attendance_ids.worked_hours', 'attendance_ids.time_rule_id', 'attendance_ids.time_rule_id.threshold_operator')
     def _compute_hours_last_month(self):
         """Compute the hours of the **current** month (despite the field names), in the
         employee's timezone.
@@ -231,7 +238,14 @@ class HrEmployee(models.Model):
                     lambda att: att.check_in >= start_naive and att.check_out and att.check_out <= end_naive
                 )
                 hours = sum(att.worked_hours or 0 for att in current_month_attendances if not att.time_rule_id)
-                overtime_hours = sum(att.worked_hours or 0 for att in current_month_attendances if att.time_rule_id)
+                # sudo: employees may not have read access to hr.time.rule
+                less_than_rule_ids = set(current_month_attendances.time_rule_id.sudo().filtered(
+                    lambda rule: rule.threshold_operator == 'less_than'
+                ).ids)
+                overtime_hours = sum(
+                    (-1 if att.time_rule_id.id in less_than_rule_ids else 1) * (att.worked_hours or 0)
+                    for att in current_month_attendances if att.time_rule_id
+                )
                 employee.hours_last_month = round(hours, 2)
                 employee.hours_last_month_display = self.env._("%(hours)g h in %(month)s") % {'hours': employee.hours_last_month, 'month': now_tz.strftime('%b')}
                 employee.hours_last_month_overtime = round(overtime_hours, 2)

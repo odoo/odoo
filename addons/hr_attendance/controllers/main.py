@@ -102,13 +102,16 @@ class HrAttendance(http.Controller):
                     'check_in': employee.last_attendance_id.check_in,
                     'check_out': employee.last_attendance_id.check_out,
                 },
-                'overtime_today': sum(request.env['hr.attendance'].sudo().search([
-                    ('employee_id', '=', employee.id),
-                    ('time_rule_id', '!=', False),
-                    ('source_attendance_id', '!=', False),
-                    ('check_in', '<', datetime.datetime.combine(fields.Date.context_today(request.env.user), datetime.time.max)),
-                    ('check_out', '>', datetime.datetime.combine(fields.Date.context_today(request.env.user), datetime.time.min)),
-                ]).mapped('worked_hours')) or 0,
+                'overtime_today': sum(
+                    -att.worked_hours if att.time_rule_id.threshold_operator == 'less_than' else att.worked_hours
+                    for att in request.env['hr.attendance'].sudo().search([
+                        ('employee_id', '=', employee.id),
+                        ('time_rule_id', '!=', False),
+                        ('source_attendance_id', '!=', False),
+                        ('check_in', '<', datetime.datetime.combine(fields.Date.context_today(request.env.user), datetime.time.max)),
+                        ('check_out', '>', datetime.datetime.combine(fields.Date.context_today(request.env.user), datetime.time.min)),
+                    ])
+                ) or 0,
                 'use_pin': employee.company_id.attendance_kiosk_use_pin,
                 'display_overtime': True,
                 'device_tracking_enabled': employee.company_id.attendance_device_tracking,
