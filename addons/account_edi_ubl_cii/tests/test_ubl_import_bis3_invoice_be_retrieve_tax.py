@@ -314,6 +314,35 @@ class TestUblImportBis3InvoiceBERetrieveTax(TestUblImportBis3InvoiceBE):
             }],
         )
 
+    def test_import_document_charge_with_reason_keeps_tax_amount(self):
+        """ The tax of a document level charge having a reason must be retrieved without
+        filtering on its name, so the tax amount of the file (3.23 instead of the computed
+        15.32 * 21% = 3.22) is kept.
+        """
+        tax_21 = self.percent_tax(21.0, type_tax_use='purchase')
+
+        invoice = self._import_invoice_as_attachment_on(
+            test_name='test_import_document_charge_tax_rounding',
+            journal=self.company_data['default_journal_purchase'],
+        )
+
+        self.assertRecordValues(
+            invoice.invoice_line_ids,
+            [
+                {'name': 'Shipping', 'price_subtotal': 3.32, 'tax_ids': tax_21.ids},
+                {'name': 'test_p1', 'price_subtotal': 12.0, 'tax_ids': tax_21.ids},
+            ],
+        )
+        self.assertRecordValues(
+            invoice,
+            [{
+                'amount_untaxed': 15.32,
+                'amount_tax': 3.23,
+                'amount_total': 18.55,
+            }],
+        )
+        self.assertFalse(invoice.message_ids.filtered(lambda m: 'Could not retrieve the tax' in m.body))
+
     def test_import_invoice_fixed_tax_fuzzy(self):
         tax_21 = self.percent_tax(21.0)
 
