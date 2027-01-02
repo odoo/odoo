@@ -308,19 +308,22 @@ class HrExpense(models.Model):
 
     @api.depends('company_id')
     def _compute_selectable_payment_method_line_ids(self):
+        default_method_lines_per_company = {}
         for expense in self:
-            allowed_method_line_ids = expense.company_id.company_expense_allowed_payment_method_line_ids
-            if allowed_method_line_ids:
-                expense.selectable_payment_method_line_ids = allowed_method_line_ids
-            else:
-                expense.selectable_payment_method_line_ids = self.env['account.payment.method.line'].search([
-                    # The journal is the source of the payment method line company
-                    *self.env['account.journal']._check_company_domain(expense.company_id),
-                    ('payment_type', '=', 'outbound'),
-                    ('journal_id.active', '=', True),
-                    # 'check_printing' comes from account_check_printing (not a dependency)
-                    ('payment_method_id.code', 'in', ['manual', 'check_printing']),
-                ])
+            company = expense.company_id
+            allowed_method_line_ids = company.company_expense_allowed_payment_method_line_ids
+            if not allowed_method_line_ids:
+                if company not in default_method_lines_per_company:
+                    default_method_lines_per_company[company] = self.env['account.payment.method.line'].search([
+                        # The journal is the source of the payment method line company
+                        *self.env['account.journal']._check_company_domain(company),
+                        ('payment_type', '=', 'outbound'),
+                        ('journal_id.active', '=', True),
+                        # 'check_printing' comes from account_check_printing (not a dependency)
+                        ('payment_method_id.code', 'in', ['manual', 'check_printing']),
+                    ])
+                allowed_method_line_ids = default_method_lines_per_company[company]
+            expense.selectable_payment_method_line_ids = allowed_method_line_ids
 
     @api.depends('product_id', 'company_id', 'has_existing_bill', 'vendor_id')
     def _compute_account_id(self):
@@ -359,11 +362,14 @@ class HrExpense(models.Model):
 
     @api.depends('payment_mode', 'payment_method_line_id')
     def _compute_journal_id(self):
+        default_journal_per_company = {}
         for expense in self:
             if expense.payment_mode == 'company_account':
                 expense.journal_id = expense.payment_method_line_id.journal_id
             elif expense.payment_mode == 'own_account':
-                expense.journal_id = expense._get_default_journal()
+                if expense.company_id not in default_journal_per_company:
+                    default_journal_per_company[expense.company_id] = expense._get_default_journal()
+                expense.journal_id = default_journal_per_company[expense.company_id]
             else:
                 expense.journal_id = False
 
