@@ -99,8 +99,9 @@ export function mockEmojiLoaderFactory(name) {
             const isLoading = Boolean(emojiLoader._loadingPromise);
             const promise = load.call(emojiLoader, ...arguments);
             if (!isLoading) {
-                forgetIfPendingAfterTest(promise, () => {
-                    if (emojiLoader._loadingPromise === promise) {
+                const loadingPromise = emojiLoader._loadingPromise;
+                forgetIfPendingAfterTest(loadingPromise, () => {
+                    if (emojiLoader._loadingPromise === loadingPromise) {
                         emojiLoader._loadingPromise = null;
                     }
                 });
