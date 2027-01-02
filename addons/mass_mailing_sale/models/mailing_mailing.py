@@ -1,10 +1,16 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import re
+
 from markupsafe import Markup
 from odoo import api, fields, models, _, tools
+from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools import SQL
+
+# Used to find the images of the dynamic product blocks
+product_image_re = re.compile(r"/web/image/product\.template/(\d+)/image_1024")
 
 
 class MailingMailing(models.Model):
@@ -135,3 +141,17 @@ class MailingMailing(models.Model):
         }
         values['kpi_data'][1]['kpi_name'] = 'sale'
         return values
+
+    def _get_record_image(self, url):
+        """ The image of a dynamic product block: recipients may not be allowed to read
+        the product (e.g. if it is not published), so copy it if the current user can get it.
+        `_find_record` mirrors what /web/image would serve to that user. """
+        match = product_image_re.fullmatch(url)
+        if not match:
+            return super()._get_record_image(url)
+        try:
+            product = self.env['ir.binary']._find_record(res_model='product.template', res_id=int(match[1]), field='image_1024')
+        except UserError:
+            return None
+        image = product.image_1024
+        return image.to_base64().encode() if image else None
