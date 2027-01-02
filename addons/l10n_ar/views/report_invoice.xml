@@ -117,14 +117,6 @@
             <h3 style="line-height: 0px; margin: 0; padding: 0; color: transparent;" t-out="o.name"/>
         </xpath>
 
-        <!-- NCM column for fiscal bond -->
-        <th name="th_description" position="after">
-            <th t-if="fiscal_bond" name="th_ncm_code" class="text-start"><span>NCM</span></th>
-        </th>
-        <td name="account_invoice_line_name" position="after">
-            <td t-if="fiscal_bond" name="ncm_code"><span t-field="line.product_id.l10n_ar_ncm_code"/></td>
-        </td>
-
         <!-- use latam prices (to include/exclude VAT) -->
         <t t-set="current_subtotal" t-value="current_subtotal + line.price_subtotal" position="before">
             <t t-set="l10n_ar_values" t-value="line._l10n_ar_prices_and_taxes()"/>
