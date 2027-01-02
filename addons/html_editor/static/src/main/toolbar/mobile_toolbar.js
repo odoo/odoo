@@ -33,6 +33,26 @@ export class ToolbarMobile extends Component {
     }
 
     /**
+     * Keeps the focus in the editable when a command button of the toolbar
+     * is tapped: moving it to the button would close the virtual keyboard.
+     * Buttons rendered by a component (dropdowns, color pickers) keep the
+     * default behavior: the UI they open gets the whole screen.
+     *
+     * @param {PointerEvent} ev
+     */
+    onPointerDown(ev) {
+        const buttonEl = ev.target.closest("button[name]");
+        const isCommandButton =
+            buttonEl &&
+            this.props.state.buttonGroups.some((group) =>
+                group.buttons.some((button) => !button.Component && button.id === buttonEl.name)
+            );
+        if (isCommandButton) {
+            ev.preventDefault();
+        }
+    }
+
+    /**
      * Fixes the position of the toolbar for the keyboard height.
      */
     fixToolbarPosition() {

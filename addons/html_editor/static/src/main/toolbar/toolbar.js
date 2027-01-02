@@ -84,8 +84,12 @@ export class Toolbar extends Component {
     }
 
     onButtonClick(button) {
+        // The focus is in the toolbar when it is used with the keyboard (or
+        // clicked with the mouse on desktop). A tap on the mobile toolbar
+        // leaves it in the editable, so that the virtual keyboard stays open.
+        const hasFocus = this.toolbarEl().contains(document.activeElement);
         button.run();
-        if (button.id === "expand_toolbar") {
+        if (button.id === "expand_toolbar" && hasFocus) {
             this.focusFirstToolbarButton();
         } else {
             this.props.focusEditable();

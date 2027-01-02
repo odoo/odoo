@@ -174,6 +174,58 @@ test("toolbar remains visible while a button tooltip is shown in mobile", async 
     expect(".o-we-toolbar button[name='bold']").toBeVisible();
 });
 
+test.tags("mobile");
+test("tapping a toolbar button keeps the focus in the editable in mobile", async () => {
+    const { el } = await setupEditor("<p>[test]</p>");
+    await expectElementCount(".o-we-toolbar", 1);
+    expect(el).toBeFocused();
+    const onFocusOut = () => expect.step("focusout");
+    el.addEventListener("focusout", onFocusOut);
+
+    await click(".o-we-toolbar .btn[name='bold']");
+    await animationFrame();
+    expect(getContent(el)).toBe("<p><strong>[test]</strong></p>");
+    expect(el).toBeFocused();
+    expect.verifySteps([]);
+    el.removeEventListener("focusout", onFocusOut);
+});
+
+test.tags("mobile");
+test("expanding the toolbar keeps the focus in the editable in mobile", async () => {
+    const { el } = await setupEditor("<p>test[]</p>");
+    await expectElementCount(".o-we-toolbar", 1);
+    expect(el).toBeFocused();
+    const onFocusOut = () => expect.step("focusout");
+    el.addEventListener("focusout", onFocusOut);
+
+    await expandToolbar();
+    expect(el).toBeFocused();
+    expect.verifySteps([]);
+    el.removeEventListener("focusout", onFocusOut);
+});
+
+test.tags("mobile");
+test("expanding the toolbar with the keyboard focuses its first button in mobile", async () => {
+    await setupEditor("<p>test[]</p>");
+    await expectElementCount(".o-we-toolbar", 1);
+
+    queryOne(".o-we-toolbar .btn[name='expand_toolbar']").focus();
+    await press("Enter");
+    await waitFor(".o-we-toolbar[data-namespace='expanded']");
+    expect(queryFirst(".o-we-toolbar button:not([disabled])")).toBeFocused();
+});
+
+test.tags("mobile");
+test("tapping a dropdown toggle of the toolbar moves the focus to it in mobile", async () => {
+    const { el } = await setupEditor("<p>[test]</p>");
+    await expectElementCount(".o-we-toolbar", 1);
+    expect(el).toBeFocused();
+
+    await pointerDown(".o-we-toolbar button[name='font_type']");
+    expect(".o-we-toolbar button[name='font_type']").toBeFocused();
+    await pointerUp(".o-we-toolbar button[name='font_type']");
+});
+
 test("toolbar closes when selection leaves editor", async () => {
     const { el } = await setupEditor("<p>test</p>");
     setContent(el, "<p>[test]</p>");
