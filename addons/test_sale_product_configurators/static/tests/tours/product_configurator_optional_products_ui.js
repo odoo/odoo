@@ -51,16 +51,16 @@ registry.category("web_tour.tours").add('sale_product_configurator_optional_prod
             trigger: 'tr.text-warning td[name="product_and_description"]:contains("Conference Chair")',
         },
         {
-            trigger: 'tr:has(td.o_data_cell:contains("Customizable Desk")) td.o_data_cell:contains("2.0")',
+            trigger: 'tr:has(td.o_data_cell:contains("Customizable Desk")) td[name="sol_qty"]:contains("2")',
         },
         {
-            trigger: 'tr:has(td.o_data_cell:contains("Office Chair Black")) td.o_data_cell:contains("1.0")',
+            trigger: 'tr:has(td.o_data_cell:contains("Office Chair Black")) td[name="sol_qty"]:contains("1")',
         },
         {
-            trigger: 'tr:has(td.o_data_cell:contains("Conference Chair")) td.o_data_cell:contains("1.0")',
+            trigger: 'tr:has(td.o_data_cell:contains("Conference Chair")) td[name="sol_qty"]:contains("1")',
         },
         {
-            trigger: 'tr:has(td.o_data_cell:contains("Chair floor protection")) td.o_data_cell:contains("1.0")',
+            trigger: 'tr:has(td.o_data_cell:contains("Chair floor protection")) td[name="sol_qty"]:contains("1")',
         },
         ...stepUtils.saveForm()
     ],

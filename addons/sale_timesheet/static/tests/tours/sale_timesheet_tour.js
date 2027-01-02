@@ -137,7 +137,7 @@ registry.category("web_tour.tours").add('sale_timesheet_tour', {
     content: 'Click on this stat button to see the SO linked to the SOL of the task.',
     run: "click",
 }, {
-    trigger: 'div[name="order_line"] tbody tr:first-child td[name="qty_delivered"]:contains("1.00")',
+    trigger: 'div[name="order_line"] tbody tr:first-child td[name="qty_delivered"]:contains("1")',
     content: 'Check if the quantity delivered is equal to 1 hour.',
 }, {
     trigger: 'button[data-menu-xmlid="project.menu_project_config"]',

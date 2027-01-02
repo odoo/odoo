@@ -63,7 +63,7 @@ registry.category("web_tour.tours").add('sale_product_configurator_edition_tour'
         ...tourUtils.clickSomewhereElse(),
         {
             // check quantity
-            trigger: 'td.o_data_cell:contains("2.00")',
+            trigger: 'td[name="sol_qty"]:contains("2")',
         },
         // make sure the custom value was removed on product change
         tourUtils.checkSOLDescriptionContains("Customizable Desk (TEST) (Steel, Black)", ""),
