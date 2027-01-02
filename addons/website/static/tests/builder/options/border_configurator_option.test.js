@@ -122,3 +122,33 @@ test("Elements with withBSClass = false don't reset their style when width is ch
         "border-top": "10px dotted rgb(255, 255, 255)",
     });
 });
+
+test("nested card can have the same border width and radius as its parent card", async () => {
+    await setupWebsiteBuilder(
+        `<section>
+            <div class="s_card card parent_card">
+                <div class="card-body">
+                    <div class="s_card card nested_card"><div class="card-body">Nested</div></div>
+                </div>
+            </div>
+        </section>`,
+        { loadIframeBundles: true }
+    );
+    const editOption = async (label, value) => {
+        for (const cardName of ["parent_card", "nested_card"]) {
+            await contains(`:iframe .${cardName} > .card-body`).click();
+            await contains(`.options-container:last [data-label='${label}'] input`).edit(value);
+        }
+    };
+
+    for (const width of ["0", "5"]) {
+        await editOption("Border", width);
+        expect(":iframe .parent_card").toHaveStyle({ "border-width": `${width}px` });
+        expect(":iframe .nested_card").toHaveStyle({ "border-width": `${width}px` });
+    }
+    for (const radius of ["0", "20"]) {
+        await editOption("Round Corners", radius);
+        expect(":iframe .parent_card").toHaveStyle({ "border-radius": `${radius}px` });
+        expect(":iframe .nested_card").toHaveStyle({ "border-radius": `${radius}px` });
+    }
+});
