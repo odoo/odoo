@@ -2154,16 +2154,22 @@ class Website(models.Model):
         if len(search) < 4 or ' ' in search or len(re.findall(r'\d', search)) / len(search) >= 0.8:
             return search
         search = search.lower()
+        clean_search = search.replace('-', '')
         words = set()
         best_score = 0
         best_word = None
         enumerate_words = self._trigram_enumerate_words if self.env.registry.has_trigram else self._basic_enumerate_words
         for word in word_list or enumerate_words(search_details, search, limit):
-            if search in word:
-                return search
+            clean_word = word.replace('-', '')
+            if clean_search and clean_search in clean_word:
+                return word if word != search else search
             if word[0] == search[0] and word not in words:
                 similarity = similarity_score(search, word)
-                if similarity > best_score:
+                if clean_word != word or clean_search != search:
+                    similarity = max(similarity, similarity_score(clean_search, clean_word))
+                if similarity > best_score or (
+                    similarity == best_score and '-' in word and '-' not in (best_word or '')
+                ):
                     best_score = similarity
                     best_word = word
                 words.add(word)
