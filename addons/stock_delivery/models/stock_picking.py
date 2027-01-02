@@ -33,12 +33,13 @@ class StockPicking(models.Model):
 
     @api.depends('partner_id', 'carrier_id.max_weight', 'carrier_id.max_volume', 'carrier_id.must_have_tag_ids', 'carrier_id.excluded_tag_ids', 'move_ids.product_id.product_tag_ids', 'move_ids.product_id.weight', 'move_ids.product_id.volume')
     def _compute_allowed_carrier_ids(self):
-        all_carriers = self.env['delivery.carrier'].search(
-            self.env['delivery.carrier']._check_company_domain(self.company_id)
-        )
+        all_carriers = self.env['delivery.carrier']
+        if all_carriers.has_access('read'):
+            all_carriers = all_carriers.search(all_carriers._check_company_domain(self.company_id))
         for picking in self:
             carriers = all_carriers.filtered(lambda c: not c.company_id or c.company_id == picking.company_id)
-            picking.allowed_carrier_ids = carriers.available_carriers(picking.partner_id, picking) if picking.partner_id else carriers
+            # assigned as superuser: writing even an empty list requires access to the comodel
+            picking.sudo().allowed_carrier_ids = carriers.available_carriers(picking.partner_id, picking) if picking.partner_id else carriers
 
     @api.depends('carrier_id', 'carrier_tracking_ref')
     def _compute_carrier_tracking_url(self):

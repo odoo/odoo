@@ -4,7 +4,7 @@ import datetime
 
 from odoo import fields
 from odoo.fields import Command
-from odoo.tests import Form, freeze_time, tagged
+from odoo.tests import Form, freeze_time, new_test_user, tagged
 
 from odoo.addons.sale.tests.common import TestSaleCommon
 
@@ -257,6 +257,36 @@ class TestStockMoveInvoice(TestSaleCommon):
         self.assertEqual(picking.weight, 1.0, "The weight of the picking should not change")
         picking.move_ids.product_id = self.product_a
         self.assertEqual(picking.weight, 2.0, "The weight of the picking should be 2.0")
+
+    def test_picking_form_without_carrier_access(self):
+        """A user without access to delivery methods can read the shipping fields of a transfer."""
+        accountant = new_test_user(self.env, login='accountant', groups='account.group_account_readonly')
+        self.assertFalse(self.env['delivery.carrier'].with_user(accountant).has_access('read'))
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        picking = self.env['stock.picking'].create({
+            'partner_id': self.partner_18.id,
+            'picking_type_id': warehouse.out_type_id.id,
+            'move_ids': [Command.create({
+                'product_id': self.product_cable_management_box.id,
+                'product_uom_qty': 1,
+                'location_id': warehouse.lot_stock_id.id,
+                'location_dest_id': self.ref('stock.stock_location_customers'),
+            })],
+        })
+
+        for carrier in (self.env['delivery.carrier'], self.normal_delivery):
+            picking.carrier_id = carrier
+            self.env.invalidate_all()
+            # read the shipping fields only: other modules add fields of their own to the form
+            [values] = picking.with_user(accountant).web_read({
+                'is_return_picking': {},
+                'carrier_id': {'fields': {'display_name': {}}},
+                'allowed_carrier_ids': {},
+                'integration_level': {},
+                'delivery_type': {},
+            })
+            self.assertEqual(values['carrier_id'] and values['carrier_id']['id'], carrier.id)
+            self.assertFalse(values['allowed_carrier_ids'])
 
     @freeze_time("2024-06-06 11:00")
     def test_picking_change_scheduled_date(self):
