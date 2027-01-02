@@ -33,12 +33,12 @@ class TestDiscussMessagingMenu(MailCommon, HttpCase):
     @users("employee")
     def test_messaging_menu_chat_tab_null_last_interest_dt_last(self):
         self.authenticate(self.env.user.login, self.env.user.login)
-        partners = self.env["res.partner"].create(
-            [{"name": name} for name in ("Old 1", "Old 2", "Recent")],
+        users = self.env["res.users"].sudo().create(
+            [{"login": name, "name": name} for name in ("Old 1", "Old 2", "Recent")],
         )
-        old_1 = self.env["discuss.channel"]._get_or_create_chat(partners_to=partners[0].ids)
-        old_2 = self.env["discuss.channel"]._get_or_create_chat(partners_to=partners[1].ids)
-        recent = self.env["discuss.channel"]._get_or_create_chat(partners_to=partners[2].ids)
+        old_1 = self.env["discuss.channel"]._get_or_create_chat(users_to=users[0])
+        old_2 = self.env["discuss.channel"]._get_or_create_chat(users_to=users[1])
+        recent = self.env["discuss.channel"]._get_or_create_chat(users_to=users[2])
         (old_1 | old_2).last_interest_dt = False
         data = self.make_jsonrpc_request(
             "/mail/store",
@@ -119,7 +119,7 @@ class TestDiscussMessagingMenu(MailCommon, HttpCase):
         )
         member.unpin_dt = member.last_interest_dt + timedelta(seconds=1)
         self.assertFalse(member.is_pinned)
-        chat = Channel._get_or_create_chat(partners_to=self.env.user.partner_id.ids)
+        chat = Channel._get_or_create_chat(users_to=self.env.user)
         data = self.make_jsonrpc_request(
             "/mail/store",
             {"fetch_params": [[
