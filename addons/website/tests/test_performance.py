@@ -209,15 +209,27 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
                     'orm_signaling_registry': 1,
                     'ir_attachment': 1,
                     # `_get_serve_attachment` dispatcher fallback
-                    'website': 1,  # Select cookies_bar
+                    'website_page': 2,
+                    # 1. `_serve_page` search page matching URL..
+                    # 2. ..then reads it (`is_visible`)
+                    'website': 1,
+                    # menu and layout
+                    'website_menu': 1,
+                    'ir_ui_view': 1,
+                    'res_company': 1,
                 }
-                expected_query_count = 3
-                self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf)
-                self.assertEqual(self._get_url_hot_query(self.page.url), expected_query_count)
+                expected_query_count = 8
+                self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, nocache=True)
+                self.assertEqual(self._get_url_hot_query(self.page.url, nocache=True), expected_query_count)
                 self.menu.unlink()  # page being or not in menu shouldn't add queries
-                self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf)
-                self.assertEqual(self._get_url_hot_query(self.page.url), expected_query_count)
+                self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, nocache=True)
+                self.assertEqual(self._get_url_hot_query(self.page.url, nocache=True), expected_query_count)
 
+    def test_15_perf_sql_queries_page(self):
+        # standard tracked website.page
+        for readonly_enabled in (True, False):
+            self.set_registry_readonly_mode(readonly_enabled)
+            with self.subTest(readonly_enabled=readonly_enabled), closing(self.env.cr.savepoint()):
                 select_tables_perf = {
                     'orm_signaling_registry': 1,
                     'ir_attachment': 1,
@@ -232,33 +244,6 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
                     'res_company': 1,
                 }
                 expected_query_count = 8
-                self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, nocache=True)
-                self.assertEqual(self._get_url_hot_query(self.page.url, nocache=True), expected_query_count)
-
-    def test_15_perf_sql_queries_page(self):
-        # standard tracked website.page
-        for readonly_enabled, cache in ((True, True), (False, True), (True, False), (False, False)):
-            self.set_registry_readonly_mode(readonly_enabled)
-            with self.subTest(readonly_enabled=readonly_enabled), closing(self.env.cr.savepoint()):
-                select_tables_perf = {
-                    'orm_signaling_registry': 1,
-                    'ir_attachment': 1,
-                    # `_get_serve_attachment` dispatcher fallback
-                    'website': 1,  # Select cookies_bar
-                } if cache else {
-                    'orm_signaling_registry': 1,
-                    'ir_attachment': 1,
-                    # `_get_serve_attachment` dispatcher fallback
-                    'website_page': 2,
-                    # 1. `_serve_page` search page matching URL..
-                    # 2. ..then reads it (`is_visible`)
-                    'website': 1,
-                    # menu and layout
-                    'website_menu': 1,
-                    'ir_ui_view': 1,
-                    'res_company': 1,
-                }
-                expected_query_count = 3 if cache else 8
                 insert_tables_perf = {}
                 if not readonly_enabled:
                     insert_tables_perf = {
@@ -269,29 +254,14 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
                 self.page.track = True
 
                 self.menu.unlink()  # page being or not in menu shouldn't add queries
-                self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, insert_tables_perf, nocache=not cache)
-                self.assertEqual(self._get_url_hot_query(self.page.url, nocache=not cache), expected_query_count)
+                self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, insert_tables_perf, nocache=True)
+                self.assertEqual(self._get_url_hot_query(self.page.url, nocache=True), expected_query_count)
 
     def test_20_perf_sql_queries_homepage(self):
         # homepage "/" has its own controller
         for readonly_enabled in (True, False):
             self.set_registry_readonly_mode(readonly_enabled)
             with self.subTest(readonly_enabled=readonly_enabled), closing(self.env.cr.savepoint()):
-                select_tables_perf = {
-                    'orm_signaling_registry': 1,
-                    'website': 1,  # Select cookies_bar
-                }
-                expected_query_count = 2
-                insert_tables_perf = {}
-                if not readonly_enabled:
-                    insert_tables_perf = {
-                        'website_visitor': 1,
-                        # Visitor upsert
-                    }
-                    expected_query_count += 1
-                self._check_url_hot_query('/', expected_query_count, select_tables_perf, insert_tables_perf)
-                self.assertEqual(self._get_url_hot_query('/'), expected_query_count)
-
                 select_tables_perf = {
                     'orm_signaling_registry': 1,
                     'website_menu': 1,
@@ -323,16 +293,6 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
             'orm_signaling_registry': 1,
             'ir_attachment': 1,
             # `_get_serve_attachment` dispatcher fallback
-            'website': 1,  # Select cookies_bar
-        }
-        expected_query_count = 3
-        self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf)
-        self.assertEqual(self._get_url_hot_query(self.page.url), expected_query_count)
-
-        select_tables_perf = {
-            'orm_signaling_registry': 1,
-            'ir_attachment': 1,
-            # `_get_serve_attachment` dispatcher fallback
             'website_page': 1,
             # 1. `_serve_page` search page matching URL..
             # 2. ..then reads it (`is_visible`)
@@ -354,16 +314,6 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
         self._create_page_with_menu('c')
         menu_bb.parent_id = menu_b
         menu_aa.parent_id = menu_a
-
-        select_tables_perf = {
-            'orm_signaling_registry': 1,
-            'ir_attachment': 1,
-            # `_get_serve_attachment` dispatcher fallback
-            'website': 1,  # Select cookies_bar
-        }
-        expected_query_count = 3
-        self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf)
-        self.assertEqual(self._get_url_hot_query(self.page.url), expected_query_count)
 
         select_tables_perf = {
             'orm_signaling_registry': 1,

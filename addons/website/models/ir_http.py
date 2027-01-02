@@ -295,7 +295,7 @@ class IrHttp(models.AbstractModel):
         return mods + [mod for mod in installed if 'website' in mod]
 
     @classmethod
-    def _serve_page(cls):
+    def _serve_page(cls) -> odoo.http.Response | bool | None:
         req_page = request.httprequest.path
         WebsitePage = request.env['website.page'].sudo()
         page_info = WebsitePage._get_page_info(request)

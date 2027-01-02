@@ -1,6 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import json
 import logging
 import os
 import re
@@ -324,46 +323,21 @@ class WebsitePage(models.Model):
 
     @api.model
     def _allow_to_use_cache(self, request):
-        """ Checks if the generated HTML content is eligible for caching. This
-        is useful for preventing sensitive or dynamic content from being stored.
+        """ Legacy method kept because of the stable policy - deprecated and removed in master
         """
-        return (
-            request.httprequest.method == "GET"
-            and not request.params  # because the parameters are not part of the cache key
-            and request.env.user._is_public()  # only cache for unlogged user
-            and not self._get_page_info(request)['group_ids']  # do not cache elements dependent on security access
-        )
+        return False
 
     @api.model
     def _allow_cache_insertion(self, layout):
-        """ Determines whether a page is allowed to be served from the cache
-        based on the current request, URL, or session.
+        """ Legacy method kept because of the stable policy - deprecated and removed in master
         """
-        return True
+        return False
 
     @api.model
     def _post_process_response_from_cache(self, request: http.Request, response: http.Response) -> None:
-        """ A hook called after a response is retrieved from the cache. This
-        method allows for post-processing, such as incrementing counters or
-        modifying HTTP headers, without regenerating the entire page.
+        """ Legacy method kept because of the stable policy - deprecated and removed in master
         """
-        csrf_token = request.csrf_token(None)
-        html = response.response[0]
-        html = re.sub(r'csrf_token: "[^"]+"', f'csrf_token: {csrf_token!r}', html)
-        html = re.sub(r'name="csrf_token" value="[^"]+"', f'name="csrf_token" value={csrf_token!r}', html)
-        # the page may have been cached while the translations hash wasn't
-        translation_hash = self.env['ir.http']._get_cached_frontend_translations_hash(request.lang.code)
-        html = re.sub(r'"translation_hash": "[^"]*"', f'"translation_hash": "{translation_hash}"', html)
-        # the page may have been cached for a visitor from another country
-        geoip_country_code = request.geoip.country_code
-        geoip_phone_code = self.env['res.country']._phone_code_for(geoip_country_code) if geoip_country_code else None
-        html = re.sub(r'"geoip_country_code": (?:"[^"]*"|null)', f'"geoip_country_code": {json.dumps(geoip_country_code)}', html)
-        html = re.sub(r'"geoip_phone_code": (?:\d+|null)', f'"geoip_phone_code": {json.dumps(geoip_phone_code)}', html)
-        response.response = [html]
-
-        # used for _register_website_track
-        response._cached_view_id = self._get_page_info(request)['view_id']
-        response._cached_page = self
+        pass
 
     @api.model
     def _get_cache_key(self, request):
@@ -371,6 +345,7 @@ class WebsitePage(models.Model):
         (e.g., from the URL or session). This is essential for ensuring that
         the cache serves the correct version of a page based on specific
         parameters like user language or currency.
+        Legacy method kept because of the stable policy - deprecated and removed in master
         """
         return (
             request.website.id,
@@ -381,54 +356,11 @@ class WebsitePage(models.Model):
             request.website._allConsentsGranted(),
         )
 
-    def _get_response(self, request):
-        """ Returns the response corresponding to the request.
-        The response may or may not come from the cache.
-
-        The management and logic for this cache are placed directly on the
-        `website.page` model, as it is the source of the HTML response for these
-        records. This approach makes it easy to control caching behavior through
-        a few new, overridable methods:
-        -  `_allow_to_use_cache`
-        -  `_allow_cache_insertion`
-        -  `_post_process_response_from_cache`
-        - `_get_cache_key`
-
-        The cache is an ORM cache from `_get_response_cached` with an added
-        mechanism to update its values. After a certain period, the system will
-        fetch the true response from `_get_response_raw` and update the cached
-        value. This approach reduces the need for frequent `clear_caches` for
-        non-critical changes while ensuring that the cached data remains
-        accurate over time.
+    def _get_response(self, request) -> http.Response | None:
+        """ Legacy call, from previous high-level cache.
+        Kept for backward compatibility/stable policy.
         """
         self.ensure_one()
-        if self._allow_to_use_cache(request):
-            try:
-                response, cache_key = self._get_response_cached(request)
-            except PageCannotBeCached as notCache:
-                if notCache.result:
-                    return notCache.result[0]
-
-            if time.time() < response.time + self._CACHE_DURATION:
-                resp = http.Response(
-                    headers=response.headers.copy(),
-                    mimetype=response.mimetype,
-                    content_type=response.content_type,
-                    status=response.status,
-                    response=[response.response[0]],
-                )
-                self._post_process_response_from_cache(request, resp)
-                return resp
-
-            # The cached response is too old and considered out-of-date. Get it
-            # from scratch and update the cache accordingly.
-            response = self._get_response_raw(request)
-            if response:
-                response.flatten()
-                if self._allow_cache_insertion(response.response[-1]):
-                    self._get_response_cached.__cache__.add_value(self, request, cache_value=(response, cache_key))
-            return response
-
         return self._get_response_raw(request)
 
     @tools.conditional(
@@ -439,6 +371,7 @@ class WebsitePage(models.Model):
         """ Returns the response corresponding to the request.
         If the response exists and `_allow_cache_insertio` return True, this
         response is cached.
+        Legacy method kept because of the stable policy - deprecated and removed in master
         """
         cache_key = self._get_cache_key(request)
         response = self._get_response_raw(request)
@@ -455,9 +388,8 @@ class WebsitePage(models.Model):
 
     def _get_response_raw(self, request) -> http.Response | None:
         """ Returns the raw response associated with the current request.
-        This method is called by `_get_response_cached`, which handles caching
-        the result. It is also called directly by `_get_response` if
-        `_allow_to_use_cache` returns False.
+        Legacy call, from previous high-level cache.
+        Kept for backward compatibility/stable policy.
         """
         req_page = request.httprequest.path
 

@@ -30,7 +30,6 @@ from . import website
 from . import website_base_unit
 from . import website_checkout_step
 from . import website_menu
-from . import website_page
 from . import website_sale_extra_field
 from . import website_snippet_filter
 from . import website_track

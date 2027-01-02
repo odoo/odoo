@@ -204,6 +204,29 @@ class TestWebsiteAllPerformance(TestWebsitePerformanceCommon, TestWebsitePriceLi
             self.url_open(self.page.url)
             mocked.assert_called_once()
 
+    def _get_queries_page(self):
+        queries = {
+            # website queries
+            'orm_signaling_registry': 1,
+            'ir_attachment': 1,
+            'res_company': 1,
+            'website_menu': 1,
+            'website': 1,
+            # website_crm_iap_reveal _serve_page queries
+            'website_visitor': 1,
+            'website_page': 2,
+            'ir_ui_view': 1,
+        }
+
+        # menu visibility of the header
+        addons = tuple(self.env.registry._init_modules) + (self.env.context.get('install_module'),)
+        if 'website_helpdesk' in addons:
+            queries['helpdesk_team'] = 1
+        if 'website_planning_field_service' in addons:
+            queries['res_company'] = 1
+
+        return queries
+
     def test_perf_sql_queries_page(self):
         self.set_registry_readonly_mode(True)
         self.page.track = False
@@ -212,25 +235,7 @@ class TestWebsiteAllPerformance(TestWebsitePerformanceCommon, TestWebsitePriceLi
 
         self.assertEqual(self._get_cart_quantity(), 0)
 
-        origin_allow_to_use_cache = odoo.addons.website.models.website_page.WebsitePage._allow_to_use_cache
-
-        def _allow_to_use_cache(request):
-            can_use = origin_allow_to_use_cache(request.env['website.page'], request)
-            self.assertTrue(can_use, 'The homepage should be cached for the public user')
-
-        with patch('odoo.addons.website.models.website_page.WebsitePage._allow_to_use_cache', wraps=_allow_to_use_cache) as mocked:
-            self.url_open(self.page.url)
-            mocked.assert_called_once()
-
-        select_tables_perf = {
-            # website queries
-            'orm_signaling_registry': 1,
-            'ir_attachment': 1,
-            # website_livechat _post_process_response_from_cache queries
-            'website': 1,
-            # website_crm_iap_reveal _serve_page queries
-            'website_visitor': 1,
-        }
+        select_tables_perf = self._get_queries_page()
         expected_query_count = sum(select_tables_perf.values())
         self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, {})
 
@@ -249,15 +254,14 @@ class TestWebsiteAllPerformance(TestWebsitePerformanceCommon, TestWebsitePriceLi
             }
         })
         self.assertEqual(self._get_cart_quantity(), 1)
-        select_tables_perf = {
-            # website queries
-            'orm_signaling_registry': 1,
-            'ir_attachment': 1,
-            # website_livechat _post_process_response_from_cache queries
-            'website': 1,
-            # website_crm_iap_reveal _serve_page queries
-            'website_visitor': 1,
-        }
+        select_tables_perf['product_product'] = 1
+        select_tables_perf['sale_order_line'] = (
+            2 if 'website_sale_loyalty' in self.env.registry._init_modules else 1
+        )
+        select_tables_perf['product_template'] = 1
+        select_tables_perf['sale_order'] = 1
+        select_tables_perf['payment_transaction'] = 1
+
         expected_query_count = sum(select_tables_perf.values())
         self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, {})
 
@@ -273,15 +277,14 @@ class TestWebsiteAllPerformance(TestWebsitePerformanceCommon, TestWebsitePriceLi
         })
 
         self.assertEqual(self._get_cart_quantity(), 0)
-        select_tables_perf = {
-            # website queries
-            'orm_signaling_registry': 1,
-            'ir_attachment': 1,
-            # website_livechat _post_process_response_from_cache queries
-            'website': 1,
-            # website_crm_iap_reveal _serve_page queries
-            'website_visitor': 1,
-        }
+        select_tables_perf = self._get_queries_page()
+        select_tables_perf['sale_order'] = 1
+        select_tables_perf['payment_transaction'] = 1
+        select_tables_perf['res_company'] = 1
+        select_tables_perf['sale_order_line'] = (
+            2 if 'website_sale_loyalty' in self.env.registry._init_modules else 1
+        )
+
         expected_query_count = sum(select_tables_perf.values())
         self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, {})
 
