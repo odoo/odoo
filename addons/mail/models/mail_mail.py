@@ -151,8 +151,11 @@ class MailMail(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        install_demo = self.env.context.get('install_demo') and self.env.user._is_admin()
         # notification field: if not set, set if mail comes from an existing mail.message
         for values in vals_list:
+            if install_demo and values.get('state', 'outgoing') == 'outgoing':
+                values['state'] = 'sent'
             if 'is_notification' not in values and values.get('mail_message_id'):
                 values['is_notification'] = True
             if values.get('scheduled_date'):
