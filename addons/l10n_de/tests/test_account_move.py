@@ -55,3 +55,21 @@ class TestAccountMoveDE(AccountTestInvoicingCommon):
         self.assertRecordValues(move.line_ids, expected_lines_vals)
         move.action_post()
         self.assertRecordValues(move.line_ids, expected_lines_vals)
+
+    def test_fiscal_positions_goods_and_services(self):
+        """ One fiscal position maps goods and services to their own taxes and accounts. """
+        chart = self.env['account.chart.template'].with_company(self.company_data['company'])
+        for fiscal_position, tax, expected_tax, account, expected_account in (
+            ('eu_vat_id_partner', 'tax_ust_19', 'tax_eu_sale', '8400', '8125'),
+            ('eu_vat_id_partner', 'tax_ust_19_service', 'tax_free_eu', '8410', '8336'),
+            ('eu_vat_id_partner', 'tax_vst_19', 'tax_eu_19_purchase', '3400', '3425'),
+            ('eu_vat_id_partner', 'tax_vst_19_service', 'tax_eu_19_purchase_goods', '3106', '3123'),
+            ('eu_no_id_partner', 'tax_ust_19_service', 'tax_ust_19_service', '8410', '8410'),
+            ('non_eu_partner', 'tax_ust_19', 'tax_export', '8400', '8120'),
+            ('non_eu_partner', 'tax_ust_19_service', 'tax_free_third_country', '8410', '8338'),
+            ('non_eu_partner', 'tax_vst_19_service', 'tax_vst_ust_19_purchase_13b_werk_ausland', '3106', '3125'),
+        ):
+            with self.subTest(fiscal_position=fiscal_position, tax=tax):
+                position = chart.ref(f'fiscal_position_{fiscal_position}_skr03')
+                self.assertEqual(position.map_tax(chart.ref(f'{tax}_skr03')), chart.ref(f'{expected_tax}_skr03'))
+                self.assertEqual(position.map_account(chart.ref(f'account_{account}')), chart.ref(f'account_{expected_account}'))
