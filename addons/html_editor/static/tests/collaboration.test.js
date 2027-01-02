@@ -31,7 +31,14 @@ import {
 import { dispatchClean } from "./_helpers/dispatch";
 import { unformat } from "./_helpers/format";
 import { getContent } from "./_helpers/selection";
-import { addStep, deleteBackward, deleteForward, redo, undo } from "./_helpers/user_actions";
+import {
+    addStep,
+    deleteBackward,
+    deleteForward,
+    insertText,
+    redo,
+    undo,
+} from "./_helpers/user_actions";
 import { execCommand } from "./_helpers/userCommands";
 import { wrapInlinesInBlocks } from "@html_editor/utils/dom";
 
@@ -94,6 +101,21 @@ describe("Conflict resolution", () => {
         validateSameHistory(peerInfos);
         renderTextualSelection(peerInfos);
         validateContent(peerInfos, "<p>abe[c1}{c1]</p><p>cdf[c2}{c2]</p>");
+    });
+
+    test("should share the url of a link together with its label", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore:
+                '<p>a<a href="https://google.com">https://google.com[c1}{c1]</a>b[c2}{c2]</p>',
+        });
+        await insertText(peerInfos.c1.editor, "/a");
+        mergePeersSteps(peerInfos);
+        for (const { editor } of Object.values(peerInfos)) {
+            const link = editor.editable.querySelector("a");
+            expect(link).toHaveText("https://google.com/a");
+            expect(link).toHaveAttribute("href", "https://google.com/a");
+        }
     });
 
     test("should 2 peer insertText twice in 2 different paragraph", async () => {

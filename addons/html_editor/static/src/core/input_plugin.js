@@ -52,6 +52,8 @@ export class InputPlugin extends Plugin {
     }
 
     onInput(ev) {
+        // Changes that must be in the same history step as the input.
+        this.dispatchTo("before_input_step_handlers", ev);
         this.dependencies.history.addStep();
         this.dispatchTo("input_handlers", ev);
     }
