@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//page[@name='pos']//group[@name='pos']" position="inside">
                 <field name="is_deposit" invisible="deposit_product_id"/>
-                <field name="deposit_product_id" invisible="is_deposit"/>
+                <field name="deposit_product_id" invisible="is_deposit" context="{'default_available_in_pos': True, 'default_is_deposit': True}"/>
             </xpath>
         </field>
     </record>
