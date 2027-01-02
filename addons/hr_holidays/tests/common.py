@@ -154,11 +154,11 @@ class TestHrHolidaysCommon(common.TransactionCase):
             :param target_date: default is today
         """
         work_entry_type_data = work_entry_type.get_allocation_data(employee, target_date)
-        remaining_leaves = work_entry_type_data[employee][0][1]['remaining_leaves']
+        remaining_leaves = work_entry_type_data[employee][work_entry_type]['remaining_leaves']
 
         modified_msg = f'Error on {target_date or fields.Date.today()}' + (f' - {msg}' if msg else '')
         if expected_duration:
-            leaves_taken = work_entry_type_data[employee][0][1]['leaves_taken']
+            leaves_taken = work_entry_type_data[employee][work_entry_type]['leaves_taken']
             allocation_value = remaining_leaves + leaves_taken
             self.assertAlmostEqual(allocation_value, expected_duration, places=digits, msg=modified_msg)
         if expected_remaining_leaves:
@@ -406,9 +406,8 @@ class TestFutureLeavesCommon(TransactionCase):
         if from_dashboard:
             data = work_entry_type.with_context(
                 employee_id=self.employee.id, from_dashboard=True).get_allocation_data_request(target_date, False)
-        else:
-            data = work_entry_type.get_allocation_data(self.employee, target_date)[self.employee]
-        return next(info for _name, info, _requires_allocation, type_id in data if type_id == work_entry_type.id)
+            return next(info for _name, info, _requires_allocation, type_id in data if type_id == work_entry_type.id)
+        return work_entry_type.get_allocation_data(self.employee, target_date)[self.employee][work_entry_type]
 
     def _create_planned_leaves(self, work_entry_type):
         """ Create 20 days (4 weeks) of future leaves. """
