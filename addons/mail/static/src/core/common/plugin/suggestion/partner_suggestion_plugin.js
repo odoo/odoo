@@ -8,6 +8,7 @@ import {
 } from "@mail/utils/common/format";
 import { compareStartsWithTerm } from "@mail/utils/common/misc";
 
+import { _t } from "@web/core/l10n/translation";
 import { localeCompare, normalize } from "@web/core/l10n/utils";
 
 /** Suggests the partners and roles to mention after `@`. */
@@ -17,6 +18,7 @@ export class PartnerSuggestionPlugin extends Plugin {
     resources = {
         suggestion_sources: {
             delimiter: "@",
+            emptyLabel: _t("No contacts found"),
             // guests cannot access the mention suggestions
             fetch: (cleanedTerm, { abortSignal }) =>
                 this.store.self_user && this.fetch(cleanedTerm, abortSignal),
