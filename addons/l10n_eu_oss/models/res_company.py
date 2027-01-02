@@ -124,7 +124,7 @@ class ResCompany(models.Model):
                                     }).id,
                                     'noupdate': True,
                                 })
-                            foreign_tax_name = f'{tax_amount}% {destination_country.code} {destination_country.vat_label}'
+                            foreign_tax_name = _('%(tax_amount)s%% %(destination_country_code)s VAT', tax_amount=tax_amount, destination_country_code=destination_country.code)
                             existing_foreign_tax = self.env['account.tax'].search([
                                 ('company_id', 'child_of', company.root_id.id),
                                 ('name', 'like', foreign_tax_name),
