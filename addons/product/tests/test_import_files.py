@@ -10,6 +10,9 @@ from odoo.tools.misc import file_open
 @tagged("post_install", "-at_install")
 class TestImportFiles(TransactionCase):
 
+    def _import_ref(self, name):
+        return self.env.ref(f'__import__.{name}')
+
     def import_product_xls(self, model, filepath=None):
         if filepath is None:
             model_str = model.replace(".", "_")
@@ -186,3 +189,107 @@ class TestImportFiles(TransactionCase):
         product = self.env['product.product'].search([('default_code', '=', 'CERT20')])
         self.assertEqual(product.list_price, 200)
         self.assertEqual(product.standard_price, 5)
+
+    def test_import_product_ignores_archived_attribute(self):
+        attr_name = 'TestImportSleeves'
+        archived_attribute = self.env['product.attribute'].create({
+            'name': attr_name,
+            'value_ids': [(0, 0, {'name': name}) for name in ('Short', 'Middle', 'Long')],
+        })
+        archived_attribute.action_archive()
+        attribute = self.env['product.attribute'].create({
+            'name': attr_name,
+            'value_ids': [(0, 0, {'name': name}) for name in ('Short', 'Long')],
+        })
+
+        self.env['product.product']._load_records_create([{
+            'name': 'Test Polo',
+            'import_attribute_values': f'{attr_name}:Long',
+        }, {
+            'name': 'Test Polo',
+            'import_attribute_values': f'{attr_name}:Middle',
+        }])
+
+        template = self.env['product.template'].search([('name', '=', 'Test Polo')])
+        self.assertEqual(template.attribute_line_ids.attribute_id, attribute)
+        self.assertEqual(attribute.value_ids.mapped('name'), ['Short', 'Long', 'Middle'])
+        self.assertEqual(len(archived_attribute.value_ids), 3)
+
+    def test_import_product_with_no_variant_attribute(self):
+        self.env['product.attribute'].create([
+            {'name': 'TestColor', 'create_variant': 'always'},
+            {'name': 'TestEngraving', 'create_variant': 'no_variant'},
+        ])
+        fields = ['id', 'name', 'import_attribute_values', 'default_code']
+        rows = [
+            ['shirt_red', 'Test Shirt', 'TestColor:Red,TestEngraving:Yes', 'SH-RED'],
+            ['shirt_blue', 'Test Shirt', 'TestColor:Blue,TestEngraving:Yes', 'SH-BLUE'],
+            ['shirt_red_no', 'Test Shirt', 'TestColor:Red,TestEngraving:No', ''],
+        ]
+        result = self.env['product.template'].load(fields, rows)
+        self.assertFalse(result['messages'])
+
+        template = self.env['product.template'].search([('name', '=', 'Test Shirt')])
+        engraving_line = template.attribute_line_ids.filtered(lambda l: l.attribute_id.name == 'TestEngraving')
+        self.assertEqual(set(engraving_line.value_ids.mapped('name')), {'Yes', 'No'})
+        self.assertEqual(sorted(template.product_variant_ids.mapped('import_attribute_values')), ['TestColor:Blue', 'TestColor:Red'])
+        self.assertEqual(sorted(template.product_variant_ids.mapped('default_code')), ['SH-BLUE', 'SH-RED'])
+        self.assertEqual(self._import_ref('shirt_red'), self._import_ref('shirt_red_no'))
+
+        variants = template.product_variant_ids
+        template._create_variant_ids()
+        self.assertEqual(template.product_variant_ids, variants)
+
+        rows[0][3] = 'SH-RED-2'
+        result = self.env['product.template'].load(fields, rows[:2])
+        self.assertFalse(result['messages'])
+        self.assertEqual(template.product_variant_ids, variants)
+        self.assertEqual(self._import_ref('shirt_red').default_code, 'SH-RED-2')
+
+        rows[0][2] = 'TestColor:Red,TestEngraving:Maybe'
+        result = self.env['product.template'].load(fields, rows[:1])
+        self.assertFalse(result['messages'])
+        self.assertEqual(set(engraving_line.value_ids.mapped('name')), {'Yes', 'No', 'Maybe'})
+        self.assertEqual(template.product_variant_ids, variants)
+
+    def test_import_product_with_no_variant_attribute_in_separate_batches(self):
+        self.env['product.attribute'].create([
+            {'name': 'TestColor', 'create_variant': 'always'},
+            {'name': 'TestEngraving', 'create_variant': 'no_variant'},
+        ])
+        fields = ['id', 'name', 'import_attribute_values', 'default_code']
+        result = self.env['product.template'].load(fields, [['shirt_red', 'Test Shirt', 'TestColor:Red,TestEngraving:Yes', 'SH-RED']])
+        self.assertFalse(result['messages'])
+        result = self.env['product.template'].load(fields, [['shirt_red_no', 'Test Shirt', 'TestColor:Red,TestEngraving:No', '']])
+        self.assertFalse(result['messages'])
+
+        template = self.env['product.template'].search([('name', '=', 'Test Shirt')])
+        self.assertEqual(len(template.product_variant_ids), 1)
+        self.assertEqual(template.product_variant_ids.default_code, 'SH-RED')
+        self.assertEqual(self._import_ref('shirt_red'), self._import_ref('shirt_red_no'))
+
+    def test_import_product_with_mixed_no_variant_rows(self):
+        self.env['product.attribute'].create([
+            {'name': 'TestColor', 'create_variant': 'always'},
+            {'name': 'TestEngraving', 'create_variant': 'no_variant'},
+        ])
+        result = self.env['product.template'].load(['name', 'import_attribute_values'], [
+            ['Test Shirt', 'TestColor:Red,TestEngraving:Yes'],
+            ['Test Shirt', 'TestEngraving:No'],
+        ])
+        self.assertFalse(result['ids'])
+        self.assertIn('without variant attribute values', result['messages'][0]['message'])
+
+    def test_import_product_with_only_no_variant_attributes(self):
+        self.env['product.attribute'].create({'name': 'TestEngraving', 'create_variant': 'no_variant'})
+        result = self.env['product.template'].load(['name', 'import_attribute_values', 'default_code'], [
+            ['Test Mug', 'TestEngraving:Yes', 'MUG'],
+            ['Test Mug', 'TestEngraving:No', ''],
+        ])
+        self.assertFalse(result['messages'])
+
+        template = self.env['product.template'].search([('name', '=', 'Test Mug')])
+        self.assertEqual(set(template.attribute_line_ids.value_ids.mapped('name')), {'Yes', 'No'})
+        self.assertEqual(len(template.product_variant_ids), 1)
+        self.assertFalse(template.product_variant_ids.product_template_attribute_value_ids)
+        self.assertEqual(template.product_variant_ids.default_code, 'MUG')
