@@ -20,7 +20,7 @@ import { getDeepestPosition, isContentEditable } from "@html_editor/utils/dom_in
 const WIDGET_CONTAINER_WIDTH = 25;
 const WIDGET_MOVE_SIZE = 20;
 
-const ALLOWED_ELEMENTS = "h1, h2, h3, p, hr, pre, blockquote, li";
+const ALLOWED_ELEMENTS = "h1, h2, h3, h4, h5, h6, p, hr, pre, blockquote, li";
 
 export class MoveNodePlugin extends Plugin {
     static id = "movenode";
