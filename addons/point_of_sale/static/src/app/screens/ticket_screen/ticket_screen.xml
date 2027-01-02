@@ -242,11 +242,12 @@
                                 </button>
                             </div>
                         </div>
+                        <BackButton t-elif="this.ui.isSmall()" class="{'m-2 mt-0': true}" onClick="() => this.pos.onClickBackButton()"/>
                     </t>
                     <t t-else="">
                         <BarcodeVideoScanner t-if="this.pos.ui.isCameraScanActive()" onError.bind="()=>{}" onResult.bind="this.onClickScanOrder" facingMode="'environment'"/>
                         <CenteredIcon t-if="!this.pos.ui.isCameraScanActive()" icon="'shopping_cart'" iconClass="'oi-4x'" text.translate="Select an order or scan QR code" class="'bg-100 h-100 rounded'"/>
-                        <BackButton t-if="this.ui.isSmall()" onClick="() => this.pos.onClickBackButton()"/>
+                        <BackButton t-if="this.ui.isSmall()" class="{'m-2 mt-0': true}" onClick="() => this.pos.onClickBackButton()"/>
                     </t>
                 </div>
             </div>
