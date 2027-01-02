@@ -20,6 +20,7 @@ Also:
     'depends': [
         'account',
         'account_edi_ubl_cii',
+        'l10n_anz_ubl_pint',
     ],
     'auto_install': ['account'],
     'data': [

@@ -184,6 +184,7 @@ Delivery = {
 
 FinancialAccount = {
     'cbc:ID': {},
+    'cbc:Name': {},
     'cac:FinancialInstitutionBranch': {
         'cbc:ID': {},
         'cac:FinancialInstitution': {
