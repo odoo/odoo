@@ -5,6 +5,7 @@
     <template id="ticket_validation_screen" name="Need an invoice?">
         <t t-call="portal.portal_layout" no_breadcrumbs="True">
             <div class="row justify-content-md-center o_customer_address_fill">
+
                 <form
                     class="address_autoformat"
                     method="post"
@@ -24,6 +25,7 @@
                                     <small class="text-muted mt-auto mb-1" t-out="pos_order.pos_reference"/>
                                 </div>
                                 <a
+                                    t-if="not user_is_connected"
                                     role="button"
                                     class="ms-auto text-nowrap fw-bold"
                                     t-att-href="'/web/login?redirect=/pos/ticket/validate?access_token=%s' % access_token">

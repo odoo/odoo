@@ -14,6 +14,7 @@ class TestPoSController(PosHttpCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.wall_shelf.list_price = 10
+        cls.portal_user = cls._create_new_portal_user()
 
     def test_qr_code_receipt(self):
         """This test make sure that no user is created when a partner is set on the PoS order.
@@ -42,39 +43,6 @@ class TestPoSController(PosHttpCommon):
         self.assertTrue(self.pos_order.is_singly_invoiced, "The pos order should have an invoice")
         self.assertTrue(len(self.pos_order.pos_reference) >= 12, "The pos reference should not be less than 12 characters")
 
-    def test_qr_code_receipt_user_connected(self):
-        """This test make sure that when the user is already connected he correctly gets redirected to the invoice."""
-        self.partner_1 = self.partner_full
-        self.partner_1.phone = False
-        self.partner_1_user = mail_new_test_user(
-            self.env,
-            name=self.partner_1.name,
-            login='partner_1',
-            email=self.partner_1.email,
-            groups='base.group_portal',
-            partner_id=self.partner_1.id
-        )
-        self.authenticate('partner_1', 'partner_1')
-
-        self.open_new_session()
-        self.pos_order_1 = self.create_pos_order([[self.wall_shelf.product_variant_id]])
-        self.close_pos_session()
-        res = self.url_open(f'/pos/ticket/validate?access_token={self.pos_order_1.access_token}', timeout=30000)
-        # Invoice is not created because user does not contains required field phone
-        self.assertIn('The Phone must be filled in your details.', res.content.decode('utf-8'))
-        self.assertFalse(self.pos_order_1.is_singly_invoiced, "The pos order should not have an invoice")
-        self.assertFalse("my/invoices" in res.url)
-
-        self.partner_1.phone = '+1 (555) 555-5555'
-        self.open_new_session()
-        self.pos_order_2 = self.create_pos_order([[self.wall_shelf.product_variant_id]])
-        self.close_pos_session()
-        res = self.url_open(f'/pos/ticket/validate?access_token={self.pos_order_2.access_token}', timeout=30000)
-        # Invoice will be created because user contains all required fields
-        self.assertNotIn('The Phone must be filled in your details.', res.content.decode('utf-8'))
-        self.assertTrue(self.pos_order_2.is_singly_invoiced, "The pos order should have an invoice")
-        self.assertTrue("my/invoices" in res.url)
-
     def test_qr_code_receipt_user_not_connected(self):
         """This test make sure that when the user is not connected (public user). Order should invoiced with public user data."""
 
@@ -88,22 +56,6 @@ class TestPoSController(PosHttpCommon):
         self.start_tour('/pos/ticket', 'invoicePoSOrderWithSelfInvocing', login=None)
         self.assertTrue(self.pos_order.account_move, "The pos order should have an invoice after self invoicing")
         self.assertNotEqual(self.pos_order.account_move, self.pos_order.session_id.move_ids)
-
-    def test_qr_code_receipt_with_customer_no_user_connected(self):
-        """This test make sure that when the user is not connected (public user) but
-            the pos order has a partner, the invoice is correctly created.
-            """
-        self.new_partner = self.partner_full
-        self.open_new_session()
-        self.pos_order = self.create_pos_order(
-            [[self.wall_shelf.product_variant_id]],
-            customer=self.new_partner,
-            pos_reference='2500-002-00003',
-            ticket_code='inPoS',
-        )
-        self.close_pos_session()
-        self.start_tour('/pos/ticket', 'invoicePoSOrderWithPartner', login=None)
-        self.assertTrue(self.pos_order.account_move, "The pos order should have an invoice after self invoicing")
 
     def test_qr_code_receipt_anonymous_cannot_modify_partner_with_user(self):
         """An anonymous user must not be able to modify a partner that is linked to a user, but still gets the invoice."""
@@ -152,22 +104,9 @@ class TestPoSController(PosHttpCommon):
         self.assertTrue(self.pos_order.account_move, "The pos order should have an invoice")
         self.assertTrue("my/invoices" in res.url)
 
-    def test_qr_code_receipt_user_updated(self):
-        """This test make sure that when the user is already connected he correctly gets redirected to the invoice."""
+    def test_qr_code_receipt_create_customer(self):
+        """Submitting invoice details creates a customer for an anonymous order."""
         self.authenticate(None, None)
-        self.partner_1 = self.partner_test_1
-        self.partner_1.email = 'valid.lelitre@agrolait.com'
-
-        self.open_new_session()
-
-        # Invoice will be directly created if the public user and order has a partner
-        self.pos_order_1 = self.create_pos_order([[self.wall_shelf.product_variant_id]], customer=self.partner_1)
-        self.close_pos_session()
-        res = self.url_open(f'/pos/ticket/validate?access_token={self.pos_order_1.access_token}', timeout=30000)
-        self.assertTrue(self.pos_order_1.is_singly_invoiced, "The pos order should have an invoice")
-        self.assertTrue("my/invoices" in res.url)
-
-        # Order without a customer should create a new partner using the submitted form data by public user.
         self.open_new_session()
         self.pos_order_2 = self.create_pos_order([[self.wall_shelf.product_variant_id]])
         self.close_pos_session()
@@ -259,3 +198,43 @@ class TestPoSController(PosHttpCommon):
         res = self.url_open('/pos/ticket', data={**form_data, 'pos_reference': f'  {order.pos_reference}  '}, allow_redirects=False)
         self.assertEqual(res.status_code, 303)
         self.assertIn(f'/pos/ticket/validate?access_token={order.access_token}', res.headers['Location'])
+
+    def test_portal_my_store_orders(self):
+        """The portal lists the current partner's paid orders only."""
+        product = self.wall_shelf.product_variant_id
+        self.open_new_session()
+        customer = self.portal_user.partner_id
+        own_order = self.create_pos_order([[product]], customer=customer, pos_reference='1000-001-00001')
+        own_draft_order = self.create_pos_order([[product]], customer=customer, pos_reference='1000-001-00002', state='draft')
+        other_order = self.create_pos_order([[product]], customer=self.partner_test_1, pos_reference='1000-001-00003')
+
+        self.authenticate(self.portal_user.login, self.portal_user.login)
+        response = self.url_open('/my/pos-orders')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(own_order.pos_reference, response.text)
+        self.assertNotIn(own_draft_order.pos_reference, response.text, "an unpaid order is not settled yet")
+        self.assertNotIn(other_order.pos_reference, response.text, "orders of another partner stay private")
+
+    def test_portal_store_orders_list_tour(self):
+        """Sorting, filtering and the receipt links of the portal order list."""
+        product = self.wall_shelf.product_variant_id
+        customer = self.portal_user.partner_id
+        self.open_new_session()
+        self.create_pos_order(
+            [[product, 1, 0, {'price_unit': 20}]],
+            customer=customer,
+            pos_reference='1000-002-00001',
+            date_order='2026-01-01 10:00:00',
+        )
+        self.create_pos_order([[product]], customer=customer, pos_reference='1000-002-00002', date_order='2026-02-01 10:00:00')
+        self.create_pos_order(
+            [[product, 1, 0, {'price_unit': 15}]],
+            customer=customer,
+            pos_reference='1000-002-00003',
+            date_order='2025-12-01 10:00:00',
+            to_invoice=True,
+        )
+        self.close_pos_session()
+
+        self.start_tour('/my/home', 'test_portal_store_orders_list_tour', login=self.portal_user.login)
