@@ -93,8 +93,6 @@ export async function generateImageVariants({
         canvas.width = image.width * ratio;
         canvas.height = image.height * ratio;
         const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "transparent";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.imageSmoothingEnabled = !!smoothing;
         if (smoothing) {
             ctx.imageSmoothingQuality = smoothing;
@@ -103,15 +101,20 @@ export async function generateImageVariants({
 
         const isOriginalSize = size === originalSize;
         const sizePrefix = isOriginalSize ? "" : `resize: ${size}`;
+        const webpRaw =
+            isOriginalSize && mimetype === "image/webp"
+                ? data
+                : canvas.toDataURL("image/webp", 0.75).split(",")[1];
+        // JPEG has no transparency: paint white behind the image, after the WebP export
+        ctx.globalCompositeOperation = "destination-over";
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
         variants.push({
             images: [
                 {
                     name: webpName,
                     description: `${sizePrefix}`,
-                    raw:
-                        isOriginalSize && mimetype === "image/webp"
-                            ? data
-                            : canvas.toDataURL("image/webp", 0.75).split(",")[1],
+                    raw: webpRaw,
                     mimetype: "image/webp",
                 },
                 {
