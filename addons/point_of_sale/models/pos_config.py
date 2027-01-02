@@ -243,6 +243,8 @@ class PosConfig(models.Model):
 
     def _notify_synchronisation(self, session_id, device_identifier, records={}, deleted_record_ids=None):
         self.ensure_one()
+        if not self.current_session_id:
+            return
         models = []
         search_params = {}
 
