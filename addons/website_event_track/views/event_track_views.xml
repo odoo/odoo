@@ -153,6 +153,9 @@
                             </h1>
                         </div>
                         <field name="website_image" widget="image" class="oe_avatar"/>
+                        <field name="legend_blocked" invisible="1"/> <!-- read by the state_selection widget of kanban_state -->
+                        <field name="legend_normal" invisible="1"/> <!-- read by the state_selection widget of kanban_state -->
+                        <field name="legend_done" invisible="1"/> <!-- read by the state_selection widget of kanban_state -->
                         <field name="kanban_state" widget="state_selection"/>
                     </div>
                     <group>

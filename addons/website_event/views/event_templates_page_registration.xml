@@ -422,10 +422,13 @@
                             "widget": "contact",
                             "fields": ["name"]
                             }'/>
-                        <a t-att-href="event.google_map_link()" target="_BLANK" t-field="event.address_id" t-options='{
+                        <a t-if="event.address_id" t-att-href="event.google_map_link()" target="_BLANK" t-field="event.address_id" t-options='{
                             "widget": "contact",
                             "fields": ["address"]
                             }'/>
+                        <div t-else="" class="d-flex align-items-baseline gap-1">
+                            <i class="oi oi-fw" data-icon="location_on" role="img" aria-hidden="true"/> Online event
+                        </div>
                         <div t-field="event.organizer_id" t-options='{
                             "widget": "contact",
                             "fields": ["phone", "mobile", "email"]
