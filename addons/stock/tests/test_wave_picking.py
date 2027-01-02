@@ -266,6 +266,7 @@ class TestBatchPicking(TransactionCase):
         self.assertEqual(res_dict.get('res_model'), 'stock.add.to.wave')
         wizard_form = Form.from_action(self.env, res_dict)
         wizard_form.mode = 'new'
+        wizard_form.user_id = self.user_demo
         wizard_form.save().attach_pickings()
 
         wave = self.env['stock.picking.batch'].search([
@@ -281,6 +282,7 @@ class TestBatchPicking(TransactionCase):
         self.assertFalse(move.picking_id.batch_id)
         new_move = lines.move_id
         self.assertTrue(new_move.picking_id.batch_id == wave)
+        self.assertEqual(new_move.picking_id.user_id, self.user_demo)
         self.assertTrue(lines.batch_id == wave)
         new_all_db_picking = self.env['stock.picking'].search([])
         self.assertEqual(len(all_db_pickings) + 1, len(new_all_db_picking))
@@ -540,6 +542,16 @@ class TestBatchPicking(TransactionCase):
         self.assertEqual([picking_1.state, picking_1.move_ids.quantity, picking_1.move_ids.picked], ['done', 2.0, True])
         self.assertEqual([picking_2.state, picking_2.move_ids.quantity, picking_2.move_ids.picked], ['assigned', 0.0, False])
 
+        # A wave with only empty pickings can't be validated
+        wave_2 = self.env['stock.picking.batch'].create({
+            'name': 'Wave transfer 2',
+            'picking_ids': [Command.link(picking_2.id)],
+            'is_wave': True,
+        })
+        with self.assertRaises(UserError):
+            wave_2.action_done()
+        self.assertEqual(wave_2.picking_ids, picking_2)
+
     def test_add_partially_assigned_move_to_batch(self):
         """
             Checks that a picking is linked to the wave transfer in case all of its
@@ -588,6 +600,27 @@ class TestBatchPicking(TransactionCase):
         # check that the original picking was not added to a wave transfer
         self.assertFalse(picking.batch_id.filtered(lambda b: b.is_wave))
         self.assertEqual(picking.move_ids, move_1)
+
+    def test_dont_split_move_for_empty_move_line(self):
+        """
+            Checks that a move is not split for a move line with no quantity when
+            the other move lines of the move are not added to the wave transfer.
+        """
+        picking = self.picking_internal
+        move_a = picking.move_ids.filtered(lambda m: m.product_id == self.productA)
+        move_b = picking.move_ids - move_a
+        empty_line = move_b.move_line_ids[0]
+        empty_line.quantity = 0
+        lines = empty_line | move_a.move_line_ids
+        res_dict = lines.action_open_add_to_wave()
+        res_dict['context'] = {'active_model': 'stock.move.line', 'active_ids': lines.ids}
+        wizard_form = Form.from_action(self.env, res_dict)
+        wizard_form.mode = 'new'
+        wizard_form.save().attach_pickings()
+        wave = move_a.picking_id.batch_id.filtered(lambda b: b.is_wave)
+        self.assertEqual(wave.move_ids, move_a)
+        self.assertRecordValues(move_b, [{'picking_id': picking.id, 'product_uom_qty': 5.0, 'quantity': 4.0}])
+        self.assertRecordValues(empty_line, [{'move_id': move_b.id, 'picking_id': picking.id}])
 
     def test_validate_wave_with_zero_qty_picking(self):
         """
