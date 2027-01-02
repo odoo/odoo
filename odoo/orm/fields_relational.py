@@ -1512,8 +1512,9 @@ class Many2many(_RelationalMulti):
 
         # check comodel access of added records
         # we check the su flag of the environment of records, because su may be
-        # disabled on the comodel
-        if not model.env.su:
+        # disabled on the comodel; when records are only removed, the access to
+        # the model is checked; nothing to check if the relation is unchanged
+        if not model.env.su and new_relation != old_relation:
             try:
                 comodel.browse(
                     co_id
