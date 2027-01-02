@@ -73,10 +73,19 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_multiple_taxes')
 
-    def test_invoice_price_amount_rounding_precision(self):
+    def test_invoice_price_amount_rounding_globally_precision(self):
         """
         Ensures amounts are correctly rounded (max 2 decimals)
+        For globally rounded method, we add the non-rounded lines, and round the sum
+        Line           |  Not rounded amount  |  Rounded amount
+        --------------------------------------------------------
+        5 * 123.123    |  615.615             |  615.62
+        1 * 10.125     |  10.125              |  10.13
+        2 * 100.126    |  200.252             |  200.25
+        ---------------------------------------------------------
+        TOTAL          |  825.992 -> 825.99   |  826.00 -> need to remove 0.01 -> to the biggest amount -> 615.61
         """
+        self.env.company.tax_calculation_rounding_method = 'round_globally'
         invoice = self._create_invoice(
             partner_id=self.partner_fr,
             partner_bank_id=self.recipient_bank,
@@ -90,6 +99,40 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_price_amount_rounding_precision')
+
+    def test_invoice_price_amount_rounding_per_line_precision(self):
+        """
+        Ensures amounts are correctly rounded (max 2 decimals)
+        For per-line rounded method, we sum the rounded lines
+        """
+        self.env.company.tax_calculation_rounding_method = 'round_per_line'
+        invoice = self._create_invoice(
+            partner_id=self.partner_fr,
+            partner_bank_id=self.recipient_bank,
+            invoice_line_ids=[
+                self._prepare_invoice_line(price_unit=123.123, product_id=self.product, quantity=5, tax_ids=self.tax_20),
+                self._prepare_invoice_line(price_unit=10.125, product_id=self.product, quantity=1, tax_ids=self.tax_20),
+                self._prepare_invoice_line(price_unit=100.126, product_id=self.product, quantity=2, tax_ids=self.tax_20),
+            ],
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        ram_ns = 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100'
+        summation = "//*[local-name()='SpecifiedTradeSettlementHeaderMonetarySummation']"
+        self.assert_xml(
+            invoice.ubl_cii_xml_id.raw,
+            'test_invoice_price_amount_rounding_precision',
+            subfolder='export/facturx/invoice/fr',
+            xpath_to_apply=f"""
+            <xpath expr="(//*[local-name()='LineTotalAmount'])[1]" position="replace"><ram:LineTotalAmount xmlns:ram="{ram_ns}">615.62</ram:LineTotalAmount></xpath>
+            <xpath expr="//*[local-name()='BasisAmount']" position="replace"><ram:BasisAmount xmlns:ram="{ram_ns}">826.00</ram:BasisAmount></xpath>
+            <xpath expr="{summation}/*[local-name()='LineTotalAmount']" position="replace"><ram:LineTotalAmount xmlns:ram="{ram_ns}">826.00</ram:LineTotalAmount></xpath>
+            <xpath expr="{summation}/*[local-name()='TaxBasisTotalAmount']" position="replace"><ram:TaxBasisTotalAmount xmlns:ram="{ram_ns}">826.00</ram:TaxBasisTotalAmount></xpath>
+            <xpath expr="{summation}/*[local-name()='GrandTotalAmount']" position="replace"><ram:GrandTotalAmount xmlns:ram="{ram_ns}">991.20</ram:GrandTotalAmount></xpath>
+            <xpath expr="{summation}/*[local-name()='DuePayableAmount']" position="replace"><ram:DuePayableAmount xmlns:ram="{ram_ns}">991.20</ram:DuePayableAmount></xpath>
+            """,
+        )
 
     def test_invoice_price_amount_rounding_precision_with_price_included_taxes(self):
         self.tax_20.price_include_override = 'tax_included'
