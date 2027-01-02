@@ -481,6 +481,11 @@ class SmsComposer(models.TransientModel):
 
         result = {}
         for record in records:
+            company = self.env.company
+            if 'company_id' in record._fields:
+                company = record.company_id
+            elif 'record_company_id' in record._fields:
+                company = record.record_company_id
             recipients = all_recipients[record.id]
             sanitized = recipients['sanitized']
             if sanitized and record.id in blacklist_ids:
@@ -504,6 +509,7 @@ class SmsComposer(models.TransientModel):
                 'failure_type': failure_type,
                 'number': sanitized if sanitized else recipients['number'],
                 'partner_id': recipients['partner'].id,
+                'record_company_id': company.id,
                 'state': state,
                 'uuid': uuid4().hex,
                 'sms_type': self.sms_type,
