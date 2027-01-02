@@ -787,3 +787,23 @@ class TestWebsiteSaleCart(ProductVariantsCommon, WebsiteSaleCommon, HttpCase):
             *(group["lines"] for group in order_history["order_history"]),
         )
         self.assertEqual(history_lines, order.order_line)
+
+    def test_add_to_cart_duplicated_custom_value(self):
+        """Check that receiving the same custom PTAV twice is rejected with a user error
+        while creating the cart line."""
+        self.product.attribute_line_ids = [Command.create({
+            "attribute_id": self.custom_attribute.id,
+            "value_ids": [Command.set(self.custom_attribute_value.ids)],
+        })]
+        custom_ptav = self.product.attribute_line_ids.product_template_value_ids
+
+        with self.assertRaises(UserError), self.mock_request(user=self.user_portal):
+            self.WebsiteSaleCartController.add_to_cart(
+                product_template_id=self.product.product_tmpl_id.id,
+                product_id=self.product.id,
+                quantity=1,
+                product_custom_attribute_values=[{
+                    "custom_product_template_attribute_value_id": custom_ptav.id,
+                    "custom_value": custom_value,
+                } for custom_value in ("a", "b")],
+            )
