@@ -3530,17 +3530,17 @@ class TestMrpOrder(TestMrpCommon):
         mo_form = Form(self.env['mrp.production'])
         mo_form.product_id = self.product_6
         mo_form.bom_id = bom
-        mo_form.product_qty = 2
+        mo_form.product_qty = 3
         mo = mo_form.save()
         mo.action_confirm()
         mo.button_plan()
         self.assertEqual(mo.workorder_ids[0].date_start, datetime(2023, 3, 1, 12, 0))
-        self.assertEqual(mo.workorder_ids[1].date_start, datetime(2023, 3, 1, 13, 15))
-        self.assertEqual(mo.workorder_ids[2].date_start, datetime(2023, 3, 1, 14, 30))
+        self.assertEqual(mo.workorder_ids[1].date_start, datetime(2023, 3, 1, 13, 45))
+        self.assertEqual(mo.workorder_ids[2].date_start, datetime(2023, 3, 1, 15, 30))
 
         # wo_1 completely finished
         mo_form = Form(mo)
-        mo_form.qty_producing = 2
+        mo_form.qty_producing = 3
         mo = mo_form.save()
         mo.workorder_ids[0].button_start()
         mo.workorder_ids[0].button_finish()
@@ -3563,7 +3563,14 @@ class TestMrpOrder(TestMrpCommon):
         self.assertEqual(mo_backorder.workorder_ids[2].state, 'blocked')
         self.assertFalse(mo_backorder.workorder_ids[0].date_start)
         self.assertEqual(mo_backorder.workorder_ids[1].date_start, datetime(2023, 3, 1, 12, 0))
-        self.assertEqual(mo_backorder.workorder_ids[2].date_start, datetime(2023, 3, 1, 12, 45))
+        self.assertEqual(mo_backorder.workorder_ids[2].date_start, datetime(2023, 3, 1, 13, 15))
+
+        # Split again while the first operation is already covered by the original MO.
+        current, pending = mo_backorder._split_productions({mo_backorder: [1, 1]})
+        self.assertEqual(current.workorder_ids[0].state, 'cancel')
+        self.assertEqual(pending.workorder_ids[0].state, 'cancel')
+        self.assertEqual(pending.workorder_ids[0].qty_reported_from_previous_wo, 1)
+        self.assertEqual(pending.workorder_ids[1].qty_remaining, 1)
 
     @freeze_time('2023-03-01 12:00')
     def test_all_workorders_planned(self):
