@@ -106,6 +106,8 @@ class PaymentTransaction(models.Model):
                 # orders to create the invoice even if only a partial payment was made.
                 done_tx._invoice_sale_orders()
             super(PaymentTransaction, done_tx)._post_process()  # Post the invoices.
+            # Charges of saved tokens pay their order once done
+            done_tx.payment_id._process_order_payments()
             if auto_invoice and not self.env.context.get("skip_sale_auto_invoice_send"):
                 if self.env["ir.config_parameter"].sudo().get_bool("sale.async_emails") and (
                     send_invoice_cron := self.env.ref(
@@ -177,7 +179,9 @@ class PaymentTransaction(models.Model):
                 if mail_template.exists():
                     send_context["mail_template"] = mail_template
 
-            tx.env['account.move.send']._generate_and_send_invoices_post_commit(invoice_to_send, **send_context)
+            tx.env["account.move.send"]._generate_and_send_invoices_post_commit(
+                invoice_to_send, **send_context
+            )
 
     def _cron_send_invoice(self):
         """Send invoices that where not ready to be send directly after posting."""
