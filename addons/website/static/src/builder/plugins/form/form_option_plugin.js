@@ -184,6 +184,10 @@ export class FormOptionPlugin extends Plugin {
                 dropNear: ".s_website_form_field",
                 dropLockWithin: "form",
             },
+            {
+                selector: ".btn.o_snippet_drop_in_only",
+                excludeAncestor: ".s_website_form_submit",
+            },
         ],
         so_content_addition_selector: [".s_website_form"],
         submit_button_selectors: [".s_website_form_send", ".s_website_form_submit"],
