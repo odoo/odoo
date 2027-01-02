@@ -9,7 +9,7 @@
                 t-if="!this.props.record.data.is_loading_prices and this.showButton()"
                 t-on-click="this.loadCarrierRates"
             >
-                Get all rates
+                Get rates
             </button>
             <span t-if="this.props.record.data.is_loading_prices" class="mb-2">
                 Loading Rates

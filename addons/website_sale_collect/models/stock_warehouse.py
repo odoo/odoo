@@ -22,20 +22,17 @@ class StockWarehouse(models.Model):
             wh_location.geo_localize()
 
         # Format the pickup location values of the warehouse.
-        try:
-            pickup_location_values = {
-                "id": self.id,
-                "name": wh_location["name"],
-                "street": wh_location["street"] or "",
-                "city": wh_location.city or "",
-                "state": wh_location.state_id.code or "",
-                "zip_code": wh_location.zip or "",
-                "country_code": wh_location.country_code,
-                "latitude": wh_location.partner_latitude,
-                "longitude": wh_location.partner_longitude,
-            }
-        except AttributeError:
-            return {}
+        pickup_location_values = {
+            "id": self.id,
+            "name": wh_location["name"],
+            "street": wh_location["street"] or "",
+            "city": wh_location.city or "",
+            "state": wh_location.state_id.code or "",
+            "zip_code": wh_location.zip or "",
+            "country_code": wh_location.country_code,
+            "latitude": wh_location.partner_latitude,
+            "longitude": wh_location.partner_longitude,
+        }
 
         pickup_location_values.update(self._prepare_pickup_availability_data(**kwargs))
         return pickup_location_values
@@ -48,11 +45,7 @@ class StockWarehouse(models.Model):
         :rtype: dict
         """
         self.ensure_one()
-        result = {
-            "opening_hours": {},
-            "next_open_date": "",
-            "closing_dates": [],
-        }
+        result = {"opening_hours": {}, "next_open_date": "", "closing_dates": []}
         if self.opening_hours:
             tz = ZoneInfo(self.opening_hours.company_id.tz or self.env.company.tz or "UTC")
             result.update({
@@ -90,9 +83,10 @@ class StockWarehouse(models.Model):
         :return: A mapping of partner id to its warehouse's formatted opening hours.
         :rtype: dict
         """
-        warehouses = self.search([
-            ('partner_id', 'in', partner_ids), ('opening_hours', '!=', False)
-        ], order='sequence ASC, id ASC')
+        warehouses = self.search(
+            [("partner_id", "in", partner_ids), ("opening_hours", "!=", False)],
+            order="sequence ASC, id ASC",
+        )
         opening_hours_by_partner = {}
         for warehouse in warehouses:
             if warehouse.partner_id.id in opening_hours_by_partner:
@@ -121,8 +115,8 @@ class StockWarehouse(models.Model):
         if estimated_dates:  # Take into account the estimated delivery dates
             candidate_dates = OrderedSet(day for day in working_dates if day >= estimated_dates[0])
             if candidate_dates:
-                next_open_date = next(iter(
-                    candidate_dates & estimated_dates or candidate_dates)
+                next_open_date = next(
+                    iter(candidate_dates & estimated_dates or candidate_dates)
                 ).isoformat()
         elif working_dates:
             first_interval = next(iter(work_intervals))

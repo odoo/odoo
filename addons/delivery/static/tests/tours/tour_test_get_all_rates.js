@@ -19,8 +19,8 @@ registry.category('web_tour.tours').add('test_get_all_rates', {
             run: 'click',
         },
         {
-            trigger: 'button:contains("Get all rates")',
-            content: 'click "Get all rates" button',
+            trigger: 'button:contains("Get rates")',
+            content: 'click "Get rates" button',
             run: 'click',
         },
         {
@@ -28,8 +28,8 @@ registry.category('web_tour.tours').add('test_get_all_rates', {
             content: 'check that many2many carrier_id list is opened',
         },
         {
-            trigger: 'body:not(:has(button:contains("Get all rates")))',
-            content: 'check that there is no Get all rates button',
+            trigger: 'body:not(:has(button:contains("Get rates")))',
+            content: 'check that there is no Get rates button',
         },
         {
             trigger: 'div[name="total_weight"] input',
@@ -42,8 +42,8 @@ registry.category('web_tour.tours').add('test_get_all_rates', {
             run: 'click',
         },
         {
-            trigger: 'button:contains("Get all rates")',
-            content: 'verify "Get all rates" button appears again',
+            trigger: 'button:contains("Get rates")',
+            content: 'verify "Get rates" button appears again',
         },
         {
             trigger: 'button[name="button_confirm"]',
