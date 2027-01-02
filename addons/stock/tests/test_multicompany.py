@@ -233,6 +233,43 @@ class TestMultiCompany(TransactionCase):
         receipt.with_user(self.user_b).with_context(allowed_company_ids=self.company_b.ids).button_validate()
         self.assertEqual(receipt.state, "done")
 
+    def test_push_customer_location_of_the_rule_company(self):
+        """
+        Check the move pushed towards a partner goes to the customer location of
+        the company of the rule, whatever company is active when the first step
+        of the delivery is validated.
+        """
+        intercompany = self.env.ref("stock.stock_location_inter_company")
+        self.warehouse_a.delivery_steps = "pick_ship"
+        product = self.env["product.product"].create({
+            "name": "Intercompany Product",
+            "is_storable": True,
+        })
+        self.env["stock.quant"]._update_available_quantity(product, self.stock_location_a, 10)
+        pick = self.env["stock.picking"].with_company(self.company_a).create({
+            "picking_type_id": self.warehouse_a.pick_type_id.id,
+            "partner_id": self.company_b.partner_id.id,
+            "location_id": self.stock_location_a.id,
+            "location_dest_id": self.warehouse_a.wh_output_stock_loc_id.id,
+            "move_ids": [Command.create({
+                "product_id": product.id,
+                "product_uom_qty": 10,
+                "location_id": self.stock_location_a.id,
+                "location_dest_id": self.warehouse_a.wh_output_stock_loc_id.id,
+            })],
+        })
+        pick.action_confirm()
+        pick.action_assign()
+        pick.move_ids.picked = True
+
+        self.env.invalidate_all()
+        pick.with_user(self.user_b).with_context(
+            allowed_company_ids=(self.company_b + self.company_a).ids
+        ).button_validate()
+
+        self.assertEqual(pick.state, "done")
+        self.assertEqual(pick.move_ids.move_dest_ids.location_dest_id, intercompany)
+
     def test_picking_1(self):
         """As a user of Company A, create a picking and use a picking type of Company B, check the
         create picking belongs to Company B.
