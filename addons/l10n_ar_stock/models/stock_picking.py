@@ -269,18 +269,19 @@ class StockPicking(models.Model):
             for picking in errors.get(error_key, self.env['stock.picking']):
                 picking.message_post(body=message, message_type='notification')
         for user, user_pickings in failed.grouped('l10n_ar_delivery_guide_cron_user_id').items():
+            user_env = self.with_context(lang=user.lang).env
             user._bus_send(
                 'account_notification',
                 {
                     'type': 'warning',
-                    'title': self.env._('Delivery Guide Send Failed'),
-                    'message': self.env._(
+                    'title': user_env._('Delivery Guide Send Failed'),
+                    'message': user_env._(
                         'The following Delivery Guides could not be sent due to validation errors:\n%(errors)s',
                         errors="\n".join(user_pickings.mapped('name')),
                     ),
                     'action_button': {
-                        'name': self.env._('Open'),
-                        'action_name': self.env._('Failed Delivery Guides'),
+                        'name': user_env._('Open'),
+                        'action_name': user_env._('Failed Delivery Guides'),
                         'model': 'stock.picking',
                         'res_ids': user_pickings.ids,
                     },
@@ -314,15 +315,16 @@ class StockPicking(models.Model):
             user_pickings.with_user(user)._l10n_ar_send_delivery_guide()
 
         for user, user_pickings in pickings_by_user.items():
+            user_env = self.with_context(lang=user.lang).env
             user._bus_send(
                 'account_notification',
                 {
                     'type': 'success',
-                    'title': self.env._('Delivery Guides Sent'),
-                    'message': self.env._('The following Delivery Guide emails have been sent successfully.'),
+                    'title': user_env._('Delivery Guides Sent'),
+                    'message': user_env._('The following Delivery Guide emails have been sent successfully.'),
                     'action_button': {
-                        'name': self.env._('Open'),
-                        'action_name': self.env._('Sent Delivery Guides'),
+                        'name': user_env._('Open'),
+                        'action_name': user_env._('Sent Delivery Guides'),
                         'model': 'stock.picking',
                         'res_ids': user_pickings.ids,
                     },
