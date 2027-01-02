@@ -71,13 +71,10 @@ test("Add image in gallery", async () => {
 
     expect(columnImgs).toEqual([["0", "3", "4", "5", "6"], ["1"], ["2"]]);
     expect.verifySteps(["get_image_info", "get_image_info"]);
+    // Converting this image to webp makes it heavier: it is left as it is.
     expect(":iframe .o_masonry_col img[data-index='6']").toHaveAttribute(
-        "data-mimetype",
-        "image/webp"
-    );
-    expect(":iframe .o_masonry_col img[data-index='6']").toHaveAttribute(
-        "data-mimetype-before-conversion",
-        "image/png"
+        "src",
+        "/web/image/hoot.png"
     );
 });
 
