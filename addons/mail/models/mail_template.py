@@ -207,16 +207,18 @@ class MailTemplate(models.Model):
 
     def _check_can_be_rendered(self, fnames=None, render_options=None):
         dynamic_fnames = self._get_dynamic_field_names()
+        fnames = dynamic_fnames if fnames is None else fnames & dynamic_fnames
+        if not fnames:
+            return
 
         for template in self:
             model = template.sudo().model_id.model
             if not model:
-                return
+                continue
             record = template.env[model].search([], limit=1)
             if not record:
-                return
+                continue
 
-            fnames = fnames & dynamic_fnames if fnames else dynamic_fnames
             for fname in fnames:
                 try:
                     template._render_field(fname, record.ids, options=render_options)

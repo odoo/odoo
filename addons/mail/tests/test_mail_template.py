@@ -89,6 +89,27 @@ class TestMailTemplate(MailCommon):
                 'model_id': self.env['ir.model']._get_id('res.partner'),
             })
 
+        # a template without model does not skip the check of the next ones
+        with self.assertRaises(ValidationError):
+            self.env['mail.template'].create([
+                {'name': 'Test template without model'},
+                {
+                    'name': 'Test template',
+                    'model_id': self.env['ir.model']._get_id('res.users'),
+                    'subject': '{{ object.unknown_field }}',
+                },
+            ])
+
+        # archiving a batch renders no field, even of templates already invalid
+        with patch.object(self.env.registry['mail.template'], '_check_can_be_rendered', autospec=True):
+            invalid_templates = self.env['mail.template'].create([{
+                'name': name,
+                'model_id': self.env['ir.model']._get_id('res.users'),
+                'subject': '{{ object.unknown_field }}',
+            } for name in ('Test invalid template 1', 'Test invalid template 2')])
+        invalid_templates.write({'active': False})
+        self.assertFalse(invalid_templates.filtered('active'))
+
     @users('employee')
     def test_mail_compose_message_content_from_template(self):
         form = Form(self.env['mail.compose.message'].with_context(default_model='res.partner', active_ids=self.test_partner.ids))
