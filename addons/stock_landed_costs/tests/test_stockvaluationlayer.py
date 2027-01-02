@@ -294,8 +294,10 @@ class TestStockValuationLCFIFO(TestStockValuationLCCommon):
 
     def test_landed_cost_on_zero_cost_receipt(self):
         """Receive 10 units valued at a zero product cost, then 10 more through a purchase order
-        at 200. A landed cost of 100 on the first receipt only adds 100 to its value."""
+        at 200. A landed cost of 100 on the first receipt only adds 100 to its value, and is only
+        posted in the landed cost entry."""
         self.product1.categ_id.property_account_expense_categ_id = self.company_data['default_account_expense']
+        self.env['stock.location'].browse(self.supplier_location_id).valuation_account_id = self.company_data['default_account_expense']
         self.product1.standard_price = 0
         receipt = self.env['stock.picking'].create({
             'picking_type_id': self.warehouse.in_type_id.id,
@@ -315,6 +317,7 @@ class TestStockValuationLCFIFO(TestStockValuationLCCommon):
 
         self._make_lc(receipt.move_ids, 100)
         self.assertEqual(receipt.move_ids.value, 100)
+        self.assertFalse(receipt.move_ids.account_move_id)
 
 
 @tagged('-at_install', 'post_install')

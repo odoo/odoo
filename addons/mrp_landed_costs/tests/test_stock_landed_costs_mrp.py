@@ -91,6 +91,7 @@ class TestStockLandedCostsMrp(TestStockValuationCommon):
         # check production move
         production_move = man_order.move_finished_ids
         self.assertEqual(production_move.product_id, self.product_refrigerator)
+        production_move.location_id.valuation_account_id = self.company_data['default_account_expense']
 
         first_move = man_order.move_raw_ids.filtered(lambda move: move.product_id == self.product_component1)
         self.assertEqual(first_move.product_qty, 6.0)
@@ -121,6 +122,11 @@ class TestStockLandedCostsMrp(TestStockValuationCommon):
         self.assertEqual(landed_cost.valuation_adjustment_lines.product_id, self.product_refrigerator)
         self.assertEqual(landed_cost.valuation_adjustment_lines.additional_landed_cost, 5.0)
         self.assertEqual(production_move.value, 15.0)
+        # The landed cost is only posted in its own entry
+        self.assertRecordValues(production_move.account_move_id.line_ids, [
+            {'debit': 0.0, 'credit': 10.0},
+            {'debit': 10.0, 'credit': 0.0},
+        ])
 
     def test_landed_cost_on_mrp_02(self):
         """

@@ -9,6 +9,14 @@ class StockMove(models.Model):
         landed_cost_group = self.env['stock.valuation.adjustment.lines']._read_group(domain, ['move_id'], ['id:recordset'])
         return dict(landed_cost_group)
 
+    def _get_aml_value(self):
+        value = super()._get_aml_value()
+        if not self.is_in:
+            return value
+        # Landed costs are already posted in their own entry.
+        landed_costs = self.sudo()._get_landed_cost().get(self, [])
+        return value - sum(lc.additional_landed_cost for lc in landed_costs if lc.cost_id.account_move_id)
+
     def _get_value_from_std_price(self, quantity, std_price=False):
         res = super()._get_value_from_std_price(quantity, std_price)
         validating = self.env.context.get('landed_cost_in_progress')
