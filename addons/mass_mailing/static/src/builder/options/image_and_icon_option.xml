@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
+<t t-name="mass_mailing.ImageAlignmentOption">
+    <BuilderRow label.translate="Alignment">
+        <BuilderSelect>
+            <BuilderSelectItem classAction="''" title.translate="Unalign">None</BuilderSelectItem>
+            <BuilderSelectItem ltrRtlMapping="'left-right'" classAction="'me-auto d-block'" title.translate="Align Left">Left</BuilderSelectItem>
+            <BuilderSelectItem classAction="'mx-auto d-block'" title.translate="Align Center">Center</BuilderSelectItem>
+            <BuilderSelectItem ltrRtlMapping="'left-right'" classAction="'ms-auto d-block'" title.translate="Align Right">Right</BuilderSelectItem>
+        </BuilderSelect>
+    </BuilderRow>
+</t>
+
 <t t-name="mass_mailing.ImageAndIconOption">
     <t t-call="mass_mailing.BorderOption"/>
     <t t-call="mass_mailing.HorizontalPaddingOption"/>
