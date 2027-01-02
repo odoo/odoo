@@ -839,7 +839,7 @@ class TestCreatePicking(ProductVariantsCommon):
         exchange_return_picking = return_picking.return_ids
 
         self.assertTrue(exchange_return_picking)
-        self.assertEqual(exchange_return_picking.origin, 'Return of ' + return_picking.name)
+        self.assertEqual(exchange_return_picking.origin, 'Exchange of ' + return_picking.name)
 
     def test_po_with_return_for_exchange_shows_3_transfers(self):
         po = self.env['purchase.order'].create(self.po_vals)

@@ -926,6 +926,7 @@ class StockPicking(models.Model):
         self.ensure_one()
         if self.return_id:
             new_picking = self._create_return()
+            new_picking.origin = _("Exchange of %(picking_name)s", picking_name=self.name)
             new_picking.move_ids.write({
             'origin_returned_move_id': False,
             'move_orig_ids': False,
