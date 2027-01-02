@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
+from odoo.fields import Domain
 from odoo.tools import LazyTranslate
 
 _lt = LazyTranslate(__name__)
@@ -15,12 +16,15 @@ class ResPartner(models.Model):
     # 1. res.partner.property_product_pricelist_{company_id}  # fallback for current company
     # 2. res.partner.property_product_pricelist               # fallback for all companies
     property_product_pricelist = fields.Many2one(
-        comodel_name='product.pricelist',
+        comodel_name="product.pricelist",
         string="Pricelist",
-        compute='_compute_product_pricelist',
+        compute="_compute_product_pricelist",
         inverse="_inverse_product_pricelist",
         company_dependent=False,  # behave like company dependent field but is not company_dependent
-        domain=lambda self: [('company_id', 'in', (self.env.company.id, False))],
+        domain=lambda self: (
+            Domain("company_id", "=", False)
+            | Domain("company_id", "parent_of", self.env.company.id)
+        ),
         help="Used for sales to the current partner",
         tracking=True,
     )

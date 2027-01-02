@@ -14,6 +14,7 @@ class ProductPricelist(models.Model):
     _description = "Pricelist"
     _rec_names_search = ('name', 'currency_id')  # TODO check if should be removed
     _order = "sequence, id, name"
+    _check_company_domain = models.check_company_domain_parent_of
 
     def _default_currency_id(self):
         return self.env.company.currency_id.id
@@ -445,10 +446,16 @@ class ProductPricelist(models.Model):
     def _get_country_pricelist_multi(self, country_ids: list[int]) -> dict[int, Self]:
         """Retrieve the default pricelist for the given countries.
 
+        The pricelists of the current company come first, then those of its parent, and so on up to
+        the root company, then the pricelists without company. For a company without parent, the
+        pricelists without company share its level. Within each level, the pricelists of a country
+        group of the country come before those without country group.
+
         :param country_ids: `res.country` ids
         :return: a dict {country_id: pricelist}
         """
-        company_id = self.env.company.id
+        company = self.env.company
+        company_id = company.id
         pl_domain = self._get_partner_pricelist_multi_search_domain_hook(company_id)
 
         # check `country_code` context value if we want to default to a country-specific pricelist
@@ -459,9 +466,22 @@ class ProductPricelist(models.Model):
         else:
             ctx_country = False
 
+        depth = len(company.parent_ids)
+
+        def level(pl):
+            """Return the level of the pricelist: 0 for the company, 1 for its parent, etc.
+
+            A pricelist without company comes after the root company. In a company without parent,
+            it shares the level of the company instead, as it did before branches existed.
+            """
+            if pl.company_id:
+                return depth - len(pl.company_id.parent_ids)
+            return depth if company.parent_id else 0
+
+        pricelists = self.search(pl_domain).sorted(level)
+
         # get fallback pricelist when no pricelist for a given country
-        fallback_domain = Domain.AND([pl_domain, [('country_group_ids', '=', False)]])
-        if not (pl_fallback := self.search(fallback_domain, limit=1)):
+        if not (pl_fallback := pricelists.filtered(lambda pl: not pl.country_group_ids)[:1]):
             # save data in ir.config_parameter instead of ir.default for
             # res.partner.property_product_pricelist
             # otherwise the data will become the default value while
@@ -473,15 +493,19 @@ class ProductPricelist(models.Model):
             pl_fallback = (
                 self.browse(get_icp_id(f'res.partner.property_product_pricelist_{company_id}'))
                 or self.browse(get_icp_id('res.partner.property_product_pricelist'))
-                or self.search(pl_domain, limit=1)
+                or pricelists[:1]
             )
 
         result = {}
         for country_id in country_ids:
-            pl = self.search(
-                Domain.AND([pl_domain, [("country_group_ids.country_ids", "=", country_id)]]),
-                limit=1,
-            )
+            # Within a level, the pricelists of the country come before those without country group.
+            # Those of other countries are left out.
+            pl = pricelists.filtered(
+                lambda pl: (
+                    not pl.country_group_ids
+                    or country_id in pl.country_group_ids.country_ids.ids
+                ),
+            ).sorted(lambda pl: (level(pl), not pl.country_group_ids))[:1]
             result[country_id] = pl or pl_fallback
         result[False] = result[ctx_country.id] if ctx_country else pl_fallback
         return result
@@ -530,10 +554,9 @@ class ProductPricelist(models.Model):
         return result
 
     def _get_partner_pricelist_multi_search_domain_hook(self, company_id: int) -> Domain:
-        return Domain([
-            ('active', '=', True),
-            ('company_id', 'in', [company_id, False]),
-        ])
+        return Domain("active", "=", True) & (
+            Domain("company_id", "=", False) | Domain("company_id", "parent_of", company_id)
+        )
 
     def _get_partner_pricelist_multi_filter_hook(self) -> Self:
         return self.filtered('active')
