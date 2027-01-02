@@ -77,5 +77,8 @@ Odoo provides the Indian chart of accounts in two formats:
             'l10n_in/static/src/components/tests_shared_js_python/*',
             'l10n_in/static/src/helpers/*.js',
         ],
+        'web.assets_unit_tests': [
+            'l10n_in/static/tests/**/*',
+        ],
     },
 }

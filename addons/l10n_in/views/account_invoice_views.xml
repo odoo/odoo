@@ -67,10 +67,10 @@
                        readonly="state != 'draft'"/>
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list//column[@name='product_and_description']" position="after">
-                <field name="l10n_in_hsn_code" optional="hide" column_invisible="parent.country_code != 'IN'"/>
+                <field name="l10n_in_hsn_code" widget="l10n_in_hsn_autocomplete" optional="hide" column_invisible="parent.country_code != 'IN'"/>
             </xpath>
             <xpath expr="//field[@name='line_ids']/list//field[@name='name']" position="after">
-                <field name="l10n_in_hsn_code" optional="hide" column_invisible="parent.country_code != 'IN'"/>
+                <field name="l10n_in_hsn_code" widget="l10n_in_hsn_autocomplete" optional="hide" column_invisible="parent.country_code != 'IN'"/>
             </xpath>
             <xpath expr="//header" position="inside">
                 <button name="action_l10n_in_print_self_invoice"
