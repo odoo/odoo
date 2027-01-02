@@ -57,6 +57,7 @@ export class WebsitePreview extends Component {
 
         this.iframe = useRef('iframe');
         this.iframefallback = useRef('iframefallback');
+        this.cssTextByHref = new Map();
         this.container = useRef('container');
         this.websiteContext = useState(this.websiteService.context);
         this.blockedState = useState({
@@ -525,11 +526,49 @@ export class WebsitePreview extends Component {
         const websiteDoc = this.iframe.el?.contentDocument;
         const fallbackDoc = this.iframefallback.el?.contentDocument;
         if (!this.websiteContext.edition && websiteDoc && fallbackDoc) {
-            fallbackDoc.documentElement.replaceWith(websiteDoc.documentElement.cloneNode(true));
+            const docEl = websiteDoc.documentElement.cloneNode(true);
+            // A cloned <link> downloads its stylesheet again without blocking
+            // the rendering, and a cloned <style> loses the rules inserted
+            // through the CSSOM: inline the rules the page uses instead.
+            const selector = 'link[rel="stylesheet"], style';
+            const cloneEls = docEl.querySelectorAll(selector);
+            websiteDoc.querySelectorAll(selector).forEach((el, i) => {
+                const cssText = el.sheet ? this._getCssText(el.sheet) : undefined;
+                if (cssText !== undefined) {
+                    const styleEl = fallbackDoc.createElement("style");
+                    styleEl.media = el.media;
+                    styleEl.textContent = cssText;
+                    cloneEls[i].replaceWith(styleEl);
+                }
+            });
+            fallbackDoc.documentElement.replaceWith(docEl);
             this.iframefallback.el.classList.remove("d-none");
             getScrollingElement(fallbackDoc).scrollTop = getScrollingElement(websiteDoc).scrollTop;
             this._cleanIframeFallback();
         }
+    }
+    /**
+     * Serializes the rules of a stylesheet. The text of a linked stylesheet
+     * is cached by URL, as asset bundle URLs change with their content.
+     *
+     * @private
+     * @param {CSSStyleSheet} sheet
+     * @returns {string|undefined} undefined if the rules cannot be read
+     *     (cross-origin stylesheet)
+     */
+    _getCssText(sheet) {
+        let cssText = this.cssTextByHref.get(sheet.href);
+        if (cssText === undefined) {
+            try {
+                cssText = [...sheet.cssRules].map((rule) => rule.cssText).join("\n");
+            } catch {
+                return;
+            }
+            if (sheet.href) {
+                this.cssTextByHref.set(sheet.href, cssText);
+            }
+        }
+        return cssText;
     }
     _onPageHide() {
         this.lastHiddenPageURL = this.iframe.el && this.iframe.el.contentWindow.location.href;
