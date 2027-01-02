@@ -430,7 +430,8 @@ export class FormCompiler extends ViewCompiler {
                             slotContent.setAttribute("class", groupClassExpr);
                         }
                     }
-                } else {
+                } else if (getTag(slotContent, true) !== "t") {
+                    // Owl does not support t-attf-class on <t> nodes
                     appendAttf(slotContent, "class", `${groupClassExpr} || ""`);
                 }
                 append(mainSlot, slotContent);
