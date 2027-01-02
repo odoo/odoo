@@ -57,18 +57,22 @@ export class AccountCurrencyExchangeRate extends Component {
         return this.props.record.data[this.props.rateField];
     }
 
+    get rateCurrency() {
+        const { currency_id, company_currency_id, source_currency_id } = this.props.record.data;
+        return (currency_id.id === company_currency_id.id && source_currency_id) || currency_id;
+    }
+
     get fromCurrency() {
         return this.state.swapped
-            ? this.props.record.data.currency_id
+            ? this.rateCurrency
             : this.props.record.data.company_currency_id;
     }
 
     get toCurrency() {
         return this.state.swapped
             ? this.props.record.data.company_currency_id
-            : this.props.record.data.currency_id;
+            : this.rateCurrency;
     }
-
     get displayRate() {
         if (!this.rate) {
             return "0.000000";
@@ -105,6 +109,10 @@ export const accountCurrencyExchangeRate = {
     extractProps: ({ options }) => ({
         rateField: options.rate_field,
     }),
+    fieldDependencies: ({ options }) =>
+        options.rate_field === "exchange_rate"
+            ? [{ name: "source_currency_id", type: "many2one" }]
+            : [],
 };
 
 registry.category("view_widgets").add("account_pick_currency_date",  accountPickCurrencyDate);

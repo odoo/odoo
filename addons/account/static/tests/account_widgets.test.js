@@ -1,5 +1,5 @@
 import { describe, expect, test } from "@odoo/hoot";
-import { setInputFiles } from "@odoo/hoot-dom";
+import { queryAllTexts, setInputFiles } from "@odoo/hoot-dom";
 import {
     contains,
     defineModels,
@@ -70,7 +70,35 @@ class AccountPaymentTermLine extends models.Model {
     ];
 }
 
-defineModels([AccountPaymentTerm, AccountPaymentTermLine, Partner]);
+class TestCurrency extends models.Model {
+    _name = "test_currency";
+
+    name = fields.Char();
+    _records = [
+        { id: 1, name: "ARS" },
+        { id: 2, name: "USD" },
+    ];
+}
+
+class TestPaymentRegister extends models.Model {
+    _name = "test_payment_register";
+
+    company_currency_id = fields.Many2one({ relation: "test_currency" });
+    currency_id = fields.Many2one({ relation: "test_currency" });
+    source_currency_id = fields.Many2one({ relation: "test_currency" });
+    exchange_rate = fields.Float();
+    _records = [
+        {
+            id: 1,
+            company_currency_id: 1,
+            currency_id: 1,
+            source_currency_id: 2,
+            exchange_rate: 0.0005,
+        },
+    ];
+}
+
+defineModels([AccountPaymentTerm, AccountPaymentTermLine, Partner, TestCurrency, TestPaymentRegister]);
 defineMailModels();
 
 describe("AccountFileUploader", () => {
@@ -184,5 +212,28 @@ describe("PaymentTermsLineWidget", () => {
         await contains(".o_data_row .o_data_cell").click();
         // make sure the new record is still there
         expect(".o_data_row").toHaveCount(4);
+    });
+});
+describe("AccountCurrencyExchangeRate", () => {
+    test("shows the source currency when paying in the company currency", async () => {
+        await mountView({
+            type: "form",
+            resModel: "test_payment_register",
+            resId: 1,
+            arch: `
+            <form>
+                <field name="company_currency_id"/>
+                <field name="currency_id"/>
+                <field name="source_currency_id" invisible="1"/>
+                <field name="exchange_rate" invisible="1"/>
+                <widget name="account_currency_exchange_rate" readonly="1" options="{'rate_field': 'exchange_rate'}"/>
+            </form>
+            `,
+        });
+        const label = ".o_widget_account_currency_exchange_rate span";
+        expect(queryAllTexts(label)).toEqual(["1", "ARS", "0.000500", "USD"]);
+        // swap the currencies
+        await contains(".o_widget_account_currency_exchange_rate button").click();
+        expect(queryAllTexts(label)).toEqual(["1", "USD", "2000.000000", "ARS"]);
     });
 });
