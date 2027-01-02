@@ -20,12 +20,7 @@ from odoo.addons.hr_holidays.tools.leave_consumption_utils import LEAVE_CONSUMPT
 class HrEmployee(models.Model):
     _inherit = 'hr.employee'
 
-    leave_manager_id = fields.Many2one(
-        readonly=False,
-        related='version_id.leave_manager_id',
-        inherited=True,
-        ui_domain="[('share', '=', False), ('company_ids', 'in', company_id)]",
-    )
+    leave_manager_id = fields.Many2one(readonly=False, related='version_id.leave_manager_id', inherited=True)
     current_work_entry_type_id = fields.Many2one('hr.work.entry.type', compute='_compute_current_work_entry_type_id', string="Current Time Type",
                                        groups="hr.group_hr_user")
     current_leave_state = fields.Selection(compute='_compute_leave_status', string="Current Time Off Status",
@@ -50,7 +45,6 @@ class HrEmployee(models.Model):
         ('presence_holiday_absent', 'On leave'),
         ('presence_holiday_present', 'Present but on leave')])
     member_of_department = fields.Boolean('Member of Department', compute='_compute_member_of_department', search='_search_part_of_department')
-    hr_responsible_id = fields.Many2one(ui_domain=lambda self: self.env['hr.version']._get_hr_responsible_domain())
     leave_ids = fields.One2many('hr.leave', 'employee_id', groups="hr.group_hr_user")
 
     def _compute_current_work_entry_type_id(self):
