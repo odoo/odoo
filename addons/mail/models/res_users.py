@@ -39,6 +39,7 @@ class ResUsers(models.Model):
         ('inbox', 'In Odoo')],
         'Notification', required=True, default='email',
         compute='_compute_notification_type', inverse='_inverse_notification_type', store=True,
+        precompute=True,
         user_writeable=True,
         help="How notifications for document messages and system updates are delivered:\n"
              "- By email: Notifications are sent to your email address.\n"

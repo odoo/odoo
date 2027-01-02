@@ -232,6 +232,7 @@ class CalendarEvent(models.Model):
         help="Start date of an event, without time for full days events")
     stop = fields.Datetime(
         'Stop', required=True, tracking=True, default=_default_stop,
+        precompute=True,
         compute='_compute_stop', readonly=False, store=True,
         help="Stop date of an event, without time for full days events")
     display_time = fields.Char('Event Time', compute='_compute_display_time')
@@ -242,7 +243,7 @@ class CalendarEvent(models.Model):
     stop_date = fields.Date(
         'End Date', store=True, tracking=True,
         compute='_compute_dates', inverse='_inverse_dates')
-    duration = fields.Float('Duration', compute='_compute_duration', store=True, readonly=False)
+    duration = fields.Float('Duration', compute='_compute_duration', store=True, readonly=False, precompute=True)
     # linked document
     res_id = fields.Many2oneReference('Document ID', model_field='res_model', ondelete='ignore')
     res_model_id = fields.Many2one('ir.model', 'Document Model', ondelete='cascade', index=True)

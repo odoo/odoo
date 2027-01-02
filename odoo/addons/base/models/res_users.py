@@ -230,7 +230,7 @@ class ResUsers(models.Model):
     device_ids = fields.One2many('res.device', 'user_id', string='User devices')
     session_ids = fields.One2many('res.session', 'user_id', string='User sessions')
     login_date = fields.Datetime(related='log_ids.create_date', string='Latest Login', readonly=False)
-    share = fields.Boolean(compute='_compute_share', compute_sudo=True, string='Share User', store=True,
+    share = fields.Boolean(compute='_compute_share', compute_sudo=True, string='Share User', store=True, precompute=True,
          default=lambda s: s._default_share(),
          help="External user with limited access, created only for the purpose of sharing data.")
     companies_count = fields.Integer(compute='_compute_companies_count', string="Number of Companies")

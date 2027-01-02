@@ -41,7 +41,7 @@ class ResourceCalendarLeaves(models.Model):
         check_company=True, index=True,
     )
     date_from = fields.Datetime('Start Date', required=True)
-    date_to = fields.Datetime('End Date', compute="_compute_date_to", readonly=False, required=True, store=True)
+    date_to = fields.Datetime('End Date', compute="_compute_date_to", readonly=False, required=True, store=True, precompute=True)
     resource_id = fields.Many2one(
         "resource.resource", 'Resource', index=True,
         help="If empty, this is a generic time off for the company. If a resource is set, the time off is only for this resource")
