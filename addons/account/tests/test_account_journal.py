@@ -301,7 +301,7 @@ class TestAccountJournal(AccountTestInvoicingCommon, HttpCase):
 
             sent_emails_to = []
             for call_args in mock_send_mail.call_args_list:
-                email_values = call_args[1].get('email_values', {})
+                email_values = call_args[1].get('custom_mail_values', {})
                 if 'email_to' in email_values:
                     sent_emails_to.append(email_values['email_to'])
 

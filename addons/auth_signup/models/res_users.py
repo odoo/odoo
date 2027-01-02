@@ -226,7 +226,7 @@ class ResUsers(models.Model):
                         email_notification_subtitles=[_lt("Welcome to Odoo"), user.name or ''],
                     ).send_mail_batch(
                         user.ids, force_send=True,
-                        raise_exception=True, email_values=email_values,
+                        raise_exception=True, custom_mail_values=email_values,
                         email_layout_xmlid='mail.mail_notification_layout')
                 else:
                     user_lang = user.lang or self.env.lang or 'en_US'

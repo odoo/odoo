@@ -439,7 +439,7 @@ class EventTrackController(http.Controller):
 
         template.sudo().with_context(
             lang=request.cookies.get('frontend_lang') if request.env.user._is_public() else request.env.context.get('lang', request.env.user.lang)
-        ).send_mail(track.id, email_values={'email_to': valid_email_to})
+        ).send_mail(track.id, custom_mail_values={'email_to': valid_email_to})
         return {'success': True}
 
     # ------------------------------------------------------------

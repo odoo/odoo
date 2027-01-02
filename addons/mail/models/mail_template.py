@@ -5,8 +5,8 @@ from ast import literal_eval
 
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import ValidationError, UserError
-from odoo.fields import Command, Domain
-from odoo.tools import BinaryBytes, SQL, email_normalize, unique
+from odoo.fields import Domain
+from odoo.tools import BinaryBytes, SQL, email_normalize, is_list_of, unique
 from odoo.tools.safe_eval import safe_eval, time
 
 _logger = logging.getLogger(__name__)
@@ -696,7 +696,8 @@ class MailTemplate(models.Model):
         records = self.env[self.model].browse(res_ids)
         records.check_access('read')
 
-    def send_mail(self, res_id, force_send=False, raise_exception=False, email_values=None,
+    @api.private
+    def send_mail(self, res_id, force_send=False, raise_exception=False, *, custom_mail_values=None,
                   email_layout_xmlid=False):
         """ Generates a new mail.mail. Template is rendered on record given by
         res_id and model coming from template.
@@ -704,11 +705,11 @@ class MailTemplate(models.Model):
         :param int res_id: id of the record to render the template (may be ``False`` if no record)
         :param bool force_send: send email immediately; otherwise use the mail
             queue (recommended);
-        :param dict email_values: update generated mail with those values to further
+        :param dict custom_mail_values: update generated mail with those values to further
             customize the mail;
         :param str email_layout_xmlid: optional notification layout to encapsulate the
             generated email;
-        :returns: id of the mail.mail that was created """
+        :returns: the mail.mail that was created """
 
         # Grant access to send_mail only if access to related document
         self.ensure_one()
@@ -716,13 +717,14 @@ class MailTemplate(models.Model):
             [res_id],
             force_send=force_send,
             raise_exception=raise_exception,
-            email_values=email_values,
-            email_layout_xmlid=email_layout_xmlid
-        )[0].id  # TDE CLEANME: return mail + api.returns ?
+            custom_mail_values=custom_mail_values,
+            email_layout_xmlid=email_layout_xmlid,
+        )[0]
 
-    def send_mail_batch(self, res_ids, force_send=False, raise_exception=False, email_values=None,
+    @api.private
+    def send_mail_batch(self, res_ids, force_send=False, raise_exception=False, *, custom_mail_values=None,
                   email_layout_xmlid=False):
-        """ Generates new mail.mails. Batch version of 'send_mail'.'
+        """ Generates new mail.mails. Batch version of 'send_mail'.
 
         :param list res_ids: IDs of modelrecords on which template will be rendered
 
@@ -731,7 +733,16 @@ class MailTemplate(models.Model):
         # Grant access to send_mail only if access to related document
         self.ensure_one()
         self._send_check_access([res_id for res_id in res_ids if res_id])
-        email_values = self._prepare_custom_email_values(email_values)
+        custom_mail_values = custom_mail_values or {}
+        mail_fields = self.env['mail.mail']._fields
+        if invalid_fnames := [
+            fname for fname, value in custom_mail_values.items()
+            if value and fname in mail_fields and mail_fields[fname].type in ('one2many', 'many2many')
+            and not is_list_of(value, int)
+        ]:
+            raise ValueError(f"Invalid x2many custom values for: {invalid_fnames}")
+        if attachment_ids := custom_mail_values.get('attachment_ids'):
+            self.env['ir.attachment'].browse(attachment_ids).check_access('read')
         sending_email_layout_xmlid = email_layout_xmlid or self.email_layout_xmlid
 
         mails_sudo = self.env['mail.mail'].sudo()
@@ -780,7 +791,7 @@ class MailTemplate(models.Model):
                 values['recipient_ids'] = [(4, pid) for pid in (values.get('partner_ids') or [])]
                 values['recipient_cc_ids'] = [(4, pid) for pid in (values.get('partner_cc_ids') or [])]
                 values['attachment_ids'] = [(4, aid) for aid in (values.get('attachment_ids') or [])]
-                values.update(email_values)
+                values.update(custom_mail_values)
 
                 # delegate attachments after creation due to ACL check
                 attachments_list.append(values.pop('attachments', []))
@@ -832,77 +843,7 @@ class MailTemplate(models.Model):
 
         if force_send:
             mails_sudo.send(raise_exception=raise_exception)
-        return mails_sudo
-
-    def _prepare_custom_email_values(self, email_values):
-        """Prepare the custom values for `mail.mail`."""
-        mail_fields = self.env['mail.mail']._fields
-        email_values = dict(email_values or {})
-        # linking existing one2many records would steal them from their current parent
-        invalid_keys = {
-            key for key, value in email_values.items()
-            if (value and key == 'model' and 'res_id' not in email_values)
-            or (key in mail_fields and mail_fields[key].type == 'one2many')
-        }
-        if invalid_keys:
-            _logger.warning("Removed invalid email values: %s", invalid_keys)
-        for key in invalid_keys:
-            del email_values[key]
-        message_id = email_values.get('mail_message_id')
-        if message_id:
-            message = self.env['mail.message'].browse(message_id).exists()
-            if not message or not message.has_access('write'):
-                _logger.warning("Removed email values mail_message_id: no write access on %s", message_id)
-                del email_values['mail_message_id']
-        res_id = email_values.get('res_id')
-        if res_id and not self._has_post_access(email_values.get('model') or self.model, res_id):
-            _logger.warning("Removed email values model and res_id: no post access on %s", res_id)
-            email_values.pop('model', None)
-            del email_values['res_id']
-        # check many2many fields
-        for fname, commands in email_values.items():
-            field = mail_fields.get(fname)
-            if not field or field.type != 'many2many':
-                continue
-            if isinstance(commands, models.BaseModel):
-                commands = commands.ids
-            command_ids = []
-            replace = False  # CLEAR / SET replace the current records (e.g. of an existing mail_message_id)
-            for command in commands or ():
-                if isinstance(command, int):
-                    command_ids.append(command)
-                elif command[0] == Command.LINK:
-                    command_ids.append(command[1])
-                elif command[0] == Command.CLEAR:
-                    command_ids = []
-                    replace = True
-                elif command[0] == Command.SET:
-                    command_ids = list(command[2])
-                    replace = True
-                elif field.comodel_name == 'ir.attachment' and command[0] == Command.CREATE:
-                    command_ids.append(self.env['ir.attachment'].create(command[2]).id)
-                else:
-                    _logger.warning("Removed invalid command %s from email values %s", command[0], fname)
-            if field.comodel_name == 'ir.attachment' and not self.env.su:
-                attachments = self.env['ir.attachment'].browse(command_ids)._filtered_access('read')
-                forbidden_ids = set(command_ids) - set(attachments.ids)
-                if forbidden_ids:
-                    _logger.warning("Removed inaccessible attachments %s from email values %s", forbidden_ids, fname)
-                    command_ids = [id_ for id_ in command_ids if id_ not in forbidden_ids]
-            email_values[fname] = [Command.set(command_ids)] if replace else [Command.link(id_) for id_ in command_ids]
-        return email_values
-
-    def _has_post_access(self, model_name, res_id):
-        """Check if the current user can post a message on the given document."""
-        if model_name not in self.env:
-            return False
-        document = self.env[model_name].browse(res_id).exists()
-        if not document:
-            return False
-        for domain, operation in document.sudo()._mail_get_operation_for_mail_message_operation('create'):
-            if document.sudo().filtered_domain(domain):
-                return document.has_access(operation)
-        return False
+        return mails_sudo.sudo(self.env.su)
 
     # ----------------------------------------
     # MAIL RENDER INTERNALS

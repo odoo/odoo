@@ -3,7 +3,7 @@ from collections import defaultdict
 
 from markupsafe import Markup
 
-from odoo import Command, _, api, models, modules, tools
+from odoo import _, api, models, modules, tools
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import OrderedSet
 
@@ -541,12 +541,10 @@ class AccountMoveSend(models.AbstractModel):
                     einvoice_notification_author_id=move_data.get('author_partner_id')
                 )._notify_invoice_subscribers(
                     invoice=move,
-                    mail_params={
-                        'attachment_ids': [
-                            Command.create({'name': attachment.name, 'raw': attachment.raw, 'mimetype': attachment.mimetype})
-                            for attachment in self._get_invoice_extra_attachments(move)
-                        ]
-                    },
+                    attachments=[
+                        (attachment.name, attachment.raw)
+                        for attachment in self._get_invoice_extra_attachments(move)
+                    ],
                 )
             except Exception:
                 _logger.exception("Failed notifying subscribers for move %s", move.id)

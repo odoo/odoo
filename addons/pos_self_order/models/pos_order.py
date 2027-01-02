@@ -87,7 +87,7 @@ class PosOrder(models.Model):
         email_values = {'email_to': email}
         if self.state in ('paid', 'done') and ticket_image:
             email_values['attachment_ids'] = self._get_mail_attachments(self.name, ticket_image, basic_image)
-        mail_template.send_mail(self.id, force_send=True, email_values=email_values)
+        mail_template.send_mail(self.id, force_send=True, custom_mail_values=email_values)
 
     def _should_send_to_preparation(self):
         """

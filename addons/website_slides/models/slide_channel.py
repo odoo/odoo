@@ -866,7 +866,7 @@ class SlideChannel(models.Model):
         if courses_without_templates:
             raise UserError(_('Impossible to send emails. Select a "Channel Share Template" for courses %(course_names)s first',
                                  course_names=', '.join(courses_without_templates.mapped('name'))))
-        mail_ids = []
+        mails = self.env['mail.mail']
         for record in self:
             template = record.share_channel_template_id.with_context(
                 user=self.env.user,
@@ -878,8 +878,8 @@ class SlideChannel(models.Model):
                 template = template.sudo()
                 email_values['email_from'] = self.env.company.catchall_formatted or self.env.company.email_formatted
 
-            mail_ids.append(template.send_mail(record.id, email_layout_xmlid='mail.mail_notification_light', email_values=email_values))
-        return mail_ids
+            mails += template.send_mail(record.id, email_layout_xmlid='mail.mail_notification_light', custom_mail_values=email_values)
+        return mails
 
     def action_view_slides(self):
         action = self.env["ir.actions.actions"]._for_xml_id("website_slides.slide_slide_action")

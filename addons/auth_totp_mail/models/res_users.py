@@ -98,7 +98,7 @@ class ResUsers(models.Model):
                 'email_from': self.env.user.email_formatted,
                 'author_id': self.env.user.partner_id.id,
             }
-            invite_template.send_mail(user.id, force_send=True, email_values=email_values,
+            invite_template.send_mail(user.id, force_send=True, custom_mail_values=email_values,
                                       email_layout_xmlid='mail.mail_notification_light')
 
         # Display a confirmation toaster
@@ -209,6 +209,6 @@ class ResUsers(models.Model):
         }
         template.with_context(**context).send_mail(
             self.id, force_send=True, raise_exception=True,
-            email_values=email_values,
+            custom_mail_values=email_values,
             email_layout_xmlid='mail.mail_notification_light'
         )

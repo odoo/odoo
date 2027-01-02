@@ -1439,11 +1439,11 @@ class TestAccountMoveSend(TestAccountMoveSendCommon):
         self.assertEqual(patched_send_mail.call_count, 2)
 
         for call in patched_send_mail.call_args_list:
-            attachments_data = call.kwargs.get('email_values', {}).get('attachment_ids', [])
+            attachments_data = call.kwargs.get('custom_mail_values', {}).get('attachments', [])
             self.assertTrue(invoice.invoice_pdf_report_file)
             self.assertEqual(len(attachments_data), 1)
-            self.assertEqual(invoice.invoice_pdf_report_file.filename, attachments_data[0][2]['name'])
-            self.assertEqual(invoice.invoice_pdf_report_file.content, bytes(attachments_data[0][2]['raw']))
+            self.assertEqual(invoice.invoice_pdf_report_file.filename, attachments_data[0][0])
+            self.assertEqual(invoice.invoice_pdf_report_file.content, bytes(attachments_data[0][1]))
 
     def test_invoice_send_reply_to_persistence(self):
         """ Test that the reply_to set on the mail template is correctly

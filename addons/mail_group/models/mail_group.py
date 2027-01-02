@@ -406,7 +406,7 @@ class MailGroup(models.Model):
             company = member.partner_id.company_id or self.env.company
             template.send_mail(
                 member.id,
-                email_values={
+                custom_mail_values={
                     'author_id': self.env.user.partner_id.id,
                     'email_from': company.email_formatted or company.catchall_formatted,
                     'reply_to': company.email_formatted or company.catchall_formatted,
@@ -635,7 +635,7 @@ class MailGroup(models.Model):
         template.with_context(token_url=confirm_action_url).send_mail(
             self.id,
             email_layout_xmlid='mail.mail_notification_light',
-            email_values={
+            custom_mail_values={
                 'author_id': self.create_uid.partner_id.id,
                 'auto_delete': True,
                 'email_from': self.env.company.email_formatted,
@@ -655,7 +655,7 @@ class MailGroup(models.Model):
         template.with_context(token_url=confirm_action_url).send_mail(
             self.id,
             email_layout_xmlid='mail.mail_notification_light',
-            email_values={
+            custom_mail_values={
                 'author_id': self.create_uid.partner_id.id,
                 'auto_delete': True,
                 'email_from': self.env.company.email_formatted,

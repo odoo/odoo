@@ -3,7 +3,6 @@
 import datetime
 
 from freezegun import freeze_time
-from markupsafe import Markup
 from unittest.mock import patch
 
 from odoo.addons.mail.tests.common import MailCommon
@@ -78,93 +77,37 @@ class TestMailTemplateCommon(MailCommon, TestRecipients):
 @tagged('mail_template')
 class TestMailTemplate(TestMailTemplateCommon):
 
-    @mute_logger('odoo.addons.mail.models.mail_template')
-    def test_send_mail_email_custom_values(self):
-        template = self.test_template.with_user(self.user_employee)
-
-        for fname in ('partner_ids', 'recipient_ids'):
-            for commands, expected in (
-                ([Command.create({'name': 'New Partner'})], self.env['res.partner']),
-                ([Command.link(self.partner_1.id)], self.partner_1),
-                ([Command.set(self.partner_1.ids)], self.partner_1),
-            ):
-                with self.subTest(fname=fname, commands=commands):
-                    mail_id = template.send_mail(self.test_record.id, email_values={fname: commands})
-                    self.assertEqual(self.env['mail.mail'].browse(mail_id)[fname], expected)
-                    self.assertFalse(self.env['res.partner'].search([('name', '=', 'New Partner')]))
-
-        admin_record = self.env['mail.test.access'].create({'access': 'admin', 'name': 'Admin Record'})
-        internal_record = self.env['mail.test.access'].create({'access': 'internal', 'name': 'Internal Record'})
-        private_attachment = self.env['ir.attachment'].with_user(self.user_admin).create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        admin_record = cls.env['mail.test.access'].create({'access': 'admin', 'name': 'Admin Record'})
+        cls.private_attachment = cls.env['ir.attachment'].with_user(cls.user_admin).create({
             'name': 'private.txt',
             'res_model': 'mail.test.access',
             'res_id': admin_record.id,
         })
-        with self.subTest(default='attachment_ids'), self.assertRaises(AccessError):
-            self.env['ir.default'].with_user(self.user_employee).set(
-                'mail.message', 'attachment_ids', private_attachment.ids, user_id=True)
-        public_attachment = self.env['ir.attachment'].with_user(self.user_employee).create({'name': 'public.txt'})
-        for attachment_ids, expected in (
-            (private_attachment, []),
-            (private_attachment.ids, []),
-            ([Command.link(private_attachment.id)], []),
-            ([Command.set(private_attachment.ids)], []),
-            ([Command.update(private_attachment.id, {'name': 'new.txt'})], []),
-            ((private_attachment | public_attachment).ids, ['public.txt']),
-            ([Command.create({'name': 'new.txt', 'raw': b'content', 'mimetype': 'text/plain', 'description': 'New'})], ['new.txt']),
-            ([Command.clear(), Command.link(public_attachment.id)], ['public.txt']),
-            ([Command.link(public_attachment.id), Command.clear()], []),
-            ([Command.link(public_attachment.id), Command.set((private_attachment | public_attachment).ids)], ['public.txt']),
+
+    def test_send_mail_email_custom_values(self):
+        template = self.test_template.with_user(self.user_employee)
+        attachment = self.env['ir.attachment'].with_user(self.user_employee).create({'name': 'custom.txt'})
+
+        for value in (
+            attachment,
+            [Command.link(attachment.id)],
+            [Command.set(attachment.ids)],
+            [Command.create({'name': 'new.txt'})],
         ):
-            with self.subTest(attachment_ids=attachment_ids):
-                mail_id = template.send_mail(self.test_record.id, email_values={'attachment_ids': attachment_ids})
-                self.assertEqual(self.env['mail.mail'].browse(mail_id).attachment_ids.mapped('name'), expected)
-                self.assertEqual(private_attachment.name, 'private.txt')
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                template.send_mail(self.test_record.id, custom_mail_values={'attachment_ids': value})
 
-        with self.subTest(fname='unrestricted_attachment_ids'):
-            mail_id = template.send_mail(self.test_record.id, email_values={'unrestricted_attachment_ids': private_attachment.ids})
-            self.assertNotIn(private_attachment, self.env['mail.mail'].browse(mail_id).attachment_ids)
+        for value in (self.private_attachment.ids, (self.private_attachment | attachment).ids):
+            with self.subTest(value=value), self.assertRaises(AccessError):
+                template.send_mail(self.test_record.id, custom_mail_values={'attachment_ids': value})
 
-        with self.subTest(attachment_ids='document', record=admin_record.name), self.assertRaises(AccessError):
-            template.send_mail(self.test_record.id, email_values={'attachment_ids': [
-                Command.create({'name': 'new.txt', 'res_model': admin_record._name, 'res_id': admin_record.id}),
-            ]})
-
-        with self.subTest(attachment_ids='document', record=internal_record.name):
-            mail = self.env['mail.mail'].browse(template.send_mail(self.test_record.id, email_values={'attachment_ids': [
-                Command.create({'name': 'new.txt', 'res_model': internal_record._name, 'res_id': internal_record.id, 'store_fname': 'other.txt'}),
-            ]}))
-            attachment = mail.attachment_ids.filtered(lambda attachment: attachment.name == 'new.txt')
-            self.assertEqual((attachment.res_model, attachment.res_id), (internal_record._name, internal_record.id))
-            self.assertNotEqual(attachment.store_fname, 'other.txt')
-
-        with self.subTest(fname='mail_message_id'):
-            message = admin_record.message_post(body='My message', message_type='comment')
-            mail = self.env['mail.mail'].browse(template.send_mail(self.test_record.id, email_values={
-                'mail_message_id': message.id,
-                'model': admin_record._name,
-                'res_id': admin_record.id,
-                'body_html': '<p>Updated</p>',
-            }))
-            self.assertNotEqual(mail.mail_message_id, message)
-            self.assertNotEqual((mail.model, mail.res_id), (admin_record._name, admin_record.id))
-
-            mail = self.env['mail.mail'].browse(template.send_mail(self.test_record.id, email_values={
-                'model': internal_record._name,
-                'res_id': internal_record.id,
-            }))
-            self.assertEqual((mail.model, mail.res_id), (internal_record._name, internal_record.id))
-
-            own_message = internal_record.with_user(self.user_employee).message_post(
-                body='My message', message_type='comment', attachments=[('old.txt', b'old')])
-            mail = self.env['mail.mail'].browse(template.send_mail(self.test_record.id, email_values={
-                'mail_message_id': own_message.id,
-                'attachment_ids': [Command.create({'name': 'new.txt'})],
-            }))
-            self.assertEqual(mail.mail_message_id, own_message)
-            self.assertEqual(sorted(own_message.attachment_ids.mapped('name')), ['new.txt', 'old.txt'])
-            self.env.invalidate_all()
-            self.assertEqual(message.body, Markup('<p>My message</p>'))
+    def test_set_default_attachment_ids(self):
+        with self.assertRaises(AccessError):
+            self.env['ir.default'].with_user(self.user_employee).set(
+                'mail.message', 'attachment_ids', self.private_attachment.ids, user_id=True)
 
     def test_template_add_context_action(self):
         self.test_template.create_action()
@@ -214,8 +157,7 @@ class TestMailTemplate(TestMailTemplateCommon):
         with patch.object(safe_eval, "safe_eval", autospec=True, side_effect=_safe_eval_hacked):
             test_template.scheduled_date = '{{datetime.datetime.now() + datetime.timedelta(days=3)}}'
             with freeze_time(now):
-                mail_id = test_template.send_mail(self.test_record.id)
-            mail = self.env['mail.mail'].sudo().browse(mail_id)
+                mail = test_template.send_mail(self.test_record.id)
         self.assertEqual(
             mail.scheduled_date.replace(second=0, microsecond=0),
             (now + datetime.timedelta(days=3)).replace(second=0, microsecond=0),
@@ -225,8 +167,7 @@ class TestMailTemplate(TestMailTemplateCommon):
         # check a wrong format
         test_template.scheduled_date = '{{"test " * 5}}'
         with freeze_time(now):
-            mail_id = test_template.send_mail(self.test_record.id)
-        mail = self.env['mail.mail'].sudo().browse(mail_id)
+            mail = test_template.send_mail(self.test_record.id)
         self.assertFalse(mail.scheduled_date)
         self.assertEqual(mail.state, 'outgoing')
 
@@ -234,8 +175,7 @@ class TestMailTemplate(TestMailTemplateCommon):
     def test_template_send_mail_body(self):
         """ Test that the body and body_html is set correctly in 'mail.mail'
         when sending an email from mail.template """
-        mail_id = self.test_template.send_mail(self.test_record.id)
-        mail = self.env['mail.mail'].sudo().browse(mail_id)
+        mail = self.test_template.send_mail(self.test_record.id)
         body_result = '<p>EnglishBody for %s</p>' % self.test_record.name
 
         self.assertEqual(mail.body_html, body_result)
@@ -245,8 +185,7 @@ class TestMailTemplate(TestMailTemplateCommon):
     def test_template_send_mail_body_empty_record(self):
         """ Test that the body and body_html is set correctly in 'mail.mail'
         when sending an email from mail.template """
-        mail_id = self.test_template.send_mail(False)
-        mail = self.env['mail.mail'].sudo().browse(mail_id)
+        mail = self.test_template.send_mail(False)
         body_result = '<p>EnglishBody for </p>'
 
         self.assertEqual(mail.body_html, body_result)
@@ -317,8 +256,7 @@ class TestMailTemplateLanguages(TestMailTemplateCommon):
         contextual action. """
         self.env.invalidate_all()
         with self.with_user(self.user_employee.login), self.assertQueryCount(13):
-            mail_id = self.test_template.with_env(self.env).send_mail(self.test_record.id)
-            mail = self.env['mail.mail'].sudo().browse(mail_id)
+            mail = self.test_template.with_env(self.env).send_mail(self.test_record.id)
 
         self.assertEqual(sorted(mail.attachment_ids.mapped('name')), ['first.txt', 'second.txt'])
         self.assertEqual(mail.body_html,
@@ -335,8 +273,7 @@ class TestMailTemplateLanguages(TestMailTemplateCommon):
         self.test_template.email_layout_xmlid = False
         self.env.invalidate_all()
         with self.with_user(self.user_employee.login), self.assertQueryCount(12):
-            mail_id = self.test_template.with_env(self.env).send_mail(self.test_record.id)
-            mail = self.env['mail.mail'].sudo().browse(mail_id)
+            mail = self.test_template.with_env(self.env).send_mail(self.test_record.id)
 
         self.assertEqual(sorted(mail.attachment_ids.mapped('name')), ['first.txt', 'second.txt'])
         self.assertEqual(mail.body_html,
@@ -375,8 +312,7 @@ class TestMailTemplateLanguages(TestMailTemplateCommon):
         contextual action, with dynamic reports involved """
         self.env.invalidate_all()
         with self.with_user(self.user_employee.login), self.assertQueryCount(21):
-            mail_id = self.test_template_wreports.with_env(self.env).send_mail(self.test_record.id)
-            mail = self.env['mail.mail'].sudo().browse(mail_id)
+            mail = self.test_template_wreports.with_env(self.env).send_mail(self.test_record.id)
 
         self.assertEqual(
             sorted(mail.attachment_ids.mapped('name')),
@@ -474,8 +410,7 @@ class TestMailTemplateLanguages(TestMailTemplateCommon):
         })
         test_template = self.test_template.with_env(self.env)
 
-        mail_id = test_template.send_mail(test_record.id)
-        mail = self.env['mail.mail'].sudo().browse(mail_id)
+        mail = test_template.send_mail(test_record.id)
         self.assertEqual(mail.body_html,
                          f'<body><p>SpanishBody for {self.test_record.name}</p> Spanish Layout para Spanish Model Description</body>')
         self.assertEqual(mail.subject, f'SpanishSubject for {self.test_record.name}')

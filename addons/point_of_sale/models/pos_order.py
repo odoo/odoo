@@ -1146,7 +1146,7 @@ class PosOrder(models.Model):
         mail_template.send_mail(
             self.id,
             force_send=True,
-            email_values={
+            custom_mail_values={
                 'email_to': email,
                 'attachment_ids': self._get_mail_attachments(self.name, ticket_image, basic_image),
             })
@@ -1163,7 +1163,7 @@ class PosOrder(models.Model):
                 'res_id': self.ids[0],
                 'mimetype': 'image/jpeg',
             })
-            attachments += [(4, receipt.id)]
+            attachments += [receipt.id]
 
         if basic_ticket:
             basic_receipt = self.env['ir.attachment'].create({
@@ -1174,7 +1174,7 @@ class PosOrder(models.Model):
                 'res_id': self.ids[0],
                 'mimetype': 'image/jpeg',
             })
-            attachments += [(4, basic_receipt.id)]
+            attachments += [basic_receipt.id]
 
         if self.mapped('account_move'):
             report = self.env['ir.actions.report']._render_qweb_pdf("account.account_invoices", self.account_move.ids[0])
@@ -1186,7 +1186,7 @@ class PosOrder(models.Model):
                 'res_id': self.ids[0],
                 'mimetype': 'application/pdf',
             })
-            attachments += [(4, invoice.id)]
+            attachments += [invoice.id]
 
         return attachments
 

@@ -289,7 +289,7 @@ class PosOrder(models.Model):
                 'res_id': self.ids[0],
                 'mimetype': 'application/pdf',
             })
-            attachments += [(4, gift_card_pdf.id)]
+            attachments += [gift_card_pdf.id]
 
         return attachments
 
