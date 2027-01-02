@@ -365,9 +365,10 @@ class ProductProduct(models.Model):
         product_value_by_lot = {pv.lot_id: pv for pv in product_values if pv.lot_id}
         # Merge: use whichever is more recent per lot (lot-specific or product-level),
         # falling back on the product-level value for lots without a specific one
+        lots.sudo().fetch(['product_id'])
         for lot in lots:
             lot_pv, product_pv = product_value_by_lot.get(lot), product_value_by_product.get(lot.product_id)
-            if not lot_pv or (product_pv and product_pv.date > lot_pv.date):
+            if product_pv and (not lot_pv or product_pv.date > lot_pv.date):
                 product_value_by_lot[lot] = product_pv
 
         return product_value_by_product, product_value_by_lot
@@ -451,27 +452,6 @@ class ProductProduct(models.Model):
 
         product_value_by_product, product_value_by_lot = self._get_last_product_value_batch(
             at_date, lots=lots)
-        manual_value_dates = [
-            pv.date if (pv := product_value_by_product.get(product)) else False
-            for product in self
-        ] + [
-            pv.date if (pv := product_value_by_lot.get(lot)) else False
-            for lot in lots
-        ]
-        oldest_manual_value = min((date for date in manual_value_dates if date), default=None)
-        if oldest_manual_value and all(manual_value_dates):
-            moves_domain &= Domain([('date', '>=', oldest_manual_value)])
-
-        products_with_manual_value = self.env['product.product'].concat(*product_value_by_product.keys())
-        qty_by_product_id = {
-            product.id: product.qty_available
-            for product in products_with_manual_value.with_context(to_date=oldest_manual_value, skip_in_progress=True, allowed_company_ids=self.env.company.ids)
-        }
-        lots_with_manual_value = self.env['stock.lot'].concat(*product_value_by_lot.keys())
-        qty_by_lot_id = {
-            lot.id: lot.product_qty
-            for lot in lots_with_manual_value.with_context(to_date=oldest_manual_value, skip_in_progress=True, allowed_company_ids=self.env.company.ids)
-        }
 
         # --- Product-level state initialization ---
         std_price_by_product_id = {}
@@ -480,26 +460,18 @@ class ProductProduct(models.Model):
         date_by_product_id = {}
 
         for product, pv in product_value_by_product.items():
-            quantity = qty_by_product_id.get(product.id, 0.0)
             std_price_by_product_id[product.id] = pv.value
-            quantity_by_product_id[product.id] = quantity
-            value_by_product_id[product.id] = pv.value * quantity
             date_by_product_id[product.id] = pv.date
 
         # --- Lot-level state initialization ---
-        lot_quantity = {}
-        lot_avg_cost = {}
-        lot_value = {}
-        lot_from_date = {}
+        std_price_by_lot_id = {}
+        value_by_lot_id = {}
+        quantity_by_lot_id = {}
+        date_by_lot_id = {}
 
         for lot, pv in product_value_by_lot.items():
-            if not pv:
-                continue
-            quantity = qty_by_lot_id.get(lot.id, 0.0)
-            lot_quantity[lot.id] = quantity
-            lot_avg_cost[lot.id] = pv.value
-            lot_value[lot.id] = pv.value * quantity
-            lot_from_date[lot.id] = pv.date
+            std_price_by_lot_id[lot.id] = pv.value
+            date_by_lot_id[lot.id] = pv.date
 
         self.env['product.value'].invalidate_model()  # Avoid keeping too many records in cache
 
@@ -510,34 +482,40 @@ class ProductProduct(models.Model):
         )
 
         # PERF avoid memoryerror
-        move_fields = ['date', 'is_in', 'is_out', 'location_dest_id', 'location_id', 'picked', 'value', 'product_id', 'company_id']
+        move_fields = ['date', 'is_in', 'is_out', 'value', 'product_id', 'company_id']
         batch_size = self.env['ir.config_parameter'].sudo().get_param('stock_account.move_batch_size', 50000)
 
         def replay_move(move, product, move_valued_qty, lot=None, lot_valued_qty=None):
             """Return the (quantity, average_cost, value) that the move brings `product`,
             or `lot` if given, to."""
-            default_cost = move.value / move_valued_qty if move_valued_qty else 0
             if lot:
                 valued_qty = lot_valued_qty
-                quantity = lot_quantity.get(lot.id, 0.0)
-                average_cost = lot_avg_cost.get(lot.id, default_cost)
-                value = lot_value.get(lot.id, 0.0)
-                manual_value_date = lot_from_date.get(lot.id)
+                quantity = quantity_by_lot_id.get(lot.id, 0.0)
+                manual_value_date = date_by_lot_id.get(lot.id)
             else:
                 valued_qty = move_valued_qty
                 quantity = quantity_by_product_id.get(product.id, 0.0)
-                average_cost = std_price_by_product_id.get(product.id, default_cost)
-                value = value_by_product_id.get(product.id, 0.0)
                 manual_value_date = date_by_product_id.get(product.id)
 
-            if manual_value_date and move.date <= manual_value_date:
-                if move.date > oldest_manual_value:
+            init_manual_value = False
+            if manual_value_date:
+                if move.date <= manual_value_date:
                     if move.is_in:
                         quantity += valued_qty
                     if move.is_out:
                         quantity -= valued_qty
-                    value = average_cost * quantity
-                return quantity, average_cost, value
+                    return quantity, False, False
+                else:
+                    init_manual_value = True
+                    date_by_lot_id.pop(lot.id) if lot else date_by_product_id.pop(product.id)
+
+            default_cost = move.value / move_valued_qty if move_valued_qty else 0
+            if lot:
+                average_cost = std_price_by_lot_id.get(lot.id, default_cost)
+                value = value_by_lot_id.get(lot.id, 0.0) if not init_manual_value else average_cost * quantity
+            else:
+                average_cost = std_price_by_product_id.get(product.id, default_cost)
+                value = value_by_product_id.get(product.id, 0.0) if not init_manual_value else average_cost * quantity
 
             if move.is_in:
                 in_value = (move.value * valued_qty / move_valued_qty) if move_valued_qty else 0
@@ -565,25 +543,47 @@ class ProductProduct(models.Model):
             valued_qty_by_move_by_lot = moves_batch._get_valued_qty_batch()
             for move in moves_batch:
                 product = move.product_id
-                qty_by_lot = valued_qty_by_move_by_lot.get(move.id, {})
-                move_valued_qty = qty_by_lot.get(False, 0.0)
+                valued_qty_by_lot = valued_qty_by_move_by_lot.get(move.id, {})
+                move_valued_qty = valued_qty_by_lot.get(False, 0.0)
 
-                quantity_by_product_id[product.id], std_price_by_product_id[product.id], value_by_product_id[product.id] = replay_move(
+                product_quantity, product_std_price, product_value = replay_move(
                     move, product, move_valued_qty,
                 )
 
+                quantity_by_product_id[product.id] = product_quantity
+                if product_std_price is not False:
+                    std_price_by_product_id[product.id] = product_std_price
+                    value_by_product_id[product.id] = product_value
+
                 if lots:
-                    for lot, lot_qty in qty_by_lot.items():
+                    for lot, lot_qty in valued_qty_by_lot.items():
                         if not lot or not lot_qty or lot not in lots:
                             continue
-                        lot_quantity[lot.id], lot_avg_cost[lot.id], lot_value[lot.id] = replay_move(
+                        lot_quantity, lot_std_price, lot_value = replay_move(
                             move, product, move_valued_qty, lot=lot, lot_valued_qty=lot_qty,
                         )
+
+                        quantity_by_lot_id[lot.id] = lot_quantity
+                        if lot_std_price is not False:
+                            std_price_by_lot_id[lot.id] = lot_std_price
+                            value_by_lot_id[lot.id] = lot_value
 
             self.env['stock.move'].invalidate_model()  # Avoid keeping too many records in cache
             self.env['stock.move.line'].invalidate_model()
 
-        return std_price_by_product_id, value_by_product_id, lot_avg_cost, lot_value
+        for product_id in date_by_product_id:
+            quantity = quantity_by_product_id.get(product_id, 0.0)
+            quantity_by_product_id[product_id] = quantity
+            std_price = std_price_by_product_id[product_id]
+            value_by_product_id[product_id] = std_price * quantity
+
+        for lot_id in date_by_lot_id:
+            quantity = quantity_by_lot_id.get(lot_id, 0.0)
+            quantity_by_lot_id[lot_id] = quantity
+            std_price = std_price_by_lot_id[lot_id]
+            value_by_lot_id[lot_id] = std_price * quantity
+
+        return std_price_by_product_id, value_by_product_id, std_price_by_lot_id, value_by_lot_id
 
     def _run_fifo_batch(self, at_date=None, lot=None, location=None):
         std_price_by_product_id = {}
