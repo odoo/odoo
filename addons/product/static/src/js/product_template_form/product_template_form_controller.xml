@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="product.variantConfirmationDialog">
+        <Dialog size="'md'" title="'New Variant Warning'">
+            <div>
+                This product already has stock and history. Which variant should keep them?
+                <select name="variantName" class="form-select" t-model.number="this.variantName">
+                    <option
+                        t-foreach="this.props.variantNames"
+                        t-as="name"
+                        t-key="name_index"
+                        t-att-value="name_index"
+                        t-out="name"
+                    />
+                    <option class="fst-italic" value="-1" selected="0">None</option>
+                </select>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="() => this.save()" data-hotkey="q">Confirm</button>
+                <button class="btn btn-secondary" t-on-click="() => this.close()" data-hotkey="x">Discard</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>
