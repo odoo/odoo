@@ -893,3 +893,18 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             '''
         )
         self.assertXmlTreeEqual(result_tree, expected_tree)
+
+    def test_efaktur_xml_custom_vat_rate_foreign_currency(self):
+        """ Test that a custom VAT rate is exported as it is on the full base, with the amounts in IDR, and that
+        STLG is not taken for a VAT rate when it is still in the luxury group (l10n_id < 1.3) """
+        self.stlg_tax.tax_group_id = self.luxury_tax.tax_group_id
+        usd = self.setup_other_currency('USD', rates=[('2016-01-01', 1 / 16000)])
+        for taxes, expected in (
+            (self.percent_tax(5, tax_group_id=self.non_luxury_tax.tax_group_id.id), ['533280.00', '160000.00', '1439840.00', '1439840.00', '5', '71992.00']),
+            (self.luxury_tax + self.stlg_tax, ['533280.00', '160000.00', '1439840.00', '1439840.00', '12', '172780.80']),
+        ):
+            with self.subTest(taxes=taxes.mapped('name')):
+                invoice = self._create_invoice_one_line(price_unit=33.33, quantity=3, discount=10, product_id=self.product_a, tax_ids=taxes, currency_id=usd, post=True)
+                invoice.download_efaktur()
+                result_tree = etree.fromstring(invoice.l10n_id_coretax_document._generate_efaktur_invoice())
+                self.assertEqual([result_tree.findtext(f'.//{tag}') for tag in ('Price', 'TotalDiscount', 'TaxBase', 'OtherTaxBase', 'VATRate', 'VAT')], expected)

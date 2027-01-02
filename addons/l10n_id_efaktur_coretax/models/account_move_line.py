@@ -42,27 +42,39 @@ class AccountMoveLine(models.Model):
         regular_tax = self.tax_ids.filtered(lambda tax: tax.tax_group_id in regular_tax_groups)
         ppn_tax = self.tax_ids.filtered(lambda tax: tax.tax_group_id in ppn_tax_groups)
 
+        # Withholding taxes are negative. Several taxes can be left: before l10n_id 1.3, STLG was in the luxury group.
+        vat_tax = (ppn_tax - stlg_tax).filtered(lambda tax: tax.amount > 0)
+        # PMK 131/2024: the 11% taxes are 12% on 11/12 of the base, this does not apply to other rates
+        is_custom_rate = len(vat_tax) == 1 and vat_tax.amount not in (11, 12)
+        if is_custom_rate:
+            vat_rate = int(vat_tax.amount) if vat_tax.amount.is_integer() else vat_tax.amount
+        else:
+            vat_rate = 12 if ppn_tax else 0.0
+
         # "Price" is unit price calculation excluding tax and discount
         # "TotalDiscount" is total of "Price" * quantity * discount
         tax_res = self.tax_ids.compute_all(self.price_unit, quantity=1, currency=self.currency_id, product=self.product_id, partner=self.partner_id, is_refund=self.is_refund)
+        total_discount = self.currency_id.round(self.discount * tax_res['total_excluded'] * self.quantity / 100)
+
+        idr_rate = self.move_id._l10n_id_get_idr_rate()
 
         line_val = {
             "Opt": "B" if product.type == "service" else "A",  # A: goods, B: service
             "Code": product.l10n_id_product_code.code or self.env.ref('l10n_id_efaktur_coretax.product_code_000000_goods').code,
             "Name": product.name,
             "Unit": self.product_uom_id.l10n_id_uom_code.code,
-            "Price": idr.round(tax_res['total_excluded']),
+            "Price": idr.round(tax_res['total_excluded'] / idr_rate),
             "Qty": self.quantity,
-            "TotalDiscount": idr.round(self.discount * tax_res['total_excluded'] * self.quantity / 100),
-            "TaxBase": idr.round(self.price_subtotal),  # DPP
-            "VATRate": 12 if ppn_tax else 0.0,
+            "TotalDiscount": idr.round(total_discount / idr_rate),
+            "TaxBase": idr.round(self.price_subtotal / idr_rate),  # DPP
+            "VATRate": vat_rate,
             "STLGRate": stlg_tax.amount if stlg_tax else 0.0,
         }
         if ppn_tax:
-            if self.move_id.l10n_id_kode_transaksi == "01" or (not regular_tax and not zero_tax):
+            if self.move_id.l10n_id_kode_transaksi == "01" or is_custom_rate or (not regular_tax and not zero_tax):
                 line_val['OtherTaxBase'] = line_val['TaxBase']
             else:
-                line_val['OtherTaxBase'] = idr.round(self.price_subtotal * 11 / 12)
+                line_val['OtherTaxBase'] = idr.round(line_val['TaxBase'] * 11 / 12)
         else:
             line_val['OtherTaxBase'] = 0
 
@@ -71,6 +83,6 @@ class AccountMoveLine(models.Model):
         # for numerical attributes in line_val, use float_repr to ensure proper formatting
         numerical_fields = ['Price', 'TotalDiscount', 'TaxBase', 'OtherTaxBase', 'VAT', 'STLG']
         for field in numerical_fields:
-            line_val[field] = float_repr(line_val[field], precision_digits=self.currency_id.decimal_places)
+            line_val[field] = float_repr(line_val[field], precision_digits=idr.decimal_places)
 
         vals['lines'].append(line_val)
