@@ -48,6 +48,12 @@ describe("header blur option", () => {
         expectBlur("--menu: 3; --o-cc3-bg-gradient: linear-gradient(#ff000080, #0000ffff)").toBe(
             true
         );
+        expectBlur(
+            "--menu: 3; --o-cc3-bg-gradient: linear-gradient(#ff000080, #0000ffff); --menu-custom: #ff0000"
+        ).toBe(false);
+        expectBlur(
+            "--menu: 3; --o-cc3-bg-gradient: linear-gradient(#ff0000, #0000ff); --menu-custom: #ff000080"
+        ).toBe(true);
 
         expectBlur(
             "--menu-custom: #ff000080; --menu-gradient: linear-gradient(#ff0000, #0000ff)"
