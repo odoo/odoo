@@ -22,7 +22,8 @@ class TestCalendarTours(HttpCaseWithUserDemo):
 
     def test_calendar_delete_tour(self):
         """
-            Check that we can delete events with the "Everybody's calendars" filter.
+            Check that we can delete events with the "Everybody's calendars" filter
+            and from the event form view.
         """
         user_admin = self.env.ref('base.user_admin')
         start = datetime.combine(date.today(), datetime.min.time()).replace(hour=9)
@@ -37,11 +38,15 @@ class TestCalendarTours(HttpCaseWithUserDemo):
             'privacy': 'public',
             'show_as': 'busy',
         })
+        form_event = self.env['calendar.event'].with_user(user_admin).create({
+            'name': 'Form Delete Event',
+            'start': stop.strftime("%Y-%m-%d %H:%M:%S"),
+            'stop': stop.replace(hour=14).strftime("%Y-%m-%d %H:%M:%S"),
+        })
         action_id = self.env.ref('calendar.action_calendar_event')
         url = "/odoo/action-" + str(action_id.id)
         self.start_tour(url, 'test_calendar_delete_tour', login='admin')
-        event = self.env['calendar.event'].search([('name', '=', 'Test Event')])
-        self.assertFalse(event)  # Check if the event has been correctly deleted
+        self.assertFalse((event | form_event).exists())  # Check if the events have been correctly deleted
 
     def test_calendar_decline_tour(self):
         """
