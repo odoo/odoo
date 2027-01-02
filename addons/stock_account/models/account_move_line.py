@@ -38,7 +38,8 @@ class AccountMoveLine(models.Model):
                 )
                 if not locked and cogs_line:
                     vals['balance'] += cogs_line.balance
-                    cogs_line.with_context(check_move_validity=False).write(vals)
+                    # COGS lines can't affect taxes, terms or totals: skip the costly whole-invoice sync
+                    cogs_line.with_context(check_move_validity=False, skip_invoice_sync=True).write(vals)
                 else:
                     product = cogs_line.product_id or self.env['product.product'].browse(vals['product_id'])
                     vals['name'] = f"{account_move.name} - {product.name}"
