@@ -818,3 +818,18 @@ class AccountMove(models.Model):
                 # it's the only diffrence between the 2 flows.
                 move.l10n_fr_pdp_sent_in_flow_ids = False
         return super().button_draft()
+
+    def _is_peppol_tax_reported(self):
+        # EXTENDS 'account_peppol'
+        self.ensure_one()
+        company = self.company_id
+        if company._get_peppol_proxy_type() != 'pdp' or not company.l10n_fr_pdp_send_to_ppf:
+            return super()._is_peppol_tax_reported()
+        partner = self.commercial_partner_id.with_company(company)
+        return (
+            self.is_sale_document()
+            and not partner._l10n_fr_pdp_is_b2c()
+            and drom_com_territories.should_use_einvoicing(company.account_fiscal_country_id, partner.country_id)
+            and partner._get_pdp_receiver_identification_info()[0] == 'pdp'
+            and not self._l10n_fr_pdp_get_transaction_type()  # otherwise reported in flow 10
+        )

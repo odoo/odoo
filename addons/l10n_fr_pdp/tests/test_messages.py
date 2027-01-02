@@ -199,6 +199,98 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         self.assertTrue(wizard.sending_method_checkboxes['peppol']['readonly'])  # can't select peppol
         self.assertFalse(wizard.alerts)  # there is no alerts
 
+    def _create_unreachable_invoice(self):
+        partner = self.env['res.partner'].create({
+            'name': 'UNREACHABLE FRENCH PARTNER',
+            'country_id': self.env.ref('base.fr').id,
+            'email': 'unreachable@example.com',
+            'vat': 'FR76100000199',
+            'invoice_edi_format': 'ubl_21_fr',
+            'peppol_eas': '0225',
+            'peppol_endpoint': '100000199',
+        })
+        move = self._create_french_invoice()
+        move.partner_id = partner
+        move.action_post()
+        return move
+
+    def test_send_pdp_report_only(self):
+        """ A domestic customer with a SIREN but not in the annuaire: the invoice is only reported to the PPF. """
+        move = self._create_unreachable_invoice()
+        wizard = self.create_send_and_print(move)
+        self.assertEqual(move.partner_id.peppol_verification_state, 'not_valid')
+        self.assertEqual(wizard.sending_method_checkboxes['peppol']['label'], "by the Approved Platform (tax reporting only) (Test)")
+        self.assertFalse(wizard.sending_method_checkboxes['peppol'].get('readonly'))
+        self.assertEqual(set(wizard.sending_methods), {'email', 'peppol'})
+
+        wizard.action_send_and_print()
+        self.assertRecordValues(move, [{
+            'peppol_move_state': 'processing',
+            'peppol_message_uuid': FAKE_UUID[0],
+        }])
+        self.assertTrue(move.message_ids.filtered(
+            lambda m: m.preview == "Sent to the PPF only. The customer is not registered on the Approved Platform."
+        ))
+
+        self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        self.assertRecordValues(move, [{'peppol_move_state': 'done', 'pdp_ppf_move_state': 'in_progress'}])
+
+        rejection = {
+            'response_code': 'RE',
+            'issue_date': self.fakenow,
+            'status_infos': [{'reason_code': 'DEST_INC', 'reason': 'Destinataire inconnu', 'note': ''}],
+        }
+        proxy_model = self.env.registry[self.proxy_user._name]
+        with (
+            patch.object(proxy_model, '_peppol_get_decoded_document', return_value=b''),
+            patch.object(proxy_model, '_pdp_extract_response_info', return_value=rejection),
+        ):
+            self.proxy_user._pdp_process_regulatory_messages({FAKE_UUID[1]: {
+                'document_type': 'CrossDomainAcknowledgementAndResponse',
+                'direction': 'incoming',
+                'state': 'done',
+                'flow_number': '1',
+                'origin_peppol_message_uuid': FAKE_UUID[0],
+            }})
+        self.assertEqual(move.pdp_ppf_move_state, 'error')
+        self.assertIn('[DEST_INC] Destinataire inconnu', move.message_ids[0].body)
+
+    def test_send_pdp_unreachable_without_vat(self):
+        """ Without VAT number, the invoice stays in flow 10, as if the customer was a consumer. """
+        move = self._create_unreachable_invoice()
+        move.partner_id.write({'vat': False, 'siret': '10000019900010'})
+        wizard = self.create_send_and_print(move)
+        self.assertEqual(move._l10n_fr_pdp_get_transaction_type(), 'b2c')
+        self.assertEqual(wizard.sending_methods, ['email'])
+        self.assertTrue(wizard.sending_method_checkboxes['peppol']['readonly'])
+
+    def test_batch_send_pdp_report_only(self):
+        """ In batch, an invoice that is only reported is also sent by email. """
+        move = self._create_unreachable_invoice()
+        reachable_move = self._create_french_invoice()
+        reachable_move.action_post()
+        wizard = self.env['account.move.send.batch.wizard'].create({'move_ids': (move + reachable_move).ids})
+        self.assertEqual(wizard.summary_data, {
+            'email': {'count': 1, 'label': 'by Email'},
+            'peppol': {'count': 1, 'label': 'by Peppol'},
+            'peppol_report_only': {'count': 1, 'label': 'by the Approved Platform (tax reporting only)'},
+        })
+        wizard.action_send_and_print()
+        self.env.ref('account.ir_cron_account_move_send').method_direct_trigger()
+        self.assertRecordValues(move + reachable_move, [
+            {'peppol_move_state': 'processing', 'peppol_message_uuid': FAKE_UUID[0]},
+            {'peppol_move_state': 'processing', 'peppol_message_uuid': FAKE_UUID[0]},
+        ])
+        self.assertIn(move.partner_id, move.message_ids.partner_ids)
+
+    def test_send_pdp_annuaire_lookup_failure(self):
+        """ When the annuaire does not answer, we don't know that the customer is unreachable: nothing must be reported. """
+        with patch.object(self.env.registry['res.partner'], '_pdp_annuaire_lookup_participant', return_value=None):
+            move = self._create_unreachable_invoice()
+            wizard = self.create_send_and_print(move)
+        self.assertEqual(wizard.sending_methods, ['email'])
+        self.assertTrue(wizard.sending_method_checkboxes['peppol']['readonly'])
+
     def test_batch_send_pdp_partner_want_peppol_alert(self):
         """ Test that the batch sending wizard computes the alerts of french invoices """
         self.partner_a.invoice_sending_method = 'email'

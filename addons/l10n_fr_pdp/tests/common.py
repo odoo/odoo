@@ -158,7 +158,7 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
                 },
             }
         elif r.path_url.startswith('/api/pdp/1/annuaire_lookup'):
-            json = {'in_annuaire': False}
+            json = {'result': {'in_annuaire': False}}
         response.json = lambda: json
         return response
 
