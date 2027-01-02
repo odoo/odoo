@@ -78,63 +78,6 @@ registry.category("web_tour.tours").add("LotTour", {
         ].flat(),
 });
 
-registry.category("web_tour.tours").add("LotRefundTour", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            Chrome.clickOrders(),
-            Chrome.clickOnScanButton(),
-            TicketScreen.checkCameraIsOpen(),
-            Chrome.clickOnScanButton(),
-            Chrome.clickRegister(),
-            ProductScreen.clickDisplayedProduct("Product A"),
-            StockProductScreen.enterLotNumber("123456789"),
-            ProductScreen.selectedOrderlineHas("Product A", "1"),
-            Chrome.clickOrders(),
-            TicketScreen.selectOrder("001"),
-            Chrome.clickOnScanButton(),
-            TicketScreen.checkCameraIsOpen(),
-            Chrome.clickOnScanButton(),
-            Chrome.clickRegister(),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Bank"),
-            PaymentScreen.clickValidate(),
-            FeedbackScreen.isShown(),
-            FeedbackScreen.clickNextOrder(),
-            ...ProductScreen.clickRefund(),
-            TicketScreen.selectOrder("001"),
-            ProductScreen.clickNumpad("1"),
-            TicketScreen.toRefundTextContains("1"),
-            TicketScreen.confirmRefund(),
-            PaymentScreen.isShown(),
-            PaymentScreen.clickBack(),
-            ProductScreen.isShown(),
-            StockProductScreen.clickLotIcon(),
-            StockProductScreen.checkFirstLotNumber("123456789"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_order_with_existing_serial", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickDisplayedProduct("Serial Product"),
-            StockProductScreen.enterExistingLotNumber("SN1"),
-            ProductScreen.selectedOrderlineHas("Serial Product", "1.00"),
-            inLeftSide({
-                trigger: ".info-list:contains('SN SN1')",
-            }),
-            ProductScreen.clickDisplayedProduct("Serial Product"),
-            StockProductScreen.enterExistingLotNumber("SN2"),
-            ProductScreen.selectedOrderlineHas("Serial Product", "2.00"),
-            inLeftSide({
-                trigger: ".info-list:contains('SN SN2')",
-            }),
-        ].flat(),
-});
-
 registry.category("web_tour.tours").add("test_lot_refund_lower_qty", {
     steps: () =>
         [

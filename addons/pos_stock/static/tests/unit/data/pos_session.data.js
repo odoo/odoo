@@ -16,6 +16,7 @@ patch(PosSession.prototype, {
             ...super._load_pos_data_models(config_id),
             "pos.pack.operation.lot",
             "stock.picking.type",
+            "product.removal",
         ];
     },
 

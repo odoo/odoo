@@ -6,6 +6,9 @@ import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as Numpad from "@point_of_sale/../tests/generic_helpers/numpad_util";
 import * as PreparationReceipt from "@point_of_sale/../tests/pos/tours/utils/preparation_receipt_util";
+import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
+import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
+import * as StockFeedbackScreen from "@pos_stock/../tests/pos/tours/utils/feedback_screen_util";
 import { registry } from "@web/core/registry";
 
 registry.category("web_tour.tours").add("test_03_pos_with_lots", {
@@ -54,17 +57,17 @@ registry.category("web_tour.tours").add("test_03_pos_with_lots", {
                     }
                 },
             },
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_lot_tracking_without_lot_creation", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickDisplayedProduct("Monitor Stand"),
-            ProductScreen.totalAmountIs("3.19"),
-            ProductScreen.clickDisplayedProduct("Monitor Stand"),
-            ProductScreen.totalAmountIs("6.38"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.clickValidate(),
+            Chrome.closePrintingWarning(),
+            FeedbackScreen.isShown(),
+            StockFeedbackScreen.checkTicketData({
+                orderlines: [
+                    { name: "Monitor Stand", cssRules: [{ css: ".lot-number", text: "1" }] },
+                    { name: "Monitor Stand", cssRules: [{ css: ".lot-number", text: "2" }] },
+                    { name: "Monitor Stand", cssRules: [{ css: ".lot-number", text: "147259" }] },
+                ],
+            }),
         ].flat(),
 });

@@ -2,13 +2,66 @@
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import fields
+from odoo import Command, fields
+from odoo.tests import new_test_user
 from odoo.addons.pos_stock.tests.common import TestPosStockCommon
 
 
 class TestPoSStockBasicConfig(TestPosStockCommon):
     """ Test PoS with basic configurations.
     """
+
+    def test_ship_later_invoice_with_pos_user_only(self):
+        """ A user with only the PoS "User" right (no stock nor invoicing access)
+        can sync an invoiced ship-later order: the delivery and the invoice are created.
+        """
+        pos_user = new_test_user(self.env, login='pos_user_only', groups='point_of_sale.group_pos_user')
+        self.assertFalse(pos_user.has_group('stock.group_stock_user'))
+        self.assertFalse(pos_user.has_group('account.group_account_invoice'))
+
+        self.config.ship_later = True
+        self.open_new_session()
+        order_data = self.create_ui_order_data(
+            [(self.product_a, 1)],
+            pos_order_ui_args={'shipping_date': fields.Date.today()},
+            customer=self.customer,
+            is_invoiced=True,
+        )
+        res = self.env['pos.order'].with_user(pos_user).sync_from_ui([order_data])
+        order = self.env['pos.order'].browse(res['pos.order'][0]['id'])
+
+        self.assertTrue(order.account_move)
+        self.assertEqual(order.picking_ids.move_ids.product_id, self.product_a)
+
+    def test_product_info_variant_inventory(self):
+        """ get_product_info_pos returns the inventory of the given variant, not of the whole template. """
+        size_attribute = self.env['product.attribute'].create({
+            'name': 'Size',
+            'create_variant': 'always',
+            'value_ids': [
+                Command.create({'name': 'Small'}),
+                Command.create({'name': 'Large'}),
+            ],
+        })
+        template = self.env['product.template'].create({
+            'name': 'Test Product',
+            'available_in_pos': True,
+            'is_storable': True,
+            'attribute_line_ids': [Command.create({
+                'attribute_id': size_attribute.id,
+                'value_ids': [Command.set(size_attribute.value_ids.ids)],
+            })],
+        })
+        warehouse = self.config.warehouse_id
+        small, large = template.product_variant_ids
+
+        self.env['stock.quant']._update_available_quantity(small, warehouse.lot_stock_id, 100)
+        self.env['stock.quant']._update_available_quantity(large, warehouse.lot_stock_id, 200)
+
+        small_info = template.get_product_info_pos(small.lst_price, 1, self.config.id, small.id)
+        self.assertEqual(small_info['warehouses'][0]['available_quantity'], 100)
+        large_info = template.get_product_info_pos(large.lst_price, 1, self.config.id, large.id)
+        self.assertEqual(large_info['warehouses'][0]['available_quantity'], 200)
 
     def test_limited_products_loading_priority(self):
         """
