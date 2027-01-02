@@ -1704,6 +1704,8 @@ class PosOrder(models.Model):
         # that entry instead of registering their payments again.
         globally_invoiced = self.filtered('is_globally_invoiced')
 
+        has_payment_term = bool(vals['invoice_payment_term_id'])
+
         total_payments_by_session = {}
         for order in self - globally_invoiced:
             payments = order.with_company(order.company_id)._prepare_account_move_line_data_for_payments(
@@ -1711,7 +1713,7 @@ class PosOrder(models.Model):
             )
 
             line_data = [pm['account.move.line'] for pm in payments]
-            payment_commands = [Command.create(pm_data) for pm_data in line_data]
+            payment_commands = [] if has_payment_term else [Command.create(pm_data) for pm_data in line_data]
             extra_commands = order._prepare_invoice_extra_line_commands(payments)
             total_payments_by_session.setdefault(order.session_id, [])
             total_payments_by_session[order.session_id] += payments
@@ -1754,9 +1756,11 @@ class PosOrder(models.Model):
             session._reconcile_partial_reversal_move(orders, invoice, move)
 
         name_str = " - ".join(self.mapped('name')) if len(self) > 1 else self.name
-        payment_term_lines = iter(invoice.line_ids.filtered(
+        invoice_term_lines = invoice.line_ids.filtered(
             lambda line: line.display_type == 'payment_term',
-        ))
+        )
+        payment_term_lines = iter(invoice_term_lines)
+        payment_lines = self.env['account.move.line']
 
         for session, payments in total_payments_by_session.items():
             for payment in payments:
@@ -1773,11 +1777,22 @@ class PosOrder(models.Model):
                     metadata['amount_currency'],
                 )
 
+                if has_payment_term:
+                    payment_lines += payment_line
+                    continue
+
                 to_reconcile = (next(payment_term_lines) + payment_line).filtered(
                     lambda line: not line.reconciled,
                 )
                 if len(to_reconcile) > 1:
                     to_reconcile.with_context(skip_invoice_sync=True).reconcile()
+
+        # The payments do not match the installments one to one, they pay the
+        # earliest ones first.
+        if payment_lines:
+            (invoice_term_lines + payment_lines).filtered(
+                lambda line: not line.reconciled,
+            ).with_context(skip_invoice_sync=True).reconcile()
 
         body = _("This invoice has been created from the point of sale session:%s",
             Markup().join(Markup("%s ") % order._get_html_link() for order in self),

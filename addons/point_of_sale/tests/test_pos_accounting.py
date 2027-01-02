@@ -2659,3 +2659,115 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         self.assertEqual(cash_details['amount'], 21.2)
         session.close_session_from_ui({self.cash_pm.id: cash_details['amount']})
         self.assertEqual(session.bank_statement_id.line_ids.mapped('amount'), [10.6, 10.6])
+
+    def _set_installment_payment_term(self):
+        self.partner_1.property_payment_term_id = self.env['account.payment.term'].create({
+            'name': '50% now, 50% in 30 days',
+            'line_ids': [
+                Command.create({'value': 'percent', 'value_amount': 50, 'nb_days': 0}),
+                Command.create({'value': 'percent', 'value_amount': 50, 'nb_days': 30}),
+            ],
+        })
+
+    def _assert_installments(self, invoice, expected):
+        """ :param expected: list of (days before the due date, amount, amount still due) """
+        term_lines = invoice.line_ids.filtered(lambda line: line.display_type == 'payment_term')
+        self.assertRecordValues(term_lines.sorted('date_maturity'), [{
+            'date_maturity': fields.Date.add(invoice.invoice_date, days=days),
+            'amount_currency': amount,
+            'amount_residual_currency': residual,
+        } for days, amount, residual in expected])
+        self.assertAlmostEqual(sum(invoice.line_ids.mapped('balance')), 0.0)
+
+    def test_invoice_installments_customer_account(self):
+        """ The invoice of an order paid on customer account, and the credit note of its
+        refund, have the installments of the payment term.
+        """
+        self._set_installment_payment_term()
+        self.open_pos_session()
+        order = self._create_invoiced_order([(self.customer_pm, 12.1)])
+        self._assert_installments(order.account_move, [(0, 6.05, 6.05), (30, 6.05, 6.05)])
+        self.assertEqual(order.account_move.amount_residual, 12.1)
+
+        refund = self.env['pos.order'].browse(order.refund()['res_id'])
+        self.env['pos.make.payment'].with_context(active_ids=refund.ids, active_id=refund.id).create({
+            'amount': refund.amount_total,
+            'payment_method_id': self.customer_pm.id,
+        }).check()
+        credit_note = refund.account_move
+        self.assertEqual(credit_note.move_type, 'out_refund')
+        term_lines = credit_note.line_ids.filtered(lambda line: line.display_type == 'payment_term')
+        self.assertEqual(term_lines.mapped('amount_currency'), [-6.05, -6.05])
+
+        # Without customer account the payment term is not used
+        order = self._create_invoiced_order([(self.cash_pm, 12.1)])
+        self._assert_installments(order.account_move, [(0, 12.1, 0)])
+        self.close_session()
+
+    def test_invoice_installments_mixed_payments(self):
+        """ The other payments of the order pay the earliest installments. """
+        self._set_installment_payment_term()
+        self.open_pos_session()
+        order = self._create_invoiced_order([(self.customer_pm, 7.1), (self.cash_pm, 2), (self.bank_pm, 3)])
+        invoice = order.account_move
+        self._assert_installments(invoice, [(0, 6.05, 1.05), (30, 6.05, 6.05)])
+        self.assertEqual(invoice.amount_residual, 7.1)
+        payments = invoice.invoice_payments_widget['content']
+        self.assertEqual(sorted(payment['amount'] for payment in payments), [2, 3])
+
+        # Cash given back as change
+        order = self._create_invoiced_order([(self.customer_pm, 7.1), (self.bank_pm, 6), (self.cash_pm, -1)])
+        self.assertEqual(order.account_move.amount_residual, 7.1)
+        self.close_session()
+
+    def test_invoice_installments_early_discount(self):
+        """ The early payment discount is available on the customer account amount. """
+        self.partner_1.property_payment_term_id = self.env['account.payment.term'].create({
+            'name': '10% within 10 days',
+            'early_discount': True,
+            'discount_percentage': 10,
+            'discount_days': 10,
+            'early_pay_discount_computation': 'included',
+            'line_ids': [Command.create({'value': 'percent', 'value_amount': 100, 'nb_days': 30})],
+        })
+        self.open_pos_session()
+        invoice = self._create_invoiced_order([(self.customer_pm, 12.1)]).account_move
+        self._assert_installments(invoice, [(30, 12.1, 12.1)])
+        self.assertRecordValues(invoice.line_ids.filtered(lambda line: line.display_type == 'payment_term'), [{
+            'discount_date': fields.Date.add(invoice.invoice_date, days=10),
+            'discount_amount_currency': 10.89,
+        }])
+        self.close_session()
+
+    def test_invoice_installments_consolidated(self):
+        """ The installments are computed once on the total of a consolidated invoice. """
+        self._set_installment_payment_term()
+        self.open_pos_session()
+        orders = self._create_invoiced_order([(self.customer_pm, 12.1)], to_invoice=False)
+        orders += self._create_invoiced_order([(self.customer_pm, 24.2)], qty=2, to_invoice=False)
+        self._consolidate_invoices(orders)
+        self._assert_installments(orders.account_move, [(0, 18.15, 18.15), (30, 18.15, 18.15)])
+        self.close_session()
+
+    def test_invoice_installments_other_currency(self):
+        """ The installments are balanced when the PoS does not use the company currency. """
+        eur = self.env.ref('base.EUR')
+        usd = self.env.ref('base.USD')
+        self.env['res.currency.rate'].search([]).unlink()
+        self.env['res.currency.rate'].create({
+            'name': '2010-01-01',
+            'rate': 3.0,
+            'currency_id': usd.id,
+        })
+        self.pos_config.company_id.currency_id = eur
+        self.pos_config.journal_id.currency_id = usd
+        self.pos_config.currency_id = usd
+        self.cash_pm.journal_id.currency_id = usd
+
+        self._set_installment_payment_term()
+        self.open_pos_session()
+        invoice = self._create_invoiced_order([(self.customer_pm, 7.1), (self.cash_pm, 5)]).account_move
+        self.assertEqual(invoice.currency_id, usd)
+        self._assert_installments(invoice, [(0, 6.05, 1.05), (30, 6.05, 6.05)])
+        self.assertEqual(invoice.amount_residual, 7.1)
+        self.close_session()
