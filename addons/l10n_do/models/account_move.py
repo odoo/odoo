@@ -53,6 +53,15 @@ class AccountMove(models.Model):
         Tolerates an empty recordset (e.g. the reversed entry of a move
         that is not a credit note), for which it returns ''.
         """
+        if not self:
+            return ''
         if self.l10n_latam_use_documents:
-            return self.l10n_latam_document_number or ''
+            number = (self.l10n_latam_document_number or '').strip()
+            if not number:
+                return ''
+            prefix = self.l10n_latam_document_type_id.doc_code_prefix or ''
+            has_ncf_prefix = len(number) >= 3 and number[0].upper() in ('B', 'E') and number[1:3].isdigit()
+            if prefix and not has_ncf_prefix and not number.upper().startswith(prefix.upper()):
+                return f'{prefix}{number}'
+            return number
         return self.ref or ''
