@@ -105,8 +105,13 @@ function registerServiceWorker() {
     const urlsToCache = JSON.parse(odoo.urls_to_cache);
     urlsToCache.push("/web/static/lib/zxing-library/zxing-library.js");
 
-    navigator.serviceWorker?.register("/pos/service-worker.js").then((registration) => {
-        const worker = registration.installing || registration.waiting || registration.active;
-        worker.postMessage({ urlsToCache });
-    });
+    navigator.serviceWorker
+        ?.register("/pos/service-worker.js")
+        .then((registration) => {
+            const worker = registration.installing || registration.waiting || registration.active;
+            worker.postMessage({ urlsToCache });
+        })
+        .catch((error) => {
+            console.warn("Service worker registration failed, error:", error);
+        });
 }

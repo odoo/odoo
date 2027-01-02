@@ -10,11 +10,15 @@ from PIL import Image
 from contextlib import contextmanager
 from unittest.mock import patch
 from unittest import skip
+
+from werkzeug.exceptions import NotFound
+
 from odoo import Command, api
 
 from odoo.tools import DEFAULT_SERVER_DATE_FORMAT
 from odoo.tests import tagged, loaded_demo_data
 from odoo.addons.account.tests.common import TestTaxCommon, AccountTestInvoicingHttpCommon
+from odoo.addons.point_of_sale.controllers.main import PosController
 from odoo.addons.point_of_sale.tests.common_setup_methods import setup_product_combo_items
 from datetime import date, timedelta
 from odoo.addons.point_of_sale.tests.common import archive_products
@@ -4157,6 +4161,19 @@ class TestUi(TestPointOfSaleHttpCommon):
         })
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_price_extra_pricelist_based_pricelist', login="pos_user")
+
+    def test_service_worker_registration_failure(self):
+        """ The POS stays usable, without error dialog, when its service worker cannot be registered. """
+        def get_service_worker_patch(*_args, **_kwargs):
+            raise NotFound
+
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        with (
+            patch.object(PosController, '_get_pos_service_worker', get_service_worker_patch),
+            self.assertLogs(level='WARNING') as log_catcher,
+        ):
+            self.start_pos_tour('test_service_worker_registration_failure')
+        self.assertTrue(any('Service worker registration failed' in output for output in log_catcher.output))
 
 
 # This class just runs the same tests as above but with mobile emulation

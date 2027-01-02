@@ -328,3 +328,26 @@ registry.category("web_tour.tours").add("test_set_opening_note_without_cash_meth
             ProductScreen.addOrderline("Whiteboard Pen", "1", "6", "6.0"),
         ].flat(),
 });
+
+registry.category("web_tour.tours").add("test_service_worker_registration_failure", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            {
+                content: "wait for the service worker registration to fail",
+                trigger: "body",
+                run: async () => {
+                    // Same script as the POS: settles after the registration made by the POS.
+                    await navigator.serviceWorker.register("/pos/service-worker.js").then(
+                        () => {
+                            throw new Error("The registration should have failed");
+                        },
+                        () => {}
+                    );
+                },
+            },
+            Dialog.isNot(),
+            ProductScreen.addOrderline("Whiteboard Pen", "1", "6", "6.0"),
+        ].flat(),
+});
