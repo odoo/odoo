@@ -4,11 +4,13 @@ import {
 } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { useBus, useOwnedDialogs, useService } from "@web/core/utils/hooks";
+import { Transition } from "@web/core/transition";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { Layout } from "@web/search/layout";
 import { useModelWithSampleData } from "@web/model/model";
 import { FormViewDialog } from "@web/views/view_dialogs/form_view_dialog";
 import { CallbackRecorder, useSetupAction } from "@web/search/action_hook";
+import { CalendarMobileDatePicker } from "./mobile_date_picker/calendar_mobile_date_picker";
 import { CalendarMobileFilterPanel } from "./mobile_filter_panel/calendar_mobile_filter_panel";
 import { CalendarQuickCreate } from "./quick_create/calendar_quick_create";
 import { CalendarSidePanel } from "@web/views/calendar/calendar_side_panel/calendar_side_panel";
@@ -20,8 +22,9 @@ import { browser } from "@web/core/browser/browser";
 import { standardViewProps } from "@web/views/standard_view_props";
 import { MultiSelectionButtons } from "@web/views/view_components/multi_selection_buttons";
 import { getLocalYearAndWeek } from "@web/core/l10n/dates";
+import { getDatePickerProps } from "@web/views/calendar/utils";
 
-import { Component, proxy, t, useProps, useScope } from "@odoo/owl";
+import { Component, proxy, signal, t, useListener, useProps, useScope } from "@odoo/owl";
 import { hasTouch, isMobileOS } from "@web/core/browser/feature_detection";
 import { addFieldDependencies, extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { omit } from "@web/core/utils/objects";
@@ -36,6 +39,8 @@ export const SCALE_LABELS = {
     year: _t("Year"),
 };
 
+const DATE_PICKER_MIN_SCREEN_HEIGHT = 600; // px
+
 function useUniqueDialog() {
     const displayDialog = useOwnedDialogs();
     let close = null;
@@ -49,6 +54,7 @@ function useUniqueDialog() {
 
 export class CalendarController extends Component {
     static components = {
+        MobileDatePicker: CalendarMobileDatePicker,
         MobileFilterPanel: CalendarMobileFilterPanel,
         QuickCreate: CalendarQuickCreate,
         QuickCreateFormView: FormViewDialog,
@@ -58,6 +64,7 @@ export class CalendarController extends Component {
         CogMenu,
         CalendarSidePanel,
         MultiSelectionButtons,
+        Transition,
     };
     static template = "web.CalendarController";
     props = useProps({
@@ -69,12 +76,19 @@ export class CalendarController extends Component {
         itemCalendarProps: t.object().optional(),
     });
 
+    isDatePickerExpanded = signal(false);
+    isTallEnoughForDatePicker = signal(false);
+
     setup() {
         this.scope = useScope();
         this.action = useService("action");
         this.orm = useService("orm");
         this.displayDialog = useUniqueDialog();
         this.uiService = useService("ui");
+
+        const heightQuery = window.matchMedia(`(min-height: ${DATE_PICKER_MIN_SCREEN_HEIGHT}px)`);
+        this.isTallEnoughForDatePicker.set(heightQuery.matches);
+        useListener(heightQuery, "change", (ev) => this.isTallEnoughForDatePicker.set(ev.matches));
 
         this.model = useModelWithSampleData(this.props.Model, this.modelParams, {
             getBannerDomain: (model, params) => {
@@ -182,14 +196,13 @@ export class CalendarController extends Component {
 
     get weekHeader() {
         const { start, end } = this.model.visibleRange;
+        const isShort = this.uiService.isSmall || isMobileOS();
+        const format = isShort ? "MMM" : "MMMM";
         if (start.year != end.year) {
-            return `${start.toFormat(isMobileOS() ? "MMM" : "MMMM")} ${start.year} - ${end.toFormat(
-                isMobileOS() ? "MMM" : "MMMM"
-            )} ${end.year}`;
+            return `${start.toFormat(format)} ${start.year} - ${end.toFormat(format)} ${end.year}`;
         } else if (start.month != end.month) {
-            return isMobileOS()
-                ? `${start.toFormat("MMM")}-${end.toFormat("MMM")} ${start.year}`
-                : `${start.toFormat("MMMM")} - ${end.toFormat("MMMM")} ${start.year}`;
+            const separator = isShort ? "-" : " - ";
+            return `${start.toFormat(format)}${separator}${end.toFormat(format)} ${start.year}`;
         }
         return `${start.toFormat("MMMM")} ${start.year}`;
     }
@@ -229,6 +242,20 @@ export class CalendarController extends Component {
 
     onToggleSidePanel(folded) {
         browser.localStorage.setItem(this.keyExpandSidebar, !folded);
+    }
+
+    get datePickerProps() {
+        return getDatePickerProps(this.model);
+    }
+
+    get hasCollapsibleDatePicker() {
+        return (
+            this.uiService.isSmall && this.isTallEnoughForDatePicker() && this.model.showDatePicker
+        );
+    }
+
+    toggleDatePicker() {
+        this.isDatePickerExpanded.set(!this.isDatePickerExpanded());
     }
 
     get hasSidePanel() {

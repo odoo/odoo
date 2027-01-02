@@ -41,19 +41,30 @@
                             <i t-if="this.uiService.isSmall" class="oi oi-fw" data-icon="today" aria-hidden="true"/>
                             <t t-else="">Today</t>
                         </button>
-                        <h5 class="d-inline-flex flex-column flex-md-row align-items-start align-items-md-baseline flex-md-wrap gap-md-1 ms-1 ms-md-0 mb-0 ps-lg-2 ps-print-0">
-                            <t t-if="this.model.meta.scale === 'year'">
-                                <t t-out="this.currentYear"/>
-                            </t>
-                            <t t-elif="this.model.meta.scale === 'month'">
-                                <t t-out="this.currentMonth"/>
-                            </t>
-                            <t t-elif="this.model.meta.scale === 'week'">
-                                <t t-out="this.weekHeader"/> <span t-if="this.model.meta.scale === 'week'" class="o_current_week badge bg-100 rounded p-0 text-muted">Week <t t-out="this.currentWeek"/></span>
-                            </t>
-                            <t t-else="">
-                                <t t-out="this.dayHeader" />
-                            </t>
+                        <h5 class="d-inline-flex align-items-center flex-grow-1 flex-md-grow-0 position-relative ms-1 ms-md-0 mb-0 ps-lg-2 ps-print-0">
+                            <div class="d-inline-flex flex-column flex-md-row align-items-start align-items-md-baseline flex-md-wrap gap-md-1">
+                                <t t-if="this.model.meta.scale === 'year'">
+                                    <t t-out="this.currentYear"/>
+                                </t>
+                                <t t-elif="this.model.meta.scale === 'month'">
+                                    <t t-out="this.currentMonth"/>
+                                </t>
+                                <t t-elif="this.model.meta.scale === 'week'">
+                                    <t t-out="this.weekHeader"/>
+                                    <span t-if="this.model.meta.scale === 'week'" class="o_current_week badge bg-100 rounded p-0 text-muted">Week <t t-out="this.currentWeek"/></span>
+                                </t>
+                                <t t-else="">
+                                    <t t-out="this.dayHeader" />
+                                </t>
+                            </div>
+                            <button t-if="this.hasCollapsibleDatePicker"
+                                class="o_calendar_date_picker_toggler btn stretched-link ms-auto px-0 py-1 d-print-none"
+                                aria-label="Select a date"
+                                title="Select a date"
+                                t-att-aria-expanded="this.isDatePickerExpanded() ? 'true' : 'false'"
+                                t-on-click="this.toggleDatePicker">
+                                <i class="oi oi-fw" t-att-data-icon="this.isDatePickerExpanded() ? 'arrow_drop_up' : 'arrow_drop_down'" aria-hidden="true"/>
+                            </button>
                         </h5>
                         <MultiSelectionButtons reactive="this.multiSelectionButtonsReactive" />
                         <button t-if="this.uiService.isSmall and this.showFiltersButton()"
@@ -64,6 +75,13 @@
                             <i class="oi oi-filled oi-fw" data-icon="tune" aria-hidden="true"/>
                         </button>
                     </div>
+                    <Transition t-if="this.hasCollapsibleDatePicker" name="'o_calendar_date_picker'" visible="this.isDatePickerExpanded()" leaveDuration="200" t-slot-scope="transition">
+                        <div class="d-grid d-print-none" t-att-class="transition.className">
+                            <div class="overflow-hidden">
+                                <MobileDatePicker t-props="this.datePickerProps" onSwipeUp="() => this.isDatePickerExpanded.set(false)"/>
+                            </div>
+                        </div>
+                    </Transition>
                     <div class="o_calendar_wrapper d-flex overflow-hidden">
                         <t t-component="this.props.Renderer" t-props="this.rendererProps"/>
                         <CalendarSidePanel t-if="this.hasSidePanel and !this.uiService.isSmall" t-props="this.sidePanelProps"/>

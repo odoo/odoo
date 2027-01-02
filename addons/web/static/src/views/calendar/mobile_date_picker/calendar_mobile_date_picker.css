@@ -1,0 +1,31 @@
+.o_calendar_mobile_date_picker {
+    --DateTimePicker__day-week-cell-bg: transparent;
+
+    /* Vertical swipes are handled by the component. */
+    &, .o_date_picker, .o_calendar_month_strip {
+        touch-action: pan-x;
+    }
+
+    .o_date_picker {
+        grid-template-rows: none;
+        row-gap: var(--o-bs-spacer-1);
+    }
+
+    .o_day_of_week_cell {
+        color: var(--secondary-color);
+    }
+
+    .o_date_item_cell {
+        width: 2.5rem;
+        justify-self: center;
+    }
+
+    .o_calendar_month_strip {
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+
+        @media (prefers-reduced-motion: no-preference) {
+            scroll-behavior: smooth;
+        }
+    }
+}

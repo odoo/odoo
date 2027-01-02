@@ -1,4 +1,5 @@
 import { ColorList } from "@web/core/colorlist/colorlist";
+import { getStartOfLocalWeek } from "@web/core/l10n/dates";
 
 export function convertRecordToEvent(record, forceAllDay = false) {
     const allDay =
@@ -96,4 +97,31 @@ export function joinClasses(...classes) {
 export function getFullCalendarTimeZone() {
     const zone = luxon.Settings.defaultZone;
     return zone.isUniversal ? zone.formatOffset(0, "short") : zone.name;
+}
+
+/**
+ * Props of the date picker navigating in a calendar: picking a date also adapts the scale.
+ *
+ * @param {import("./calendar_model").CalendarModel} model
+ */
+export function getDatePickerProps(model) {
+    return {
+        type: "date",
+        showWeekNumbers: false,
+        maxPrecision: "days",
+        daysOfWeekFormat: "narrow",
+        onSelect: (date) => {
+            let scale = "week";
+
+            if (model.date.hasSame(date, "day")) {
+                const scales = ["month", "week", "day"];
+                scale = scales[(scales.indexOf(model.scale) + 1) % scales.length];
+            } else if (getStartOfLocalWeek(model.date).hasSame(getStartOfLocalWeek(date), "day")) {
+                scale = "day";
+            }
+
+            model.load({ scale, date });
+        },
+        value: model.date,
+    };
 }

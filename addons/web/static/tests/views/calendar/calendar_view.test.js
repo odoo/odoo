@@ -5226,7 +5226,6 @@ test(`popover ignores readonly field modifier`, async () => {
     expect(".o_calendar_popover").toHaveCount(1);
 });
 
-test.tags("desktop");
 test(`calendar with option show_date_picker set to false and no filter`, async () => {
     await mountView({
         resModel: "event",
@@ -5237,6 +5236,7 @@ test(`calendar with option show_date_picker set to false and no filter`, async (
             </calendar>
         `,
     });
+    expect(`.o_calendar_date_picker_toggler`).toHaveCount(0);
     expect(`.o_datetime_picker`).toHaveCount(0);
     expect(`.o_calendar_sidepanel`).toHaveCount(0);
 });
@@ -5641,6 +5641,7 @@ test("calendar sidebar reacts to isSmall changes", async () => {
     expect(".o_calendar_sidepanel").toHaveCount(1);
     expect(".o_side_panel_toggle").toHaveCount(1);
     expect(".o_calendar_header .o_expand_filter_button").toHaveCount(0);
+    expect(".o_calendar_date_picker_toggler").toHaveCount(0);
 
     // Reduce the viewport to a mobile size (isSmall = true)
     // The sidepanel (which is expanded by default) should be hidden without interaction,
@@ -5696,13 +5697,17 @@ test(`calendar should show date information on header`, async () => {
 
     await changeScale("week");
     await navigate("next");
-    expect(`.o_calendar_header h5`).toHaveText("December 2015 - January 2016\nWeek 53");
+    expect(`.o_calendar_header h5`).toHaveText(
+        isSmall() ? "Dec 2015 - Jan 2016\nWeek 53" : "December 2015 - January 2016\nWeek 53"
+    );
 
     await navigate("prev");
     await navigate("prev");
     await navigate("prev");
     await navigate("prev");
-    expect(`.o_calendar_header h5`).toHaveText("November - December 2015\nWeek 49");
+    expect(`.o_calendar_header h5`).toHaveText(
+        isSmall() ? "Nov-Dec 2015\nWeek 49" : "November - December 2015\nWeek 49"
+    );
 });
 
 test(`calendar sidebar filters are ASC sorted (not valued @end)`, async () => {
@@ -6067,6 +6072,96 @@ test("simple calendar rendering in mobile", async () => {
     expect(".o_calendar_container .o_calendar_header .dropdown-toggle").toHaveText("Year", {
         message: "should display the current year",
     });
+});
+
+test.tags("mobile");
+test("navigate to another date with the mini-calendar on mobile", async () => {
+    await mountView({
+        resModel: "event",
+        type: "calendar",
+        arch: `<calendar date_start="start" date_stop="stop" mode="month"/>`,
+    });
+    expect(".o_calendar_header h5").toHaveText("December 2016");
+    expect(".o_calendar_date_picker_toggler").toHaveAttribute("aria-expanded", "false");
+    expect(".o_datetime_picker").toHaveCount(0);
+
+    await contains(".o_calendar_date_picker_toggler").click();
+    expect(".o_calendar_date_picker_toggler").toHaveAttribute("aria-expanded", "true");
+    expect(".o_datetime_picker .o_selected").toHaveText("12");
+    expect(queryRect(".o_calendar_date_picker").bottom).toBeLessThan(
+        queryRect(".o_calendar_renderer").top + 1,
+        { message: "the mini-calendar should be above the calendar" }
+    );
+
+    expect(".o_calendar_month_strip .active").toHaveText("Dec");
+    expect(queryAllTexts(".o_datetime_picker .o_out_of_range.text-muted")).toEqual(
+        ["27", "28", "29", "30"],
+        { message: "the days of the adjacent months should be muted" }
+    );
+    expect(".o_datetime_picker .o_actionswiper").toHaveCount(0, {
+        message: "the months should only be browsed with their buttons",
+    });
+
+    const height = window.innerHeight;
+    await resize({ height: 599 });
+    await animationFrame();
+    expect(".o_calendar_date_picker_toggler").toHaveCount(0, {
+        message: "there is no mini-calendar when the screen is too short, e.g. in landscape",
+    });
+    expect(".o_datetime_picker").toHaveCount(0);
+    await resize({ height });
+    await animationFrame();
+    expect(".o_datetime_picker").toHaveCount(1);
+
+    await contains(".o_calendar_month_strip button[aria-label='January 2017']").click();
+    expect(".o_calendar_month_strip .active").toHaveText("Jan");
+    const strip = queryRect(".o_calendar_month_strip");
+    const january = queryRect(".o_calendar_month_strip .active");
+    expect(january.left + january.width / 2).toBeCloseTo(strip.left + strip.width / 2, {
+        margin: 1,
+        message: "the focused month should be centered, even when the year changes",
+    });
+    expect(".o_calendar_header h5").toHaveText("December 2016", {
+        message: "browsing the months should not move the calendar",
+    });
+
+    await pickDate("2017-01-18");
+    expect(".o_calendar_header h5").toHaveText(/^January 2017/);
+    expect(".o_view_scale_selector .dropdown-toggle").toHaveText("Week");
+    expect(".o_datetime_picker .o_selected").toHaveText("18", {
+        message: "the mini-calendar should stay open and follow the calendar",
+    });
+
+    await navigate("next");
+    expect(".o_datetime_picker .o_selected").toHaveText("25");
+
+    await contains(".o_calendar_date_picker_toggler").click();
+    await advanceTime(200); // closing animation
+    await animationFrame();
+    expect(".o_datetime_picker").toHaveCount(0);
+
+    await contains(".o_calendar_date_picker_toggler").click();
+    const swipeUp = async (distance) => {
+        const { moveTo, drop } = await contains(".o_datetime_picker .o_selected").drag({
+            initialPointerMoveDistance: 0,
+        });
+        await moveTo(".o_datetime_picker .o_selected", {
+            position: { y: -distance },
+            relative: true,
+        });
+        await drop();
+    };
+    await swipeUp(20);
+    await advanceTime(200);
+    await animationFrame();
+    expect(".o_datetime_picker").toHaveCount(1, {
+        message: "a small move should not close the mini-calendar",
+    });
+    await swipeUp(150);
+    await advanceTime(200);
+    await animationFrame();
+    expect(".o_datetime_picker").toHaveCount(0);
+    expect(".o_calendar_date_picker_toggler").toHaveAttribute("aria-expanded", "false");
 });
 
 test.tags("mobile");
