@@ -72,13 +72,15 @@
                         <i class="oi oi-filled" data-icon="phone"/> Call
                     </a>
                     <t t-if="this.props.activity().can_write">
-                        <FileUploader t-if="this.props.activity().activity_category === 'upload_file'" onUploaded.bind="this.onFileUploaded">
-                            <t t-set-slot="toggler">
-                                <button class="btn btn-secondary btn-sm">
-                                    <i class="oi" t-att-data-icon="this.props.activity().icon"/> Upload
-                                </button>
-                            </t>
-                        </FileUploader>
+                        <div t-if="this.props.activity().activity_category === 'upload_file'" class="d-flex align-items-center small">
+                            <FileUploader onUploaded.bind="this.onFileUploaded" onUploadComplete.bind="this.onFilesUploadComplete" multiUpload="true">
+                                <t t-set-slot="toggler">
+                                    <button class="btn btn-secondary btn-sm">
+                                        <i class="oi" t-att-data-icon="this.props.activity().icon"/> Upload
+                                    </button>
+                                </t>
+                            </FileUploader>
+                        </div>
                         <button class="o-mail-Activity-markDone btn btn-sm" t-att-class="isMainAction ? 'btn-secondary' : 'btn-hover-success'" t-on-click="this.onClickMarkAsDone">
                             <i class="oi" data-icon="check"/> Done
                         </button>
