@@ -19,6 +19,7 @@ Con la Colaboración de
         'account',
         'base_address_extended',
         'contacts',
+        'l10n_account_withholding_tax',
         'l10n_latam_invoice_document',
     ],
     'auto_install': ['account'],
