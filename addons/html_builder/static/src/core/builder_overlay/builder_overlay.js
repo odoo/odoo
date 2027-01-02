@@ -538,6 +538,34 @@ export class BuilderOverlay {
         }
 
         const directions = this.getDirections(ev, handleEl, sizingConfig);
+        if (
+            !isGridHandle &&
+            // Vertical handles have no `e` config.
+            sizingConfig.e?.classes.every((c) => !this.overlayTarget.classList.contains(c))
+        ) {
+            // No column size for this view (e.g. `col`): resize from the real
+            // width, not from 1 column (east) or 12 columns (west).
+            // Not the config step: it includes the row border and padding (e.g.
+            // on the mailing Alert), which would start a column one step too low.
+            const parentRowEl = this.overlayTarget.parentNode;
+            const rowStyle = window.getComputedStyle(parentRowEl);
+            const rowWidth =
+                parentRowEl.getBoundingClientRect().width -
+                parseFloat(rowStyle.paddingLeft) -
+                parseFloat(rowStyle.paddingRight) -
+                parseFloat(rowStyle.borderLeftWidth) -
+                parseFloat(rowStyle.borderRightWidth);
+            const { width } = this.overlayTarget.getBoundingClientRect();
+            // Round down, a wider column could wrap. The 0.001 absorbs the
+            // layout rounding of a column exactly N columns wide.
+            const span = Math.max(1, Math.min(12, Math.floor((width * 12) / rowWidth + 0.001)));
+            for (const dir of directions) {
+                dir.initialClasses += ` ${sizingConfig.e.classes[span - 1]}`;
+                if (dir.compass === "e") {
+                    dir.initialIndex = dir.currentIndex = span - 1;
+                }
+            }
+        }
 
         // Set the cursor.
         const cursorClass = `${window.getComputedStyle(handleEl)["cursor"]}-important`;
