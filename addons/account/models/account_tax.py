@@ -5327,6 +5327,13 @@ class AccountTax(models.Model):
             ):
                 tax_domain &= Domain('ubl_cii_tax_category_code', 'in', (ubl_cii_tax_category_code, False))
                 orders.insert(0, 'ubl_cii_tax_category_code')
+            # A reverse charge tax can match the rate of a standard-rated
+            # purchase but cancels the VAT charged by the supplier.
+            if ubl_cii_tax_category_code == 'S' and tax_values['type_tax_use'] == 'purchase' and tax_values['amount'] > 0:
+                tax_domain &= Domain('repartition_line_ids', 'not any', [
+                    ('repartition_type', '=', 'tax'),
+                    ('factor_percent', '<', 0),
+                ])
 
             for plan in search_plan:
                 tax = None
