@@ -240,6 +240,36 @@ class WebsiteSnippetFilter(models.Model):
                 products = sold_products.sudo(False).filtered_domain(domain)[:limit]
         return products.with_context(display_default_code=False)
 
+    def _get_products_best_sellers(self, _website, limit, domain, **_kwargs):
+        hide_variants = self.env.context.get("hide_variants")
+        groupby = "product_tmpl_id" if hide_variants else "product_id"
+        groups = (
+            self
+            .env["sale.report"]
+            .sudo()
+            ._read_group(
+                [
+                    ("product_id", "in", self.env["product.product"]._search(domain)),
+                    ("state", "in", self.env["sale.report"]._get_done_states()),
+                ],
+                groupby=[groupby],
+                aggregates=["product_uom_qty:sum"],
+                order="product_uom_qty:sum desc",
+                limit=limit,
+            )
+        )
+        best_sellers = self.env["product.template" if hide_variants else "product.product"].browse([
+            product.id for product, _qty in groups
+        ])
+        if hide_variants:
+            best_sellers = best_sellers.product_variant_id
+        return (
+            self
+            .env["product.product"]
+            .with_context(display_default_code=False)
+            .browse(best_sellers.ids)
+        )
+
     def _get_products_latest_viewed(self, _website, limit, domain, **_kwargs):
         products = self.env["product.product"]
         visitor = self.env["ir.http"]._get_visitor_from_request()

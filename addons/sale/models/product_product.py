@@ -1,7 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import timedelta
-
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
@@ -19,16 +17,13 @@ class ProductProduct(models.Model):
     def _compute_sales_count(self):
         r = {}
         self.sales_count = 0
-        if not self.env.user.has_group("sales_team.group_sale_salesman"):
+        if not (self.env.su or self.env.user.has_group("sales_team.group_sale_salesman")):
             return r
-        date_from = fields.Date.today() - timedelta(days=365)
-
         done_states = self.env["sale.report"]._get_done_states()
 
         domain = [
             ("state", "in", done_states),
             ("product_id", "in", self.ids),
-            ("date", ">=", date_from),
         ]
         for product, product_uom_qty in self.env["sale.report"]._read_group(
             domain, ["product_id"], ["product_uom_qty:sum"]
@@ -121,7 +116,6 @@ class ProductProduct(models.Model):
             "active_id": self.env.context.get("active_id"),
             "search_default_Sales": 1,
             "active_model": "sale.report",
-            "search_default_filter_order_date": 1,
         }
         return action
 
