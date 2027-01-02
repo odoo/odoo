@@ -207,15 +207,24 @@ class AccountPayment(models.Model):
             'partner_id': self.partner_id.id,
             'account_id': self.outstanding_account_id.id,
         }
+        # The checks can be on different dates and as a result, they should use the currency conversion rate of their date.
+        # Calculate the balance of the payment according to the different currency conversion rates
+        payment_balance = sum(
+            self.currency_id._convert(
+                check.amount if self.payment_type == 'inbound' else -check.amount,
+                self.company_id.currency_id,
+                self.company_id,
+                check.payment_date,
+            ) for check in l10n_latam_checks)
         # Each check takes its share of the liquidity balance, like the counterpart line, and the rounding difference
         # goes to the biggest check.
         checks_amount = sum(l10n_latam_checks.mapped('amount'))
         check_balances = {
-            check: self.company_currency_id.round(default_vals['balance'] * check.amount / checks_amount)
+            check: self.company_currency_id.round(payment_balance * check.amount / checks_amount)
             for check in l10n_latam_checks
         }
         biggest_check = max(l10n_latam_checks, key=lambda check: check.amount)
-        check_balances[biggest_check] += default_vals['balance'] - sum(check_balances.values())
+        check_balances[biggest_check] += payment_balance - sum(check_balances.values())
         for check in l10n_latam_checks:
             liquidity_amount = check.amount if self.payment_type == 'inbound' else -check.amount
             liquidity_vals.append({
