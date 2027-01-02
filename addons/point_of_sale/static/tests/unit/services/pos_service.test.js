@@ -1,6 +1,8 @@
 import { test, expect, describe } from "@odoo/hoot";
+import { waitFor } from "@odoo/hoot-dom";
 import { advanceTime, animationFrame } from "@odoo/hoot-mock";
 import { getFilledOrder, setupPosEnv, createPaymentLine } from "../utils";
+import { mountPosApp } from "../ui_utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { ConnectionLostError, rpcBus } from "@web/core/network/rpc";
 import {
@@ -13,10 +15,17 @@ import { localization } from "@web/core/l10n/localization";
 import { location } from "@web/core/browser/browser";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 import { patch } from "@web/core/utils/patch";
-import { getService, MockServer } from "@web/../tests/web_test_helpers";
+import {
+    getService,
+    makeServerError,
+    MockServer,
+    onRpc,
+    patchWithCleanup,
+} from "@web/../tests/web_test_helpers";
 import { uuidv4 } from "@point_of_sale/utils";
 import { PosConfig } from "@point_of_sale/app/models/pos_config";
 import { RAW_SYMBOL } from "@point_of_sale/app/models/related_models/utils";
+import DevicesSynchronisation from "@point_of_sale/app/utils/devices_synchronisation";
 
 const { DateTime } = luxon;
 
@@ -1470,7 +1479,7 @@ describe("pos_store.js", () => {
             });
             patch(store.dialog, {
                 add(component, props) {
-                    props.confirm();
+                    props.confirm?.();
                 },
             });
             patch(downloadFile, {
@@ -1510,7 +1519,7 @@ describe("pos_store.js", () => {
             });
             patch(store.data.indexedDB, {
                 async create() {
-                    return [{ status: "rejected", reason: "IndexedDB transaction timeout" }];
+                    return false;
                 },
             });
 
@@ -1599,5 +1608,186 @@ describe("pos_store.js", () => {
         store.dialog.closeAll();
         await animationFrame();
         expect.verifySteps(["reload"]);
+    });
+});
+
+describe("offline queue", () => {
+    test("the queued orders are sent again after a reload", async () => {
+        const store = await setupPosEnv();
+        const queued = await getFilledOrder(store);
+        // Retail drafts stay local until payment: not in the queue
+        const localDraft = store.addNewOrder();
+        await store.addLineToOrder(
+            { product_tmpl_id: store.models["product.template"].get(5) },
+            localDraft
+        );
+        const removed = await getFilledOrder(store);
+        store.removeOrder(removed, false);
+
+        // Reload: the in-memory queue is gone
+        store.pendingOrder.create.clear();
+        patchWithCleanup(DevicesSynchronisation.prototype, {
+            async readDataFromServer() {
+                // pos_restaurant saves the queue here when it merges the orders of a table
+                this.pos.savePendingOrders();
+            },
+        });
+        patchWithCleanup(store, { syncAllOrders: async () => {} });
+        await store.processServerData();
+        await store.afterProcessServerData();
+
+        const toCreate = store.getPendingOrder().orderToCreate;
+        expect(toCreate).toInclude(queued);
+        expect(toCreate).not.toInclude(localDraft);
+        expect(store.pendingOrder.create.has(removed.id)).toBe(false);
+    });
+
+    test("a queued order refused at start does not stop the start", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        patchWithCleanup(store, {
+            async preSyncAllOrders() {
+                throw new Error("fiscal device unreachable");
+            },
+        });
+
+        expect.errors(1);
+        await store.afterProcessServerData();
+        await mountPosApp(store);
+        await waitFor(".o_error_dialog");
+
+        expect.verifyErrors(["fiscal device unreachable"]);
+        expect(store.pendingOrder.create.has(order.id)).toBe(true);
+    });
+
+    test("the dirty flag is restored with the UI state, also for records without one", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        const dirtyState = order.serializeState();
+        order.unmarkDirty();
+        const cleanState = order.serializeState();
+
+        order.restoreState(cleanState);
+        expect(order.isDirty()).toBe(false);
+        order.restoreState(dirtyState);
+        expect(order.isDirty()).toBe(true);
+        expect("_dirty" in order.uiState).toBe(false);
+
+        // Known by the server, changed locally
+        const customValue = store.models["product.attribute.custom.value"].create({
+            id: 9999,
+            custom_value: "Engraving",
+            pos_order_line_id: order.lines[0],
+        });
+        expect(customValue.uiState).toBe(undefined);
+        customValue.markDirty();
+        const storedCustomValue = customValue.serializeForIndexedDB();
+
+        customValue.delete();
+        const restoredCustomValue = store.models.loadConnectedData({
+            "product.attribute.custom.value": [storedCustomValue],
+        })["product.attribute.custom.value"][0];
+
+        expect(restoredCustomValue.isDirty()).toBe(true);
+    });
+
+    test("an order failing to sync does not stop the sync of the next ones", async () => {
+        const store = await setupPosEnv();
+        const first = await getFilledOrder(store);
+        const second = await getFilledOrder(store);
+        patchWithCleanup(store.deviceSync, { readDataFromServer: async () => ({}) });
+        patchWithCleanup(store, {
+            async preSyncAllOrders(orders) {
+                if (orders[0] === first) {
+                    throw new Error("fiscal module unreachable");
+                }
+                return super.preSyncAllOrders(...arguments);
+            },
+        });
+
+        await expect(store.syncAllOrders({ orders: [first, second] })).rejects.toThrow(
+            "fiscal module unreachable"
+        );
+
+        expect(first.isSynced).toBe(false);
+        expect(second.isSynced).toBe(true);
+    });
+
+    test("a queue that cannot be saved does not stop the order operations", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await store.syncAllOrders();
+        let quotaExceeded = true;
+        patchWithCleanup(localStorage, {
+            setItem(key) {
+                if (quotaExceeded && key === store.getPendingOrdersKey()) {
+                    throw new Error("Quota exceeded");
+                }
+                return super.setItem(...arguments);
+            },
+        });
+
+        store.data.network.offline = true;
+        expect(await store.deleteOrders([order])).toBe(true);
+
+        expect(store.models["pos.order"].get(order.id)).toBe(undefined);
+        expect(store.pendingOrder.delete.has(order.id)).toBe(true);
+        expect([...store.data.network.failedStorages]).toEqual(["localStorage"]);
+
+        // Writing IndexedDB does not save the queue: the failure stays shown
+        await store.data._synchronizeLocalDataInIndexedDB();
+        expect([...store.data.network.failedStorages]).toEqual(["localStorage"]);
+
+        quotaExceeded = false;
+        store.savePendingOrders();
+        expect(store.data.network.failedStorages.size).toBe(0);
+    });
+
+    test("a cancellation accepted while the orders are read does not reopen the order", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await store.syncAllOrders();
+        const orderId = order.id;
+        store.data.network.offline = true;
+        await store.deleteOrders([order]);
+        store.data.network.offline = false;
+        patchWithCleanup(store.data, {
+            async call(model, method) {
+                const result = await super.call(...arguments);
+                if (method === "read_config_open_orders") {
+                    // The order is read as open, then the server accepts its cancellation
+                    store.pendingOrder.delete.delete(orderId);
+                }
+                return result;
+            },
+        });
+
+        await store.deviceSync.readDataFromServer();
+
+        expect(store.models["pos.order"].get(orderId)).toBe(undefined);
+    });
+
+    test("an order the server refuses to cancel is open again", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await store.syncAllOrders();
+        const orderId = order.id;
+        store.data.network.offline = true;
+        await store.deleteOrders([order]);
+        store.data.network.offline = false;
+        onRpc("pos.order", "cancel_order_from_pos", () => {
+            throw makeServerError({ message: "Cancellation refused" });
+        });
+        patchWithCleanup(store.notification, {
+            add: (message) => expect.step(message),
+        });
+
+        await store.syncAllOrders({ throw: true });
+
+        expect.verifySteps([
+            "The server refused to cancel some orders, they are open again: Cancellation refused",
+        ]);
+        expect(store.pendingOrder.delete.size).toBe(0);
+        expect(store.models["pos.order"].get(orderId).state).toBe("draft");
     });
 });

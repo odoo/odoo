@@ -49,6 +49,9 @@ export class Chrome extends Component {
         onMounted(() => {
             this.props.disableLoader();
             this.pos.debounceUpdateCustomerDisplay();
+            if (this.pos.startSyncError) {
+                Promise.reject(this.pos.startSyncError);
+            }
         });
 
         window.addEventListener("beforeunload", (event) => {

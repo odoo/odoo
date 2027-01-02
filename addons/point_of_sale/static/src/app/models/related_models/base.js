@@ -55,12 +55,16 @@ export class Base extends WithLazyGetterTrap {
     /**
      *  Restore state serialized from indexedDB
      */
-    restoreState(uiState) {
+    restoreState({ _dirty, _removals = [], ...uiState }) {
         this.initState();
         this.uiState = {
             ...this.uiState,
             ...uiState,
         };
+        if (_dirty) {
+            this._dirty = true;
+        }
+        this.model.restorePendingRemovals(this, _removals);
     }
 
     isDirty() {
@@ -98,10 +102,14 @@ export class Base extends WithLazyGetterTrap {
     }
 
     serializeState() {
-        if (!this.uiState) {
+        if (!this.uiState && !this.isDirty()) {
             return;
         }
-        return { ...this.uiState };
+        return {
+            ...this.uiState,
+            _dirty: this.isDirty(),
+            _removals: this.model.getPendingRemovals(this),
+        };
     }
 
     backLink(link) {

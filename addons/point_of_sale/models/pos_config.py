@@ -986,6 +986,10 @@ class PosConfig(models.Model):
         url_to_cache = [
             f"/pos/ui/{self.id}?from_backend=True",
             f"/pos/ui/{self.id}",
+            "/point_of_sale/static/src/img/money.png",
+            "/point_of_sale/static/src/img/pay-later.png",
+            "/point_of_sale/static/src/img/card-bank.png",
+            *(f"/web/image/pos.payment.method/{method.id}/image" for method in self.payment_method_ids if method.image),
         ]
         return self.env["ir.qweb"]._get_asset_links("point_of_sale.assets_prod", debug=debug) + url_to_cache
 

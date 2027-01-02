@@ -666,6 +666,31 @@ export function createRelatedModels(modelDefs, modelClasses = {}, opts = {}) {
         serializeForORM(record, opts = {}) {
             return ormSerialization(record, { dynamicModels, ...opts });
         }
+
+        /**
+         * Records removed from the x2many fields of the record, not yet sent to the server.
+         */
+        getPendingRemovals(record) {
+            return Object.entries(commands[this.name]).flatMap(([command, removalsByField]) =>
+                [...removalsByField].flatMap(([fieldName, removals]) =>
+                    removals
+                        .filter(({ parentId }) => parentId === record.id)
+                        .map(({ id }) => ({ command, fieldName, id }))
+                )
+            );
+        }
+
+        restorePendingRemovals(record, pendingRemovals) {
+            for (const { command, fieldName, id } of pendingRemovals) {
+                const removalsByField = commands[this.name][command];
+                const removals = removalsByField.get(fieldName) || [];
+                // The stored orders are loaded twice at start
+                if (!removals.some((removal) => removal.id === id)) {
+                    removalsByField.set(fieldName, [...removals, { id, parentId: record.id }]);
+                }
+            }
+        }
+
         serializeForIndexedDB(record) {
             const rawValues = record[RAW_SYMBOL];
             const serialized = {};

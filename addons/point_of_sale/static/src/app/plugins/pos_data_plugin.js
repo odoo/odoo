@@ -4,6 +4,7 @@ import { ORM } from "@web/core/orm_plugin";
 import { Mutex } from "@web/core/utils/concurrency";
 import { debounce } from "@web/core/utils/timing";
 import IndexedDB from "../models/utils/indexed_db";
+import { uniqueBy } from "../models/utils/unique_by";
 import { DataServiceOptions } from "../models/data_service_options";
 import { getOnNotified, uuidv4 } from "@point_of_sale/utils";
 import {
@@ -14,6 +15,9 @@ import {
     RPCError,
 } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
+import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
+import { location } from "@web/core/browser/browser";
 import DeviceIdentifierSequence from "../utils/devices_identifier_sequence";
 import { logPosMessage } from "../utils/pretty_console_log";
 import { registerPythonTemplate } from "../utils/convert_python_template";
@@ -40,14 +44,18 @@ export class PosDataPlugin extends Plugin {
     bus = usePlugin(BusPlugin);
     orm = usePlugin(ORM);
     notification = usePlugin(NotificationPlugin);
+    dialog = usePlugin(DialogPlugin);
     syncInProgress = signal(false);
     dataLoadedFromCache = signal(false);
     localUnsyncedPaidOrderUuids = signal.Set(new Set()); // UUIDs of paid orders written to IndexedDB but not yet confirmed synced to the server.
+    reloadDialogShown = false;
+    closeStorageFailureDialog = null;
     network = proxy({
         warningTriggered: false,
         offline: false,
         loading: true,
         unsyncData: [],
+        failedStorages: new Set(),
     });
 
     setup() {
@@ -269,7 +277,61 @@ export class PosDataPlugin extends Plugin {
         }
 
         return new Promise((resolve) => {
-            this.indexedDB = new IndexedDB(this.databaseName, false, models, resolve, this.dialog);
+            this.indexedDB = new IndexedDB(this.databaseName, false, models, resolve, () =>
+                this.showReloadDialog()
+            );
+        });
+    }
+
+    async writeLocalRecords(recordsByModel) {
+        const models = Object.keys(recordsByModel);
+        const written = await Promise.all(
+            models.map((model) => this.indexedDB.create(model, recordsByModel[model]))
+        );
+        const failedModels = models.filter((_, index) => !written[index]);
+        if (!failedModels.length) {
+            return true;
+        }
+        this.reportStorageFailure(
+            "IndexedDB",
+            `Could not write ${failedModels.join(", ")} in IndexedDB: records only exist in memory`
+        );
+        return false;
+    }
+
+    reportStorageFailure(storage, message) {
+        const alreadyFailing = this.network.failedStorages.size > 0;
+        this.network.failedStorages.add(storage);
+        logPosMessage("DataService", "reportStorageFailure", message, CONSOLE_COLOR, [], true);
+        if (alreadyFailing || this.reloadDialogShown) {
+            return;
+        }
+        this.showStorageFailureDialog();
+    }
+
+    showStorageFailureDialog() {
+        this.closeStorageFailureDialog = this.dialog.add(AlertDialog, {
+            title: _t("Orders Could Not Be Saved Locally"),
+            body: _t(
+                "Some orders could not be saved on this device and only exist in this browser tab. Do not reload or close this page before they have been synced."
+            ),
+        });
+    }
+
+    showReloadDialog() {
+        if (this.reloadDialogShown) {
+            return;
+        }
+        this.reloadDialogShown = true;
+        // Reloading is the only way to write again: telling not to reload would contradict it
+        this.closeStorageFailureDialog?.();
+        this.dialog.add(AlertDialog, {
+            title: _t("Database Connection Lost"),
+            body: _t(
+                "The connection to the local database was lost. Reloading the page will restore it and prevent any loss of unsaved orders."
+            ),
+            confirmLabel: _t("Reload"),
+            confirm: () => location.reload(),
         });
     }
 
@@ -282,133 +344,112 @@ export class PosDataPlugin extends Plugin {
      * DO NOT CALL THIS METHOD DIRECTLY, use synchronizeLocalDataInIndexedDB instead.
      */
     async _synchronizeLocalDataInIndexedDB() {
-        // This methods will synchronize local data and state in indexedDB. This methods is mostly
-        // used with models like pos.order, pos.order.line, pos.payment etc. These models are created
-        // in the frontend and are not loaded from the backend.
-        const modelsParams = Object.entries(this.opts.databaseTable);
+        const data = this._serializeLocalData();
+        if (!(await this.writeLocalRecords(data))) {
+            // Pruning would delete the records that could not be written
+            return data;
+        }
+        if (Object.values(data).some((records) => records.length)) {
+            this.network.failedStorages.delete("IndexedDB");
+        }
+        await this._pruneLocalData(data);
+        return data;
+    }
+
+    _serializeLocalData() {
         const data = {};
-        const dataToKeep = {};
+        const lineBasedModels = [];
         let orderlinesToKeep = [];
 
-        for (const [model, params] of modelsParams) {
-            if (!params.getRecordsBasedOnLines) {
-                const records = this.models[model].getAll();
-                const recordsToPut = records.filter((record) => !params.condition(record));
-
-                if (model === "pos.order.line") {
-                    orderlinesToKeep = recordsToPut;
-                }
-
-                data[model] = recordsToPut.map((r) => r.serializeForIndexedDB());
-
-                if (recordsToPut.length) {
-                    await this.indexedDB.create(model, data[model]);
-                    dataToKeep[model] = recordsToPut.map((r) => r[params.key]);
-                }
-            }
-        }
-
-        for (const [model, params] of modelsParams) {
+        for (const [model, params] of Object.entries(this.opts.databaseTable)) {
             if (params.getRecordsBasedOnLines) {
-                const recordsToPut = params.getRecordsBasedOnLines(orderlinesToKeep);
-
-                if (recordsToPut?.length) {
-                    const uniqueRecords = [
-                        ...new Map(recordsToPut.map((r) => [r[params.key], r])).values(),
-                    ];
-
-                    data[model] = uniqueRecords.map((r) => r.serializeForIndexedDB());
-
-                    await this.indexedDB.create(model, data[model]);
-                    dataToKeep[model] = uniqueRecords.map((r) => r[params.key]);
-                }
+                lineBasedModels.push([model, params]);
+                continue;
             }
+            const recordsToPut = this.models[model]
+                .getAll()
+                .filter((record) => !params.condition(record));
+            if (model === "pos.order.line") {
+                orderlinesToKeep = recordsToPut;
+            }
+            data[model] = recordsToPut.map((r) => r.serializeForIndexedDB());
         }
 
-        this.indexedDB.readAll(Object.keys(this.opts.databaseTable)).then((data) => {
-            if (!data) {
-                return;
-            }
-
-            for (const [model, records] of Object.entries(data)) {
-                const key = this.opts.databaseTable[model].key;
-                const keysToDelete = [];
-
-                for (const record of records) {
-                    const localRecord = this.models[model].get(record.id);
-                    if (!localRecord) {
-                        keysToDelete.push(record[key]);
-                        continue;
-                    }
-                    if (!dataToKeep[model] || !dataToKeep[model].includes(record[key])) {
-                        keysToDelete.push(record[key]);
-                    }
-                }
-
-                if (model === "pos.order") {
-                    const idbOrdersByUuid = new Map(records.map((r) => [r[key], r]));
-                    for (const trackedUuid of [...this.localUnsyncedPaidOrderUuids()]) {
-                        const idbRecord = idbOrdersByUuid.get(trackedUuid);
-                        if (!idbRecord) {
-                            logPosMessage(
-                                "IndexedDB",
-                                "localUnsyncedPaidOrderUuids",
-                                `Paid order ${trackedUuid} is flagged but not found in IndexedDB — potential data loss`,
-                                CONSOLE_COLOR,
-                                [],
-                                true
-                            );
-                            continue;
-                        }
-                        const localRecord = this.models[model].get(idbRecord.id);
-                        if (idbRecord.state === "paid" || !localRecord?.isUnsyncedPaid) {
-                            // Remove guard when either:
-                            // - the order is confirmed in IndexedDB in paid state (safe on reload), or
-                            // - the order is no longer unsynced in memory (synced to server).
-                            this.localUnsyncedPaidOrderUuids().delete(trackedUuid);
-                        } else {
-                            logPosMessage(
-                                "IndexedDB",
-                                "localUnsyncedPaidOrderUuids",
-                                `Paid order ${trackedUuid} is in IndexedDB but has state "${idbRecord.state}" instead of "paid"`,
-                                CONSOLE_COLOR,
-                                [],
-                                true
-                            );
-                        }
-                    }
-                }
-
-                if (keysToDelete.length) {
-                    this.indexedDB.delete(model, keysToDelete);
-                }
-            }
-        });
+        for (const [model, params] of lineBasedModels) {
+            const recordsToPut = uniqueBy(
+                params.getRecordsBasedOnLines(orderlinesToKeep),
+                (r) => r[params.key]
+            );
+            data[model] = recordsToPut.map((r) => r.serializeForIndexedDB());
+        }
 
         return data;
     }
 
-    async synchronizeServerDataInIndexedDB(serverData = {}) {
-        try {
-            for (const [model, data] of Object.entries(serverData)) {
-                try {
-                    await this.indexedDB.create(model, data);
-                } catch {
-                    logPosMessage(
-                        "DataService",
-                        "synchronizeServerDataInIndexedDB",
-                        `Error while updating ${model} in indexedDB.`,
-                        CONSOLE_COLOR
-                    );
-                }
+    async _pruneLocalData(data) {
+        const idbKeys = await this.indexedDB.readAllKeys(Object.keys(this.opts.databaseTable));
+        if (!idbKeys) {
+            return;
+        }
+
+        await this._verifyPaidOrdersInIndexedDB();
+
+        const deletePromises = [];
+        for (const [model, keys] of Object.entries(idbKeys)) {
+            const { key } = this.opts.databaseTable[model];
+            const keysToKeep = new Set(data[model].map((r) => r[key]));
+            const keysToDelete = keys.filter((k) => !keysToKeep.has(k));
+
+            if (keysToDelete.length) {
+                deletePromises.push(this.indexedDB.delete(model, keysToDelete));
             }
-        } catch {
-            logPosMessage(
-                "DataService",
-                "synchronizeServerDataInIndexedDB",
-                "Error while synchronizing server data in indexedDB.",
-                CONSOLE_COLOR
-            );
+        }
+        await Promise.all(deletePromises);
+    }
+
+    async _verifyPaidOrdersInIndexedDB() {
+        const trackedUuids = this.localUnsyncedPaidOrderUuids();
+        if (!trackedUuids.size) {
+            return;
+        }
+        const uuids = [...trackedUuids];
+        const idbOrdersByUuid = await this.indexedDB.readByKeys("pos.order", uuids);
+        if (!idbOrdersByUuid) {
+            return;
+        }
+        for (const trackedUuid of uuids) {
+            const idbRecord = idbOrdersByUuid[trackedUuid];
+            if (!idbRecord) {
+                logPosMessage(
+                    "IndexedDB",
+                    "localUnsyncedPaidOrderUuids",
+                    `Paid order ${trackedUuid} is flagged but not found in IndexedDB - potential data loss`,
+                    CONSOLE_COLOR,
+                    [],
+                    true
+                );
+                continue;
+            }
+            const localRecord = this.models["pos.order"].get(idbRecord.id);
+            if (idbRecord.state === "paid" || !localRecord?.isUnsyncedPaid) {
+                // Stored as paid (safe on reload), or already synced to the server
+                trackedUuids.delete(trackedUuid);
+            } else {
+                logPosMessage(
+                    "IndexedDB",
+                    "localUnsyncedPaidOrderUuids",
+                    `Paid order ${trackedUuid} is in IndexedDB but has state "${idbRecord.state}" instead of "paid"`,
+                    CONSOLE_COLOR,
+                    [],
+                    true
+                );
+            }
+        }
+    }
+
+    async synchronizeServerDataInIndexedDB(serverData = {}) {
+        for (const [model, data] of Object.entries(serverData)) {
+            await this.indexedDB.create(model, data);
         }
     }
 
@@ -582,10 +623,10 @@ export class PosDataPlugin extends Plugin {
                 this.dataLoadedFromCache.set(true);
             }
         } catch (error) {
-            return this.handleLoadingDataError(error, localData);
-        } finally {
-            this.initFieldsAndRelations(params);
+            this.handleLoadingDataError(error, localData);
+            data = null;
         }
+        this.initFieldsAndRelations(params);
 
         if (!data) {
             return localData;
@@ -594,7 +635,7 @@ export class PosDataPlugin extends Plugin {
         try {
             await this.syncInitialData(data, localData);
         } catch (error) {
-            return this.handleLoadingDataError(error, localData);
+            this.handleLoadingDataError(error, localData);
         }
 
         return localData;
@@ -654,12 +695,24 @@ export class PosDataPlugin extends Plugin {
     }
 
     handleLoadingDataError(error, localData) {
+        const hasUsableSession = localData["pos.session"]?.some(
+            (record) => record.id === parseInt(odoo.pos_session_id)
+        );
+        if (!hasUsableSession) {
+            logPosMessage(
+                "DataService",
+                "loadInitialData",
+                `Cannot load session ${odoo.pos_session_id} and no usable cached session is available.`,
+                CONSOLE_COLOR,
+                [],
+                true
+            );
+            throw error;
+        }
+
         if (error instanceof ConnectionLostError) {
             this.network.offline = true;
-            // Server unreachable, fallback silently on local data if there is any
-            if (Object.values(localData).some((records) => records.length)) {
-                return localData;
-            }
+            return;
         }
 
         let message = _t("An error occurred while loading the Point of Sale: \n");
@@ -669,7 +722,6 @@ export class PosDataPlugin extends Plugin {
             message += error.message;
         }
         window.alert(message);
-        return localData;
     }
 
     getFieldsAndRelations(data) {
@@ -1155,6 +1207,7 @@ export class PosDataPlugin extends Plugin {
         const finalizedStates = new Map(
             this.models["pos.order"].filter((o) => o.finalized).map((o) => [o.uuid, o.state])
         );
+        // Not queued: checkAndDeleteMissingOrders deletes the local orders missing from the result
         const result = await this.callRelated(
             "pos.order",
             "read_pos_orders",
@@ -1180,16 +1233,28 @@ export class PosDataPlugin extends Plugin {
     }
 
     async checkAndDeleteMissingOrders(results) {
-        if (results && results["pos.order"]) {
-            const ids = new Set(results["pos.order"].filter((o) => o.isSynced).map((o) => o.id));
-            if (ids.size) {
-                const orders = await this.loadServerOrders([["id", "in", [...ids]]]);
-                const serverIds = orders.map((r) => r.id);
-                for (const id of [...ids]) {
-                    if (!serverIds.includes(id)) {
-                        this.localDeleteCascade(this.models["pos.order"].get(id));
-                    }
-                }
+        if (!results["pos.order"]) {
+            return;
+        }
+        // Reading an order again would overwrite its local changes
+        const unchangedOrders = results["pos.order"].filter((o) => o.isSynced && !o.isDirty());
+        const ids = new Set(unchangedOrders.map((o) => o.id));
+        if (!ids.size) {
+            return;
+        }
+        let orders;
+        try {
+            orders = await this.loadServerOrders([["id", "in", [...ids]]]);
+        } catch (error) {
+            if (error instanceof ConnectionLostError) {
+                return;
+            }
+            throw error;
+        }
+        const serverIds = orders.map((r) => r.id);
+        for (const id of ids) {
+            if (!serverIds.includes(id)) {
+                this.localDeleteCascade(this.models["pos.order"].get(id));
             }
         }
     }
