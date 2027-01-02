@@ -332,10 +332,17 @@ test("Reply to inbox message with full composer shows a notification", async () 
             return super.add(...arguments);
         },
     });
+    onRpcBefore("/mail/data", ({ fetch_params }) => {
+        if (fetch_params.some((params) => Array.isArray(params) && params[0] === "mail.thread")) {
+            asyncStep("thread access fetched");
+        }
+    });
     await start();
     await openDiscuss("mail.box_history");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:contains('Reply')");
+    await waitForSteps(["thread access fetched"]);
+    await animationFrame();
     await click(".o-mail-Composer button[title='More Actions']");
     await click(".dropdown-item:contains('Open Full Composer')");
     await click(".modal button:contains('Discard')"); // test no notification from discard (see waitForSteps)
@@ -2158,10 +2165,17 @@ test("Can reply to chatter messages from history", async () => {
         is_read: true,
         res_partner_id: serverState.partnerId,
     });
+    onRpcBefore("/mail/data", ({ fetch_params }) => {
+        if (fetch_params.some((params) => Array.isArray(params) && params[0] === "mail.thread")) {
+            asyncStep("thread access fetched");
+        }
+    });
     await start();
     await openDiscuss("mail.box_history");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:contains('Reply')");
+    await waitForSteps(["thread access fetched"]);
+    await animationFrame();
     await click(".o-mail-Composer button[title='More Actions']");
     await contains(".dropdown-item:contains('Open Full Composer')");
 });
