@@ -395,6 +395,18 @@ class TestAccountPayment(AccountPaymentCommon):
         self.assertTrue(invoice.currency_id.is_zero(invoice.amount_residual))
         self.assertEqual(invoice.payment_state, invoice._get_invoice_in_payment_state())
 
+    def test_invoice_covered_by_payments_is_not_payable_online(self):
+        """ An invoice fully covered by payments that are not reconciled yet must not be payable online. """
+        self.inbound_payment_method_line.payment_account_id = False
+        invoice = self.init_invoice('out_invoice', partner=self.partner, amounts=[100.0], post=True)
+        # SImulate enterprise response for in_payment state
+        with patch.object(self.env.registry['account.move'], '_get_invoice_in_payment_state', return_value='in_payment'):
+            self._register_payment(invoice, amount=60.0)
+            self.assertTrue(invoice._has_to_be_paid())
+            self._register_payment(invoice, amount=40.0)
+            self.assertFalse(invoice._has_to_be_paid())
+            self.assertIn("There is no amount to be paid.", invoice._get_online_payment_error())
+
     def test_vendor_payment_name_remains_same_after_repost(self):
         """
         Test that modifying and reposting a vendor payment does not change its name, except when the journal is changed.
