@@ -441,43 +441,6 @@ class TestSelfOrderController(SelfOrderCommonTest):
         self.assertNotIn('email', data['pos.order'][0])
         self.assertNotIn('mobile', data['pos.order'][0])
 
-    def test_free_delivery_threshold_edge_cases(self):
-        """Test free delivery threshold at exactly the minimum, below, and above"""
-        self.pos_config.self_ordering_mode = 'mobile'
-        self.pos_config.with_user(self.pos_user).open_ui()
-        self.pos_config.current_session_id.set_opening_control(0, '')
-
-        # Create delivery product
-        delivery_template = self.env['product.template'].create({
-            'name': 'Delivery Fee',
-            'default_code': 'DELIVERY',
-            'list_price': 5.0,
-            'available_in_pos': True,
-        })
-
-        # Configure delivery preset with free delivery threshold at 50.0
-        with patch('odoo.addons.base_geolocalize.models.base_geocoder.BaseGeocoder.geo_find', return_value=(0.0, 0.0)):
-            self.delivery_preset.write({
-                'delivery_from_address': 'Main St 1',
-                'delivery_from_city': 'Brussels',
-                'delivery_from_zip': '1000',
-                'delivery_from_country_id': self.env.ref('base.be').id,
-                'delivery_max_distance_km': 10.0,
-                'delivery_product_id': delivery_template.product_variant_id.id,
-                'free_delivery_min_amount': 50.0,
-            })
-
-        # Test 1: Order total exactly at threshold (50.0) - should qualify for free delivery
-        self.assertEqual(self.delivery_preset.free_delivery_min_amount, 50.0)
-
-        # Test 2: Order total below threshold (49.99) - should not qualify
-        # Test 3: Order total above threshold (50.01) - should qualify
-        # These would be tested in JavaScript/tour tests since the logic is in ensureDeliveryLine
-
-        # Verify preset configuration is loaded correctly
-        preset_data = self.delivery_preset._load_pos_self_data_fields(self.pos_config)
-        self.assertIn('free_delivery_min_amount', preset_data)
-
     def test_delivery_fee_is_applied(self):
         """Test that the delivery fee line is added server-side when the preset is delivery
         and the order total is below the free delivery threshold."""

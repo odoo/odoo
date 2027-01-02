@@ -508,8 +508,9 @@ class PosOrder(models.Model):
             lambda line: line.product_id == service_fee_product,
         )
         applicable_lines = self.lines.filtered(
-            lambda line: line.product_id != service_fee_product
-            and line.product_id != self.config_id.tip_product_id,
+            lambda line: line.product_id not in (
+                service_fee_product, self.config_id.tip_product_id, preset.delivery_product_id
+            ),
         )
 
         if not applicable_lines:

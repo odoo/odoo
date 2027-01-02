@@ -8,6 +8,9 @@ patch(PosPreset.prototype, {
             "mail_template_id",
             "available_in_self",
             "service_at",
+            "delivery_product_id",
+            "delivery_product_price",
+            "free_delivery_min_amount",
         ];
     },
 });

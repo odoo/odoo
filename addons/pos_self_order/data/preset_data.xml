@@ -20,6 +20,7 @@
         <record model="pos.preset" id="pos_restaurant.pos_delivery_preset">
             <field name="available_in_self">True</field>
             <field name="service_at">delivery</field>
+            <field name="delivery_product_id" model="product.template" eval="obj(ref('pos_self_order.product_delivery_template')).with_context(active_test=False).product_variant_ids[:1].id"/>
             <field name="mail_template_id" ref="delivery_email_template" />
             <field name="image_512" type="bytes" file="pos_self_order/static/img/delivery.jpg"/>
         </record>

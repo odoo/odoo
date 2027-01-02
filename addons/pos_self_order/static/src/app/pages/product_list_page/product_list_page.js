@@ -6,6 +6,7 @@ import { scrollTo } from "@web/core/utils/scrolling";
 
 import { OrderWidget } from "@pos_self_order/app/components/order_widget/order_widget";
 import { ProductCard } from "@pos_self_order/app/components/product_card/product_card";
+import { FreeDeliveryWidget } from "@pos_self_order/app/components/free_delivery_widget/free_delivery_widget";
 import { CategoryListPopup } from "@pos_self_order/app/components/category_list_popup/category_list_popup";
 import { CancelPopup } from "@pos_self_order/app/components/cancel_popup/cancel_popup";
 import { useCategoryScrollSpy } from "../../utils/category_scrollspy_hook";
@@ -17,7 +18,7 @@ let savedScrollTop = 0;
 
 export class ProductListPage extends Component {
     static template = "pos_self_order.ProductListPage";
-    static components = { OrderWidget, ProductCard };
+    static components = { OrderWidget, ProductCard, FreeDeliveryWidget };
 
     categoryListRef = signal.ref();
     subCategoryListRef = signal.ref();

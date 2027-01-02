@@ -1,5 +1,5 @@
 import { test, expect, mockUserAgent } from "@odoo/hoot";
-import { animationFrame, queryAllTexts } from "@odoo/hoot-dom";
+import { animationFrame, queryAllTexts, waitFor } from "@odoo/hoot-dom";
 import { contains, mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { CartPage } from "@pos_self_order/app/pages/cart_page/cart_page";
 import { EatingLocationPage } from "@pos_self_order/app/pages/eating_location_page/eating_location_page";
@@ -594,7 +594,7 @@ test("group by category: cart is sorted by category", async () => {
     ]);
 });
 
-test("service fee split over several tax rates shows once above the total", async () => {
+test("service fee split over several tax rates shows once in the total info", async () => {
     const store = await setupSelfPosEnv();
     // TEST (15%) and TEST 2 (25%): the fee is stored as one line per tax rate
     const order = await getFilledSelfOrder(store);
@@ -603,10 +603,11 @@ test("service fee split over several tax rates shows once above the total", asyn
 
     expect(order.serviceFeeLines).toHaveLength(2);
     expect(".product-cart-item").toHaveCount(2);
-    expect(".o_self_service_fee").toHaveText("Service fee: $ 0.70");
+    await contains("button[aria-label='Total details']").click();
+    expect(await waitFor(".o-tooltip")).toHaveText("Service fee: $ 0.70");
 });
 
-test("service fee on a single tax rate shows above the total", async () => {
+test("service fee on a single tax rate shows in the total info", async () => {
     const store = await setupSelfPosEnv();
     await store.addToCart(store.models["product.template"].get(5), 1);
     setServiceFee(store);
@@ -614,13 +615,39 @@ test("service fee on a single tax rate shows above the total", async () => {
 
     expect(store.currentOrder.serviceFeeLines).toHaveLength(1);
     expect(".product-cart-item").toHaveCount(1);
-    expect(".o_self_service_fee").toHaveText("Service fee: $ 0.70");
+    await contains("button[aria-label='Total details']").click();
+    expect(await waitFor(".o-tooltip")).toHaveText("Service fee: $ 0.70");
 });
 
-test("no service fee row without a service fee", async () => {
+test("no service fee in the total info without a service fee", async () => {
     const store = await setupSelfPosEnv();
     await getFilledSelfOrder(store);
     await mountWithCleanup(CartPage, {});
 
-    expect(".o_self_service_fee").toHaveCount(0);
+    expect("button[aria-label='Total details']").toHaveCount(0);
+});
+
+test("delivery fee and free delivery progress in the footer", async () => {
+    const store = await setupSelfPosEnv();
+    const { variant: deliveryProduct } = createTestProduct(store, { name: "Delivery", price: 0 });
+    store.currentOrder.preset_id = store.models["pos.preset"].create({
+        name: "Delivery preset",
+        identification: "address",
+        service_at: "delivery",
+        use_timing: false,
+        attendance_ids: [],
+        delivery_product_id: deliveryProduct,
+        delivery_product_price: 7,
+        free_delivery_min_amount: 600,
+    });
+    await getFilledSelfOrder(store);
+    await mountWithCleanup(CartPage, {});
+
+    expect(".o_self_footer").toHaveText(/Add \$ 5\.00 to get free delivery/);
+    expect(".o_self_delivery_fee").toHaveText("(+ $ 7.00 delivery fee)");
+
+    await store.addToCart(store.models["product.template"].get(5), 1);
+    await animationFrame();
+    expect(".o_self_footer .text-success").toHaveText("Free delivery");
+    expect(".o_self_delivery_fee").toHaveCount(0);
 });
