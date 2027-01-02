@@ -7,7 +7,6 @@ import { fields } from "@mail/model/export";
 import { compareDatetime } from "@mail/utils/common/misc";
 
 import { _t } from "@web/core/l10n/translation";
-import { user } from "@web/core/user";
 import { patch } from "@web/core/utils/patch";
 
 import "@mail/discuss/core/public_web/messaging_menu_model_patch";
@@ -51,9 +50,6 @@ const messagingMenuModelPatch = {
         super.setup(...arguments);
         this.livechatTab = fields.One("MessagingMenuTab", {
             compute() {
-                if (user.isInternalUser && !user.isRegularUser) {
-                    return;
-                }
                 const isInLivechatChannel = [
                     ...this.store["im_livechat.channel"].records.values(),
                 ].some((c) => c.are_you_inside);
@@ -63,6 +59,7 @@ const messagingMenuModelPatch = {
                     activeIcon: "mode_comment",
                     label: _t("Live Chats"),
                     sequence: 90,
+                    hideWhenEmpty: !this.store.has_access_livechat,
                     emptyState: {
                         title: _t("No Livechat Session!"),
                         subtitle: _t("Engage with visitors to convert leads or offer services."),
@@ -107,9 +104,8 @@ const messagingMenuModelPatch = {
                             : [],
                     includesChannel: (c) =>
                         c.channel_type === "livechat" &&
-                        (c.self_member_id?.is_pinned ||
-                            c.isLocallyPinned ||
-                            c.livechat_status === "need_help"),
+                        (c.isPinnedForSelf ||
+                            (this.store.has_access_livechat && c.livechat_status === "need_help")),
                     compareChannels: compareLivechats,
                     getChannelSection: (c) =>
                         !c.self_member_id && c.livechat_status === "need_help"
@@ -136,7 +132,7 @@ const messagingMenuModelPatch = {
     },
     /** @override */
     get allTabChannelTypes() {
-        if (!this.livechatTab) {
+        if (!this.livechatTab.canBeShown) {
             return super.allTabChannelTypes;
         }
         return [

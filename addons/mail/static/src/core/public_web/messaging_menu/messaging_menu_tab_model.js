@@ -66,6 +66,16 @@ export class MessagingMenuTab extends Record {
             },
             { immediate: true }
         );
+        this.onChange(
+            () => [this.hasLoadedRecords],
+            function onChangeHasLoadedRecords(hasLoadedRecords) {
+                // `has_records` may have only counted the records that just left: check the list.
+                if (!hasLoadedRecords && this.hideWhenEmpty && this.has_records) {
+                    this.loadMore();
+                }
+            },
+            { initialRun: false }
+        );
     }
 
     static id = "id";
@@ -132,6 +142,13 @@ export class MessagingMenuTab extends Record {
     /** Hide the tab from the devtools if really bothered. */
     hidden = this.localStorage(false);
     hideWhenZeroCounter = false;
+    /** Hide the tab while it has no record, loaded or found by the server (`has_records`). */
+    hideWhenEmpty = false;
+    /**
+     * Whether the server found records in this tab when the counters were initialized, only
+     * checked for `hideWhenEmpty` tabs until all their records are loaded.
+     */
+    has_records = false;
     /**
      * Whether this tab contains items that need the user's attention (unread messages,
      * needactions). Impacts both the badge color (red/gray) and whether the count
@@ -189,9 +206,19 @@ export class MessagingMenuTab extends Record {
         return this.messages.map((m) => m.id);
     }
 
-    /** Whether `hidden`/`hideWhenZeroCounter` allow this tab to be shown. */
+    /** Whether `hidden`/`hideWhenZeroCounter`/`hideWhenEmpty` allow this tab to be shown. */
     get canBeShown() {
-        return !this.hidden && (!this.hideWhenZeroCounter || this.counter > 0);
+        return (
+            !this.hidden &&
+            (!this.hideWhenZeroCounter || this.counter > 0) &&
+            (!this.hideWhenEmpty ||
+                this.hasLoadedRecords ||
+                (this.has_records && this.getLoadStatus() !== LIST_LOADER_STATUS.LOADED))
+        );
+    }
+
+    get hasLoadedRecords() {
+        return this.messages.length > 0;
     }
 
     /** The filter the counter of this tab reflects, if any. */
@@ -199,12 +226,15 @@ export class MessagingMenuTab extends Record {
         return this.defaultFilter;
     }
 
-    /** Fetch the counter of this tab alone. */
+    /** Fetch the counter of this tab alone, and `has_records` for a `hideWhenEmpty` tab. */
     fetchCounter() {
         this.store.fetchStoreData("/mail/messaging_menu/initialize_counters", {
             filter_id_by_tab_id_by_record_type: {
                 [this.recordType]: { [this.id]: this.counterFilter?.id ?? null },
             },
+            has_records_tab_ids_by_record_type: this.hideWhenEmpty
+                ? { [this.recordType]: [this.id] }
+                : {},
         });
     }
 

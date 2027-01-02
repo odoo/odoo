@@ -91,9 +91,7 @@ const messagingMenuPatch = {
                     recordType: "discuss.channel",
                     includesChannel: (c) =>
                         c.channel_type === "channel" &&
-                        Boolean(
-                            c.isLocallyPinned || c.self_member_id?.is_pinned || c.needactionCounter
-                        ),
+                        Boolean(c.isPinnedForSelf || c.needactionCounter),
                     icon: "tag",
                     sequence: 30,
                     label: _t("Channels"),
@@ -206,7 +204,7 @@ const messagingMenuPatch = {
     },
     /** @param {import("models").DiscussChannel} channel */
     allTabIncludesChannel(channel) {
-        return Boolean(channel.self_member_id?.is_pinned || channel.isLocallyPinned);
+        return channel.isPinnedForSelf;
     },
     /** Channel types the user can hide from the all tab. */
     get allTabChannelTypes() {

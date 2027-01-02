@@ -248,9 +248,12 @@ class TestMailMessageStore(MailMessageCommon):
             "/mail/store",
             {"fetch_params": [[
                 "/mail/messaging_menu/initialize_counters",
-                {"filter_id_by_tab_id_by_record_type": {
-                    "mail.message": {"bookmark": None, "notification": "notification_unread"},
-                }},
+                {
+                    "filter_id_by_tab_id_by_record_type": {
+                        "mail.message": {"bookmark": None, "notification": "notification_unread"},
+                    },
+                    "has_records_tab_ids_by_record_type": {},
+                },
             ]]},
         )
         counter_ids_by_tab = {

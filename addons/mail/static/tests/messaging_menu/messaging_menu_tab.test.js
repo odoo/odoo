@@ -1102,6 +1102,7 @@ test("tab added after boot fetches its own counter without re-fetching the other
                     meeting: "meeting_today",
                 },
             },
+            has_records_tab_ids_by_record_type: {},
         })}`,
     ]);
     getService("mail.store").messagingMenu.testDynamicOn = true;
@@ -1111,6 +1112,7 @@ test("tab added after boot fetches its own counter without re-fetching the other
     await expect.waitForSteps([
         `store fetch: /mail/messaging_menu/initialize_counters - ${JSON.stringify({
             filter_id_by_tab_id_by_record_type: { "mail.message": { test_dynamic: null } },
+            has_records_tab_ids_by_record_type: {},
         })}`,
     ]);
 });

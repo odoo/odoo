@@ -1,5 +1,6 @@
 import { messagingMenuHelpers } from "@mail/../tests/mock_server/controllers/discuss/messaging_menu";
 
+import { serverState } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 
 // Mirrors `im_livechat/controllers/messaging_menu.py` (LivechatMessagingMenuController):
@@ -8,6 +9,12 @@ import { patch } from "@web/core/utils/patch";
 patch(messagingMenuHelpers, {
     _get_menu_tab_domain(env, tab_id) {
         if (tab_id === "livechat") {
+            if (!env.user?.group_ids.includes(serverState.groupLivechatId)) {
+                return [
+                    ["channel_type", "=", "livechat"],
+                    ["self_member_id.is_pinned", "=", true],
+                ];
+            }
             return [
                 ["channel_type", "=", "livechat"],
                 "|",

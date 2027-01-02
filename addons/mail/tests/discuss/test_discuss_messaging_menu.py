@@ -20,9 +20,12 @@ class TestDiscussMessagingMenu(MailCommon, HttpCase):
             "/mail/store",
             {"fetch_params": [[
                 "/mail/messaging_menu/initialize_counters",
-                {"filter_id_by_tab_id_by_record_type": {
-                    "discuss.channel": {"chat": "chat_unread"},
-                }},
+                {
+                    "filter_id_by_tab_id_by_record_type": {
+                        "discuss.channel": {"chat": "chat_unread"},
+                    },
+                    "has_records_tab_ids_by_record_type": {},
+                },
             ]]},
         )
         counter_ids_by_tab = {
@@ -70,7 +73,10 @@ class TestDiscussMessagingMenu(MailCommon, HttpCase):
             ["/mail/messaging_menu/discuss.channel/load_more", {"tab_id": "channel", "limit": 30}],
             [
                 "/mail/messaging_menu/initialize_counters",
-                {"filter_id_by_tab_id_by_record_type": {"discuss.channel": {"channel": None}}},
+                {
+                    "filter_id_by_tab_id_by_record_type": {"discuss.channel": {"channel": None}},
+                    "has_records_tab_ids_by_record_type": {},
+                },
             ],
         ]
         tab_channels = pinned | needaction
