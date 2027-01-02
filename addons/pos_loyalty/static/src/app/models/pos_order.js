@@ -1062,7 +1062,10 @@ patch(PosOrder.prototype, {
             }
             discountablePerTax[taxKey] += line.basePrice;
         }
-        return { discountable, discountablePerTax };
+        return {
+            discountable: isPaymentReward ? this.priceIncl : discountable,
+            discountablePerTax,
+        };
     },
     /**
      * @param {loyalty.reward} reward

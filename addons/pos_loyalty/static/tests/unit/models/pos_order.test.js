@@ -795,6 +795,32 @@ describe("pos.order - loyalty", () => {
         expect(order._get_reward_lines()[0].prices.total_included).toBe(-0.4);
     });
 
+    test("gift card covers the whole order with globally rounded taxes", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        store.company.tax_calculation_rounding_method = "round_globally";
+        const order = store.addNewOrder();
+        const tax = models["account.tax"].get(1);
+        for (const id of [8, 9]) {
+            models["product.template"].get(id).taxes_id = [tax];
+            await addProductLineToOrder(store, order, {
+                templateId: id,
+                productId: id,
+                price_unit: 10.02,
+            });
+        }
+        expect(order.displayPrice).toBe(23.05);
+
+        const reward = models["loyalty.reward"].get(5);
+        const discountProduct = models["product.product"].get(200);
+        discountProduct.taxes_id = [];
+        reward.discount_line_product_id = discountProduct;
+
+        order._applyReward(reward, models["loyalty.card"].get(3).id);
+        expect(order._get_reward_lines()[0].prices.total_included).toBe(-23.05);
+        expect(order.currency.isZero(order.priceIncl)).toBe(true);
+    });
+
     test("gift card claimable with balance below required points", async () => {
         const store = await setupPosEnv();
         const models = store.models;
