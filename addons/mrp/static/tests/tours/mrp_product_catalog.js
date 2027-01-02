@@ -19,7 +19,7 @@ registry.category("web_tour.tours").add('test_mrp_bom_product_catalog', {
             run: "click",
         },
         {
-            trigger: 'div.o_field_one2many:contains("Component")',
+            trigger: 'div.o_field_one2many:contains("Component"), div.o_field_stock_section_one2many:contains("Component")',
         },
 ]});
 

@@ -508,6 +508,7 @@
                         <page string="Components" name="components">
                             <field name="move_raw_ids"
                                 mode="list,kanban"
+                                widget="stock_section_one2many" options="{'sections_field': 'stock_section_display_ids'}"
                                 context="{'default_date': date_start, 'default_date_deadline': date_start, 'default_location_id': location_src_id, 'default_location_dest_id': production_location_id, 'default_warehouse_id': warehouse_id, 'default_state': 'draft', 'default_raw_material_production_id': id, 'default_picking_type_id': picking_type_id, 'default_company_id': company_id, 'form_view_ref': 'mrp.view_mrp_stock_move_operations', 'active_mo_id': id}"
                                 readonly="state in ('done', 'cancel')"
                             >
@@ -515,6 +516,7 @@
                                     <control>
                                         <create string="Add a line"/>
                                         <button name="action_add_from_catalog_raw" string="Catalog" type="object" class="px-4 btn-link" context="{'order_id': parent.id}"/>
+                                        <button name="action_add_section" string="Add a Section" type="object" class="px-4 btn-link" context="{'parent_id': parent.id}" groups="stock.group_stock_manager"/>
                                     </control>
                                     <field name="sequence" widget="handle"/>
                                     <field name="product_id" force_save="1" context="{'default_is_storable': True}" required="1" readonly="move_lines_count &gt; 0 or state == 'cancel' or (state != 'draft' and not additional)" domain="[('type', '=', 'consu')]"/>
@@ -573,6 +575,14 @@
                                         domain="[('product_id','=',product_id)]"/>
                                     <button name="action_show_details" type="object" string="Details" context="{'default_product_uom_qty': 0}" invisible="not show_details_visible or has_tracking not in ['lot', 'serial']"/>
                                     <button class="o_optional_button btn" name="action_show_details" type="object" string="Details" context="{'default_product_uom_qty': 0}" invisible="(has_tracking in ['lot', 'serial']) or not show_details_visible"/>
+                                </list>
+                            </field>
+                            <field name="stock_section_display_ids" class="d-none">
+                                <list>
+                                    <field name="sequence"/>
+                                    <field name="name"/>
+                                    <field name="section_qty"/>
+                                    <field name="template_id"/>
                                 </list>
                             </field>
                         </page>

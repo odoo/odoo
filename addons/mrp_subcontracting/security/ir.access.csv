@@ -35,6 +35,7 @@ stock_location_subcontractor_rule,Stock Locations Subcontractor,stock.location,b
 production_subcontractor_rule,MRP Productions Subcontractor,mrp.production,base.group_portal,ru,"[('subcontractor_id', '=', user.partner_id.commercial_partner_id.id)]"
 bom_subcontractor_rule,MRP BoMs Subcontractor,mrp.bom,base.group_portal,r,"[('id', 'in', user.partner_id.commercial_partner_id.bom_ids.ids)]"
 bom_line_subcontractor_rule,MRP BoM Lines Subcontractor,mrp.bom.line,base.group_portal,r,"[('id', 'in', user.partner_id.commercial_partner_id.bom_ids.bom_line_ids.ids)]"
+section_display_subcontractor_rule,Sections Subcontractor,stock.section.display,base.group_portal,r,"['|', ('production_id', 'access', 'read'), ('bom_id', 'access', 'read')]"
 consumption_warning_subcontractor_rule,MRP Consumption Warnings Subcontractor,mrp.consumption.warning,base.group_portal,cru,"[('mrp_production_ids', 'in', user.partner_id.commercial_partner_id.production_ids.ids)]"
 consumption_warning_line_subcontractor_rule,MRP Consumption Warning Lines Subcontractor,mrp.consumption.warning.line,base.group_portal,cru,"[('mrp_production_id', 'in', user.partner_id.commercial_partner_id.production_ids.ids)]"
 access_subcontracting_portal_product,subcontracting.portal.product,product.product,base.group_portal,r,

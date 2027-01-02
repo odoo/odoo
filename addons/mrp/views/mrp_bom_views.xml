@@ -105,11 +105,12 @@
                     </group>
                     <notebook>
                         <page string="Components" name="components">
-                            <field name="bom_line_ids" widget="one2many" context="{'default_parent_product_tmpl_id': product_tmpl_id, 'default_product_id': False, 'default_bom_id': id}">
+                            <field name="bom_line_ids" widget="stock_section_one2many" options="{'sections_field': 'stock_section_display_ids'}" context="{'default_parent_product_tmpl_id': product_tmpl_id, 'default_product_id': False, 'default_bom_id': id}">
                                 <list string="Components" editable="bottom">
                                     <control>
                                         <create string="Add a line"/>
                                         <button name="action_add_from_catalog" string="Catalog" type="object" class="px-4 btn-link" context="{'order_id': parent.id}"/>
+                                        <button name="action_add_section" string="Add a Section" type="object" class="px-4 btn-link" context="{'parent_id': parent.id}" groups="stock.group_stock_manager"/>
                                     </control>
                                     <field name="company_id" column_invisible="True"/> <!-- needed by the company-dependent domain of the check_company fields of this components list -->
                                     <field name="sequence" widget="handle"/>
@@ -121,6 +122,14 @@
                                     <field name="operation_id" groups="mrp.group_mrp_routings" optional="show" column_invisible="parent.type not in ('normal', 'phantom')"
                                     options="{'no_quick_create': True}" context="{'bom_id_invisible': True, 'default_bom_id': parent.id}"/>
                                     <field name="bom_product_template_attribute_value_ids" optional="hide" widget="many2many_tags" options="{'no_create': True}" column_invisible="parent.product_id" groups="product.group_product_variant"/>
+                                </list>
+                            </field>
+                            <field name="stock_section_display_ids" class="d-none">
+                                <list>
+                                    <field name="sequence"/>
+                                    <field name="name"/>
+                                    <field name="section_qty"/>
+                                    <field name="template_id"/>
                                 </list>
                             </field>
                         </page>
@@ -452,5 +461,11 @@
                 }
             </field>
         </record>
+
+        <menuitem id="menu_mrp_stock_section_template"
+            name="Saved Sections"
+            action="stock.stock_section_template_action"
+            parent="menu_mrp_configuration"
+            sequence="110"/>
     </data>
 </odoo>
