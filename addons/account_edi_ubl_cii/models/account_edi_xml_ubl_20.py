@@ -2,7 +2,7 @@ from lxml import etree
 
 from odoo import _, models, Command
 from odoo.tools import html2plaintext
-from odoo.tools.float_utils import float_is_zero, float_round
+from odoo.tools.float_utils import float_is_zero
 from odoo.addons.account.tools import dict_to_xml
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import EAS_MAPPING, FloatFmt
 from odoo.addons.account_edi_ubl_cii.tools import Invoice, CreditNote, DebitNote
@@ -1071,16 +1071,22 @@ class AccountEdiXmlUBL20(models.AbstractModel):
         aggregated_tax_details = self.env['account.tax']._aggregate_base_line_tax_details(base_line, vals['tax_grouping_function'])
         line_node['cac:TaxTotal'] = self._get_tax_total_node({**vals, 'aggregated_tax_details': aggregated_tax_details, 'role': 'line'})
 
+    def _get_price_amount_max_dp(self, price_amount):
+        """ Number of decimals needed to represent a PriceAmount without losing precision, never below the
+        'Product Price' precision. Formatting with a fixed 10 decimals (instead of float_round) avoids float noise
+        such as '1234567.0000000009'. Trailing zeros are ignored, so 0.1 + 0.2 gives 1 decimal, not 17.
+        """
+        product_price_dp = self.env['decimal.precision'].precision_get('Product Price')
+        decimals = f"{price_amount:.10f}".rstrip('0').partition('.')[2]
+        return max(product_price_dp, len(decimals))
+
     def _add_document_line_price_nodes(self, line_node, vals):
         currency_suffix = vals['currency_suffix']
-        product_price_dp = self.env['decimal.precision'].precision_get('Product Price')
+        price_amount = vals[f'gross_price_unit{currency_suffix}']
 
         line_node['cac:Price'] = {
             'cbc:PriceAmount': {
-                '_text': float_round(
-                    vals[f'gross_price_unit{currency_suffix}'],
-                    precision_digits=product_price_dp,
-                ),
+                '_text': FloatFmt(price_amount, min_dp=1, max_dp=self._get_price_amount_max_dp(price_amount)),
                 'currencyID': vals['currency_name'],
             },
         }
