@@ -1001,9 +1001,12 @@ class One2many(_RelationalMulti):
             # add the active field
             field_names.add(comodel._active_name)
         if not comodel.env.su:
-            # add fields for security rules
+            # Avoid forcing computation of searchable non-stored rule fields.
             sec_domain = comodel._access_domain('read')
-            field_names.update(c.field_expr for c in sec_domain.optimize(comodel.sudo()).iter_conditions())
+            field_names.update(
+                c.field_expr for c in sec_domain.optimize(comodel.sudo()).iter_conditions()
+                if (field := c._field(comodel)).store or not field.search
+            )
         lines = comodel.sudo().search_fetch(domain, field_names)
 
         # group lines by inverse field (without prefetching other fields)

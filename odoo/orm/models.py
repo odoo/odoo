@@ -3480,6 +3480,15 @@ class BaseModel(metaclass=MetaModel):
             ids_to_check = itertools.islice(unique(ids_to_check), PREFETCH_MAX)
         records = self.browse(ids_to_check).sudo().with_context(active_test=False)
 
+        # Use search methods for large read checks instead of computing
+        # non-stored rule fields on the whole batch (e.g. task followers).
+        if len(records) > PREFETCH_MAX:
+            def optimize_condition(condition):
+                field = condition._field(records)
+                return condition.optimize_full(records) if not field.store and field.search else condition
+
+            domain = domain.map_conditions(optimize_condition)
+
         # Check access
         try:
             accessible = records.filtered_domain(domain)
