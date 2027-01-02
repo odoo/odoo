@@ -7,7 +7,15 @@ from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import float_compare, float_is_zero, float_round, format_date, formatLang, frozendict, groupby
+from odoo.tools import (
+    float_compare,
+    float_is_zero,
+    float_round,
+    format_date,
+    formatLang,
+    frozendict,
+    groupby,
+)
 
 MARGIN_PERCENT_PRECISION = 4
 
@@ -1044,6 +1052,12 @@ class SaleOrderLine(models.Model):
                     # otherwise it's a surcharge which shouldn't be shown to the customer
                     line.discount = float_round(discount, precision_digits=discount_precision)
 
+    def _prepare_undiscounted_base_line(self):
+        """Prepare the base line of this line as priced without the customer's advantages."""
+        self.ensure_one()
+        # Lines without discount, except if negative (=surcharge)
+        return self._prepare_base_line_for_taxes_computation(discount=min(self.discount, 0))
+
     def _prepare_base_line_for_taxes_computation(self, **kwargs):
         """Convert the current record to a dictionary in order to use the generic taxes computation
         method defined on account.tax.
@@ -1784,7 +1798,9 @@ class SaleOrderLine(models.Model):
                     "company_id": line.company_id.id,
                 })
                 if arguments not in cache:
-                    cache[arguments] = line.env["account.analytic.distribution.model"]._get_distribution(arguments)
+                    cache[arguments] = line.env[
+                        "account.analytic.distribution.model"
+                    ]._get_distribution(arguments)
                 line.analytic_distribution = cache[arguments] or line.analytic_distribution
 
     @api.depends("product_id", "state", "qty_invoiced", "qty_delivered")
@@ -2019,9 +2035,9 @@ class SaleOrderLine(models.Model):
             combo_line_vals = vals_by_line.get(line.linked_line_id)
             if combo_line_vals:
                 # Keep an existing virtual id, other item lines may use it.
-                if not combo_line_vals.get('virtual_id'):
-                    combo_line_vals['virtual_id'] = str(uuid.uuid4())
-                vals['linked_virtual_id'] = combo_line_vals['virtual_id']
+                if not combo_line_vals.get("virtual_id"):
+                    combo_line_vals["virtual_id"] = str(uuid.uuid4())
+                vals["linked_virtual_id"] = combo_line_vals["virtual_id"]
         return vals_list
 
     def write(self, vals):
@@ -2128,12 +2144,12 @@ class SaleOrderLine(models.Model):
                 ) + Markup("<br/>")
                 if line.product_id.type == "consu":
                     msg += self.env._(
-                        "Delivered Quantity: %s", formatLang(self.env, line.qty_delivered, dp="Product Unit")
-                    ) + Markup(
-                        "<br/>"
-                    )
+                        "Delivered Quantity: %s",
+                        formatLang(self.env, line.qty_delivered, dp="Product Unit"),
+                    ) + Markup("<br/>")
                 msg += self.env._(
-                    "Invoiced Quantity: %s", formatLang(self.env, line.qty_invoiced, dp="Product Unit")
+                    "Invoiced Quantity: %s",
+                    formatLang(self.env, line.qty_invoiced, dp="Product Unit"),
                 ) + Markup("<br/>")
             msg += Markup("</ul>")
             order.message_post(body=msg)

@@ -179,7 +179,7 @@ class SaleOrder(models.Model):
         self.ensure_one()
         rate = in_store_dm.rate_shipment(self)
         if rate["success"]:
-            self.set_delivery_line(in_store_dm, rate["price"])
+            self.set_delivery_line(in_store_dm, rate["price"], carrier_price=rate["carrier_price"])
         return rate["success"]
 
     def _apply_pending_cac_selection(self, selection):

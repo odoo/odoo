@@ -9,8 +9,8 @@ class SaleOrder(models.Model):
     def _compute_show_ship_button(self):
         self.show_ship_button = False  # Revert to Delivery smart button for stock module
 
-    def set_delivery_line(self, carrier, amount):
-        res = super().set_delivery_line(carrier, amount)
+    def set_delivery_line(self, carrier, amount, carrier_price=0.0):
+        res = super().set_delivery_line(carrier, amount, carrier_price=carrier_price)
         for order in self:
             if order.state != 'sale':
                 continue

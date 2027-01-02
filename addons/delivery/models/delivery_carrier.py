@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import re
 import json
+import re
 
 import psycopg2
 
@@ -54,10 +54,14 @@ class DeliveryCarrier(models.Model):
         default="rate_and_ship",
     )
     prod_environment = fields.Boolean(
-        string="Environment", help="Set to True if your credentials are certified for production.",
-        compute="_compute_prod_environment", store=True
+        string="Environment",
+        help="Set to True if your credentials are certified for production.",
+        compute="_compute_prod_environment",
+        store=True,
     )
-    support_test_environment = fields.Boolean(string="Test Environment", compute="_compute_support_test_environment")
+    support_test_environment = fields.Boolean(
+        string="Test Environment", compute="_compute_support_test_environment"
+    )
     debug_logging = fields.Boolean(
         string="Debug logging", help="Log requests in order to ease debugging"
     )
@@ -195,8 +199,15 @@ class DeliveryCarrier(models.Model):
         "CHECK(shipping_insurance >= 0 AND shipping_insurance <= 100)",
         "The shipping insurance must be a percentage between 0 and 100.",
     )
-    delivery_cost = fields.Monetary(string="Cost", readonly=True, compute="_compute_delivery_cost", currency_field="delivery_currency_id")
-    delivery_currency_id = fields.Many2one(comodel_name="res.currency", compute="_compute_delivery_currency_id")
+    delivery_cost = fields.Monetary(
+        string="Cost",
+        readonly=True,
+        compute="_compute_delivery_cost",
+        currency_field="delivery_currency_id",
+    )
+    delivery_currency_id = fields.Many2one(
+        comodel_name="res.currency", compute="_compute_delivery_currency_id"
+    )
 
     @api.constrains("must_have_tag_ids", "excluded_tag_ids")
     def _check_tags(self):
@@ -440,6 +451,7 @@ class DeliveryCarrier(models.Model):
 
             {'success': boolean,
              'price': a float,
+             'carrier_price': a float, the price before applying the free shipping threshold,
              'error_message': a string containing an error message,
              'warning_message': a string containing a warning message}
         :rtype: dict
@@ -447,7 +459,7 @@ class DeliveryCarrier(models.Model):
         # TODO maybe the currency code?
         self.ensure_one()
         shipment_method_name = self._get_rate_shipment_method_name()
-        if shipment_method_name.endswith('_rate_shipment') and hasattr(self, shipment_method_name):
+        if shipment_method_name.endswith("_rate_shipment") and hasattr(self, shipment_method_name):
             res = getattr(self, shipment_method_name)(order)
             # apply fiscal position
             company = self.company_id or order.company_id or self.env.company
@@ -634,7 +646,7 @@ class DeliveryCarrier(models.Model):
     def _compute_display_name(self):
         """Change display name for the carrier selection in SO"""
         carrier_prices_dumped = self.env.context.get("carrier_prices_dumped")
-        formatted_display_name = self.env.context.get('formatted_display_name')
+        formatted_display_name = self.env.context.get("formatted_display_name")
 
         super()._compute_display_name()
 
@@ -650,7 +662,9 @@ class DeliveryCarrier(models.Model):
             delivery_vals = carrier_prices.get(str(carrier.id), {})
 
             if delivery_vals and "display_price" in delivery_vals:
-                formatted_price = carrier.delivery_currency_id.format(delivery_vals.get("display_price", 0.0))
+                formatted_price = carrier.delivery_currency_id.format(
+                    delivery_vals.get("display_price", 0.0)
+                )
                 carrier.display_name = f"{carrier.display_name}\t--{formatted_price}--"
 
     @api.depends("delivery_currency_id")

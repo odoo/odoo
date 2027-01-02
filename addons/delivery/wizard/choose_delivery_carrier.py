@@ -40,7 +40,9 @@ class ChooseDeliveryCarrier(models.TransientModel):
     )
     weight_uom_name = fields.Char(default=_get_default_weight_uom, readonly=True)
     is_loading_prices = fields.Boolean(default=False)
-    show_delivery_rates_button = fields.Integer("Number of carriers", compute="_compute_show_delivery_rates_button")
+    show_delivery_rates_button = fields.Integer(
+        "Number of carriers", compute="_compute_show_delivery_rates_button"
+    )
 
     @api.onchange("carrier_id", "carrier_prices")
     def _onchange_carrier_id(self):
@@ -56,11 +58,7 @@ class ChooseDeliveryCarrier(models.TransientModel):
     def _onchange_order_id(self):
         # In-house delivery price will compute on each carrier change so no need to
         # recompute here
-        if (
-            self.carrier_id
-            and self.order_id.delivery_set
-            and self.delivery_type != "in_house"
-        ):
+        if self.carrier_id and self.order_id.delivery_set and self.delivery_type != "in_house":
             vals = self._get_carrier_delivery_rate(self.carrier_id)
             self._set_delivery_vals(vals)
             if vals.get("error_message"):
@@ -124,9 +122,7 @@ class ChooseDeliveryCarrier(models.TransientModel):
         self.ensure_one()
 
         try:
-            vals = carrier.with_context(order_weight=self.total_weight).rate_shipment(
-                self.order_id
-            )
+            vals = carrier.with_context(order_weight=self.total_weight).rate_shipment(self.order_id)
             if vals.get("success"):
                 return {
                     "delivery_message": vals.get("warning_message", False),
@@ -151,7 +147,9 @@ class ChooseDeliveryCarrier(models.TransientModel):
         self._handle_delivery_vals(delivery_vals)
 
     def button_confirm(self):
-        self.order_id.set_delivery_line(self.carrier_id, self.delivery_price)
+        self.order_id.set_delivery_line(
+            self.carrier_id, self.delivery_price, carrier_price=self.display_price
+        )
         self.order_id.write({
             "recompute_delivery_price": False,
             "delivery_message": self.delivery_message,
@@ -159,5 +157,5 @@ class ChooseDeliveryCarrier(models.TransientModel):
 
     def get_wizard_carrier_rate(self, carrier_id):
         """Compute delivery prices for a single carier"""
-        carrier = self.env['delivery.carrier'].browse(carrier_id)
+        carrier = self.env["delivery.carrier"].browse(carrier_id)
         return self._get_carrier_delivery_rate(carrier)
