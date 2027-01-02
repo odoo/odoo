@@ -94,6 +94,26 @@ class AccountPaymentRegister(models.TransientModel):
             else:
                 wizard.withholding_net_amount = 0.0
 
+    @api.depends('withholding_line_ids.tax_id', 'withholding_line_ids.base_amount')
+    def _compute_actionable_errors(self):
+        super()._compute_actionable_errors()
+        for wizard in self:
+            tax_changed = any(
+                withholding_line.source_tax_id and withholding_line.tax_id != withholding_line.source_tax_id
+                for withholding_line in wizard.withholding_line_ids
+            )
+            if tax_changed:
+                if wizard._can_update_move_withholding_taxes():
+                    message = self.env._("The withholding tax on the document being paid will also be updated when the payment is created.")
+                else:
+                    message = self.env._("The withholding tax on the document(s) being paid will not change — this edit applies to the payment only.")
+                actionable_errors = wizard.actionable_errors or {}
+                actionable_errors['withholding_tax_edited'] = {
+                    'message': message,
+                    'level': 'info',
+                }
+                wizard.actionable_errors = actionable_errors
+
     @api.depends('withholding_payment_account_id', 'withhold')
     def _compute_withholding_outstanding_account_id(self):
         """
@@ -304,6 +324,24 @@ class AccountPaymentRegister(models.TransientModel):
             payment_vals['withholding_line_ids'].append(Command.create(withholding_line_values))
         return payment_vals
 
+    def _create_payments(self):
+        # In the clean single-withholding case, propagate an edited withholding tax back to the
+        # source document
+        move = old_tax = new_tax = None
+        if self._can_update_move_withholding_taxes():
+            withholding_line = self.withholding_line_ids
+            if withholding_line.tax_id != withholding_line.source_tax_id:
+                move = self.line_ids.move_id
+                old_tax = withholding_line.source_tax_id
+                new_tax = withholding_line.tax_id
+
+        payments = super()._create_payments()
+
+        if move:
+            lines_to_update = move.invoice_line_ids.filtered(lambda aml: old_tax in aml.tax_ids)
+            lines_to_update.write({'tax_ids': [Command.unlink(old_tax.id), Command.link(new_tax.id)]})
+        return payments
+
     # ----------------
     # Business methods
     # ----------------
@@ -337,3 +375,37 @@ class AccountPaymentRegister(models.TransientModel):
                 # Foreign currency on payment different from the one set on the journal entries.
                 total += comp_curr._convert(line.balance, wizard_curr, self.company_id, self.payment_date)
         return total
+
+    def _can_update_move_withholding_taxes(self):
+        """
+        Return whether wizard tax changes can be safely propagated to the move.
+
+        Propagation is allowed only when unambiguous: a single withholding line
+        with a source tax on a single unlocked move that has no prior withholding
+        deducted and is being settled in full. The current user must also be
+        allowed to write on the document's invoice lines; when not, the payment
+        is still created but the document is left untouched.
+        """
+        self.ensure_one()
+        if (
+            len(self.withholding_line_ids) == 1
+            and self.withholding_line_ids.source_tax_id
+            and len(self.line_ids.move_id) == 1
+        ):
+            withholding_line = self.withholding_line_ids
+            move = self.line_ids.move_id
+            if (
+                move.withholding_deducted_amount_currency == 0.0
+                and withholding_line.base_amount == withholding_line.original_base_amount
+                and move.invoice_line_ids.has_access('write')
+                and not move._get_violated_lock_dates(move.date, has_tax=True)
+                and not (
+                    move.company_id._get_lock_date_violations(
+                        move.taxable_supply_date,
+                        fiscalyear=False, sale=False, purchase=False, tax=True, hard=True,
+                    )
+                )
+            ):
+                return True
+
+        return False
