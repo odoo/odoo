@@ -1637,9 +1637,9 @@ class HrLeave(models.Model):
     def _check_date(self):
         if self.env.context.get('leave_skip_date_check', False):
             return
-        for holiday in self:
-            if holiday.state in ('refuse', 'cancel'):
-                continue
+        to_check = self.filtered(lambda leave: leave.state not in ('refuse', 'cancel'))
+        to_check.employee_id._lock_for_concurrent_check()
+        for holiday in to_check:
             if holiday.dashboard_warning_message:
                 raise ValidationError(holiday.dashboard_warning_message)
 

@@ -3,6 +3,9 @@
 from freezegun import freeze_time
 import time
 
+import psycopg2.errors
+
+from odoo import SUPERUSER_ID, api
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase, new_test_user, tagged, users, warmup
 from odoo.tools import format_datetime
@@ -221,5 +224,46 @@ class TestHrAttendancePerformance(TransactionCase):
         """The overlap check runs the same number of queries for one attendance as for a batch."""
         for size in (1, len(self.attendances)):
             attendances = self.env['hr.attendance'].browse(self.attendances.ids[:size])
-            with self.subTest(size=size), self.assertQueryCount(hr_attendance_officer=2):  # fetch the batch + search the conflicts
+            with self.subTest(size=size), self.assertQueryCount(hr_attendance_officer=3):  # fetch the batch + lock the employees + search the conflicts
                 attendances._check_validity()
+
+
+@tagged('post_install', '-at_install')
+class TestHrAttendanceConcurrency(TransactionCase):
+
+    def test_same_attendance_from_two_transactions(self):
+        """When two transactions create the same attendance, only one is saved: the other one is refused by the
+        database, and gets the overlap error once it is retried."""
+        # The two transactions only see committed records, so this test commits on its own cursors and cleans up.
+        with self.registry.cursor() as cr:
+            env = api.Environment(cr, SUPERUSER_ID, {})
+            employee = env['hr.employee'].create({'name': "Concurrent", 'date_version': '2024-01-01'})
+            # The last attendance is stored on the employee. With a later one, the new attendances don't change it,
+            # so nothing else than the overlap check makes the transactions conflict.
+            env['hr.attendance'].create({
+                'employee_id': employee.id,
+                'check_in': '2024-02-09 08:00:00',
+                'check_out': '2024-02-09 12:00:00',
+            })
+        self.addCleanup(self._delete_employee, employee.id)
+        vals = {'employee_id': employee.id, 'check_in': '2024-02-05 08:00:00', 'check_out': '2024-02-05 12:00:00'}
+
+        with self.registry.cursor() as late_cr:
+            late_env = api.Environment(late_cr, SUPERUSER_ID, {})
+            late_env['hr.employee'].browse(employee.id).name  # the transaction starts here
+
+            with self.registry.cursor() as cr:
+                api.Environment(cr, SUPERUSER_ID, {})['hr.attendance'].create(vals)
+
+            with self.assertRaises(psycopg2.errors.SerializationFailure):
+                late_env['hr.attendance'].create(vals)
+            late_cr.rollback()
+            with self.assertRaisesRegex(ValidationError, "already checked in"):
+                late_env['hr.attendance'].create(vals)
+            late_cr.rollback()
+
+    def _delete_employee(self, employee_id):
+        with self.registry.cursor() as cr:
+            employee = api.Environment(cr, SUPERUSER_ID, {})['hr.employee'].browse(employee_id)
+            employee.env['hr.attendance'].search([('employee_id', '=', employee_id)]).unlink()
+            employee.unlink()

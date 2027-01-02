@@ -2800,6 +2800,36 @@ class HrEmployee(models.Model):
         approvers = self._get_approvers(approver_field, employees.user_id)
         return employees.filtered(lambda employee: employee.user_id in approvers).approval_backup_ids & users
 
+    def _lock_for_concurrent_check(self):
+        """Make concurrent transactions that check records of the same employees conflict.
+
+        Call it before a check that searches the other records of the employee, e.g. for an overlap. That search
+        cannot see the records committed by another transaction after this one started, so both could pass the check
+        and save conflicting records.
+
+        A lock alone (``FOR UPDATE``) is not enough: once the other transaction commits, this one would continue and
+        still not see its records. With a real UPDATE, it fails with a serialization error instead, and the retry
+        sees them. The resource is updated rather than the employee, which is written more often, e.g. by each
+        check-in.
+        """
+        if not self.ids:
+            return
+        self.env.cr.execute(
+            """
+            UPDATE resource_resource
+               SET write_date = write_date
+             WHERE id IN (
+                    SELECT id
+                      FROM resource_resource
+                     WHERE id IN (SELECT resource_id FROM hr_employee WHERE id IN %s)
+                  ORDER BY id
+                       FOR NO KEY UPDATE
+                   )
+            """,
+            [tuple(self.ids)],
+            log_exceptions=False,
+        )
+
     def _get_employee_m2o_to_empty_on_archived_employees(self):
         """Return the ``hr.employee`` many2one fields (to ``hr.employee``) emptied when the target is archived.
 
