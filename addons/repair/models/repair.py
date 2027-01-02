@@ -193,7 +193,6 @@ class RepairOrder(models.Model):
     can_create_extra_invoice = fields.Boolean(compute='_compute_can_create_sale_or_invoice')
 
     # UI Fields
-    has_uncomplete_moves = fields.Boolean(compute='_compute_has_uncomplete_moves')
     unreserve_visible = fields.Boolean(
         'Allowed to Unreserve Production', compute='_compute_unreserve_visible',
         help='Technical field to check when we can unreserve')
@@ -361,11 +360,6 @@ class RepairOrder(models.Model):
                 repair.is_parts_available = True
             elif repair.parts_availability_state == 'late':
                 repair.is_parts_late = True
-
-    @api.depends('move_ids.quantity', 'move_ids.product_uom_qty', 'move_ids.uom_id')
-    def _compute_has_uncomplete_moves(self):
-        for repair in self:
-            repair.has_uncomplete_moves = any(move.uom_id and move.uom_id.compare(move.quantity, move.product_uom_qty) < 0 for move in repair.move_ids)
 
     @api.depends('move_ids', 'state', 'move_ids.product_uom_qty')
     def _compute_unreserve_visible(self):
