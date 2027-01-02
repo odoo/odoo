@@ -1,4 +1,6 @@
-.o_animated_text_emphasized {
+.o_animated_content_emphasized {
+    --o-animated-content-color: rgba(173, 255, 47, .2);
+
     .o_animated_text {
         position: relative;
 
@@ -14,7 +16,11 @@
             /* This border is useful when there is a green background behind
                the text. */
             border: 1px dotted white;
-            background-color: rgba(173, 255, 47, .2);
+            background-color: var(--o-animated-content-color);
         }
+    }
+
+    .o_animate:not(.o_animated_text), .o_animate_on_hover {
+        outline: 8px solid var(--o-animated-content-color);
     }
 }

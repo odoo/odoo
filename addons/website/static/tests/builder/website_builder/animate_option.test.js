@@ -3,16 +3,7 @@ import {
     expectAccessibleLabels,
     expectConsistentAriaStates,
 } from "@html_editor/../tests/_helpers/toolbar";
-import {
-    animationFrame,
-    beforeEach,
-    describe,
-    expect,
-    press,
-    test,
-    waitFor,
-    waitForNone,
-} from "@odoo/hoot";
+import { beforeEach, describe, expect, press, test, waitFor, waitForNone } from "@odoo/hoot";
 import { queryFirst, queryOne, setInputRange } from "@odoo/hoot-dom";
 import { xml } from "@odoo/owl";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
@@ -68,7 +59,7 @@ describe("onAppearance", () => {
                     ${testImg}
                 </div>
             `,
-            { styleContent }
+            { styleContent, interactions: ["website.animation"] }
         );
         await contains(":iframe .test-options-target img").click();
         await waitSidebarUpdated();
@@ -79,9 +70,12 @@ describe("onAppearance", () => {
         expect(".o_hb_options_container [data-label='Animation'] .o-dropdown").toHaveText(
             "On Appearance"
         );
+        expect(":iframe .test-options-target img").toHaveClass("o_animating");
 
         expect(".o_hb_options_container [data-label='Effect'] .o-dropdown").toHaveText("Fade");
-        expect(".o_hb_options_container [data-label='Direction'] .o-dropdown").toHaveText("In place");
+        expect(".o_hb_options_container [data-label='Direction'] .o-dropdown").toHaveText(
+            "In place"
+        );
         expect(".o_hb_options_container [data-label='Trigger'] .o-dropdown").toHaveText(
             "First Time Only"
         );
@@ -110,7 +104,9 @@ describe("onAppearance", () => {
         await waitSidebarUpdated();
         expect(".o_hb_options_container [data-label='Effect'] .o-dropdown").toHaveText("Slide");
 
-        expect(".o_hb_options_container [data-label='Direction'] .o-dropdown").toHaveText("From right");
+        expect(".o_hb_options_container [data-label='Direction'] .o-dropdown").toHaveText(
+            "From right"
+        );
         expect(".o_hb_options_container [data-label='Trigger'] .o-dropdown").toHaveText(
             "First Time Only"
         );
@@ -139,7 +135,9 @@ describe("onAppearance", () => {
         await waitSidebarUpdated();
         expect(".o_hb_options_container [data-label='Effect'] .o-dropdown").toHaveText("Bounce");
 
-        expect(".o_hb_options_container [data-label='Direction'] .o-dropdown").toHaveText("In place");
+        expect(".o_hb_options_container [data-label='Direction'] .o-dropdown").toHaveText(
+            "In place"
+        );
         expect(".o_hb_options_container [data-label='Trigger'] .o-dropdown").toHaveText(
             "First Time Only"
         );
@@ -423,10 +421,13 @@ test("should not show the animation options if the image has is [data-oe-xpath]"
     expect(".o_hb_options_container [data-label='Animation'] .dropdown-toggle").not.toHaveCount();
 });
 
-test("an animated element moved into view by an edit is animated", async () => {
+test("a changed animation is played when an edit moves its element into view", async () => {
     addBuilderOption({
         selector: "section",
-        template: xml`<BuilderButton styleAction="'padding-top'" styleActionValue="'0px'">Padding</BuilderButton>`,
+        template: xml`
+            <BuilderButton styleAction="'padding-top'" styleActionValue="'0px'">Padding</BuilderButton>
+            <BuilderButton applyTo="'.o_animate'" classAction="'o_anim_rotate_in'">Rotate</BuilderButton>
+        `,
     });
     await setupWebsiteBuilder(
         `
@@ -436,13 +437,43 @@ test("an animated element moved into view by an edit is animated", async () => {
         `,
         { styleContent, interactions: ["website.animation"] }
     );
-    await advanceTime(100);
-    expect(":iframe .o_animate").not.toHaveClass("o_visible");
 
     await contains(":iframe .o_animate").click();
+    await contains("[data-class-action='o_anim_rotate_in']").click();
+    expect(":iframe .o_animate").not.toHaveClass("o_visible");
+
     await contains("[data-style-action-value='0px']").click();
     await advanceTime(100);
     expect(":iframe .o_animate").toHaveClass(["o_visible", "o_animating"]);
+});
+
+test("an 'Every Time' animation stays in its final state when an edit moves it out of view", async () => {
+    addBuilderOption({
+        selector: "section",
+        template: xml`
+            <BuilderButton styleAction="'padding-top'" styleActionValue="'5000px'">Out</BuilderButton>
+            <BuilderButton styleAction="'padding-top'" styleActionValue="'0px'">In</BuilderButton>
+            <BuilderButton applyTo="'.o_animate'" classAction="'o_anim_rotate_in'">Rotate</BuilderButton>
+        `,
+    });
+    await setupWebsiteBuilder(
+        `<section><div class="o_animate o_anim_fade_in o_animate_both_scroll">Animated</div></section>`,
+        { interactions: ["website.animation"] }
+    );
+
+    await contains(":iframe .o_animate").click();
+    await contains("[data-style-action-value='5000px']").click();
+    expect(":iframe .o_animate").toHaveClass("o_animated");
+
+    await contains("[data-style-action-value='0px']").click();
+    await contains("[data-class-action='o_anim_rotate_in']").click();
+    expect(":iframe .o_animate").toHaveClass("o_animating");
+    // End the animation without waiting for it.
+    queryOne(":iframe .o_animate").dispatchEvent(
+        new AnimationEvent("animationend", { elapsedTime: 1 })
+    );
+    await contains("[data-style-action-value='5000px']").click();
+    expect(":iframe .o_animate").toHaveClass("o_animated");
 });
 
 describe("animation restart", () => {
@@ -518,20 +549,22 @@ describe("animation restart", () => {
         expect(":iframe img").toHaveStyle({ "--wanim-intensity": "100" });
     });
 
-    test("changing an animation option replays the animation in an open dropdown", async () => {
+    test("an animation in a dropdown is played when changed, not when the dropdown opens", async () => {
         const { waitSidebarUpdated } = await setupWebsiteBuilder(
             `
                 <div class="dropdown">
-                    <div class="dropdown-menu show">${getAnimatedImg("o_anim_rotate_in")}</div>
+                    <div class="dropdown-menu">${getAnimatedImg("o_anim_rotate_in")}</div>
                 </div>
             `,
-            { styleContent, interactions: ["website.animation"] }
+            { loadIframeBundles: true, interactions: ["website.animation"] }
         );
+        queryOne(":iframe .dropdown-menu").classList.add("show");
+        expect(":iframe img").toHaveStyle({ "animation-name": "none" });
+
         await contains(":iframe img").click();
         await waitSidebarUpdated();
         await advanceTime(100);
         expect.verifySteps(["start animation", "start animation"]);
-        expect(":iframe img").toHaveClass("o_animating");
 
         await setInputRange(".o_hb_options_container [data-label='Intensity'] input", 100);
         await waitSidebarUpdated();
@@ -577,7 +610,6 @@ test("switching between 'On Appearance' and 'On Scroll' restarts the animation",
     await waitSidebarUpdated();
     await advanceTime(100);
     const imgEl = queryOne(":iframe img");
-    expect(imgEl).toHaveClass("o_animating");
     expect(imgEl.style.animationDelay).toBe("");
 
     // The "On Scroll" animation delay is set from the scroll position.
@@ -597,13 +629,13 @@ test("switching between 'On Appearance' and 'On Scroll' restarts the animation",
     expect(imgEl.style.animationDelay).toBe("");
 });
 
-test("moving an element whose animation ended does not replay it", async () => {
+test("an existing animation stays in its final state when moved, duplicated or restored", async () => {
     await setupWebsiteBuilder(
         `
             <section>
                 <div class="container">
                     <div class="row">
-                        <div class="col-lg-6 o_animate o_anim_rotate_in"><p>Animated</p></div>
+                        <div class="col-lg-6 o_animate o_anim_rotate_in" style="animation-delay: 5s;"><p>Animated</p></div>
                         <div class="col-lg-6"><p>Other</p></div>
                     </div>
                 </div>
@@ -613,10 +645,6 @@ test("moving an element whose animation ended does not replay it", async () => {
     );
     await advanceTime(100);
     const animatedEl = queryOne(":iframe .o_animate");
-    expect(animatedEl).toHaveClass("o_animating");
-    // End the animation without waiting for it.
-    animatedEl.dispatchEvent(new AnimationEvent("animationend", { elapsedTime: 1 }));
-    await animationFrame();
     expect(animatedEl).toHaveClass("o_animated");
     expect(animatedEl).not.toHaveClass("o_animating");
 
@@ -625,6 +653,40 @@ test("moving an element whose animation ended does not replay it", async () => {
     await contains(".overlay [data-icon='keyboard_arrow_right']").click();
     expect(":iframe .row > :nth-child(2)").toHaveClass("o_animate");
     expect(animatedEl).toHaveStyle({ "animation-name": "none" });
+
+    await contains("[data-container-title='Column'] .oe_snippet_clone").click();
+    expect(":iframe .o_animate").toHaveCount(2);
+    expect(":iframe .o_animate").toHaveClass("o_animated");
+
+    await contains("[data-container-title='Column'] .oe_snippet_remove").click();
+    expect(":iframe .o_animate").toHaveCount(1);
+
+    await contains("button[data-icon='undo']").click();
+    expect(":iframe .o_animate").toHaveCount(2);
+    expect(":iframe .o_animate").toHaveClass("o_animated");
+});
+
+test("all animated content is highlighted", async () => {
+    await setupWebsiteBuilder(
+        `
+            <section>
+                <p><span class="o_animated_text o_animate o_anim_fade_in">Animated text</span></p>
+                <div class="o_animate o_anim_fade_in"><p>Animated</p></div>
+                <img class="o_animate_on_hover" src='${base64Img}'>
+            </section>
+        `,
+        { loadIframeBundles: true }
+    );
+    const textHighlightStyle = getComputedStyle(queryOne(":iframe .o_animated_text"), "::after");
+    expect(textHighlightStyle.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    expect(":iframe div.o_animate").toHaveStyle({ "outline-style": "none" });
+    expect(":iframe .o_animate_on_hover").toHaveStyle({ "outline-style": "none" });
+
+    await contains("#emphasize_animated_content_checkbox").click();
+    expect(textHighlightStyle.backgroundColor).toBe("rgba(173, 255, 47, 0.2)");
+    expect(":iframe .o_animated_text").toHaveStyle({ "outline-style": "none" });
+    expect(":iframe div.o_animate").toHaveStyle({ "outline-style": "solid" });
+    expect(":iframe .o_animate_on_hover").toHaveStyle({ "outline-style": "solid" });
 });
 
 test("o_animate should be normalized with loading=eager", async () => {
@@ -696,12 +758,15 @@ describe("animate text in toolbar", () => {
     });
 
     test("create one animated span per selected block", async () => {
-        const websiteBuilder = await setupWebsiteBuilder(`
-            <div class="test">
-                <h1 class="display-3" style="text-align: center;">Heading</h1>
-                <p class="lead" style="text-align: center;">Paragraph</p>
-            </div>
-        `);
+        const websiteBuilder = await setupWebsiteBuilder(
+            `
+                <div class="test">
+                    <h1 class="display-3" style="text-align: center;">Heading</h1>
+                    <p class="lead" style="text-align: center;">Paragraph</p>
+                </div>
+            `,
+            { styleContent, interactions: ["website.animation"] }
+        );
         const editable = websiteBuilder.getEditableContent();
         const selection = editable.ownerDocument.getSelection();
         const heading = editable.querySelector(".test h1");
@@ -720,6 +785,7 @@ describe("animate text in toolbar", () => {
         expect(":iframe .test > h1 > span.o_animated_text.o_animate").toHaveText("Heading");
         expect(":iframe .test > p > span.o_animated_text.o_animate").toHaveText("Paragraph");
         expect(":iframe .test .o_animated_text").toHaveCount(2);
+        expect(":iframe .test .o_animated_text").toHaveClass("o_animating");
         expect(":iframe span > h1").not.toHaveCount();
         expect(":iframe span > p").not.toHaveCount();
         expect(heading).toHaveClass("display-3");
